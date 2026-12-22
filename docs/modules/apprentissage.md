@@ -40,6 +40,7 @@ Enfin, il fixe le compte final de chaque transaction : ta correction, sinon la r
   `corrections` (une ligne par correction prise en compte). Relu par [onglet_apprentissage](onglet_apprentissage.md).
 - Avec `reporter()` : une modification (ou un ajout) dans l'onglet `Partenaires` du référentiel ouvert, motif
   « appris de n corrections dans mes_corrections.xlsx ».
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -60,7 +61,7 @@ Enfin, il fixe le compte final de chaque transaction : ta correction, sinon la r
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/apprentissage.py` (474 lignes)
-- **Dépend de :** [config](config.md), [exercices](exercices.md), [outils](outils.md), [rapprochement](rapprochement.md)
+- **Dépend de :** [config](config.md), [exercices](exercices.md), [nuage](nuage.md), [outils](outils.md), [rapprochement](rapprochement.md)
 - **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
 - **Bibliothèques externes :** openpyxl
 

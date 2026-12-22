@@ -102,6 +102,14 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual(len(premiers), 1)
         self.assertEqual(seconds, [])
 
+    def test_deja_importe_reconnu_depuis_un_autre_pc(self):
+        """Le même dossier OneDrive n'a pas le même chemin complet sur chaque PC."""
+        options = {"cle": None, "ocr": lambda c, n: "", "log": lambda *_: None}
+        pipeline.importer_dossier(self.racine, **options)
+        autre = self.racine.parent / "autre_pc"
+        self.racine.rename(autre)
+        self.assertEqual(pipeline.importer_dossier(autre, **options), [])
+
     def test_lu_par_l_assistant_societe(self):
         from reconsigliere import config, exercices
         ancienne = config.RACINE

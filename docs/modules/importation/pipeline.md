@@ -9,12 +9,15 @@ contrôles → classeur et page. Détecte l'exercice (année la plus citée, ou 
 ## Ce qu'il lit
 
 - `entrees/07_documents` (ou les fichiers donnés) ;
-- `sorties/imports/index.json` : empreinte de chaque document déjà importé et classeur produit.
+- `sorties/imports/index.json` : empreinte de chaque document déjà importé et chemin du classeur, relatif au dossier de travail (le chemin complet
+  change d'un PC à l'autre ; les anciens index en chemins complets restent lus).
 
 ## Ce qu'il écrit
 
 Via [importation.sorties](sorties.md) : le classeur et la page. Met à jour `sorties/imports/index.json`.
 Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes sans compte, actifs = passifs, pages illisibles, pages à vérifier.
+
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](../nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -29,7 +32,7 @@ Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes 
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/importation/pipeline.py` (179 lignes)
-- **Dépend de :** [config](../config.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.ia](ia.md), [importation.pages](pages.md), [importation.sorties](sorties.md), [outils](../outils.md)
+- **Dépend de :** [config](../config.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.ia](ia.md), [importation.pages](pages.md), [importation.sorties](sorties.md), [nuage](../nuage.md), [outils](../outils.md)
 - **Utilisé par :** [__main__](../__main__.md), [fenetre](../fenetre.md)
 - **Bibliothèques externes :** aucune
 

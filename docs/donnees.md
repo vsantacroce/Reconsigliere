@@ -33,13 +33,20 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `sorties/societe.html` | Tableau de bord de la société (gabarit `modele_societe.html`) | [societe](modules/societe.md) |
 | `sorties/imports/<document>.html` | Relecture d'un document importé | [importation.sorties](modules/importation/sorties.md) |
 | `sorties/salaires/Reconciliation_salaires_AAAA.xlsx` | Feuilles `Synthèse` (formules SOMME.SI.ENS), `Dû AAAA`, `Reste AAAA−2` (si les fiches AAAA−2 et AAAA−1 existent), `Reste AAAA−1` (si la fiche précédente existe), `Bonus AAAA−1` (si la fiche précédente a des bonus), `Payé en AAAA`, `Payé en AAAA+1`, `Points à vérifier` | [salaires.reconciliation](modules/salaires/reconciliation.md) |
-| `sorties/imports/index.json` | Documents déjà importés (empreinte → classeur) | [importation.pipeline](modules/importation/pipeline.md) |
+| `sorties/imports/index.json` | Documents déjà importés (empreinte → chemin du classeur relatif au dossier de travail) | [importation.pipeline](modules/importation/pipeline.md) |
+
+## Partage entre plusieurs PC
+
+| Chemin | Contenu | Écrit par |
+|---|---|---|
+| `presence/<PC>.json` | Un fichier par PC où Reconsigliere est ouvert : nom du PC (`pc`) et dernière heure vue (`vu`) | [presence](modules/presence.md) |
+| `versions_ancien_pc/<PC>/…` | Fichiers de l'ancien dossier local qui différaient de ceux du OneDrive. À comparer à la main ; jamais lus par le programme | [nuage](modules/nuage.md) |
 
 ## Hors du dossier de travail
 
 | Chemin | Contenu | Module |
 |---|---|---|
-| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia` | [installation](modules/installation.md) |
+| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé) | [installation](modules/installation.md) |
 | `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société

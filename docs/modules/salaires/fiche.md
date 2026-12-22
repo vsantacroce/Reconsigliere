@@ -12,6 +12,8 @@ La fiche existante de l'exercice (onglets `du`, `virements`, `points`, `auto`).
 
 La fiche de l'exercice. Feuille `bonus` (à remplir à la main, gardée à chaque relecture) : `employe`, `brut`, `part_salariee`, `net_a_payer`, `source` ; c'est le bonus de cet exercice, payé l'année suivante. Dans la feuille `du`, deux colonnes viennent du classeur de paie et sont remplacées à chaque relecture : `reste_prec_classeur` (reste de l'année précédente selon l'onglet FRAIS, vide si l'onglet manque) et `note_classeur` (tes notes « Nom — Note »). Cases jaunes : ce que tu peux corriger (`net_du`, `exercice`, `part_salaire`, `imputation`) et `preuve`.
 
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](../nuage.md)) avant de signaler qu'il est ouvert.
+
 ## Ce qui casse si on le change
 
 - Les noms de colonnes sont le contrat avec [salaires.lecture_paie](lecture_paie.md) et [salaires.reconciliation](reconciliation.md) (voir [données](../../donnees.md)).
@@ -25,7 +27,7 @@ La fiche de l'exercice. Feuille `bonus` (à remplir à la main, gardée à chaqu
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/salaires/fiche.py` (213 lignes)
-- **Dépend de :** [config](../config.md)
+- **Dépend de :** [config](../config.md), [nuage](../nuage.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
 - **Bibliothèques externes :** openpyxl
 

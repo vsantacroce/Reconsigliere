@@ -24,7 +24,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from . import config, exercices
+from . import config, exercices, nuage
 from .outils import code_compte, normaliser
 from .rapprochement import _mots_significatifs
 
@@ -449,7 +449,7 @@ def ecrire(analyse: Analyse) -> Path:
             c.font = Font(bold=True)
     chemin = fichier_sortie()
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(chemin)
+    nuage.reessayer(lambda: wb.save(chemin))
     return chemin
 
 

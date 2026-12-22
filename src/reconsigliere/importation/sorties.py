@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .. import nuage
 from ..outils import nom_de_fichier_sur
 from .classement import LIBELLES
 
@@ -44,7 +45,7 @@ def ecrire_excel(tables: dict[str, list[dict]], racine: Path, exercice: int, nom
     dossier = Path(racine) / "entrees" / "06_societe" / "imports" / str(exercice)
     dossier.mkdir(parents=True, exist_ok=True)
     cible = _cible_libre(dossier / f"{nom_de_fichier_sur(nom, 60)}.xlsx")
-    with pd.ExcelWriter(cible, engine="openpyxl") as w:
+    with nuage.reessayer(lambda: pd.ExcelWriter(cible, engine="openpyxl")) as w:
         for onglet, colonnes in COLONNES.items():
             df = pd.DataFrame(tables.get(onglet, []), columns=colonnes)
             df.to_excel(w, sheet_name=onglet, index=False)
@@ -121,5 +122,5 @@ li.ok {{ color:var(--ok); }} li.ecart {{ color:var(--ko); }} .m-ia, .m-manuel, .
 <tbody>{pages}</tbody></table></div><div><h2>Contrôles</h2><ul>{controles}</ul></div></div>
 {''.join(blocs)}
 </body></html>"""
-    cible.write_text(contenu, encoding="utf-8")
+    nuage.reessayer(lambda: cible.write_text(contenu, encoding="utf-8"))
     return cible

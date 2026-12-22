@@ -18,7 +18,7 @@ from tkinter import font as tkfont
 
 from datetime import date
 
-from . import __version__, config, exercices, installation, societe
+from . import __version__, config, exercices, installation, nuage, presence, societe
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_documents as onglet_documents_module
 from . import onglets_societe
@@ -35,6 +35,7 @@ class Fenetre:
         self.dossier: Path | None = None
         self.messages: queue.Queue = queue.Queue()
         self.en_cours = False
+        self.autres_pc: set[str] = set()
 
         racine_tk.title(f"{TITRE} — réconciliation et état de la société")
         self._icone()
@@ -51,7 +52,8 @@ class Fenetre:
             self._utiliser(memorise)
         else:
             self._actualiser()
-            racine_tk.after(400, self._premier_lancement)
+        racine_tk.after(400, self._demarrer)
+        racine_tk.protocol("WM_DELETE_WINDOW", self._fermer)
 
         racine_tk.bind("<FocusIn>", lambda _e: self._actualiser_compteurs())
         racine_tk.after(100, self._lire_messages)
@@ -619,8 +621,18 @@ class Fenetre:
 
     # ------------------------------------------------------------ dossier de travail
 
+    def _demarrer(self) -> None:
+        if self.dossier is None:
+            self._premier_lancement()
+        else:
+            self._proposer_passage()
+        self._rafraichir_presence()
+
     def _premier_lancement(self) -> None:
         propose = installation.dossier_propose()
+        if nuage.dossier_onedrive():
+            self._installer(propose)
+            return
         if messagebox.askyesno(
                 TITRE,
                 "Bienvenue.\n\nReconsigliere a besoin d'un dossier de travail pour ranger tes relevés, "
@@ -630,7 +642,80 @@ class Fenetre:
         else:
             self._choisir()
 
+    def _proposer_passage(self) -> None:
+        """Ancien PC : le dossier est encore en local alors que le OneDrive de l'entreprise est là."""
+        cible = installation.passage_propose(self.dossier)
+        if cible is None:
+            return
+        if not messagebox.askyesno(
+                TITRE,
+                f"Le dossier de travail est encore sur ce PC :\n{self.dossier}\n\n"
+                f"Utiliser celui du OneDrive de l'entreprise ?\n{cible}\n\n"
+                "Les fichiers manquants y seront copiés. Rien ne sera écrasé et l'ancien dossier reste en place.",
+                parent=self.tk):
+            installation.refuser_passage()
+            return
+        self.en_cours = True
+        self.lbl_etape.configure(text="Copie vers OneDrive…")
+        self._actualiser()
+        threading.Thread(target=self._passer, args=(self.dossier, cible), daemon=True).start()
+
+    def _passer(self, source: Path, cible: Path) -> None:
+        try:
+            installation.creer_dossiers(cible)
+            self.messages.put(("fin_passage", (cible, nuage.copier_manquants(source, cible, presence.nom_pc()))))
+        except OSError as e:
+            self.messages.put(("erreur", f"Copie vers OneDrive impossible : {e}"))
+        except Exception:  # noqa: BLE001 - toute erreur doit apparaître dans la fenêtre
+            self.messages.put(("erreur", traceback.format_exc()))
+
+    def _terminer_passage(self, cible: Path, bilan: nuage.Bilan) -> None:
+        self.en_cours = False
+        self.lbl_etape.configure(text="")
+        if bilan.echecs:
+            self._actualiser()
+            liste = "\n".join(f"- {r}" for r in bilan.echecs[:8])
+            messagebox.showwarning(
+                TITRE, f"{len(bilan.echecs)} fichier(s) n'ont pas pu être copiés :\n{liste}\n\n"
+                       "Reconsigliere reste sur l'ancien dossier. Ferme ces fichiers (Excel) et rouvre le programme "
+                       "pour recommencer.", parent=self.tk)
+            return
+        self._utiliser(cible)
+        texte = f"Dossier de travail : {cible}\n{len(bilan.copies)} fichier(s) copié(s)."
+        if bilan.de_cote:
+            texte += (f"\n\n{len(bilan.de_cote)} fichier(s) différent(s) des deux côtés : la version du OneDrive est "
+                      "utilisée, celle de ce PC est gardée dans "
+                      f"{Path(nuage.DOSSIER_VERSIONS) / presence.nom_pc()}. Compare-les.")
+        self._ecrire(texte + "\n")
+        messagebox.showinfo(TITRE, texte, parent=self.tk)
+        self._verifier_presence()
+
+    # ------------------------------------------------------------ autres PC
+
+    def _rafraichir_presence(self) -> None:
+        self.tk.after(presence.RAFRAICHIR_MINUTES * 60_000, self._rafraichir_presence)
+        self._verifier_presence()
+
+    def _verifier_presence(self) -> None:
+        if self.dossier is None:
+            return
+        presence.signaler(self.dossier)
+        autres = set(presence.autres(self.dossier))
+        nouveaux, self.autres_pc = autres - self.autres_pc, autres
+        if nouveaux:
+            messagebox.showwarning(
+                TITRE, f"Reconsigliere est aussi ouvert sur : {', '.join(sorted(nouveaux))}.\n\n"
+                       "Travaille sur un seul PC à la fois : sinon OneDrive garde deux copies des fichiers modifiés "
+                       "des deux côtés.", parent=self.tk)
+
+    def _fermer(self) -> None:
+        if self.dossier is not None:
+            presence.retirer(self.dossier)
+        self.tk.destroy()
+
     def _choisir(self) -> None:
+        if self.en_cours:
+            return
         depart = self.dossier.parent if self.dossier else installation.dossier_propose().parent
         choix = filedialog.askdirectory(parent=self.tk, initialdir=str(depart), mustexist=True,
                                         title="Où installer le dossier de travail de Reconsigliere ?")
@@ -652,10 +737,17 @@ class Fenetre:
         if crees:
             self._ecrire(f"Dossiers créés dans {cible}\n")
             installation.ouvrir(cible / "entrees")
+        self._verifier_presence()
 
     def _utiliser(self, cible: Path) -> None:
         installation.creer_dossiers(cible)
+        if self.dossier is not None and self.dossier != Path(cible):
+            presence.retirer(self.dossier)
+            self.autres_pc = set()
         self.dossier = Path(cible)
+        onedrive = nuage.dossier_onedrive()
+        if onedrive and nuage.est_dans(self.dossier, onedrive):
+            threading.Thread(target=nuage.garder_sur_pc, args=(self.dossier,), daemon=True).start()
         config.definir_racine(cible)
         installation.memoriser(cible)
         self._actualiser()
@@ -755,6 +847,8 @@ class Fenetre:
                     self._terminer(contenu)
                 elif genre == "fin_import":
                     self._terminer_import(contenu)
+                elif genre == "fin_passage":
+                    self._terminer_passage(*contenu)
                 elif genre == "choix":
                     page, proposition, reponse, evenement = contenu
                     reponse["type"] = self._demander_type(page, proposition)

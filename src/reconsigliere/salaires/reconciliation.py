@@ -13,7 +13,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from .. import config
+from .. import config, nuage
 from .fiche import FichierOuvert
 
 CHF = '#,##0.00;-#,##0.00;"–"'
@@ -414,7 +414,7 @@ def ecrire(annee: int, fiche_n: dict, fiche_prec: dict | None, fiche_suiv: dict 
     chemin = chemin_sortie(annee)
     chemin.parent.mkdir(parents=True, exist_ok=True)
     try:
-        wb.save(chemin)
+        nuage.reessayer(lambda: wb.save(chemin))
     except PermissionError as e:
         raise FichierOuvert(f"Ferme {chemin.name} dans Excel, puis recommence.") from e
     return chemin

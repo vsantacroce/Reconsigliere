@@ -29,7 +29,7 @@ import openpyxl
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
-from . import config
+from . import config, nuage
 
 NOM_DOSSIER = "entrees/06_societe"
 NOM_CLASSEUR = "societe.xlsx"
@@ -363,7 +363,7 @@ def creer_modele_si_absent() -> Path:
             ws.cell(row=1, column=i).font = Font(bold=True)
             ws.column_dimensions[get_column_letter(i)].width = max(14, len(c) + 4)
         ws.freeze_panes = "A2"
-    wb.save(chemin)
+    nuage.reessayer(lambda: wb.save(chemin))
     return chemin
 
 
@@ -396,7 +396,7 @@ def ajouter_au_journal(quand: date, categorie: str, evenement: str, lien: str = 
     ws = wb["Journal"]
     ws.append([quand, categorie, evenement, lien or None, montant])
     ws.cell(row=ws.max_row, column=1).number_format = "DD.MM.YYYY"
-    wb.save(chemin)
+    nuage.reessayer(lambda: wb.save(chemin))
     return chemin
 
 
@@ -612,7 +612,7 @@ def ecrire_html(donnees: dict) -> Path:
     chemin = sorties / "societe.html"
     gabarit = (Path(__file__).parent / "modele_societe.html").read_text(encoding="utf-8")
     texte = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
-    chemin.write_text(gabarit.replace("__DONNEES__", texte), encoding="utf-8")
+    nuage.reessayer(lambda: chemin.write_text(gabarit.replace("__DONNEES__", texte), encoding="utf-8"))
     return chemin
 
 

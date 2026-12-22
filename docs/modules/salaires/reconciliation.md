@@ -20,6 +20,8 @@ Les fiches N−1, N et N+1 ([salaires.fiche](fiche.md)).
 
 `sorties/salaires/Reconciliation_salaires_N.xlsx` (remplacé à chaque génération).
 
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](../nuage.md)) avant de signaler qu'il est ouvert.
+
 ## Ce qui casse si on le change
 
 - Les formules `SUMIFS` de la synthèse visent les colonnes A (employé), E (exercice) et F (part salaire) des feuilles de virements : changer l'ordre des colonnes casse la synthèse.
@@ -34,7 +36,7 @@ Les fiches N−1, N et N+1 ([salaires.fiche](fiche.md)).
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/salaires/reconciliation.py` (420 lignes)
-- **Dépend de :** [config](../config.md), [salaires.fiche](fiche.md)
+- **Dépend de :** [config](../config.md), [nuage](../nuage.md), [salaires.fiche](fiche.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** openpyxl
 

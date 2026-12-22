@@ -1,5 +1,15 @@
 # Changements
 
+## 0.12.0 — dossier de travail sur OneDrive
+
+- Premier lancement : si le OneDrive de l'entreprise est sur le PC, le dossier de travail est `Reconsigliere` dans ce OneDrive, sans question.
+- Ancien PC : la fenêtre propose de passer au dossier OneDrive et y copie les fichiers manquants. Rien n'est écrasé ; un fichier
+  différent est gardé dans `versions_ancien_pc/<PC>`.
+- Avertissement quand Reconsigliere est aussi ouvert sur un autre PC (dossier `presence`).
+- Les fichiers du dossier OneDrive restent disponibles sans connexion ; un fichier occupé par OneDrive est réessayé.
+- Les documents déjà importés sont reconnus sur tous les PC (chemins relatifs dans `sorties/imports/index.json`).
+- 39 tests ajoutés.
+
 ## 0.11.0 — salaires : année suivante et bonus
 
 - Feuille `bonus` dans la fiche d'un exercice : bonus brut, part salariée, net à payer par employé (gardée à la relecture).

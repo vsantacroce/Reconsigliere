@@ -22,6 +22,9 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
+Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, propose d'y passer si le dossier est encore en local
+(copie en arrière-plan par [nuage](nuage.md)), puis avertit si un autre PC a Reconsigliere ouvert ([presence](presence.md)).
+
 ## Ce qu'il lit
 
 Le dossier de travail mémorisé ([installation](installation.md)), les imports via [importation.catalogue](importation/catalogue.md), l'état de la société ([societe](societe.md)) et des exercices
@@ -37,6 +40,9 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 
 - **Travail en arrière-plan** : la réconciliation et l'import tournent dans un fil séparé et parlent à la fenêtre par une file de messages.
   Toucher directement aux éléments de la fenêtre depuis ce fil fait planter tkinter de façon aléatoire.
+- **Passage au OneDrive** : si un seul fichier n'a pas pu être copié, la fenêtre reste sur l'ancien dossier. Changer cela ferait
+  travailler sur des données incomplètes.
+- **Fermeture** (`_fermer`) : efface le signal de ce PC. Sans elle, l'autre PC avertit à tort pendant 15 minutes.
 - **Barre de progression** : `NB_ETAPES = 5` doit suivre les lignes `N/5` de [__main__](__main__.md).
 - **Imports tardifs** : pandas et le pipeline d'import ne sont chargés qu'au clic, pour que la fenêtre s'ouvre vite. Les remonter en
   haut du fichier ralentit l'ouverture.
@@ -56,8 +62,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1137 lignes)
-- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1231 lignes)
+- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 
