@@ -37,7 +37,7 @@ import openpyxl
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
-from . import societe
+from . import nuage, societe
 
 OUVERT = "ouvert"
 VALIDE = "validé"
@@ -107,7 +107,7 @@ def lire_etat(annee: int) -> dict:
 def _ecrire_etat(annee: int, etat: dict) -> None:
     chemin = _fichier_etat(annee)
     _rendre_modifiable(chemin)
-    chemin.write_text(json.dumps(etat, ensure_ascii=False, indent=2), encoding="utf-8")
+    nuage.reessayer(lambda: chemin.write_text(json.dumps(etat, ensure_ascii=False, indent=2), encoding="utf-8"))
 
 
 def est_valide(annee: int) -> bool:
@@ -205,7 +205,7 @@ def _ecrire(annee: int, listes: dict[str, list[dict]]) -> Path:
             ws.cell(row=1, column=i).font = Font(bold=True)
             ws.column_dimensions[get_column_letter(i)].width = max(12, min(40, len(c) + 6))
         ws.freeze_panes = "A2"
-    wb.save(chemin)
+    nuage.reessayer(lambda: wb.save(chemin))
     return chemin
 
 

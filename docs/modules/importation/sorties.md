@@ -13,6 +13,7 @@ Les tableaux et les métadonnées préparés par [importation.pipeline](pipeline
 - `entrees/06_societe/imports/AAAA/<document>.xlsx` avec les onglets `meta`, `pages`, `controles`, `plancomptable`, `grandlivre`,
   `bilan`, `compteresultat`, `annexe` (colonnes dans `COLONNES`). Si le fichier est ouvert dans Excel, écrit à côté avec l'heure.
 - `sorties/imports/<document>.html`.
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](../nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -25,8 +26,8 @@ Les tableaux et les métadonnées préparés par [importation.pipeline](pipeline
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/importation/sorties.py` (125 lignes)
-- **Dépend de :** [importation.classement](classement.md), [outils](../outils.md)
+- **Fichier :** `src/reconsigliere/importation/sorties.py` (126 lignes)
+- **Dépend de :** [importation.classement](classement.md), [nuage](../nuage.md), [outils](../outils.md)
 - **Utilisé par :** [importation.catalogue](catalogue.md), [importation.pipeline](pipeline.md)
 - **Bibliothèques externes :** pandas
 

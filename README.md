@@ -21,7 +21,7 @@ Ensuite, double-clique sur l'icône **Reconsigliere** du bureau ou du menu Déma
 Sans internet, la version déjà installée s'ouvre.
 
 - Le programme est installé dans `%LOCALAPPDATA%\Reconsigliere`, sans droits administrateur.
-- Tes relevés, factures et résultats restent dans ton dossier de travail (`Documents\Reconsigliere` par défaut). Ni la mise à jour ni la désinstallation n'y touchent.
+- Tes relevés, factures et résultats restent dans ton dossier de travail (`Reconsigliere` dans le OneDrive de l'entreprise, sinon `Documents\Reconsigliere`). Ni la mise à jour ni la désinstallation n'y touchent.
 - Pour désinstaller : menu Démarrer › Reconsigliere › Désinstaller Reconsigliere.
 - En cas de souci de mise à jour, le détail est dans `%LOCALAPPDATA%\Reconsigliere\journal.txt`.
 
@@ -29,7 +29,9 @@ Pour développer, sans installation : `Reconsigliere.bat` (Windows) ou `./recons
 
 ## Utilisation avec la fenêtre
 
-1. Au premier lancement, la fenêtre propose de créer le dossier de travail dans `Documents\Reconsigliere`.
+1. Au premier lancement, le dossier de travail est `Reconsigliere` dans le OneDrive de l'entreprise. Sans OneDrive d'entreprise sur le PC,
+   la fenêtre propose `Documents\Reconsigliere`.
+   Sur un PC où le dossier est encore en local, elle propose de passer au OneDrive et d'y copier les fichiers manquants.
    Le bouton « Choisir l'emplacement… » permet d'en choisir un autre. Les dossiers d'entrée et de sortie y sont créés automatiquement, et le choix est mémorisé.
 2. Clique sur « Ouvrir » à côté de chaque dossier et dépose tes fichiers. Le nombre de fichiers s'affiche à côté.
 3. Clique sur « Lancer la réconciliation ». La barre de progression montre les 5 étapes.

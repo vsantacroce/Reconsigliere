@@ -18,6 +18,7 @@ Les transactions complétées par [rapprochement](rapprochement.md) et [exercice
 - `sorties/reconciliation.html` : la même chose en page, données insérées à la place de `__DONNEES__`.
 - `sorties/pdf_renommes` : chaque pièce retrouvée, nommée `AAAA-MM-JJ_Partenaire_MontantCHF_Numero`. Le dossier est vidé à chaque lancement.
 - `sorties/a_comptabiliser` : seulement les pièces « À comptabiliser » et « À confirmer ». Vidé à chaque lancement.
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -32,8 +33,8 @@ Les transactions complétées par [rapprochement](rapprochement.md) et [exercice
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/sorties.py` (100 lignes)
-- **Dépend de :** [config](config.md), [outils](outils.md), [rapprochement](rapprochement.md)
+- **Fichier :** `src/reconsigliere/sorties.py` (102 lignes)
+- **Dépend de :** [config](config.md), [nuage](nuage.md), [outils](outils.md), [rapprochement](rapprochement.md)
 - **Utilisé par :** [__main__](__main__.md)
 - **Bibliothèques externes :** pandas
 

@@ -4,7 +4,8 @@
 
 `installer.ps1` installe Reconsigliere en une commande PowerShell (`irm …/installer.ps1 | iex`), sans droits administrateur :
 Python 3.12 si besoin (winget, sinon python.org), code dans `%LOCALAPPDATA%\Reconsigliere\app`, bibliothèques dans un environnement
-isolé, icônes du bureau et du menu Démarrer. `windows/desinstaller.ps1` retire le programme et les icônes et garde le dossier de travail.
+isolé, icônes du bureau et du menu Démarrer. `windows/desinstaller.ps1` retire le programme et les icônes et garde le dossier de travail
+(OneDrive de l'entreprise ou Documents).
 
 ## Ce qu'il lit
 

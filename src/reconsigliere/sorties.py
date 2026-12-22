@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import config
+from . import config, nuage
 from .outils import nom_de_fichier_sur
 from .rapprochement import STATUT_A_COMPTABILISER, STATUT_A_CONFIRMER
 
@@ -29,9 +29,11 @@ def nom_logique(t: dict) -> str:
 
 
 def vider(dossier: Path) -> None:
-    if dossier.exists():
-        shutil.rmtree(dossier)
-    dossier.mkdir(parents=True)
+    def action() -> None:
+        if dossier.exists():
+            shutil.rmtree(dossier)
+        dossier.mkdir(parents=True, exist_ok=True)
+    nuage.reessayer(action)
 
 
 def copier_pdfs(transactions: list[dict]) -> None:
@@ -79,7 +81,7 @@ def ecrire_excel(transactions: list[dict], orphelins: list[dict]) -> Path:
     chemin = config.DOSSIER_SORTIES / "reconciliation.xlsx"
     lignes = _lignes(transactions)
     resume = Counter(l["statut"] for l in lignes)
-    with pd.ExcelWriter(chemin, engine="openpyxl") as w:
+    with nuage.reessayer(lambda: pd.ExcelWriter(chemin, engine="openpyxl")) as w:
         pd.DataFrame(lignes).to_excel(w, sheet_name="reconciliation", index=False)
         pd.DataFrame([{"pdf": p["nom"], "lisible": p["lisible"],
                        "montants_trouves": ", ".join(f"{m:.2f}" for m in p["montants"][:5]),
@@ -96,5 +98,5 @@ def ecrire_html(transactions: list[dict], orphelins: list[dict]) -> Path:
                           "orphelins": [p["nom"] for p in orphelins],
                           "devise": config.DEVISE}, ensure_ascii=False)
     gabarit = (Path(__file__).parent / "modele.html").read_text(encoding="utf-8")
-    chemin.write_text(gabarit.replace("__DONNEES__", donnees.replace("</", "<\\/")), encoding="utf-8")
+    nuage.reessayer(lambda: chemin.write_text(gabarit.replace("__DONNEES__", donnees.replace("</", "<\\/")), encoding="utf-8"))
     return chemin

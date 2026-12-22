@@ -7,7 +7,7 @@ from datetime import date
 import openpyxl
 import pandas as pd
 
-from . import config
+from . import config, nuage
 from .outils import code_compte, normaliser
 
 COLONNES_PARTENAIRES = ["mot_dans_libelle", "partenaire"]
@@ -23,7 +23,7 @@ def creer_modele_si_absent() -> None:
     if config.FICHIER_CORRECTIONS.exists():
         return
     config.FICHIER_CORRECTIONS.parent.mkdir(parents=True, exist_ok=True)
-    with pd.ExcelWriter(config.FICHIER_CORRECTIONS, engine="openpyxl") as w:
+    with nuage.reessayer(lambda: pd.ExcelWriter(config.FICHIER_CORRECTIONS, engine="openpyxl")) as w:
         pd.DataFrame([{"mot_dans_libelle": "exemple: SWISSCOM", "partenaire": "Swisscom"}],
                      columns=COLONNES_PARTENAIRES).to_excel(w, sheet_name="partenaires", index=False)
         pd.DataFrame(columns=COLONNES_TRANSACTIONS).to_excel(w, sheet_name="transactions", index=False)
@@ -92,7 +92,7 @@ def annuler_regle(partenaire: str, compte: str) -> None:
         valeurs = {"partenaire": partenaire, "compte": code_compte(compte), "decision": ANNULEE,
                    "le": date.today().strftime("%d.%m.%Y")}
         ws.append([valeurs.get(c, "") for c in entete])
-    wb.save(config.FICHIER_CORRECTIONS)
+    nuage.reessayer(lambda: wb.save(config.FICHIER_CORRECTIONS))
 
 
 def retablir_regle(partenaire: str, compte: str) -> None:
@@ -101,4 +101,4 @@ def retablir_regle(partenaire: str, compte: str) -> None:
     for i in range(ws.max_row, 1, -1):
         if _meme_regle(ws, [c.value for c in ws[i]], partenaire, compte):
             ws.delete_rows(i)
-    wb.save(config.FICHIER_CORRECTIONS)
+    nuage.reessayer(lambda: wb.save(config.FICHIER_CORRECTIONS))

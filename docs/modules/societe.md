@@ -19,6 +19,7 @@ Tout classeur Excel de `entrees/06_societe` (sauf les sous-dossiers `exercices` 
 
 - `entrees/06_societe/societe.xlsx` au premier lancement (s'il n'existe pas) ; une ligne dans `Journal` via « Ajouter au journal… ».
 - `sorties/societe.html` : le tableau de bord.
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -36,7 +37,7 @@ Tout classeur Excel de `entrees/06_societe` (sauf les sous-dossiers `exercices` 
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/societe.py` (648 lignes)
-- **Dépend de :** [config](config.md), [installation](installation.md)
+- **Dépend de :** [config](config.md), [installation](installation.md), [nuage](nuage.md)
 - **Utilisé par :** [exercices](exercices.md), [fenetre](fenetre.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** openpyxl
 

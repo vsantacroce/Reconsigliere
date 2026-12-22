@@ -10,7 +10,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
 
-from .. import config
+from .. import config, nuage
 from ..outils import normaliser
 from . import classement, continuite, extracteurs, ia, sorties
 from .pages import EXTENSIONS, Ocr, Page, lire_pages
@@ -165,15 +165,15 @@ def importer_dossier(racine: Path | None = None, forcer: bool = False, **options
     for chemin in sorted(p for p in dossier.rglob("*") if p.is_file() and p.suffix.lower() in EXTENSIONS
                          and not p.name.startswith("~$")):
         empreinte = hashlib.sha1(chemin.read_bytes()).hexdigest()
-        if not forcer and empreinte in deja and Path(deja[empreinte]).exists():
+        if not forcer and empreinte in deja and (racine / deja[empreinte]).exists():
             continue
         try:
             res = importer(chemin, racine, **options)
         except Exception as erreur:  # un document abîmé n'arrête pas les autres
             options.get("log", print)(f"    ! {chemin.name} : {erreur}")
             continue
-        deja[empreinte] = str(res["excel"])
+        deja[empreinte] = Path(res["excel"]).relative_to(racine).as_posix()  # le chemin complet change d'un PC à l'autre
         resultats.append(res)
     _index(racine).parent.mkdir(parents=True, exist_ok=True)
-    _index(racine).write_text(json.dumps(deja, ensure_ascii=False, indent=2), encoding="utf-8")
+    nuage.reessayer(lambda: _index(racine).write_text(json.dumps(deja, ensure_ascii=False, indent=2), encoding="utf-8"))
     return resultats

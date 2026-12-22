@@ -24,6 +24,8 @@ Il écrit aussi la feuille `regles_apprises` quand tu annules ou rétablis une r
 Le modèle `mes_corrections.xlsx` au premier lancement (avec un exemple `SWISSCOM`, la feuille `regles_apprises` vide et une feuille `aide`),
 seulement s'il n'existe pas. Annuler une règle ajoute la feuille `regles_apprises` à un ancien fichier, sans toucher aux autres feuilles.
 
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](nuage.md)) avant de signaler qu'il est ouvert.
+
 ## Ce qui casse si on le change
 
 - **Noms des feuilles et des colonnes** : les fichiers déjà remplis par l'utilisateur ne seraient plus lus. Tout renommage doit lire
@@ -39,7 +41,7 @@ seulement s'il n'existe pas. Annuler une règle ajoute la feuille `regles_appris
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/corrections.py` (104 lignes)
-- **Dépend de :** [config](config.md), [outils](outils.md)
+- **Dépend de :** [config](config.md), [nuage](nuage.md), [outils](outils.md)
 - **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
 - **Bibliothèques externes :** openpyxl, pandas
 

@@ -22,6 +22,7 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 - Sur les transactions : `compte_propose`, `fiabilite_compte` et `compte_reference` (le seul numéro proposé, que
   [apprentissage](apprentissage.md) compare à tes corrections ; il remplace ensuite la proposition par ta correction ou par une règle apprise).
 - Changements venant de l'onglet Apprentissage (`apprentissage.reporter`) : motif « appris de n corrections ».
+- Si OneDrive occupe le fichier, l'enregistrement est réessayé pendant 2 secondes ([nuage](nuage.md)) avant de signaler qu'il est ouvert.
 
 ## Ce qui casse si on le change
 
@@ -39,7 +40,7 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/exercices.py` (681 lignes)
-- **Dépend de :** [societe](societe.md)
+- **Dépend de :** [nuage](nuage.md), [societe](societe.md)
 - **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** openpyxl
 

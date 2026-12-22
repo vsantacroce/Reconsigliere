@@ -9,7 +9,7 @@
 #  4. crée une icône sur le bureau et dans le menu Démarrer ;
 #  5. ouvre Reconsigliere.
 # Ensuite, l'icône met le programme à jour toute seule à chaque ouverture.
-# Tes relevés et tes factures restent dans ton dossier de travail (Documents\Reconsigliere), jamais touché.
+# Tes relevés et tes factures restent dans ton dossier de travail (OneDrive de l'entreprise ou Documents), jamais touché.
 
 # Branche suivie : main par défaut. Pour tester une autre branche : $env:RECONSIGLIERE_BRANCHE = "nom" avant la commande.
 $Branche = if ($env:RECONSIGLIERE_BRANCHE) { $env:RECONSIGLIERE_BRANCHE } else { "main" }

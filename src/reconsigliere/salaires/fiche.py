@@ -13,7 +13,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font, PatternFill
 
-from .. import config
+from .. import config, nuage
 
 COLONNES_DU = ["employe", "net_du", "source", "remarque", "reste_prec_classeur", "note_classeur"]
 COLONNES_VIREMENTS = ["id", "employe", "date", "banque", "montant", "exercice", "part_salaire", "type", "libelle",
@@ -150,7 +150,7 @@ def ecrire(annee: int, f: dict) -> Path:
     auto = [{"cle": k, **v} for k, v in f.get("auto", {}).items()]
     _feuille(wb, "auto", COLONNES_AUTO, auto).sheet_state = "hidden"
     try:
-        wb.save(chemin)
+        nuage.reessayer(lambda: wb.save(chemin))
     except PermissionError as e:
         raise FichierOuvert(f"Ferme {chemin.name} dans Excel, puis recommence.") from e
     return chemin

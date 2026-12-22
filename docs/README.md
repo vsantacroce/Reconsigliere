@@ -104,7 +104,7 @@ Le lanceur Windows ([modules/windows/demarrer.md](modules/windows/demarrer.md)) 
 ## Où sont les choses
 
 - Le **code** est dans `src/reconsigliere/` ; l'installation Windows le place dans `%LOCALAPPDATA%\Reconsigliere\app`.
-- Tes **données** sont dans le dossier de travail (`Documents\Reconsigliere` par défaut), jamais dans le dépôt GitHub.
+- Tes **données** sont dans le dossier de travail (`Reconsigliere` dans le OneDrive de l'entreprise, sinon `Documents\Reconsigliere`), jamais dans le dépôt GitHub.
 - Les **réglages** (dossier choisi, clé API, modèle d'IA) sont dans `%APPDATA%\Reconsigliere\reglages.json`.
 - Les **tests** sont dans `tests/`, sur des données fictives ; ils tournent sur GitHub à chaque envoi.
 

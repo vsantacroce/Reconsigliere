@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import nuage
+
 NOM_PAR_DEFAUT = "Reconsigliere"
 
 # (chemin relatif, titre court affiché dans la fenêtre, contenu du LISEZMOI)
@@ -141,8 +143,24 @@ def memoriser(racine: Path) -> None:
 
 
 def dossier_propose() -> Path:
+    """Reconsigliere dans le OneDrive de l'entreprise s'il est sur ce PC, sinon dans Documents."""
+    onedrive = nuage.dossier_onedrive()
+    if onedrive:
+        return onedrive / NOM_PAR_DEFAUT
     documents = Path.home() / "Documents"
     return (documents if documents.is_dir() else Path.home()) / NOM_PAR_DEFAUT
+
+
+def passage_propose(actuel: Path) -> Path | None:
+    """Le dossier OneDrive à proposer à la place du dossier actuel, ou None (déjà dessus, pas de OneDrive, refusé)."""
+    onedrive = nuage.dossier_onedrive()
+    if onedrive is None or nuage.est_dans(actuel, onedrive) or lire_reglages().get("onedrive_refuse"):
+        return None
+    return onedrive / NOM_PAR_DEFAUT
+
+
+def refuser_passage() -> None:
+    ecrire_reglage("onedrive_refuse", True)
 
 
 # ---------------------------------------------------------------- ouverture

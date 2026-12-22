@@ -14,12 +14,14 @@ flowchart LR
   m_exercices["exercices"]
   m_fenetre["fenetre"]
   m_installation["installation"]
+  m_nuage["nuage"]
   m_onglet_apprentissage["onglet_apprentissage"]
   m_onglet_documents["onglet_documents"]
   m_onglet_salaires["onglet_salaires"]
   m_onglets_societe["onglets_societe"]
   m_outils["outils"]
   m_pdf_extraction["pdf_extraction"]
+  m_presence["presence"]
   m_rapprochement["rapprochement"]
   m_societe["societe"]
   m_sorties["sorties"]
@@ -56,12 +58,15 @@ flowchart LR
   m___main__ --> m_sorties
   m_apprentissage --> m_config
   m_apprentissage --> m_exercices
+  m_apprentissage --> m_nuage
   m_apprentissage --> m_outils
   m_apprentissage --> m_rapprochement
   m_chargement --> m_config
   m_chargement --> m_outils
   m_corrections --> m_config
+  m_corrections --> m_nuage
   m_corrections --> m_outils
+  m_exercices --> m_nuage
   m_exercices --> m_societe
   m_fenetre --> m___main__
   m_fenetre --> m_config
@@ -70,10 +75,12 @@ flowchart LR
   m_fenetre --> m_importation__ia
   m_fenetre --> m_importation__pipeline
   m_fenetre --> m_installation
+  m_fenetre --> m_nuage
   m_fenetre --> m_onglet_apprentissage
   m_fenetre --> m_onglet_documents
   m_fenetre --> m_onglet_salaires
   m_fenetre --> m_onglets_societe
+  m_fenetre --> m_presence
   m_fenetre --> m_societe
   m_importation__banc --> m_importation__ia
   m_importation__catalogue --> m_importation__classement
@@ -101,9 +108,12 @@ flowchart LR
   m_importation__pipeline --> m_importation__ia
   m_importation__pipeline --> m_importation__pages
   m_importation__pipeline --> m_importation__sorties
+  m_importation__pipeline --> m_nuage
   m_importation__pipeline --> m_outils
   m_importation__sorties --> m_importation__classement
+  m_importation__sorties --> m_nuage
   m_importation__sorties --> m_outils
+  m_installation --> m_nuage
   m_onglet_apprentissage --> m_apprentissage
   m_onglet_apprentissage --> m_config
   m_onglet_apprentissage --> m_corrections
@@ -121,13 +131,17 @@ flowchart LR
   m_rapprochement --> m_config
   m_rapprochement --> m_outils
   m_salaires__fiche --> m_config
+  m_salaires__fiche --> m_nuage
   m_salaires__lecture_paie --> m_config
   m_salaires__lecture_paie --> m_salaires__fiche
   m_salaires__reconciliation --> m_config
+  m_salaires__reconciliation --> m_nuage
   m_salaires__reconciliation --> m_salaires__fiche
   m_societe --> m_config
   m_societe --> m_installation
+  m_societe --> m_nuage
   m_sorties --> m_config
+  m_sorties --> m_nuage
   m_sorties --> m_outils
   m_sorties --> m_rapprochement
 ```
@@ -140,7 +154,7 @@ flowchart LR
 | [config](modules/config.md) | `src/reconsigliere/config.py` | 69 | __main__, apprentissage, chargement, corrections, fenetre, importation.pages, importation.pipeline, onglet_apprentissage, onglet_salaires, pdf_extraction, rapprochement, salaires.fiche, salaires.lecture_paie, salaires.reconciliation, societe, sorties |
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 104 | __main__, onglet_apprentissage |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 681 | __main__, apprentissage, fenetre, onglet_apprentissage, onglets_societe |
-| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1137 | — |
+| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1231 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
 | [importation.catalogue](modules/importation/catalogue.md) | `src/reconsigliere/importation/catalogue.py` | 230 | onglet_documents |
 | [importation.classement](modules/importation/classement.md) | `src/reconsigliere/importation/classement.py` | 107 | fenetre, importation.catalogue, importation.continuite, importation.extracteurs, importation.ia, importation.pipeline, importation.sorties, onglet_documents |
@@ -149,18 +163,20 @@ flowchart LR
 | [importation.ia](modules/importation/ia.md) | `src/reconsigliere/importation/ia.py` | 108 | __main__, fenetre, importation.banc, importation.pipeline |
 | [importation.pages](modules/importation/pages.md) | `src/reconsigliere/importation/pages.py` | 147 | importation.classement, importation.continuite, importation.extracteurs, importation.pipeline |
 | [importation.pipeline](modules/importation/pipeline.md) | `src/reconsigliere/importation/pipeline.py` | 179 | __main__, fenetre |
-| [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 125 | importation.catalogue, importation.pipeline |
-| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 158 | __main__, fenetre, importation.ia, onglet_salaires, societe |
+| [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 126 | importation.catalogue, importation.pipeline |
+| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 176 | __main__, fenetre, importation.ia, onglet_salaires, societe |
+| [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 142 | apprentissage, corrections, exercices, fenetre, importation.pipeline, importation.sorties, installation, salaires.fiche, salaires.reconciliation, societe, sorties |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 208 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 234 | fenetre |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 224 | fenetre |
 | [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 194 | fenetre |
 | [outils](modules/outils.md) | `src/reconsigliere/outils.py` | 79 | apprentissage, chargement, corrections, importation.catalogue, importation.classement, importation.continuite, importation.extracteurs, importation.ia, importation.pages, importation.pipeline, importation.sorties, pdf_extraction, rapprochement, sorties |
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
+| [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre |
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
 | [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | onglet_salaires, salaires.lecture_paie, salaires.reconciliation |
 | [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | — |
 | [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | onglet_salaires |
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
-| [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 100 | __main__ |
+| [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
 | [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 196 | — |
