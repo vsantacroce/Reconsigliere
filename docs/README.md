@@ -16,7 +16,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 | Savoir pourquoi un choix a été fait | [decisions.md](decisions.md) |
 | Voir ce qui a changé de version en version | [CHANGEMENTS.md](../CHANGEMENTS.md) |
 
-## Les six parties du programme
+## Les sept parties du programme
 
 1. **Réconciliation** : relie chaque transaction bancaire à sa pièce (facture, reçu) et dit si elle est déjà en comptabilité.
 2. **Import de documents** : lit un bilan, un compte de résultat, un grand livre, un plan comptable ou une annexe (PDF, photo, Excel)
@@ -29,6 +29,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
 6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
+7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Pour l'instant : Impôt à la source.
 
 ## Le flux des fichiers
 
@@ -48,6 +49,7 @@ flowchart LR
     BOF["09_banques/COMPTE/AAAA<br/>relevés et liste officielle"]
     BJO["09_banques/COMPTE/AAAA/journal<br/>corrections"]
     FIS["10_impot_source<br/>impot_source_AAAA.xlsx"]
+    VER["11_verifications<br/>copies vérifiées, journal"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -116,6 +118,8 @@ flowchart LR
 
   IMG(["image du tableau<br/>envoyée à Claude"]) --> FIS
   FIS --> OUT7["onglet Impôt à la source"]
+  OUT7 -- "Vérifier cette page" --> VER
+  VER -- "copie vérifiée" --> OUT7
 
   F08 --> LP
   LP --> FI

@@ -2,6 +2,7 @@
 
 - Répondre et documenter en français.
 - Les pièces comptables réelles ne vont jamais dans le dépôt (ni dans `tests/`, ni dans `docs/`).
+- Seule V vérifie ou révoque une page, dans la fenêtre : ne jamais écrire dans `entrees/11_verifications`, et ne rien déposer dans une page vérifiée.
 - Pour une nouvelle fonctionnalité ou une planification : skills superpowers (brainstorming, writing-plans,
   test-driven-development), conception proposée avant de coder.
 

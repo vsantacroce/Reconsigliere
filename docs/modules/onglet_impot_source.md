@@ -4,11 +4,11 @@
 
 Montre le tableau de l'année choisie : cinq lignes par employé (PBI, PNR, IS, barème, Cor), une colonne par mois et le total de l'année,
 puis le total de tous les employés en bas. Au-dessus : le total de l'impôt de l'année et les totaux à vérifier. Deux boutons ouvrent le
-fichier Excel de l'année et son dossier.
+fichier Excel de l'année et son dossier. Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus du tableau.
 
 ## Ce qu'il lit
 
-Le tableau préparé par [impot_source](impot_source.md).
+Le tableau préparé par [impot_source](impot_source.md). Si la page est vérifiée, il affiche la copie gardée par la vérification, pas le fichier.
 
 ## Ce qu'il écrit
 
@@ -16,6 +16,7 @@ Rien.
 
 ## Ce qui casse si on le change
 
+- Le tableau affiché est celui que rend le bandeau : afficher directement le fichier montrerait un badge sur des chiffres non vérifiés.
 - L'année la plus récente est choisie à l'ouverture ; l'année choisie est gardée quand tu reviens sur l'onglet.
 - Le tableau à deux défilements vient de [onglet_etapes](onglet_etapes.md) : le changer change aussi les onglets Salaires et Banques.
 
@@ -24,8 +25,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (85 lignes)
-- **Dépend de :** [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (91 lignes)
+- **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from tkinter import ttk
 
-from . import config, impot_source, onglet_etapes
+from . import bandeau_verification, config, impot_source, onglet_etapes
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
         "entrees › 10_impot_source.")
@@ -25,6 +25,9 @@ class OngletImpotSource:
         ttk.Button(haut, text="Ouvrir le dossier",
                    command=lambda: fenetre._ouvrir(config.DOSSIER_IMPOT_SOURCE if fenetre.dossier else None)
                    ).pack(side="left", padx=(8, 0))
+        self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
+            relire=lambda: impot_source.lire(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
+            exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement)))
         ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=960, justify="left").pack(anchor="w")
         self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=960, justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
@@ -59,15 +62,18 @@ class OngletImpotSource:
         self.arbre.delete(*self.arbre.get_children())
         annee = self._annee()
         if annee is None:
+            self.bandeau.cacher()
             self.lbl_message.configure(text=AIDE)
             return
+        actuel, erreur = None, ""
         try:
-            tableau = impot_source.lire(annee)
+            actuel = impot_source.lire(annee)
         except (impot_source.FormatInconnu, impot_source.FichierOuvert, OSError) as e:
-            self.lbl_message.configure(text=f"Lecture impossible du tableau {annee} : {e}")
-            return
+            erreur = str(e)
+        # Page vérifiée : la copie gardée par la vérification, jamais le fichier de l'année.
+        tableau = self.bandeau.montrer(impot_source.page(annee), f"Impôt à la source {annee}", actuel, erreur)
         if tableau is None:
-            self.lbl_message.configure(text=AIDE)
+            self.lbl_message.configure(text=f"Lecture impossible du tableau {annee} : {erreur}" if erreur else AIDE)
             return
         for x in impot_source.lignes(tableau):
             self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],

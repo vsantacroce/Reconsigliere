@@ -6,13 +6,13 @@ import csv
 import hashlib
 import io
 import json
-import os
 import re
 import shutil
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from .. import config, nuage
+from ..nuage import ecrire_fichier
 from . import lecteurs
 from .lecteurs import chf, groupe_juste, jour, suit
 
@@ -50,17 +50,6 @@ def comptes() -> dict[str, list[int]]:
 
 def _empreinte(contenu: bytes) -> str:
     return hashlib.sha256(contenu).hexdigest()
-
-
-def ecrire_fichier(chemin: Path, contenu: bytes) -> None:
-    """Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué."""
-    chemin.parent.mkdir(parents=True, exist_ok=True)
-    provisoire = chemin.with_name(f"~${chemin.name}")
-    try:
-        nuage.reessayer(lambda: provisoire.write_bytes(contenu))
-        nuage.reessayer(lambda: os.replace(provisoire, chemin))
-    finally:
-        provisoire.unlink(missing_ok=True)
 
 
 def _etat(compte: str, annee: int) -> dict:

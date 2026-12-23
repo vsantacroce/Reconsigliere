@@ -53,6 +53,17 @@ def reessayer(action, essais: int = 5, pause: float = 0.5):
             time.sleep(pause)
 
 
+def ecrire_fichier(chemin: Path, contenu: bytes) -> None:
+    """Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    provisoire = chemin.with_name(f"~${chemin.name}")
+    try:
+        reessayer(lambda: provisoire.write_bytes(contenu))
+        reessayer(lambda: os.replace(provisoire, chemin))
+    finally:
+        provisoire.unlink(missing_ok=True)
+
+
 def garder_sur_pc(dossier: Path) -> None:
     """Équivaut à « Toujours conserver sur cet appareil » : les fichiers restent lisibles sans connexion."""
     if not sys.platform.startswith("win"):

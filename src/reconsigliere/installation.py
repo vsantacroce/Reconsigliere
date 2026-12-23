@@ -70,6 +70,10 @@ DOSSIERS = [
     ("entrees/10_impot_source", None,
      "Un tableau par année (impot_source_AAAA.xlsx) : par employé et par mois, PBI, PNR, IS, barème et Cor.\n"
      "Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés ici, puis l'onglet Impôt à la source les montre.\n"),
+    ("entrees/11_verifications", None,
+     "Ne modifie rien ici à la main : c'est l'historique des pages vérifiées.\n"
+     "Un dossier par page. Chaque fichier est une vérification (avec la copie complète de la page), une révocation ou un refus.\n"
+     "Tout se fait dans la fenêtre, avec « Vérifier cette page », « Révoquer la vérification » et « Journal de la page ».\n"),
     ("sorties", "Résultats",
      "Recréé à chaque lancement : reconciliation.xlsx, reconciliation.html, pdf_renommes et a_comptabiliser.\n"
      "societe.html est recréé par le bouton « Tableau de bord » de l'onglet Société.\n"),
