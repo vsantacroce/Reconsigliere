@@ -20,6 +20,7 @@ from datetime import date
 
 from . import __version__, config, exercices, installation, nuage, presence, societe
 from . import onglet_apprentissage as onglet_apprentissage_module
+from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
 from . import onglets_societe
 
@@ -141,6 +142,7 @@ class Fenetre:
         onglet_reco = self.cadres["reconciliation"]
         self.documents = onglet_documents_module.construire(self.cadres["documents"], self)
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
+        self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
         self.projets = onglets_societe.OngletTableau(
@@ -161,6 +163,7 @@ class Fenetre:
         self.actualisations = {
             "documents": lambda: self.documents.actualiser(),
             "apprentissage": lambda: self.apprentissage.actualiser(),
+            "banques": lambda: self.banques.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
             "brevets": self._actualiser_societe,
             "projets": lambda: self.projets.actualiser(),

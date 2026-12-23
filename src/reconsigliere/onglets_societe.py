@@ -15,6 +15,7 @@ from . import exercices, societe
 # Ordre des onglets principaux : (clé, titre affiché).
 ONGLETS: list[tuple[str, str]] = [
     ("reconciliation", "Réconciliation"),
+    ("banques", "Banques"),
     ("documents", "Documents"),
     ("salaires", "Salaires"),
     ("brevets", "Brevets"),
@@ -25,10 +26,11 @@ ONGLETS: list[tuple[str, str]] = [
     ("annee", "Année comptable"),
     ("apprentissage", "Apprentissage"),
 ]
-ONGLETS_PAR_LIGNE = 5
+ONGLETS_PAR_LIGNE = 6
 
 EXPLICATIONS: dict[str, str] = {
     "reconciliation": "Rapprocher tes transactions bancaires de tes factures et de ta comptabilité.",
+    "banques": "Toutes les transactions, par compte et par année : la liste officielle de la banque et ta liste de travail.",
     "documents": "Les documents comptables importés (PDF, Excel), type par type, avec leurs contrôles.",
     "salaires": "Ce qui est à payer ou à récupérer par employé, étape par étape : employés, banque, fiches Odoo, calcul.",
     "brevets": "Tes familles de brevets, leurs dépôts par pays et leurs coûts (lus dans entrees › 06_societe).",

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from . import journal, officiel
-from .lecteurs import normaliser
+from .lecteurs import lire_montant, normaliser
 
 CHAMPS = {"partenaire": "Partenaire", "categorie": "Catégorie", "sous_categorie": "Sous-catégorie",
           "employe": "Employé", "periode": "Mois concerné", "note": "Note"}
@@ -114,3 +114,20 @@ def annuler(compte: str, annee: int, lot: str, rang: int) -> None:
     inverse = {"numero": h["numero"], "champ": h["champ"], "ancienne": h["nouvelle"], "nouvelle": h["ancienne"],
                "etat": h["etat_avant"], "motif": f"Annulation du changement du {h['le']:%d.%m.%Y à %H:%M}", "annule": [lot, rang]}
     journal.ecrire(compte, annee, [inverse], "V", "Annulation depuis la fenêtre")
+
+
+def filtrer(lignes: list[dict], etat: str = "", recherche: str = "") -> list[dict]:
+    """Lignes dans l'état demandé et contenant le texte, le montant ou le numéro cherché.
+    Le total d'un paiement groupé reste affiché au-dessus de ses détails trouvés."""
+    texte, montant = normaliser(recherche), lire_montant(recherche)
+
+    def convient(l: dict) -> bool:
+        if etat and l["etat"] != etat:
+            return False
+        if not texte or l["numero"] == texte or (montant is not None and abs(l["montant"] or 0) == abs(montant)):
+            return True
+        return texte in normaliser(" ".join(l[c] for c in ("libelle", "contrepartie", "reference", *CHAMPS)))
+
+    gardees = {l["numero"] for l in lignes if convient(l)}
+    gardees |= {l["parent"] for l in lignes if l["numero"] in gardees and l["parent"]}
+    return [l for l in lignes if l["numero"] in gardees]

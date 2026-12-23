@@ -62,7 +62,7 @@ DOSSIERS = [
      "son exercice et sa part de salaire. Tu peux corriger les colonnes exercice, part_salaire, imputation, net_du\n"
      "et remplir preuve : tes corrections sont gardées quand le classeur de paie est relu.\n"
      "Onglet points : tes propres points à vérifier, repris dans l'Excel de réconciliation.\n"),
-    ("entrees/09_banques", "Banques (listes par compte et par année)",
+    ("entrees/09_banques", None,
      "Ne dépose rien ici à la main : utilise « Ajouter un relevé » dans l'onglet Banques.\n"
      "Un dossier par compte puis par année : releves (copie des fichiers de la banque), officiel.csv (liste officielle,\n"
      "à ne pas ouvrir dans Excel puis enregistrer : cela abîme les montants), journal (corrections, une par fichier).\n"

@@ -99,6 +99,16 @@ def ligne(**valeurs) -> dict:
 
 # ---------------------------------------------------------------- fichier → tableau
 
+def _accents(texte: str) -> str:
+    """« Ã€ » redevient « À » : Excel a lu en cp1252 un fichier écrit en UTF-8, puis l'a enregistré."""
+    if "Ã" not in texte and "Â" not in texte:
+        return texte
+    try:
+        return texte.encode("cp1252").decode("utf-8")
+    except UnicodeError:
+        return texte
+
+
 def tableau(chemin: Path) -> list[tuple[str, list[list]]]:
     """[(nom de la feuille, lignes)]. Un CSV n'a qu'une feuille, sans nom."""
     contenu = nuage.reessayer(lambda: Path(chemin).read_bytes())
@@ -117,7 +127,7 @@ def tableau(chemin: Path) -> list[tuple[str, list[list]]]:
         texte = contenu.decode("cp1252", errors="replace")
     entete = texte.split("\n", 1)[0]
     separateur = max(";,\t", key=entete.count)
-    return [("", [list(r) for r in csv.reader(io.StringIO(texte), delimiter=separateur)])]
+    return [("", [[_accents(c) for c in r] for r in csv.reader(io.StringIO(texte), delimiter=separateur)])]
 
 
 def _compte_du_nom(*textes) -> str | None:

@@ -15,7 +15,7 @@ import json  # noqa: E402
 
 import openpyxl  # noqa: E402
 
-from reconsigliere.banques import export, journal, lecteurs, officiel, regles, reprise, travail  # noqa: E402
+from reconsigliere.banques import depot, export, journal, lecteurs, officiel, regles, reprise, travail  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -91,6 +91,12 @@ class TestLecteurs(Base):
         self.assertEqual([(l["montant"], l["solde"]) for l in r.lignes], [(-4.75, 15.1), (11.1, 26.2), (-20.94, 5.26)])
         self.assertEqual((len(r.reparations), r.alertes), (2, []))
         self.assertEqual(r.lignes[0]["libelle"], "Café")
+
+    def test_accents_abimes_par_excel(self):
+        lignes = ["0,,2025-03-01,2025-03-01,a1,TRANSFER,COMPLETED,À Mécanique Fictive,,A,CHF,-4.75,-4.75,0.00,15.10,CHF Main,"]
+        f = rf.revolut(self.recus / "rev.csv", lignes)
+        f.write_text(f.read_bytes().decode("cp1252"), encoding="utf-8")
+        self.assertEqual(lecteurs.lire(f)[0].lignes[0]["libelle"], "À Mécanique Fictive")
 
     def test_excel_simple(self):
         r = lecteurs.lire(rf.excel(self.recus / "BCV CHF 2025.xlsx", rf.BCV))[0]
@@ -411,6 +417,14 @@ class TestReprise(Base):
         reprise.reprendre(rf.annotee(self.recus / "l2.xlsx", lignes))
         self.assertEqual([l["categorie"] for l in travail.construire("BCV-CHF", 2025)["lignes"]], ["A", "A", ""])
 
+    def test_lignes_jumelles_valeurs_communes_seulement(self):
+        lignes = [("2025-04-02", "BCV-CHF", None, "Achat", "Un", -50, None, "A", None, None, p) for p in ("F1", "F2")]
+        b = reprise.reprendre(rf.annotee(self.recus / "l3.xlsx", lignes))
+        l = travail.construire("BCV-CHF", 2025)["lignes"]
+        self.assertEqual([(x["partenaire"], x["categorie"], x["note"]) for x in l[:2]], [("Un", "A", "")] * 2)
+        self.assertEqual((len(b["partielles"]), b["sans_correspondance"]), (2, []))
+        self.assertIn("F2", b["partielles"][1])
+
 
 class TestExport(Base):
     def test_quatre_feuilles(self):
@@ -426,3 +440,40 @@ class TestExport(Base):
         self.assertIn("Salaires", textes)
         notes = [c for r in wb["Liste de travail"].iter_rows() for c in r if c.value == "=1+1"]
         self.assertEqual(notes[0].data_type, "s")
+
+
+class TestFiltre(Base):
+    def numeros(self, etat="", recherche=""):
+        return [l["numero"] for l in travail.filtrer(travail.construire("ZKB-CHF", 2025)["lignes"], etat, recherche)]
+
+    def test_filtre_et_recherche(self):
+        self.importer_zkb()
+        journal.ecrire("ZKB-CHF", 2025, [ch("4.2", "categorie", "Salaires")], "V", "")
+        self.assertEqual(self.numeros("validé"), ["4", "4.2"])       # le total reste visible au-dessus de son détail
+        self.assertEqual(self.numeros("", "transport"), ["2", "2.1"])
+        self.assertEqual(self.numeros("", "5'000"), ["3", "4", "4.1"])
+        self.assertEqual(self.numeros("", "4.2"), ["4", "4.2"])
+        self.assertEqual(self.numeros("à compléter", "alice"), ["4", "4.1"])
+        self.assertEqual(len(self.numeros()), 8)
+
+
+class TestDepot(Base):
+    def test_releves_avant_la_liste_annotee_puis_regles(self):
+        liste = rf.annotee(self.recus / "a.xlsx", TestReprise.LIGNES[:4])
+        messages = depot.ajouter([liste, rf.zkb(self.recus / "zkb.csv")], lambda _nom: None)
+        self.assertEqual(len(messages), 2)
+        self.assertIn("4 lignes ajoutées", messages[0])
+        self.assertIn("3 lignes reprises", messages[1])
+        self.assertEqual(travail.construire("ZKB-CHF", 2025)["comptage"]["validé"], 3)
+
+    def test_compte_demande(self):
+        f = rf.excel(self.recus / "releve.xlsx", rf.BCV)
+        self.assertIn("pas ajouté", depot.ajouter([f], lambda _nom: None)[0])
+        self.assertIn("BCV-CHF 2025", depot.ajouter([f], lambda _nom: "bcv-chf")[0])
+
+    def test_fichier_illisible_n_arrete_pas_les_autres(self):
+        f = self.recus / "x.csv"
+        f.write_text("a;b\n", encoding="utf-8")
+        messages = depot.ajouter([f, rf.zkb(self.recus / "zkb.csv")], lambda _nom: None)
+        self.assertIn("x.csv", messages[0])
+        self.assertIn("ajoutées", messages[1])

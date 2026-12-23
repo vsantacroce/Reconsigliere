@@ -69,7 +69,8 @@ _CRITERES = [
 
 
 def _associer(lues: list[dict], lignes: list[dict]) -> list[tuple[dict, dict]]:
-    """Paires certaines. Plusieurs lignes possibles ne sont prises que si toutes ont reçu les mêmes annotations."""
+    """Paires certaines. Entre lignes jumelles (même date, même montant), rien ne dit laquelle est laquelle :
+    seules les annotations communes à toutes sont reprises ; les autres vont dans x["ecartees"]."""
     paires, libres, restantes = [], list(lignes), list(lues)
     for critere in _CRITERES:
         possibles = [(x, [l["numero"] for l in libres if critere(x, l)]) for x in restantes]
@@ -78,8 +79,13 @@ def _associer(lues: list[dict], lignes: list[dict]) -> list[tuple[dict, dict]]:
             cibles = [l for l in libres if l["numero"] in numeros]
             if len(cibles) != len(numeros) or len(groupe) > len(cibles):
                 continue
-            if len(cibles) > 1 and any(x["valeurs"] != groupe[0]["valeurs"] for x in groupe):
-                continue
+            if len(cibles) > 1:
+                communes = {c: v for c, v in groupe[0]["valeurs"].items() if all(x["valeurs"][c] == v for x in groupe)}
+                if not any(communes.values()):
+                    continue
+                for x in groupe:
+                    x["ecartees"] = [v for c, v in x["valeurs"].items() if c not in communes and v]
+                    x["valeurs"] = communes
             for x, l in zip(groupe, cibles):
                 paires.append((x, l))
                 libres.remove(l)
@@ -93,9 +99,9 @@ def _decrire(x: dict) -> str:
 
 def reprendre(chemin: Path) -> dict:
     """Dépose un lot validé par compte et par année. Une valeur déjà touchée n'est pas reprise.
-    Rend : reprises {compte année: lignes}, valeurs, totaux_ignores, sans_correspondance."""
+    Rend : reprises {compte année: lignes}, valeurs, totaux_ignores, partielles (lignes jumelles), sans_correspondance."""
     lues = _lire(chemin)
-    bilan = {"reprises": {}, "valeurs": 0, "totaux_ignores": [], "sans_correspondance": []}
+    bilan = {"reprises": {}, "valeurs": 0, "totaux_ignores": [], "partielles": [], "sans_correspondance": []}
     regroupees: dict[tuple[str, int], list[dict]] = {}
     for x in lues:
         regroupees.setdefault((x["compte"], int(x["date"][:4])), []).append(x)
@@ -131,6 +137,8 @@ def reprendre(chemin: Path) -> dict:
     for x in lues:
         if id(x) in ignorees:
             bilan["totaux_ignores"].append(_decrire(x))
+        elif x.get("ecartees"):
+            bilan["partielles"].append(f"{_decrire(x)} : non repris « {' ; '.join(x['ecartees'])} »")
         elif id(x) not in trouvees:
             bilan["sans_correspondance"].append(_decrire(x))
     return bilan
