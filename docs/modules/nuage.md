@@ -34,7 +34,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/nuage.py` (142 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [apprentissage](apprentissage.md), [corrections](corrections.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.pipeline](importation/pipeline.md), [importation.sorties](importation/sorties.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md)
+- **Utilisé par :** [apprentissage](apprentissage.md), [corrections](corrections.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.pipeline](importation/pipeline.md), [importation.sorties](importation/sorties.md), [installation](installation.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

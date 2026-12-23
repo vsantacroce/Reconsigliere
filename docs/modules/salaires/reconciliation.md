@@ -37,7 +37,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/reconciliation.py` (420 lignes)
 - **Dépend de :** [config](../config.md), [nuage](../nuage.md), [salaires.fiche](fiche.md)
-- **Utilisé par :** [onglet_salaires](../onglet_salaires.md)
+- **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.etapes](etapes.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

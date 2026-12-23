@@ -30,7 +30,7 @@ ONGLETS_PAR_LIGNE = 5
 EXPLICATIONS: dict[str, str] = {
     "reconciliation": "Rapprocher tes transactions bancaires de tes factures et de ta comptabilité.",
     "documents": "Les documents comptables importés (PDF, Excel), type par type, avec leurs contrôles.",
-    "salaires": "Réconciliation des salaires par employé et par année.",
+    "salaires": "Ce qui est à payer ou à récupérer par employé, étape par étape : employés, banque, fiches Odoo, calcul.",
     "brevets": "Tes familles de brevets, leurs dépôts par pays et leurs coûts (lus dans entrees › 06_societe).",
     "projets": "Tes projets, capitalisables ou non (onglet Projets du classeur societe.xlsx).",
     "revenus": "Tes sources de revenus : client, contrat, montant annuel, compte (onglet Revenus de societe.xlsx).",

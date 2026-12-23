@@ -72,7 +72,7 @@ def _employes(lecture: dict | None, fiches: dict) -> list[str]:
     return noms + sorted({v["employe"] for v in _virements(fiches)} - set(noms))
 
 
-def _etat(x: float) -> str:
+def etat_de(x: float) -> str:
     if round(abs(x), 2) < SEUIL:
         return EN_ORDRE
     return A_PAYER if x > 0 else A_RECUPERER
@@ -89,7 +89,7 @@ def _ligne(lecture: dict | None, employe: str, paye: float | None) -> dict:
     return {"employe": employe, "calcule": calcule, "odoo": odoo, "paye": paye,
             "ecart_calcul": None if calcule is None or odoo is None else _r(calcule - odoo),
             "ecart_paiement": None if odoo is None or paye is None else _r(odoo - paye),
-            "resultat": resultat, "etat": INCOMPLET if manque else _etat(resultat), "manque": manque,
+            "resultat": resultat, "etat": INCOMPLET if manque else etat_de(resultat), "manque": manque,
             "mois": [dict(zip(("calcule", "odoo", "paye"), x)) for x in zip(*par_mois)]}
 
 
@@ -133,11 +133,11 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
     for x in lignes:
         if x["manque"]:
             points.append({"employe": x["employe"], "point": f"Résultat incomplet : il manque {', '.join(x['manque'])}."})
-        if x["ecart_calcul"] is not None and _etat(x["ecart_calcul"]) != EN_ORDRE:
+        if x["ecart_calcul"] is not None and etat_de(x["ecart_calcul"]) != EN_ORDRE:
             points.append({"employe": x["employe"], "point": (
                 f"Le net calculé est {_f(x['calcule'])}, les fiches Odoo donnent {_f(x['odoo'])} : écart de calcul "
                 f"{_f(x['ecart_calcul'])}.")})
-        if x["ecart_paiement"] is not None and _etat(x["ecart_paiement"]) != EN_ORDRE:
+        if x["ecart_paiement"] is not None and etat_de(x["ecart_paiement"]) != EN_ORDRE:
             points.append({"employe": x["employe"], "point": (
                 f"Les fiches Odoo donnent {_f(x['odoo'])}, la banque a payé {_f(x['paye'])} : écart de paiement "
                 f"{_f(x['ecart_paiement'])}.")})
