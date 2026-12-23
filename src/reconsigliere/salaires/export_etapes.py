@@ -1,0 +1,169 @@
+"""Excel des cinq étapes : une feuille par étape, plus « À vérifier » et « Historique »."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+import openpyxl
+from openpyxl.styles import Alignment, Font
+
+from .. import config, nuage
+from . import etapes
+from .fiche import FichierOuvert
+from .reconciliation import _SOUS_TITRE, CHF, _entetes, _titre, _total
+
+_FORMATS = {"chf": CHF, "date": "DD.MM.YYYY"}
+_LARGEURS = {"chf": 15, "date": 12, "texte": 26}
+
+
+def chemin_sortie(annee: int) -> Path:
+    return config.DOSSIER_SORTIES_SALAIRES / f"Etapes_salaires_{annee}.xlsx"
+
+
+def _ecrire_ligne(ws, r: int, valeurs: list, genres: list[str]) -> None:
+    for c, (v, genre) in enumerate(zip(valeurs, genres), 1):
+        cellule = ws.cell(r, c, None if v == "" else v)
+        if genre in _FORMATS:
+            cellule.number_format = _FORMATS[genre]
+
+
+def _largeurs(ws, colonnes: list) -> None:
+    for c, (_t, genre) in enumerate(colonnes, 1):
+        colonne = ws.column_dimensions[ws.cell(1, c).column_letter]
+        colonne.width = max(colonne.width if colonne.customWidth else 0, 34 if c == 1 else _LARGEURS[genre])
+
+
+def _feuille_vue(wb, vue: dict, source: str, lecture: dict | None) -> None:
+    ws = wb.create_sheet(vue["titre"].replace(".", ""))
+    _titre(ws, vue["titre"], vue["message"] or f"Source : {vue['source']}. {source}")
+    _entetes(ws, 4, [t for t, _g in vue["colonnes"]])
+    genres = [g for _t, g in vue["colonnes"]]
+    r = 5
+    for x in vue["lignes"]:
+        _ecrire_ligne(ws, r, x["valeurs"], genres)
+        r += 1
+    chiffres = [c for c, g in enumerate(genres, 1) if g == "chf"]
+    if vue["cle"] != "employes":  # additionner des salaires mensuels de mois différents n'aurait pas de sens
+        _total(ws, r, 5, r - 1, chiffres, len(genres))
+    r += 3
+    genres = [g for _t, g in vue["colonnes_detail"]]
+    for employe, lignes in vue["detail"].items():
+        if not lignes:
+            continue
+        ws.cell(r, 1, employe or "Taux et plafonds").font = _SOUS_TITRE
+        _entetes(ws, r + 1, [t for t, _g in vue["colonnes_detail"]])
+        r += 2
+        if employe:
+            for ligne in lignes:
+                _ecrire_ligne(ws, r, ligne, genres)
+                r += 1
+        else:
+            for t in etapes.taux_affiches(lecture):
+                ws.cell(r, 1, t["libelle"])
+                for c, v in enumerate(t["mois"], 2):
+                    ws.cell(r, c, v).number_format = "0.000%" if v is not None and abs(v) < 1 else CHF
+                r += 1
+        r += 1
+    _largeurs(ws, vue["colonnes"])
+    _largeurs(ws, vue["colonnes_detail"])
+
+
+def _bloc(ws, r: int, titre: str, lignes: list[dict]) -> tuple[int, int]:
+    """Bloc dû / payé / écart. Rend la ligne suivante et la ligne du total."""
+    ws.cell(r, 1, titre).font = _SOUS_TITRE
+    _entetes(ws, r + 1, ["Employé", "Dû", "Payé", "Écart"])
+    debut = r = r + 2
+    for x in lignes:
+        _ecrire_ligne(ws, r, [x["employe"], x["du"], x["paye"],
+                              "" if x["ecart"] is None else f"=ROUND(B{r}-C{r},2)"], ["texte", "chf", "chf", "chf"])
+        r += 1
+    _total(ws, r, debut, r - 1, (2, 3, 4), 4)
+    return r + 3, r
+
+
+def _feuille_reconciliation(ws, vue: dict, r_: dict, source: str) -> None:
+    annee, n = r_["annee"], len(vue["colonnes"])
+    ws.title = "5 Réconciliation"
+    _titre(ws, f"Salaires {annee} : ce qui est à payer ou à récupérer", vue["message"] or (
+        f"Écart de calcul = net calculé − net Odoo. Écart de paiement = net Odoo − payé. Résultat = net calculé − payé "
+        f"(positif : à payer ; négatif : à récupérer). {source}"))
+    _entetes(ws, 4, [t for t, _g in vue["colonnes"]])
+    genres = [g for _t, g in vue["colonnes"]]
+    r = 5
+    for x, ligne in zip(r_["lignes"], vue["lignes"]):
+        v = list(ligne["valeurs"])
+        for c, (formule, cle) in enumerate([(f"=ROUND(B{r}-C{r},2)", "ecart_calcul"), (f"=ROUND(C{r}-D{r},2)", "ecart_paiement"),
+                                            (f"=ROUND(B{r}-D{r},2)", "resultat")], 4):
+            v[c] = "" if x[cle] is None else formule
+        _ecrire_ligne(ws, r, v, genres)
+        r += 1
+    _total(ws, r, 5, r - 1, range(2, 8), n)
+    totaux = [(f"Salaires {annee}", f"=G{r}")]
+    r += 3
+    for titre, lignes in [(f"Frais remboursés en {annee}", r_["frais"]), *[(b["titre"], b["lignes"]) for b in r_["blocs"]]]:
+        if lignes:
+            r, ligne_total = _bloc(ws, r, titre, lignes)
+            totaux.append((titre, f"=D{ligne_total}"))
+    ws.cell(r, 1, "Total à payer (positif) ou à récupérer (négatif)").font = _SOUS_TITRE
+    debut = r = r + 1
+    for titre, formule in totaux:
+        _ecrire_ligne(ws, r, [titre, formule], ["texte", "chf"])
+        r += 1
+    _total(ws, r, debut, r - 1, (2,), 2, "Total général")
+    if r_["total"]["incomplets"]:
+        ws.cell(r + 1, 1, f"{r_['total']['incomplets']} employé(s) incomplet(s) ne sont pas dans ce total.").font = Font(
+            color="9C5700")
+        r += 1
+    r += 3
+    if r_["organismes"]:
+        ws.cell(r, 1, f"Dû aux organismes pour {annee}").font = _SOUS_TITRE
+        _entetes(ws, r + 1, ["Organisme", "Dû", "Payé"])
+        for r, o in enumerate(r_["organismes"], r + 2):
+            _ecrire_ligne(ws, r, [o["organisme"], o["du"], o["etat"]], ["texte", "chf", "texte"])
+        r += 3
+    for employe, lignes in vue["detail"].items():
+        ws.cell(r, 1, f"{employe}, mois par mois").font = _SOUS_TITRE
+        _entetes(ws, r + 1, [t for t, _g in vue["colonnes_detail"]])
+        r += 2
+        for ligne in lignes:
+            _ecrire_ligne(ws, r, ligne, [g for _t, g in vue["colonnes_detail"]])
+            r += 1
+        r += 1
+    _largeurs(ws, vue["colonnes"])
+    ws.column_dimensions["A"].width = 52
+    ws.column_dimensions["C"].width = 24
+
+
+def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict]) -> Path:
+    r_ = etapes.reconcilier(annee, lecture, fiches)
+    vues = etapes.vues(annee, lecture, fiches, r_)
+    source = (f"Classeur {lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
+              if lecture else "")
+    wb = openpyxl.Workbook()
+    _feuille_reconciliation(wb.active, vues[-1], r_, source)
+    for vue in vues[:-1]:
+        _feuille_vue(wb, vue, source, lecture)
+
+    ws = wb.create_sheet("À vérifier")
+    _titre(ws, "Points à vérifier", source)
+    _entetes(ws, 4, ["Employé", "Point"], [30, 120])
+    for i, p in enumerate(r_["points"], 5):
+        ws.cell(i, 1, p["employe"] or None)
+        ws.cell(i, 2, p["point"]).alignment = Alignment(wrap_text=True, vertical="top")
+
+    ws = wb.create_sheet("Historique")
+    _titre(ws, "Valeurs changées dans le classeur de paie entre deux lectures",
+           "" if historique else "Aucun changement depuis la première lecture.")
+    _entetes(ws, 4, ["Lu le", "Onglet", "Employé", "Rubrique", "Mois", "Avant", "Après"], [18, 14, 30, 40, 8, 14, 14])
+    for i, x in enumerate(historique, 5):
+        _ecrire_ligne(ws, i, [datetime.fromisoformat(x["le"]), x["onglet"], x["employe"], x["libelle"], x["mois"], x["avant"],
+                              x["apres"]], ["date", *["texte"] * 4, "nombre", "nombre"])
+
+    chemin = chemin_sortie(annee)
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        nuage.reessayer(lambda: wb.save(chemin))
+    except PermissionError as e:
+        raise FichierOuvert(f"Ferme {chemin.name} dans Excel, puis recommence.") from e
+    return chemin

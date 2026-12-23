@@ -7,10 +7,11 @@ Classeur de paie (entrees/08_salaires) → fiche de l'exercice (entrees/08_salai
 from __future__ import annotations
 
 import re
+from datetime import datetime
 from pathlib import Path
 
 from .. import config
-from . import fiche, lecture_paie, reconciliation
+from . import etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
 
@@ -32,6 +33,33 @@ def lire_classeur(annee: int) -> dict:
     fiche.ecrire(annee, resultat)
     bilan.update({"classeur": chemin, "fiche": fiche.chemin_fiche(annee), "controles": lu["controles"]})
     return bilan
+
+
+def lire_documents(annee: int) -> dict:
+    """Lit le classeur de paie pour les cinq étapes et la fiche. Des virements illisibles n'empêchent pas de lire les étapes."""
+    chemin = lecture_paie.trouver_classeur(annee)
+    if chemin is None:
+        raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans {config.DOSSIER_SALAIRES} "
+                             f"(l'exercice est lu dans la cellule B1 de l'onglet ANNEE).")
+    lu = lecture_etapes.lire(chemin)
+    try:
+        bilan = {**lire_classeur(annee), "virements_illisibles": ""}
+    except FormatInconnu as e:
+        bilan = {"classeur": chemin, "virements_illisibles": str(e)}
+    lectures.enregistrer(annee, lu, chemin, datetime.now())
+    return bilan
+
+
+def exporter_etapes(annee: int) -> Path:
+    """Écrit l'Excel des cinq étapes à partir de la dernière lecture (lit le classeur s'il ne l'a jamais été)."""
+    if lectures.derniere(annee) is None:
+        lire_documents(annee)
+    return export_etapes.ecrire(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee))
+
+
+def vues(annee: int) -> list[dict]:
+    """Les cinq étapes de l'année, prêtes à afficher."""
+    return etapes.vues(annee, lectures.derniere(annee), fiches(annee))
 
 
 def fiches(annee: int) -> dict:
