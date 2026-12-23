@@ -24,6 +24,7 @@ from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
 from . import onglets_societe
 
+from . import onglet_impot_source as onglet_impot_source_module
 from . import onglet_salaires as onglet_salaires_module
 
 TITRE = "Reconsigliere"
@@ -144,6 +145,7 @@ class Fenetre:
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
         self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
+        self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
         self.projets = onglets_societe.OngletTableau(
             self.cadres["projets"], onglets_societe.COLONNES_PROJETS, onglets_societe.remplir_projets,
@@ -165,6 +167,7 @@ class Fenetre:
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
+            "impot_source": lambda: self.impot_source.actualiser(),
             "brevets": self._actualiser_societe,
             "projets": lambda: self.projets.actualiser(),
             "revenus": lambda: self.revenus.actualiser(),

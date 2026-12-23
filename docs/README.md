@@ -16,7 +16,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 | Savoir pourquoi un choix a été fait | [decisions.md](decisions.md) |
 | Voir ce qui a changé de version en version | [CHANGEMENTS.md](../CHANGEMENTS.md) |
 
-## Les cinq parties du programme
+## Les six parties du programme
 
 1. **Réconciliation** : relie chaque transaction bancaire à sa pièce (facture, reçu) et dit si elle est déjà en comptabilité.
 2. **Import de documents** : lit un bilan, un compte de résultat, un grand livre, un plan comptable ou une annexe (PDF, photo, Excel)
@@ -28,6 +28,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
    un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve.
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
+6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
 
 ## Le flux des fichiers
 
@@ -46,6 +47,7 @@ flowchart LR
     LEC["08_salaires/lectures<br/>valeurs lues, par date"]
     BOF["09_banques/COMPTE/AAAA<br/>relevés et liste officielle"]
     BJO["09_banques/COMPTE/AAAA/journal<br/>corrections"]
+    FIS["10_impot_source<br/>impot_source_AAAA.xlsx"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -111,6 +113,9 @@ flowchart LR
   BJO --> BTR
   BTR -- "annulation" --> BJO
   BTR --> OUT6["onglet Banques,<br/>sorties/banques/Banque_COMPTE_AAAA.xlsx"]
+
+  IMG(["image du tableau<br/>envoyée à Claude"]) --> FIS
+  FIS --> OUT7["onglet Impôt à la source"]
 
   F08 --> LP
   LP --> FI

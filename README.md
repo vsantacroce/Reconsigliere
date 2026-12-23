@@ -85,9 +85,14 @@ Chemins relatifs au dossier de travail.
 
 N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme certains montants en dates.
 
+## Impôt à la source (onglet Impôt à la source)
+
+Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dans `entrees/10_impot_source/impot_source_AAAA.xlsx`, et l'onglet
+montre, par employé et par mois, le salaire (PBI), les prestations spéciales (PNR), l'impôt (IS), le barème et les corrections (Cor).
+
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
-Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
+Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
 Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.

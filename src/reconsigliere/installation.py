@@ -67,6 +67,9 @@ DOSSIERS = [
      "Un dossier par compte puis par année : releves (copie des fichiers de la banque), officiel.csv (liste officielle,\n"
      "à ne pas ouvrir dans Excel puis enregistrer : cela abîme les montants), journal (corrections, une par fichier).\n"
      "L'Excel à utiliser est celui de sorties/banques.\n"),
+    ("entrees/10_impot_source", None,
+     "Un tableau par année (impot_source_AAAA.xlsx) : par employé et par mois, PBI, PNR, IS, barème et Cor.\n"
+     "Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés ici, puis l'onglet Impôt à la source les montre.\n"),
     ("sorties", "Résultats",
      "Recréé à chaque lancement : reconciliation.xlsx, reconciliation.html, pdf_renommes et a_comptabiliser.\n"
      "societe.html est recréé par le bouton « Tableau de bord » de l'onglet Société.\n"),
