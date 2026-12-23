@@ -160,3 +160,133 @@ def creer_classeur_paie(chemin: Path, annee: int = 2025, verse: dict | None = No
     chemin.parent.mkdir(parents=True, exist_ok=True)
     wb.save(chemin)
     return chemin
+
+
+# ------------------------------------------------------------------ étapes : calcul, fiches Odoo, taux (tout est fictif)
+
+# employé : (mois travaillés, brut, retenues du calcul, impôt à la source en plus sur la fiche Odoo)
+CALCUL = {
+    "Durand Alice": ([1, 2, 3, 4], 11000.00, {"AVS SAL": 583.00, "AC SAL": 121.00, "AANP SAL": 166.00, "LPP SAL": 300.00,
+                                              "IS SAL": 273.40, "FCF SAL": 6.60}, 100.15),
+    "Meier Bruno": ([4, 5], 5700.00, {"AVS SAL": 302.10, "AC SAL": 62.70, "AANP SAL": 86.00, "LPP SAL": 360.28,
+                                      "IS SAL": 0.0, "FCF SAL": 3.42}, 0.0),
+    "Rossi Carla": ([5, 6], 11200.00, {"AVS SAL": 593.60, "AC SAL": 123.20, "AANP SAL": 169.00, "LPP SAL": 652.68,
+                                       "IS SAL": 0.0, "FCF SAL": 6.72}, 0.0),
+}
+TAUX = [("AVS — salariée", "AVS SAL", 0.0435), ("AC — salariée", "AC SAL", 0.011), ("AANP — salariée", "AANP SAL", 0.01509)]
+
+
+def _entete_mois(ws, r: int) -> None:
+    ws.cell(r, 1, "Rubrique")
+    ws.cell(r, 2, "Code")
+    for m, nom_mois in enumerate(MOIS, 5):
+        ws.cell(r, m, nom_mois)
+
+
+def _ligne_mois(ws, r: int, libelle: str, code: str | None, valeurs: dict) -> None:
+    ws.cell(r, 1, libelle)
+    ws.cell(r, 2, code)
+    for m, v in valeurs.items():
+        ws.cell(r, 4 + m, v)
+
+
+def ajouter_etapes(chemin: Path, sans: tuple = (), net: dict | None = None, odoo: dict | None = None,
+                   libre_lpp: float = 0.0, ecart_total_lpp: float = 0.0, erreur: bool = False, facteur: float | None = 1.0) -> Path:
+    """Ajoute TAUX, BRUT, LPP, IS, ODOO, DEFINITIVE et CONTROLES à un classeur de `creer_classeur_paie`.
+
+    sans : onglets à ne pas créer ; net, odoo : {employé: montant ajouté au net de son premier mois} ; facteur 0 : classeur rempli de
+    zéros ; facteur None : formules sans valeur calculée.
+    """
+    wb = openpyxl.load_workbook(chemin)
+    net, odoo = net or {}, odoo or {}
+
+    def val(x):
+        return None if facteur is None else round(x * facteur, 2)
+
+    ws = wb["EMPLOYES"]
+    ws["D7"], ws["H7"] = "756.0000.0000.00", "Année complète"
+
+    ws = wb.create_sheet("TAUX")
+    _entete_mois(ws, 5)
+    for r, (libelle, code, taux) in enumerate(TAUX, 7):
+        _ligne_mois(ws, r, libelle, code, {m: taux for m in range(1, 13)})
+
+    def blocs(onglet: str, lignes) -> None:
+        ws = wb.create_sheet(onglet)
+        _entete_mois(ws, 5)
+        r = 12
+        for n, nom in enumerate(EMPLOYES, 1):
+            ws.cell(r, 1, f"E{n} — {nom}")
+            for libelle, code, valeurs in lignes(nom):
+                r += 1
+                _ligne_mois(ws, r, libelle, code, valeurs)
+            r += 3
+        ws.cell(r, 1, "E4 — emplacement libre")
+        if onglet == "LPP":
+            _ligne_mois(ws, r + 1, " · employeur", "LPP EMP", {m: libre_lpp for m in range(1, 13)})
+
+    def brut(nom):
+        mois, montant, _r, _s = CALCUL[nom]
+        return [(f"{nom} · Salaire 1", "SAL1", {m: val(montant) for m in mois}),
+                (f"{nom} · Allocations familiales", "AF SAL", {m: 0 for m in mois}),
+                (f"TOTAL BRUT {nom}", None, {m: val(montant) for m in mois})]
+
+    def lpp(nom):
+        mois, _b, ret, _s = CALCUL[nom]
+        return [(f"{nom} · salariée", "LPP SAL", {m: val(ret["LPP SAL"]) for m in mois}),
+                (f"{nom} · employeur", "LPP EMP", {m: val(ret["LPP SAL"]) for m in mois})]
+
+    def fiche_odoo(nom):
+        mois, montant, ret, plus = CALCUL[nom]
+        is_ = ret["IS SAL"] + plus
+        nets = {m: val(montant - sum(ret.values()) - plus) for m in mois}
+        if facteur:
+            nets[mois[0]] = round(nets[mois[0]] + odoo.get(nom, 0), 2)
+        return [(f"{nom} · Salaire BRUT", 5000, {m: val(montant) for m in mois}),
+                (f"{nom} · Cotisation AVS / AI / APG", 5010, {m: val(-ret["AVS SAL"]) for m in mois}),
+                (f"{nom} · Impôt à la source", 5060, {m: val(-is_) for m in mois}),
+                (f"{nom} · Salaire NET selon la fiche", "ODOO NET", nets)]
+
+    def definitive(nom):
+        mois, montant, ret, _s = CALCUL[nom]
+        nets = {m: val(montant - sum(ret.values())) for m in mois}
+        if facteur:
+            nets[mois[0]] = round(nets[mois[0]] + net.get(nom, 0), 2)
+        lignes = [(f"{nom} · Salaire brut", "BRUT", {m: val(montant) for m in mois}),
+                  (f"{nom} · Assujetti AVS", "ASSUJ", {m: "Oui" for m in mois})]
+        lignes += [(f"{nom} · {code}", code, {m: val(-x) for m in mois}) for code, x in ret.items()]
+        lignes.append((f"NET DÉFINITIF {nom}", "NET", nets))
+        for code, base in [("AVS TOT", "AVS SAL"), ("AC TOT", "AC SAL"), ("LPP TOT", "LPP SAL"), ("FCF TOT", "FCF SAL")]:
+            lignes.append((f"TOTAL {code} {nom}", code, {m: val(2 * ret[base]) for m in mois}))
+        lignes.append((f"TOTAL AF {nom}", "AF TOT", {m: val(250.0) for m in mois}))
+        lignes.append((f"TOTAL LAA {nom}", "LAA TOT", {m: val(ret["AANP SAL"] + 20) for m in mois}))
+        return lignes
+
+    for onglet, lignes in [("BRUT", brut), ("LPP", lpp), ("ODOO", fiche_odoo), ("DEFINITIVE", definitive)]:
+        if onglet not in sans:
+            blocs(onglet, lignes)
+    if "LPP" in wb.sheetnames:
+        total = {}
+        for mois, _b, ret, _s in CALCUL.values():
+            for m in mois:
+                total[m] = round(total.get(m, 0) + ret["LPP SAL"] * (facteur or 0), 2)
+        _ligne_mois(wb["LPP"], 7, "TOTAL MENSUEL part salariée", "CHARGE LPP SAL",
+                    {**total, 1: total.get(1, 0) + ecart_total_lpp})
+    if "IS" not in sans:
+        ws = wb.create_sheet("IS")
+        _entete_mois(ws, 5)
+        mois, _b, ret, _s = CALCUL["Durand Alice"]
+        _ligne_mois(ws, 10, "Durand Alice", "IS", {m: val(ret["IS SAL"]) for m in mois})
+        ws.cell(11, 1, "Durand Alice — Note")
+        ws.cell(13, 1, "—")
+    if erreur:
+        wb["DEFINITIVE"].cell(13, 7, "#REF!")
+    ws = wb.create_sheet("CONTROLES")
+    for c, t in enumerate(["#", "Domaine", "Contrôle", "Attendu", "Constaté", "Écart", "Statut"], 1):
+        ws.cell(6, c, t)
+    for r, ligne in enumerate([(1, "ODOO", "Brut + déductions = net", 0, 0, 0, "OK"),
+                               (4, "BRUT", "Brut général = salaires", 0, -170.5, -170.5, "ÉCART")], 7):
+        for c, v in enumerate(ligne, 1):
+            ws.cell(r, c, v)
+    wb.save(chemin)
+    return chemin

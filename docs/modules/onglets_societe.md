@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 Donne l'ordre des dix onglets de la fenêtre (Réconciliation, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun. Construit les onglets simples à tableau :
+Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (pour Salaires : les étapes, employé par employé). Construit les onglets simples à tableau :
 
 - **Projets** et **Revenus** : les lignes des onglets Projets et Revenus de `societe.xlsx`, avec un bouton pour ouvrir le classeur.
 - **Plan comptable** et **Partenaires** : la liste de l'année choisie dans le référentiel de l'année (compte habituel de chaque

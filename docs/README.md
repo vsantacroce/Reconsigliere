@@ -41,6 +41,7 @@ flowchart LR
     F07["07_documents<br/>bilan, grand livre…"]
     F08["08_salaires<br/>classeur de paie"]
     FIC["08_salaires/fiches<br/>fiche par exercice"]
+    LEC["08_salaires/lectures<br/>valeurs lues, par date"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -61,6 +62,8 @@ flowchart LR
     LP["salaires.lecture_paie"]
     FI["salaires.fiche"]
     RS["salaires.reconciliation"]
+    LE["salaires.lecture_etapes<br/>et lectures"]
+    ET["salaires.etapes"]
   end
 
   subgraph assistant["Société (onglets Brevets à Année comptable)"]
@@ -96,6 +99,12 @@ flowchart LR
   FI --> FIC
   FIC --> RS
   RS --> OUT4["sorties/salaires/<br/>Reconciliation_salaires_AAAA.xlsx"]
+  F08 --> LE
+  LE --> LEC
+  LEC --> ET
+  FIC --> ET
+  RS -- "restes, bonus" --> ET
+  ET --> OUT5["onglet Salaires,<br/>sorties/salaires/Etapes_salaires_AAAA.xlsx"]
 ```
 
 La fenêtre ([modules/fenetre.md](modules/fenetre.md)) n'est qu'un tableau de commande : chaque bouton appelle un des modules ci-dessus.

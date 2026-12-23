@@ -2,28 +2,36 @@
 
 ## À quoi il sert
 
-L'onglet « Salaires » de la fenêtre : 1. choisir l'année, **Lire le classeur de paie** (met la fiche à jour et dit combien de virements sont nouveaux, retirés, et combien de corrections sont gardées), **Ouvrir la fiche**, **Ouvrir le dossier** ; 2. **Générer** l'Excel pour la fiduciaire, **Ouvrir**, **Enregistrer sous…** (copie où tu veux). En dessous : le reste à régler, le nombre de points à vérifier, la synthèse par employé (écarts en orange) L'année qui suit la dernière fiche (par exemple 2026) est proposée même sans classeur de paie ; le résumé montre alors aussi le reste de l'avant-dernière année et le bonus restant. Puis les restes de l'année précédente (avec le montant annoncé par ton classeur, onglet FRAIS).
+L'onglet « Salaires » de la fenêtre. En haut : l'année, **Lire les documents** (lit le classeur de paie, met la fiche à jour et garde la lecture), **Exporter les étapes en Excel**, **Ouvrir le dossier**. En dessous, huit pages :
+
+1. Employés ; 2. Payé par la banque ; 3. Fiches Odoo ; 4. Calcul ; 5. Réconciliation (page affichée en premier, avec le total à payer ou à récupérer, les frais, les années précédentes, les bonus et les organismes) ;
+- À vérifier : tous les points, à lire en entier d'un clic ;
+- Historique : ce qui a changé dans le classeur de paie entre deux lectures ;
+- Excel fiduciaire : **Générer**, **Ouvrir**, **Enregistrer sous…**, **Ouvrir la fiche**, la synthèse et les restes de l'année précédente, comme avant.
+
+L'année qui suit la dernière fiche est proposée même sans classeur de paie ; chaque étape dit alors quoi déposer.
 
 ## Ce qu'il lit
 
-Les fiches via [salaires.fiche](salaires/fiche.md), la liste des exercices via `salaires.exercices_disponibles`.
+La dernière lecture ([salaires.lectures](salaires/lectures.md)), les fiches ([salaires.fiche](salaires/fiche.md)) et la liste des années (`salaires.exercices_disponibles`).
 
 ## Ce qu'il écrit
 
-La fiche (bouton Lire), l'Excel de réconciliation (Générer), une copie choisie par toi (Enregistrer sous…).
+La fiche et la lecture (Lire les documents), l'Excel des étapes (Exporter), l'Excel de la fiduciaire (Générer), une copie choisie par toi (Enregistrer sous…).
 
 ## Ce qui casse si on le change
 
 - Construit par `construire(parent, fenetre)` et actualisé par `_onglet_change` de [fenetre](fenetre.md) (repéré par son widget).
 - Les messages d'erreur viennent des exceptions `ClasseurAbsent`, `FormatInconnu`, `FichierOuvert` du paquet salaires.
+- Si les virements sont illisibles, les étapes 1, 3 et 4 sont quand même lues et le message le dit.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (224 lignes)
-- **Dépend de :** [config](config.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.reconciliation](salaires/reconciliation.md)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (377 lignes)
+- **Dépend de :** [config](config.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

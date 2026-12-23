@@ -1,20 +1,28 @@
-"""Onglet « Salaires » : réconciliation des salaires par exercice et par employé, pour la fiduciaire.
+"""Onglet « Salaires » : les cinq étapes de l'année choisie, les points à vérifier, les changements lus, l'Excel de la fiduciaire.
 
-1. choisir l'exercice ; 2. lire le classeur de paie (met la fiche à jour) ; 3. générer l'Excel, l'ouvrir ou l'enregistrer ailleurs.
-Le tableau montre la synthèse de l'exercice et, en dessous, les restes de l'année précédente.
+« Lire les documents » lit le classeur de paie, met la fiche à jour et garde la lecture. Tout ce qui est affiché vient de la dernière
+lecture et de la fiche.
 """
 
 from __future__ import annotations
 
 import shutil
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox, ttk
+from tkinter import StringVar, filedialog, messagebox, ttk
 
-from . import config, installation, salaires
-from .salaires import fiche, reconciliation
+from . import config, installation, onglet_etapes, salaires
+from .salaires import etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
+PAGES = [("employes", "1. Employés"), ("payes", "2. Payé par la banque"), ("odoo", "3. Fiches Odoo"), ("calcul", "4. Calcul"),
+         ("reconciliation", "5. Réconciliation"), ("points", "À vérifier"), ("historique", "Historique"),
+         ("fiduciaire", "Excel fiduciaire")]
+PAGES_PAR_LIGNE = 4
+SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
+           "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
+AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
+        "« Lire les documents ».")
 COLONNES = [("employe", "Employé", 220), ("du", "Dû", 110), ("paye", "Payé dans l'année", 120),
             ("reporte", "Reporté", 125), ("paye_suivant", "Payé l'année suivante", 125), ("ecart", "Écart", 95)]
 COLONNES_RESTES = [("employe", "Employé", 230), ("reporte", "Reporté", 140),
@@ -31,28 +39,72 @@ class OngletSalaires:
         self.f = fenetre
         self.resultat: dict | None = None
 
-        s1 = fenetre._section(parent, "1. Année et classeur de paie")
+        s1 = fenetre._section(parent, "Année et documents")
         ligne = ttk.Frame(s1)
         ligne.pack(fill="x")
         ttk.Label(ligne, text="Année").pack(side="left")
         self.choix = ttk.Combobox(ligne, state="readonly", width=7)
         self.choix.pack(side="left", padx=(6, 12))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self._afficher())
-        ttk.Button(ligne, text="Lire le classeur de paie", command=self._lire).pack(side="left")
-        ttk.Button(ligne, text="Ouvrir la fiche", command=self._ouvrir_fiche).pack(side="left", padx=(8, 0))
+        ttk.Button(ligne, text="Lire les documents", command=self._lire).pack(side="left")
+        ttk.Button(ligne, text="Exporter les étapes en Excel", command=self._exporter_etapes).pack(side="left", padx=(8, 0))
         ttk.Button(ligne, text="Ouvrir le dossier",
                    command=lambda: fenetre._ouvrir(config.DOSSIER_SALAIRES if fenetre.dossier else None)
                    ).pack(side="left", padx=(8, 0))
-        self.lbl_lecture = ttk.Label(s1, style="Doux.TLabel", wraplength=840, justify="left",
-                                     text="Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, "
-                                          "puis clique sur « Lire le classeur de paie ».")
+        self.lbl_lecture = ttk.Label(s1, style="Doux.TLabel", wraplength=840, justify="left", text=AIDE)
         self.lbl_lecture.pack(anchor="w", pady=(6, 0))
 
-        s2 = fenetre._section(parent, "2. Excel pour la fiduciaire")
+        self.pages: dict[str, ttk.Frame] = {}
+        self.v_page = StringVar(value="reconciliation")
+        barre = ttk.Frame(parent)
+        barre.pack(fill="x", pady=(0, 8))
+        self.zone = ttk.Frame(parent)
+        self.zone.pack(fill="both", expand=True)
+        for i, (cle, titre) in enumerate(PAGES):
+            ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_page, style="Onglet.TRadiobutton",
+                            command=self._montrer).grid(row=i // PAGES_PAR_LIGNE, column=i % PAGES_PAR_LIGNE, sticky="nsew",
+                                                        padx=(0, 4), pady=(0, 4))
+            self.pages[cle] = ttk.Frame(self.zone)
+        for c in range(PAGES_PAR_LIGNE):
+            barre.columnconfigure(c, weight=1, uniform="etapes")
+
+        parents = {cle: self.pages[cle] for cle, _t in PAGES[:4]}
+        parents["reconciliation"] = fenetre._page_defilante(self.pages["reconciliation"])
+        self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=880, justify="left")
+        self.lbl_total.pack(anchor="w", pady=(0, 6))
+        self.etapes = {}
+        for cle, parent_etape in parents.items():
+            cadre = ttk.Frame(parent_etape)
+            cadre.pack(fill="both", expand=True, pady=(0, 10))
+            self.etapes[cle] = onglet_etapes.VueEtape(cadre, lambda c=cle: self._ouvrir_source(c), SOURCES[cle])
+        cadre = fenetre._section(parents["reconciliation"], "Frais, années précédentes, bonus et organismes", extensible=True)
+        self.arbre_autres = onglet_etapes.tableau(cadre, 14)
+        onglet_etapes.colonnes(self.arbre_autres, [("Rubrique", "texte"), ("Dû", "chf"), ("Payé", "chf"), ("Écart", "chf"),
+                                                   ("État", "texte")])
+        self.arbre_points = onglet_etapes.tableau(self.pages["points"], 20)
+        onglet_etapes.colonnes(self.arbre_points, [("Employé", "texte"), ("Point", "texte")])
+        self.arbre_points.column("0", width=200, stretch=False)
+        self.arbre_points.column("1", width=1300, minwidth=700, stretch=True)
+        self.arbre_points.bind("<<TreeviewSelect>>", lambda _e: self._lire_point())
+        self.lbl_point = ttk.Label(self.pages["points"], text="Clique sur un point pour le lire en entier.", wraplength=960,
+                                   justify="left")
+        self.lbl_point.pack(anchor="w", pady=(6, 0), before=self.arbre_points.master)
+        self.lbl_historique = ttk.Label(self.pages["historique"], style="Doux.TLabel", text="")
+        self.lbl_historique.pack(anchor="w", pady=(0, 6))
+        self.arbre_historique = onglet_etapes.tableau(self.pages["historique"], 20)
+        onglet_etapes.colonnes(self.arbre_historique, [("Employé", "texte"), ("Lu le", "date"), ("Onglet", "texte"),
+                                                       ("Rubrique", "texte"), ("Mois", "date"), ("Avant", "chf"),
+                                                       ("Après", "chf")])
+        self._construire_fiduciaire(self.pages["fiduciaire"], fenetre)
+        self._montrer()
+
+    def _construire_fiduciaire(self, parent, fenetre) -> None:
+        s2 = fenetre._section(parent, "Excel pour la fiduciaire")
         ttk.Button(s2, text="Générer", style="Grand.TButton", command=self._generer).pack(side="left")
         ttk.Button(s2, text="Ouvrir", command=self._ouvrir_resultat).pack(side="left", padx=(8, 0))
         ttk.Button(s2, text="Enregistrer sous…", command=self._enregistrer_sous).pack(side="left", padx=(8, 0))
-        self.lbl_resultat = ttk.Label(s2, style="Doux.TLabel", text="", wraplength=420, justify="left")
+        ttk.Button(s2, text="Ouvrir la fiche", command=self._ouvrir_fiche).pack(side="left", padx=(8, 0))
+        self.lbl_resultat = ttk.Label(s2, style="Doux.TLabel", text="", wraplength=360, justify="left")
         self.lbl_resultat.pack(side="left", padx=(12, 0))
 
         self.lbl_resume = ttk.Label(parent, style="Chemin.TLabel", text="", wraplength=880, justify="left")
@@ -98,11 +150,83 @@ class OngletSalaires:
             self.choix.set(str(courant if courant in annees else annees[-1]))
         else:
             self.choix.set("")
-            self.lbl_lecture.configure(text="Aucun classeur de paie ni fiche pour l'instant : dépose ton classeur de paie "
-                                            "(forme du classeur 2025) dans entrees › 08_salaires.")
+            self.lbl_lecture.configure(text=AIDE)
         self._afficher()
 
+    def _montrer(self) -> None:
+        for cle, page in self.pages.items():
+            if cle == self.v_page.get():
+                page.pack(fill="both", expand=True)
+            else:
+                page.pack_forget()
+
+    def _lire_point(self) -> None:
+        choix = self.arbre_points.selection()
+        if choix:
+            self.lbl_point.configure(text=" : ".join(str(v) for v in self.arbre_points.item(choix[0], "values")))
+
     def _afficher(self) -> None:
+        self._afficher_etapes()
+        self._afficher_fiduciaire()
+
+    def _afficher_etapes(self) -> None:
+        for arbre in (self.arbre_autres, self.arbre_points, self.arbre_historique):
+            arbre.delete(*arbre.get_children())
+        self.lbl_total.configure(text="")
+        annee = self._annee()
+        if annee is None:
+            return
+        try:
+            lecture, fiches = lectures.derniere(annee), salaires.fiches(annee)
+            r = etapes.reconcilier(annee, lecture, fiches)
+            vues = etapes.vues(annee, lecture, fiches, r)
+            changements, change = lectures.historique(annee), lectures.classeur_change(annee)
+        except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
+            self.lbl_lecture.configure(text=f"Lecture impossible des documents {annee} : {e}")
+            return
+        for vue in vues:
+            self.etapes[vue["cle"]].afficher(vue)
+        self._afficher_autres(annee, r)
+        for p in r["points"]:
+            self.arbre_points.insert("", "end", values=[p["employe"] or "Général", p["point"]])
+        for x in changements:
+            self.arbre_historique.insert("", "end", values=[
+                x["employe"], f"{datetime.fromisoformat(x['le']):%d.%m.%Y}", x["onglet"], x["libelle"], x["mois"],
+                _chf(x["avant"]), _chf(x["apres"])])
+        self.lbl_historique.configure(text=(
+            "Valeurs changées dans le classeur de paie entre deux lectures, la plus récente d'abord." if changements else
+            "Aucun changement dans le classeur de paie depuis la première lecture."))
+        if lecture is None:
+            self.lbl_lecture.configure(text=AIDE)
+        else:
+            self.lbl_lecture.configure(text=(
+                f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
+                + (" Le classeur a été modifié ou retiré depuis : clique sur « Lire les documents »." if change else "")))
+
+    def _afficher_autres(self, annee: int, r: dict) -> None:
+        def ajouter(titre: str, lignes: list[tuple]) -> None:
+            if lignes:
+                self.arbre_autres.insert("", "end", values=[titre], tags=("titre",))
+                for rubrique, du, paye, ecart, etat in lignes:
+                    self.arbre_autres.insert("", "end", values=[f"    {rubrique}", _chf(du), _chf(paye), _chf(ecart), etat],
+                                             tags=(etat,))
+
+        def employes(lignes: list[dict]) -> list[tuple]:
+            return [(x["employe"], x["du"], x["paye"], x["ecart"],
+                     etapes.INCOMPLET if x["ecart"] is None else etapes.etat_de(x["ecart"])) for x in lignes]
+
+        ajouter(f"Frais remboursés en {annee}", employes(r["frais"]))
+        for bloc in r["blocs"]:
+            ajouter(bloc["titre"], employes(bloc["lignes"]))
+        ajouter(f"Dû aux organismes pour {annee}", [(o["organisme"], o["du"], o["paye"], None, o["etat"]) for o in r["organismes"]])
+        t = r["total"]
+        parties = [f"salaires {annee} {_chf(t['salaires'])}", f"frais {_chf(t['frais'])}",
+                   *[f"{b['titre'].lower()} {_chf(b['total'])}" for b in r["blocs"]]]
+        self.lbl_total.configure(text=(
+            f"Total des employés : {_chf(abs(t['general']))} CHF {etapes.etat_de(t['general'])} ({', '.join(parties)})."
+            + (f" {t['incomplets']} employé(s) incomplet(s), pas compté(s)." if t["incomplets"] else "")))
+
+    def _afficher_fiduciaire(self) -> None:
         for arbre in (self.arbre, self.arbre_restes):
             arbre.delete(*arbre.get_children())
         self.cadre_restes.pack_forget()
@@ -113,7 +237,7 @@ class OngletSalaires:
         try:
             f = salaires.fiches(annee)
             if f["n"] is None:
-                self.lbl_resume.configure(text=f"Pas encore de fiche {annee} : clique sur « Lire le classeur de paie ».")
+                self.lbl_resume.configure(text=f"Pas encore de fiche {annee} : clique sur « Lire les documents ».")
                 return
             r = reconciliation.resume(annee, f["n"], f["prec"], f["suiv"], f["prec2"])
         except Exception as e:  # noqa: BLE001 - fiche abîmée ou ouverte : l'onglet reste utilisable
@@ -163,16 +287,45 @@ class OngletSalaires:
         if annee is None:
             return
         try:
-            b = salaires.lire_classeur(annee)
+            b = salaires.lire_documents(annee)
         except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
-        texte = (f"{Path(b['classeur']).name} lu : {b['ajoutes']} virement(s) nouveau(x), {b['retires']} retiré(s), "
-                 f"{b['gardees']} correction(s) gardée(s), {b['manuels']} ligne(s) ajoutée(s) à la main.")
-        if b["controles"]:
-            texte += f" {len(b['controles'])} écart(s) avec « Versé selon PAYE » : voir les points à vérifier."
-        self.lbl_lecture.configure(text=texte)
         self._afficher()
+        if b["virements_illisibles"]:
+            texte = f" Virements non lus : {b['virements_illisibles']}"
+        else:
+            texte = (f" {b['ajoutes']} virement(s) nouveau(x), {b['retires']} retiré(s), {b['gardees']} correction(s) gardée(s), "
+                     f"{b['manuels']} ligne(s) ajoutée(s) à la main.")
+            if b["controles"]:
+                texte += f" {len(b['controles'])} écart(s) avec « Versé selon PAYE » : voir « À vérifier »."
+        self.lbl_lecture.configure(text=self.lbl_lecture.cget("text") + texte)
+
+    def _exporter_etapes(self) -> None:
+        annee = self._exige()
+        if annee is None:
+            return
+        try:
+            chemin = salaires.exporter_etapes(annee)
+        except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
+            return
+        self._afficher()
+        installation.ouvrir(chemin)
+
+    def _ouvrir_source(self, cle: str) -> None:
+        """Étapes 1, 3 et 4 : le classeur de paie ; 2 : la fiche (virements et corrections) ; 5 : l'Excel des étapes."""
+        annee = self._exige()
+        if annee is None:
+            return
+        if cle == "payes" and fiche.chemin_fiche(annee).exists():
+            installation.ouvrir(fiche.chemin_fiche(annee))
+        elif cle == "reconciliation":
+            self._exporter_etapes()
+        elif (lecture := lectures.derniere(annee)) is not None:
+            self.f._ouvrir(config.DOSSIER_SALAIRES / lecture["classeur"])
+        else:
+            messagebox.showinfo(TITRE, AIDE, parent=self.f.tk)
 
     def _generer(self) -> None:
         annee = self._exige()

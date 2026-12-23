@@ -1,5 +1,17 @@
 # Changements
 
+## 0.13.0 — salaires en cinq étapes
+
+- Onglet Salaires : cinq pages, Employés, Payé par la banque, Fiches Odoo, Calcul, Réconciliation. Un clic sur un employé montre son détail.
+- Réconciliation : par employé, écart de calcul (net calculé − net Odoo), écart de paiement (net Odoo − payé) et résultat « à payer »,
+  « à récupérer », « en ordre » ou « incomplet ». Frais, années précédentes et bonus à part, avec un total général.
+- Montant dû pour l'année à la caisse AVS, à la LPP, à la LAA et pour l'impôt à la source. Leurs paiements seront lus dans une version suivante.
+- Page « À vérifier » : montant sans nom d'employé, total du classeur faux, cellule en erreur, contrôles en écart, notes.
+- Page « Historique » : ce qui a changé dans le classeur de paie entre deux lectures. Chaque lecture différente est gardée.
+- « Exporter les étapes en Excel » : une feuille par étape. L'Excel de la fiduciaire ne change pas.
+- « Lire le classeur de paie » s'appelle « Lire les documents ».
+- 55 tests ajoutés.
+
 ## 0.12.0 — dossier de travail sur OneDrive
 
 - Premier lancement : si le OneDrive de l'entreprise est sur le PC, le dossier de travail est `Reconsigliere` dans ce OneDrive, sans question.

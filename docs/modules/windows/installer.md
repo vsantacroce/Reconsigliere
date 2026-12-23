@@ -18,5 +18,5 @@ Le dépôt GitHub (`main`), `requirements.txt`, `windows/demarrer.pyw`, les icô
 ## Ce qui casse si on le change
 
 - Le chemin d'installation est aussi codé dans [windows.demarrer](demarrer.md) : les deux doivent rester d'accord.
-- Il n'a encore jamais été exécuté sur un vrai Windows : toute modification doit être essayée sur Windows avant d'être annoncée.
+- Il a été exécuté avec succès sur un vrai Windows le 23.12.2026 (première installation, dossier OneDrive). La reprise des données d'un ancien PC n'y a pas encore été essayée : toute modification doit être essayée sur Windows avant d'être annoncée.
 - Le dépôt `vsantacroce/reconsigliere` et la branche `main` y sont écrits en dur.

@@ -1,0 +1,36 @@
+# onglet_etapes
+
+## À quoi il sert
+
+Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste. L'étape 1 a aussi un bouton pour voir les taux et plafonds.
+
+## Ce qu'il lit
+
+Une vue préparée par [salaires.etapes](salaires/etapes.md).
+
+## Ce qu'il écrit
+
+Rien.
+
+## Ce qui casse si on le change
+
+- Les couleurs suivent l'état : orange « à payer », bleu « à récupérer », gris « incomplet ».
+- Le nombre et l'ordre des colonnes viennent de la vue, pas de ce module.
+
+## Dépendances (automatique)
+
+<!-- debut-auto -->
+_Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
+
+- **Fichier :** `src/reconsigliere/onglet_etapes.py` (114 lignes)
+- **Dépend de :** aucun autre module du programme
+- **Utilisé par :** [onglet_salaires](onglet_salaires.md)
+- **Bibliothèques externes :** aucune
+
+Fonctions et classes publiques :
+
+- `lisible`
+- `tableau` : Tableau avec défilement dans les deux sens.
+- `colonnes`
+- `VueEtape` : Deux pages au même endroit : la liste des employés, puis le détail de celui sur lequel on clique.
+<!-- fin-auto -->
