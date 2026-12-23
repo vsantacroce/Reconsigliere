@@ -1,0 +1,428 @@
+"""Onglet « Banques » : par compte et par année, les totaux, la liste officielle, la liste de travail et l'historique.
+
+La fenêtre montre et annule ; elle ne sert pas à saisir. Les corrections dictées à Claude arrivent dans le dossier du journal,
+relu toutes les 3 secondes tant que l'onglet est affiché.
+"""
+
+from __future__ import annotations
+
+from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
+
+from . import config, onglet_etapes
+from .banques import depot, export, journal, officiel, travail
+from .banques.lecteurs import chf, jour
+from .salaires.fiche import FichierOuvert
+
+TITRE = "Banques"
+TOUS = "Tous les comptes"
+TOUS_ETATS = "Toutes les lignes"
+SURVEILLER_MS = 3000
+PAGES = [("travail", "Liste de travail"), ("officiel", "Liste officielle"), ("historique", "Historique")]
+MESSAGE_VIDE = ("Clique sur « Ajouter un relevé » et choisis les fichiers de ta banque : le CSV de la ZKB, celui de Revolut, ou un Excel "
+                "avec Date, Libellé, Partenaire, Montant et Solde. Tu peux en choisir plusieurs à la fois.")
+
+COLONNES_COMPTES = [("Compte", 110, "w"), ("Solde initial", 115, "e"), ("Entrées", 115, "e"), ("Sorties", 115, "e"),
+                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 105, "e"), ("Proposées", 95, "e")]
+COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
+                    ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
+                    ("Note", 180, "w")]
+COLONNES_OFFICIEL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 250, "w"), ("Contrepartie", 200, "w"), ("Montant", 100, "e"),
+                     ("Solde", 100, "e"), ("Référence", 200, "w"), ("Référence banque", 130, "w")]
+COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
+                       ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
+
+
+def _colonnes(t: ttk.Treeview, definition: list) -> None:
+    t.configure(columns=[str(i) for i in range(len(definition))])
+    for i, (titre, largeur, ancre) in enumerate(definition):
+        t.heading(str(i), text=titre)
+        t.column(str(i), width=largeur, minwidth=largeur, anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus"))
+    t.tag_configure("nouveau", background="#fff3bf")
+    t.tag_configure(travail.PROPOSE, foreground="#1d4ed8")
+    t.tag_configure(travail.A_COMPLETER, foreground="#b35900")
+    t.tag_configure("refusé", foreground="#b42318")
+    t.tag_configure("groupe", foreground="#667085")
+
+
+class OngletBanques:
+    def __init__(self, parent, fenetre) -> None:
+        self.f = fenetre
+        self.vue: dict | None = None
+        self.lots_connus: set[str] = set()   # lots déjà là quand le compte a été ouvert : les suivants sont surlignés
+        self.signature: tuple = ()
+
+        haut = fenetre._section(parent, "Compte et année")
+        ligne = ttk.Frame(haut)
+        ligne.pack(fill="x")
+        ttk.Label(ligne, text="Compte").pack(side="left")
+        self.choix_compte = ttk.Combobox(ligne, state="readonly", width=17, values=[TOUS])
+        self.choix_compte.set(TOUS)
+        self.choix_compte.pack(side="left", padx=(6, 12))
+        ttk.Label(ligne, text="Année").pack(side="left")
+        self.choix_annee = ttk.Combobox(ligne, state="readonly", width=6)
+        self.choix_annee.pack(side="left", padx=(6, 12))
+        for c in (self.choix_compte, self.choix_annee):
+            c.bind("<<ComboboxSelected>>", lambda _e: self._changer())
+        ttk.Button(ligne, text="Ajouter un relevé…", command=self._ajouter).pack(side="left")
+        self.btn_exporter = ttk.Button(ligne, text="Exporter en Excel", command=self._exporter)
+        self.btn_exporter.pack(side="left", padx=(8, 0))
+        ttk.Button(ligne, text="Ouvrir le dossier",
+                   command=lambda: fenetre._ouvrir(config.DOSSIER_BANQUES if fenetre.dossier else None)).pack(side="left", padx=(8, 0))
+        self.lbl_totaux = ttk.Label(haut, style="Chemin.TLabel", text="", justify="left")
+        self.lbl_totaux.pack(fill="x", anchor="w", pady=(8, 0))
+        self.lbl_message = ttk.Label(haut, style="Doux.TLabel", text=MESSAGE_VIDE, justify="left")
+        self.lbl_message.pack(fill="x", anchor="w", pady=(4, 0))
+        self.lbl_alerte = ttk.Label(haut, foreground="#c2410c", text="", justify="left")
+        for etiquette in (self.lbl_totaux, self.lbl_message, self.lbl_alerte):
+            fenetre._texte_souple(etiquette)
+        self.btn_refaire = ttk.Button(haut, text="Refaire la liste officielle depuis les relevés", command=self._refaire)
+
+        self.cadre_comptes = ttk.Frame(parent)
+        self.arbre_comptes = onglet_etapes.tableau(self.cadre_comptes, 12)
+        _colonnes(self.arbre_comptes, COLONNES_COMPTES)
+        self.arbre_comptes.bind("<<TreeviewSelect>>", lambda _e: self._ouvrir_compte())
+
+        self.cadre_compte = ttk.Frame(parent)
+        self._construire_compte(self.cadre_compte)
+        self._montrer_cadre()
+        self._surveiller()
+
+    def _construire_compte(self, parent) -> None:
+        barre = ttk.Frame(parent)
+        barre.pack(fill="x", pady=(0, 6))
+        self.v_page = StringVar(value="travail")
+        self.pages: dict[str, ttk.Frame] = {}
+        for i, (cle, titre) in enumerate(PAGES):
+            ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_page, style="Onglet.TRadiobutton",
+                            command=self._montrer_page).grid(row=0, column=i, sticky="nsew", padx=(0, 4))
+            barre.columnconfigure(i, weight=1, uniform="banques")
+            self.pages[cle] = ttk.Frame(parent)
+
+        self.filtres = ttk.Frame(parent)
+        ttk.Label(self.filtres, text="Montrer").pack(side="left")
+        self.choix_etat = ttk.Combobox(self.filtres, state="readonly", width=17,
+                                       values=[TOUS_ETATS, travail.A_COMPLETER, travail.PROPOSE, travail.VALIDE])
+        self.choix_etat.set(TOUS_ETATS)
+        self.choix_etat.pack(side="left", padx=(6, 14))
+        self.choix_etat.bind("<<ComboboxSelected>>", lambda _e: self._remplir_listes())
+        ttk.Label(self.filtres, text="Chercher un nom, un montant ou un numéro").pack(side="left")
+        self.v_recherche = StringVar()
+        ttk.Entry(self.filtres, textvariable=self.v_recherche, width=24).pack(side="left", padx=(6, 0))
+        self.v_recherche.trace_add("write", lambda *_a: self._remplir_listes())
+        self.lbl_nombre = ttk.Label(self.filtres, style="Doux.TLabel", text="")
+        self.lbl_nombre.pack(side="right")
+
+        self.arbre_travail = onglet_etapes.tableau(self.pages["travail"], 14)
+        _colonnes(self.arbre_travail, COLONNES_TRAVAIL)
+        self.arbre_officiel = onglet_etapes.tableau(self.pages["officiel"], 14)
+        _colonnes(self.arbre_officiel, COLONNES_OFFICIEL)
+        bas = ttk.Frame(self.pages["historique"])
+        bas.pack(fill="x", pady=(0, 6))
+        self.btn_annuler = ttk.Button(bas, text="Annuler ce changement", command=self._annuler, state="disabled")
+        self.btn_annuler.pack(side="left")
+        ttk.Label(bas, style="Doux.TLabel", text="Choisis un changement pour le lire en entier ou l'annuler. Rien n'est effacé.").pack(
+            side="left", padx=(10, 0))
+        self.arbre_historique = onglet_etapes.tableau(self.pages["historique"], 14)
+        _colonnes(self.arbre_historique, COLONNES_HISTORIQUE)
+
+        self.lbl_detail = ttk.Label(parent, text="", justify="left")
+        self.lbl_detail.pack(side="bottom", fill="x", anchor="w", pady=(6, 0))
+        self.f._texte_souple(self.lbl_detail)
+        self.arbre_travail.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ligne(self.arbre_travail))
+        self.arbre_officiel.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ligne(self.arbre_officiel))
+        self.arbre_historique.bind("<<TreeviewSelect>>", lambda _e: self._decrire_changement())
+        self._montrer_page()
+
+    # ------------------------------------------------------------ choix du compte
+
+    def _compte(self) -> str | None:
+        v = self.choix_compte.get()
+        return None if v in ("", TOUS) else v
+
+    def _annee(self) -> int | None:
+        v = self.choix_annee.get()
+        return int(v) if v.isdigit() else None
+
+    def _ouvrir_compte(self) -> None:
+        choix = self.arbre_comptes.selection()
+        if choix:
+            self.choix_compte.set(choix[0])
+            self._changer()
+
+    def _changer(self) -> None:
+        """Un autre compte ou une autre année : plus rien n'est « nouveau »."""
+        self.lots_connus = self._lots_presents()
+        self.lbl_detail.configure(text="")
+        self._recharger()
+
+    def _lots_presents(self) -> set[str]:
+        if not (self._compte() and self._annee()):
+            return set()
+        return {f.stem for f in journal.fichiers(self._compte(), self._annee())}
+
+    def _montrer_cadre(self) -> None:
+        un_compte = self._compte() is not None
+        (self.cadre_comptes if un_compte else self.cadre_compte).pack_forget()
+        (self.cadre_compte if un_compte else self.cadre_comptes).pack(fill="both", expand=True)
+        self.btn_exporter.configure(state="normal" if un_compte else "disabled")
+
+    def _montrer_page(self) -> None:
+        for cadre in self.pages.values():
+            cadre.pack_forget()
+        self.filtres.pack_forget()
+        if self.v_page.get() != "historique":
+            self.filtres.pack(fill="x", pady=(0, 6))
+        self.pages[self.v_page.get()].pack(fill="both", expand=True)
+        self.lbl_detail.configure(text="")
+
+    # ------------------------------------------------------------ lecture
+
+    def actualiser(self) -> None:
+        self._recharger()
+
+    def _relire_choix(self) -> dict[str, list[int]]:
+        comptes = officiel.comptes()
+        annees = sorted({a for l in comptes.values() for a in l}, reverse=True)
+        self.choix_compte.configure(values=[TOUS, *comptes])
+        if self._compte() not in comptes:
+            self.choix_compte.set(TOUS)
+        if self._compte():
+            annees = sorted(comptes[self._compte()], reverse=True)
+        self.choix_annee.configure(values=[str(a) for a in annees])
+        if self._annee() not in annees:
+            self.choix_annee.set(str(annees[0]) if annees else "")
+        return comptes
+
+    def _recharger(self) -> None:
+        if self.f.dossier is None:
+            return
+        avant = (self._compte(), self._annee())
+        comptes = self._relire_choix()
+        if (self._compte(), self._annee()) != avant:
+            self.lots_connus = self._lots_presents()
+        self.signature = self._signature()
+        self._montrer_cadre()
+        self.btn_refaire.pack_forget()
+        self.lbl_alerte.pack_forget()
+        try:
+            if self._compte():
+                self.vue = travail.construire(self._compte(), self._annee())
+                self._afficher_compte()
+            else:
+                self.vue = None
+                self._afficher_tous(comptes)
+        except OSError as e:
+            self._alerter([f"Lecture impossible pour l'instant : {e}"])
+
+    def _alerter(self, textes: list[str]) -> None:
+        if textes:
+            suite = [f"… et {len(textes) - 4} autres, dans la feuille « Totaux » de l'Excel."] if len(textes) > 4 else []
+            self.lbl_alerte.configure(text="\n".join(f"• {t}" for t in [*textes[:4], *suite]))
+            self.lbl_alerte.pack(fill="x", anchor="w", pady=(4, 0))
+
+    @staticmethod
+    def _controle(off: dict) -> str:
+        if not off["intact"]:
+            return "modifiée"
+        if off["ruptures"]:
+            return f"{len(off['ruptures'])} écart{'s' if len(off['ruptures']) > 1 else ''}"
+        return "à vérifier" if off["alertes"] else "juste"
+
+    def _afficher_tous(self, comptes: dict[str, list[int]]) -> None:
+        self.arbre_comptes.delete(*self.arbre_comptes.get_children())
+        self.lbl_totaux.configure(text="")
+        self.lbl_message.configure(text="Clique sur un compte pour voir ses listes. Chaque compte reste dans sa devise." if comptes
+                                   else MESSAGE_VIDE)
+        for compte, annees in comptes.items():
+            if self._annee() not in annees:
+                continue
+            vue = travail.construire(compte, self._annee())
+            off, n = vue["officiel"], vue["comptage"]
+            controle = self._controle(off)
+            self.arbre_comptes.insert("", "end", iid=compte, tags=() if controle == "juste" else (travail.A_COMPLETER,), values=[
+                compte, chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
+                sum(not l["parent"] for l in off["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE]])
+
+    def _afficher_compte(self) -> None:
+        off, n = self.vue["officiel"], self.vue["comptage"]
+        self.lbl_totaux.configure(text=(
+            f"Solde initial {chf(off['solde_initial'])}  |  Entrées {chf(off['entrees'])}  |  Sorties {chf(off['sorties'])}  |  "
+            f"Solde final {chf(off['solde_final'])} {off['devise']}  |  Contrôle : {self._controle(off)}"))
+        self.lbl_message.configure(text=(
+            f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
+            f"Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici."))
+        alertes = []
+        if not off["intact"]:
+            alertes.append("La liste officielle ne correspond plus à celle que Reconsigliere a écrite. Si OneDrive est en train de "
+                           "synchroniser, attends la fin ; sinon, refais-la depuis les relevés gardés.")
+            self.btn_refaire.pack(anchor="w", pady=(6, 0))
+        alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
+                    for r in off["ruptures"]]
+        if self.vue["illisibles"]:
+            alertes.append(f"{len(self.vue['illisibles'])} correction(s) pas encore lisible(s), sans doute en cours de synchronisation.")
+        self._alerter(alertes + off["alertes"])
+        self._remplir_listes()
+        self._remplir_historique()
+
+    @staticmethod
+    def _garder_choix(arbre: ttk.Treeview, remplir) -> None:
+        """Remplit le tableau sans perdre la ligne choisie ni la position."""
+        choix, position = arbre.selection(), arbre.yview()[0]
+        arbre.delete(*arbre.get_children())
+        remplir()
+        gardes = [i for i in choix if arbre.exists(i)]
+        if gardes:
+            arbre.selection_set(gardes)
+        arbre.yview_moveto(position)
+
+    def _remplir_listes(self) -> None:
+        if self.vue is None:
+            return
+        etat = "" if self.choix_etat.get() == TOUS_ETATS else self.choix_etat.get()
+        lignes = travail.filtrer(self.vue["lignes"], etat, self.v_recherche.get())
+        nouvelles = {h["numero"] for h in self.vue["historique"] if h["lot"] not in self.lots_connus and h["resultat"] == "appliqué"}
+
+        def remplir_travail() -> None:
+            for l in lignes:
+                tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "", l["etat"] or "groupe") if t]
+                self.arbre_travail.insert("", "end", iid=l["numero"], tags=tags, values=[
+                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
+                    l["categorie"], l["sous_categorie"], l["employe"], l["periode"], l["note"]])
+
+        def remplir_officiel() -> None:
+            for l in lignes:
+                self.arbre_officiel.insert("", "end", iid=l["numero"], tags=("groupe",) if l["parent"] else (), values=[
+                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], l["contrepartie"], chf(l["montant"]),
+                    "" if l["parent"] else chf(l["solde"]), l["reference"], l["id_banque"]])
+
+        self._garder_choix(self.arbre_travail, remplir_travail)
+        self._garder_choix(self.arbre_officiel, remplir_officiel)
+        self.lbl_nombre.configure(text=f"{len(lignes)} sur {len(self.vue['lignes'])} lignes")
+
+    def _remplir_historique(self) -> None:
+        def remplir() -> None:
+            for h in reversed(self.vue["historique"]):
+                tags = [t for t in ("nouveau" if h["lot"] not in self.lots_connus else "", "refusé" if h["raison"] else "") if t]
+                self.arbre_historique.insert("", "end", iid=f"{h['lot']}|{h['rang']}", tags=tags, values=[
+                    f"{h['le']:%d.%m.%Y %H:%M}", h["numero"], travail.CHAMPS.get(h["champ"], h["champ"]), h["ancienne"], h["nouvelle"], h["etat"],
+                    journal.AUTEURS.get(h["auteur"], h["auteur"]), h["resultat"], h["raison"] or h["motif"]])
+        self._garder_choix(self.arbre_historique, remplir)
+        if not self.arbre_historique.selection():
+            self.btn_annuler.configure(state="disabled")
+
+    # ------------------------------------------------------------ détail
+
+    def _decrire_ligne(self, arbre: ttk.Treeview) -> None:
+        choix = arbre.selection()
+        l = next((l for l in self.vue["lignes"] if choix and l["numero"] == choix[0]), None) if self.vue else None
+        if l is None:
+            return
+        morceaux = [f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}"]
+        for titre, valeur in (("Contrepartie", l["contrepartie"]), ("IBAN", l["iban"]), ("Référence", l["reference"]), ("Note", l["note"])):
+            if valeur and valeur != l["libelle"]:
+                morceaux.append(f"{titre} : {valeur}")
+        self.lbl_detail.configure(text="\n".join(morceaux))
+
+    def _changement(self) -> dict | None:
+        choix = self.arbre_historique.selection()
+        if not choix or self.vue is None:
+            return None
+        lot, rang = choix[0].rsplit("|", 1)
+        return next((h for h in self.vue["historique"] if h["lot"] == lot and h["rang"] == int(rang)), None)
+
+    def _decrire_changement(self) -> None:
+        h = self._changement()
+        self.btn_annuler.configure(state="normal" if h and h["annulable"] else "disabled")
+        if h:
+            morceaux = [f"N° {h['numero']}, {travail.CHAMPS.get(h['champ'], h['champ'])} : « {h['ancienne'] or 'vide'} » devient « {h['nouvelle'] or 'vide'} »"]
+            morceaux += [f"{t} : {v}" for t, v in (("Demande", h["demande"]), ("Motif", h["motif"]), ("Refusé", h["raison"])) if v]
+            self.lbl_detail.configure(text="\n".join(morceaux))
+
+    # ------------------------------------------------------------ surveillance du journal
+
+    def _signature(self) -> tuple:
+        """Change dès qu'un fichier des listes affichées est ajouté ou modifié."""
+        if self._annee() is None:
+            motif = "*/*/officiel.csv"
+            fichiers = config.DOSSIER_BANQUES.glob(motif)
+        else:
+            racine = f"{self._compte() or '*'}/{self._annee()}"
+            fichiers = [*config.DOSSIER_BANQUES.glob(f"{racine}/journal/*.json"), *config.DOSSIER_BANQUES.glob(f"{racine}/officiel.csv"),
+                        *config.DOSSIER_BANQUES.glob(f"{racine}/etat.json")]
+        vus = []
+        for f in fichiers:
+            try:
+                s = f.stat()
+            except OSError:
+                continue
+            vus.append((str(f), s.st_mtime_ns, s.st_size))
+        return tuple(sorted(vus))
+
+    def _verifier(self) -> None:
+        if self.f.dossier is not None and self._signature() != self.signature:
+            self._recharger()
+
+    def _surveiller(self) -> None:
+        try:
+            if self.cadre_compte.winfo_viewable() or self.cadre_comptes.winfo_viewable():
+                self._verifier()
+        except OSError:
+            pass   # OneDrive déplace un fichier : relu au passage suivant
+        finally:
+            self.f.tk.after(SURVEILLER_MS, self._surveiller)
+
+    # ------------------------------------------------------------ actions
+
+    def _demander_compte(self, nom: str) -> str | None:
+        return simpledialog.askstring(TITRE, f"{nom}\n\nDe quel compte s'agit-il ? Écris la banque et la devise, par exemple BCV-CHF.",
+                                      parent=self.f.tk)
+
+    def _ajouter(self) -> None:
+        if self.f.dossier is None:
+            messagebox.showinfo(TITRE, "Choisis d'abord ton dossier de travail dans l'onglet Réconciliation.", parent=self.f.tk)
+            return
+        fichiers = filedialog.askopenfilenames(parent=self.f.tk, title="Relevés de banque ou liste annotée",
+                                               filetypes=[("Relevés", "*.csv *.xlsx *.xlsm"), ("Tous les fichiers", "*.*")])
+        if not fichiers:
+            return
+        self.f.tk.configure(cursor="watch")
+        self.f.tk.update_idletasks()
+        try:
+            messages = depot.ajouter(list(fichiers), self._demander_compte)
+        except OSError as e:
+            messages = [f"Écriture impossible : {e}"]
+        finally:
+            self.f.tk.configure(cursor="")
+        self._changer()
+        messagebox.showinfo(TITRE, "\n\n".join(messages), parent=self.f.tk)
+
+    def _exporter(self) -> None:
+        try:
+            chemin = export.ecrire(self._compte(), self._annee())
+        except (FichierOuvert, OSError) as e:
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
+            return
+        self.f._ouvrir(chemin)
+
+    def _refaire(self) -> None:
+        try:
+            officiel.refaire(self._compte(), self._annee())
+        except (officiel.ListeModifiee, OSError) as e:
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
+        self._recharger()
+
+    def _annuler(self) -> None:
+        h = self._changement()
+        if h is None or not messagebox.askyesno(
+                TITRE, f"Remettre « {h['ancienne'] or 'vide'} » à la place de « {h['nouvelle'] or 'vide'} » (n° {h['numero']}, "
+                       f"{travail.CHAMPS[h['champ']]}) ?", parent=self.f.tk):
+            return
+        try:
+            travail.annuler(self._compte(), self._annee(), h["lot"], h["rang"])
+        except (travail.AnnulationImpossible, OSError) as e:
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
+        self._recharger()
+
+
+def construire(parent, fenetre) -> OngletBanques:
+    return OngletBanques(parent, fenetre)

@@ -4,6 +4,8 @@
 
 Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste. L'étape 1 a aussi un bouton pour voir les taux et plafonds.
 
+Son tableau à deux défilements sert aussi à l'[onglet Banques](onglet_banques.md).
+
 ## Ce qu'il lit
 
 Une vue préparée par [salaires.etapes](salaires/etapes.md).
@@ -24,7 +26,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/onglet_etapes.py` (114 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [onglet_salaires](onglet_salaires.md)
+- **Utilisé par :** [onglet_banques](onglet_banques.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

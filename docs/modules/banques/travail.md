@@ -1,0 +1,41 @@
+# banques.travail
+
+## À quoi il sert
+
+Construit la liste de travail : la liste officielle, avec les partenaires, catégories et notes du journal. Elle est recalculée à chaque affichage et n'est pas un fichier : elle ne peut donc pas s'écarter des montants de la banque.
+
+Il contrôle chaque changement et refuse, avec une raison, ceux qui sont impossibles. Il donne l'état de chaque ligne (validé, proposé, à compléter), les totaux par catégorie, l'historique, la recherche et l'annulation.
+
+## Ce qu'il lit
+
+La liste officielle ([banques.officiel](officiel.md)) et les lots ([banques.journal](journal.md)).
+
+## Ce qu'il écrit
+
+Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui remet la valeur d'avant.
+
+## Ce qui casse si on le change
+
+- **Champs modifiables** (`CHAMPS`) : partenaire, catégorie, sous-catégorie, employé, mois concerné, note. Y ajouter un montant ou une date permettrait de fausser les chiffres de la banque.
+- **Ancienne valeur** : un changement dont l'ancienne valeur n'est plus la bonne est refusé. Sans ce contrôle, une correction tardive effacerait une correction plus récente.
+- **Proposé et validé** : une proposition ne remplace jamais une valeur validée.
+- **Paiement groupé** : les corrections portent sur les détails, et les totaux par catégorie comptent les détails à la place du total. Si la somme des détails est fausse, c'est l'inverse.
+- **À compléter** : une ligne sans catégorie, ou sans partenaire ni nom donné par la banque.
+
+## Dépendances (automatique)
+
+<!-- debut-auto -->
+_Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
+
+- **Fichier :** `src/reconsigliere/banques/travail.py` (133 lignes)
+- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md)
+- **Utilisé par :** [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
+- **Bibliothèques externes :** aucune
+
+Fonctions et classes publiques :
+
+- `AnnulationImpossible` : Le changement a été refusé, ou un autre l'a remplacé depuis.
+- `construire` : Liste de travail, historique, totaux par catégorie et nombre de lignes par état.
+- `annuler` : Dépose le changement inverse. Rien n'est effacé ; l'état d'avant (validé ou proposé) est rétabli aussi.
+- `filtrer` : Lignes dans l'état demandé et contenant le texte, le montant ou le numéro cherché.
+<!-- fin-auto -->

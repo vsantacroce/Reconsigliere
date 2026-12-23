@@ -75,9 +75,19 @@ Chemins relatifs au dossier de travail.
 | `sorties/pdf_renommes` | Chaque pièce retrouvée, nommée `AAAA-MM-JJ_Partenaire_Montant_Numero` avec son extension d'origine |
 | `sorties/a_comptabiliser` | Seulement les pièces absentes de la comptabilité |
 
+## Banques (onglet Banques)
+
+1. Clique sur « Ajouter un relevé » et choisis tes fichiers : CSV de la ZKB, CSV de Revolut, ou Excel avec Date, Libellé, Partenaire,
+   Montant et Solde. Une liste annotée à la main (colonnes Banque, Partenaire, Catégorie) peut être ajoutée en même temps.
+2. Choisis un compte et une année. La liste officielle est celle de la banque ; elle ne change jamais.
+3. Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne. La correction apparaît dans la liste de travail et dans l'historique.
+4. « Exporter en Excel » écrit `sorties/banques/Banque_COMPTE_AAAA.xlsx`.
+
+N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme certains montants en dates.
+
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
-Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
+Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
 Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.

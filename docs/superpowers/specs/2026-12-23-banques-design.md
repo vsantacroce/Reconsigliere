@@ -1,6 +1,6 @@
 # Onglet Banques : conception
 
-Date : 23.12.2026. Statut : à approuver par V. Rien n'est codé.
+Date : 23.12.2026. Statut : approuvé par V le 23.12.2026.
 
 ## Intention
 
