@@ -11,7 +11,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import releves_fictifs as rf  # noqa: E402
 
 from reconsigliere import config, installation  # noqa: E402
-from reconsigliere.banques import lecteurs, officiel  # noqa: E402
+import json  # noqa: E402
+
+import openpyxl  # noqa: E402
+
+from reconsigliere.banques import export, journal, lecteurs, officiel, regles, reprise, travail  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -228,3 +232,197 @@ class TestOfficiel(Base):
         self.assertEqual(officiel.importer(f, "BCV-CHF")[0]["ajoutees"], 3)
         with self.assertRaises(officiel.CompteInconnu):
             officiel.importer(f, "../dehors")
+
+
+def ch(numero, champ, nouvelle, ancienne="", etat="validé", motif="demandé"):
+    return {"numero": numero, "champ": champ, "ancienne": ancienne, "nouvelle": nouvelle, "etat": etat, "motif": motif}
+
+
+class TestTravail(Base):
+    def setUp(self):
+        super().setUp()
+        self.importer_zkb()
+
+    def lot(self, *changements, auteur="V"):
+        return journal.ecrire("ZKB-CHF", 2025, list(changements), auteur, "corrige")
+
+    def vue(self):
+        return travail.construire("ZKB-CHF", 2025)
+
+    def ligne(self, numero):
+        return next(l for l in self.vue()["lignes"] if l["numero"] == numero)
+
+    def raisons(self):
+        return [h["raison"] for h in self.vue()["historique"] if h["resultat"] == "refusé"]
+
+    def test_valide_propose_a_completer(self):
+        self.lot(ch("4.1", "partenaire", "Alice"), ch("4.1", "categorie", "Salaires"),
+                 ch("4.2", "categorie", "Salaires", etat="proposé"))
+        self.assertEqual([self.ligne(n)["etat"] for n in ("4", "4.1", "4.2", "3")], ["", "validé", "proposé", "à compléter"])
+        self.assertEqual(self.ligne("4.1")["partenaire"], "Alice")
+        self.assertIn("Bob Modele", self.ligne("4.2")["partenaire"])  # à défaut, le nom donné par la banque
+        self.assertEqual(self.vue()["comptage"], {"validé": 1, "proposé": 1, "à compléter": 4})
+
+    def test_liste_officielle_intacte_apres_correction(self):
+        f = config.DOSSIER_BANQUES / "ZKB-CHF" / "2025" / "officiel.csv"
+        avant = f.read_bytes()
+        self.lot(ch("3", "partenaire", "Client"))
+        self.vue()
+        self.assertEqual(f.read_bytes(), avant)
+
+    def test_changements_refuses_avec_raison_les_autres_passent(self):
+        self.lot(ch("3", "montant", "1"), ch("99", "note", "x"), ch("3", "note", "x", ancienne="autre"),
+                 ch("4", "categorie", "Salaires"), ch("3", "categorie", "Ventes", etat="sûr"), ch("3", "note", "gardée"))
+        self.assertEqual(self.ligne("3")["note"], "gardée")
+        self.assertEqual(len(self.raisons()), 5)
+        for mot, raison in zip(("montant", "99", "autre", "4.1", "sûr"), self.raisons()):
+            self.assertIn(mot, raison)
+
+    def test_proposition_ne_remplace_pas_une_valeur_validee(self):
+        self.lot(ch("3", "categorie", "Ventes"))
+        self.lot(ch("3", "categorie", "Prêt", ancienne="Ventes", etat="proposé"), auteur="Claude")
+        self.assertEqual(self.ligne("3")["categorie"], "Ventes")
+        self.assertIn("validé", self.raisons()[0])
+
+    def test_accepter_une_proposition(self):
+        self.lot(ch("3", "categorie", "Ventes", etat="proposé"), auteur="Claude")
+        self.lot(ch("3", "categorie", "Ventes", ancienne="Ventes"))
+        self.assertEqual((self.ligne("3")["etat"], self.raisons()), ("validé", []))
+
+    def test_lot_incomplet_relu_au_passage_suivant(self):
+        f = self.lot(ch("3", "note", "x"))
+        entier = f.read_text(encoding="utf-8")
+        f.write_text(entier[:40], encoding="utf-8")
+        v = self.vue()
+        self.assertEqual((v["illisibles"], v["historique"]), ([f.name], []))
+        f.write_text(entier, encoding="utf-8")
+        self.assertEqual((self.vue()["illisibles"], self.ligne("3")["note"]), ([], "x"))
+
+    def test_lot_mal_forme_n_arrete_pas_l_affichage(self):
+        d = config.DOSSIER_BANQUES / "ZKB-CHF" / "2025" / "journal"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "a.json").write_text("[1]", encoding="utf-8")
+        (d / "b.json").write_text(json.dumps({"le": "2026-01-01T10:00:00", "changements": [5, {"numero": 3}]}), encoding="utf-8")
+        self.assertEqual(self.vue()["illisibles"], ["a.json"])
+        self.assertEqual(len(self.raisons()), 2)
+
+    def test_annuler(self):
+        f = self.lot(ch("3", "categorie", "Ventes", etat="proposé"))
+        self.lot(ch("3", "categorie", "Prêt", ancienne="Ventes"))
+        h = self.vue()["historique"]
+        self.assertEqual([x["annulable"] for x in h], [False, True])
+        with self.assertRaises(travail.AnnulationImpossible):
+            travail.annuler("ZKB-CHF", 2025, h[0]["lot"], h[0]["rang"])
+        travail.annuler("ZKB-CHF", 2025, h[1]["lot"], h[1]["rang"])
+        l = self.ligne("3")
+        self.assertEqual((l["categorie"], l["etats"]["categorie"]), ("Ventes", "proposé"))
+        self.assertEqual((len(self.vue()["historique"]), self.raisons()), (3, []))
+        self.assertTrue(f.exists())
+
+    def test_annuler_une_annulation(self):
+        self.lot(ch("3", "categorie", "Ventes"))
+        for attendu in ("", "Ventes"):
+            h = self.vue()["historique"][-1]
+            travail.annuler("ZKB-CHF", 2025, h["lot"], h["rang"])
+            self.assertEqual(self.ligne("3")["categorie"], attendu)
+
+    def test_totaux_par_categorie_sans_double_compte(self):
+        self.lot(ch("4.1", "categorie", "Salaires"), ch("4.2", "categorie", "Salaires"), ch("3", "categorie", "Ventes"))
+        self.assertEqual(self.vue()["categories"], {"": -1526.1, "Salaires": -9000.0, "Ventes": 5000.0})
+
+    def test_groupe_faux_compte_au_total(self):
+        officiel.importer(rf.zkb(self.recus / "f.csv", ["03.01.2026;Debit eBanking (2);;;Z9;;30.00;;03.01.2026;4443.90;;;",
+                                                        ";A;CHF;10.00;;;;;;;;;", ";B;CHF;10.00;;;;;;;;;"]))
+        journal.ecrire("ZKB-CHF", 2026, [ch("1", "categorie", "Divers")], "V", "")
+        v = travail.construire("ZKB-CHF", 2026)
+        self.assertEqual(v["categories"], {"Divers": -30.0})
+        self.assertEqual(len(v["officiel"]["alertes"]), 1)
+
+    def test_regles_unanimes_seulement(self):
+        self.lot(ch("4.1", "categorie", "Salaires"), ch("4.1", "partenaire", "Alice"), ch("2.1", "categorie", "Port"))
+        suite = ["05.02.2026;Debit x;;;Y2;;5.00;;05.02.2026;4463.90;;Transport Exemple SA;",
+                 "04.02.2026;Debit x;;;Y1;;5.00;;04.02.2026;4468.90;;Alice Exemple, Rue Fictive 1, 1000 Lausanne, CH;"]
+        self.importer_zkb(suite, "2026.csv")
+        self.assertEqual(regles.proposer("ZKB-CHF", 2026), 3)
+        a, t = travail.construire("ZKB-CHF", 2026)["lignes"]
+        self.assertEqual((a["partenaire"], a["categorie"], a["etat"]), ("Alice", "Salaires", "proposé"))
+        self.assertEqual(t["categorie"], "Port")
+        self.assertEqual(regles.proposer("ZKB-CHF", 2026), 0)
+        # une deuxième catégorie pour le même nom : plus d'unanimité
+        self.lot(ch("4.1", "categorie", "Prêt", ancienne="Salaires"))
+        journal.ecrire("ZKB-CHF", 2026, [ch("1", "categorie", "Salaires", ancienne="Salaires")], "V", "")
+        self.importer_zkb(["06.02.2026;Debit x;;;Y3;;5.00;;06.02.2026;4458.90;;Alice Exemple, Rue Fictive 1, 1000 Lausanne, CH;"], "s.csv")
+        regles.proposer("ZKB-CHF", 2026)
+        self.assertEqual(travail.construire("ZKB-CHF", 2026)["lignes"][2]["categorie"], "")
+
+    def test_valeur_annulee_pas_reproposee(self):
+        self.lot(ch("4.1", "categorie", "Salaires"))
+        self.importer_zkb(["04.02.2026;Debit x;;;Y1;;5.00;;04.02.2026;4468.90;;Alice Exemple, Rue Fictive 1, 1000 Lausanne, CH;"], "a.csv")
+        regles.proposer("ZKB-CHF", 2026)
+        h = travail.construire("ZKB-CHF", 2026)["historique"][0]
+        travail.annuler("ZKB-CHF", 2026, h["lot"], h["rang"])
+        self.assertEqual(regles.proposer("ZKB-CHF", 2026), 0)
+
+
+class TestReprise(Base):
+    LIGNES = [
+        ("2025-12-24", "ZKB-CHF", "BNK4/2025/001 (Z900004)", "Salaires (2)", "Societe", -9000, 4473.9, "Salaires", None, None, None),
+        ("2025-12-24", "ZKB-CHF", "BNK4/2025/001 (Z900004)", "Salaires (2)", "Alice", -5000, None, "Salaires", "Alice", "Société", "✅ Fiche 1"),
+        ("2025-12-24", "ZKB-CHF", "BNK4/2025/001 (Z900004)", "Salaires (2)", "Bob", -4000, None, "Salaires", "Bob", None, None),
+        ("2025-12-10", "ZKB-CHF", None, "Encaissement", "Client", 5000, 13473.9, "Ventes", None, None, None),
+        ("2025-12-02", "ZKB-CHF", None, "Frais", None, -26, None, "❓ À identifier", None, None, None),
+        ("2025-11-01", "ZKB-CHF", None, "Fantôme", "X", -1, None, "Divers", None, None, None),
+        ("2025-04-02", "BCV-CHF", None, "Achat", "Un", -50, None, "A", None, None, None),
+        ("2025-04-02", "BCV-CHF", None, "Achat", "Deux", -50, None, "B", None, None, None),
+        ("2025-07-01", "REV-CHF", None, "Sans relevé", "X", -1, 5, "Divers", None, None, None),
+    ]
+
+    def setUp(self):
+        super().setUp()
+        self.importer_zkb()
+        officiel.importer(rf.excel(self.recus / "BCV CHF.xlsx", rf.BCV))
+        self.fichier = rf.annotee(self.recus / "liste.xlsx", self.LIGNES)
+
+    def test_reconnue(self):
+        self.assertTrue(reprise.est_liste_annotee(self.fichier))
+        self.assertFalse(reprise.est_liste_annotee(self.recus / "BCV CHF.xlsx"))
+
+    def test_reprise(self):
+        b = reprise.reprendre(self.fichier)
+        lignes = {l["numero"]: l for l in travail.construire("ZKB-CHF", 2025)["lignes"]}
+        self.assertEqual([(lignes[n]["partenaire"], lignes[n]["categorie"], lignes[n]["etat"]) for n in ("4.1", "4.2", "3")],
+                         [("Alice", "Salaires", "validé"), ("Bob", "Salaires", "validé"), ("Client", "Ventes", "validé")])
+        self.assertEqual(lignes["4.1"]["sous_categorie"], "Alice")
+        self.assertEqual(lignes["4.1"]["note"], "Passé par Société ; pièce Fiche 1")
+        self.assertEqual((lignes["4"]["categorie"], lignes["1"]["etat"]), ("", "à compléter"))
+        self.assertEqual(b["reprises"], {"ZKB-CHF 2025": 4})
+        self.assertEqual(len(b["totaux_ignores"]), 1)
+        self.assertEqual(len(b["sans_correspondance"]), 4)
+        self.assertIn("Fantôme", b["sans_correspondance"][0])
+
+    def test_deuxieme_reprise_sans_effet(self):
+        reprise.reprendre(self.fichier)
+        n = len(travail.construire("ZKB-CHF", 2025)["historique"])
+        self.assertEqual(reprise.reprendre(self.fichier)["valeurs"], 0)
+        self.assertEqual(len(travail.construire("ZKB-CHF", 2025)["historique"]), n)
+
+    def test_lignes_jumelles_annotees_pareil(self):
+        lignes = [("2025-04-02", "BCV-CHF", None, "Achat", "Un", -50, None, "A", None, None, None)] * 2
+        reprise.reprendre(rf.annotee(self.recus / "l2.xlsx", lignes))
+        self.assertEqual([l["categorie"] for l in travail.construire("BCV-CHF", 2025)["lignes"]], ["A", "A", ""])
+
+
+class TestExport(Base):
+    def test_quatre_feuilles(self):
+        self.importer_zkb()
+        journal.ecrire("ZKB-CHF", 2025, [ch("4.1", "categorie", "Salaires"), ch("3", "note", "=1+1")], "V", "ma demande")
+        f = export.ecrire("ZKB-CHF", 2025)
+        self.assertEqual(f, config.DOSSIER_SORTIES_BANQUES / "Banque_ZKB-CHF_2025.xlsx")
+        wb = openpyxl.load_workbook(f)
+        self.assertEqual(wb.sheetnames, ["Totaux", "Liste officielle", "Liste de travail", "Historique"])
+        self.assertEqual(wb["Liste officielle"].max_row, 9)
+        textes = [str(c.value) for r in wb["Totaux"].iter_rows() for c in r if c.value is not None]
+        self.assertTrue(any(t.startswith("=SUMIFS(") for t in textes))
+        self.assertIn("Salaires", textes)
+        notes = [c for r in wb["Liste de travail"].iter_rows() for c in r if c.value == "=1+1"]
+        self.assertEqual(notes[0].data_type, "s")
