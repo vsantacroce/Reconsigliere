@@ -2,12 +2,13 @@
 
 ## À quoi il sert
 
-L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Dix onglets principaux,
+L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Onze onglets principaux,
 un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titres et phrases d'explication dans
 [onglets_societe](onglets_societe.md)) :
 
 - **Réconciliation** : choix du dossier de travail, compteurs de fichiers par dossier, bouton « Lancer la réconciliation »
   avec barre de progression et journal, boutons d'ouverture des résultats.
+- **Banques** : construit par [onglet_banques](onglet_banques.md) ; relevés, liste officielle, liste de travail, historique.
 - **Documents** : construit par [onglet_documents](onglet_documents.md) ; « Importer les documents », réglages IA, vue d'ensemble
   des fichiers importés et un sous-onglet par type de document. La fenêtre garde la logique d'import (`_importer`, `_reglages_ia`,
   choix manuel du type de page).
@@ -49,7 +50,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Choix manuel du type de page** (`_demander_type`) : appelé par le pipeline quand ni les règles ni l'IA ne savent classer une page.
 - **Onglets repérés par leur clé** : `self.cadres` (clé → cadre) et `self.actualisations` (clé → actualisation). Un nouvel onglet
   s'ajoute dans `ONGLETS` et `EXPLICATIONS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires.
-- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car dix onglets ne tiennent pas
+- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car onze onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
   Brevets et Année comptable sont dans un cadre qui défile (`_page_defilante`) ; la hauteur des lignes de tableau suit la police.
@@ -62,8 +63,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1231 lignes)
-- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1234 lignes)
+- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

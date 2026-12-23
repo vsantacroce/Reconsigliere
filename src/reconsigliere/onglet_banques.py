@@ -22,14 +22,14 @@ MESSAGE_VIDE = ("Clique sur « Ajouter un relevé » et choisis les fichiers de 
                 "avec Date, Libellé, Partenaire, Montant et Solde. Tu peux en choisir plusieurs à la fois.")
 
 COLONNES_COMPTES = [("Compte", 110, "w"), ("Solde initial", 115, "e"), ("Entrées", 115, "e"), ("Sorties", 115, "e"),
-                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 90, "e"), ("Proposées", 80, "e")]
-COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 82, "w"), ("Libellé", 190, "w"), ("Montant", 95, "e"), ("Partenaire", 170, "w"),
+                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 105, "e"), ("Proposées", 95, "e")]
+COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
                     ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
-                    ("Note", 180, "w"), ("État", 88, "w")]
-COLONNES_OFFICIEL = [("N°", 58, "w"), ("Date", 82, "w"), ("Libellé", 250, "w"), ("Contrepartie", 200, "w"), ("Montant", 100, "e"),
+                    ("Note", 180, "w")]
+COLONNES_OFFICIEL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 250, "w"), ("Contrepartie", 200, "w"), ("Montant", 100, "e"),
                      ("Solde", 100, "e"), ("Référence", 200, "w"), ("Référence banque", 130, "w")]
-COLONNES_HISTORIQUE = [("Quand", 115, "w"), ("N°", 58, "w"), ("Champ", 105, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
-                       ("État", 75, "w"), ("Auteur", 110, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
+COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
+                       ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
 
 def _colonnes(t: ttk.Treeview, definition: list) -> None:
@@ -286,8 +286,8 @@ class OngletBanques:
             for l in lignes:
                 tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "", l["etat"] or "groupe") if t]
                 self.arbre_travail.insert("", "end", iid=l["numero"], tags=tags, values=[
-                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], chf(l["montant"]), l["partenaire"], l["categorie"],
-                    l["sous_categorie"], l["employe"], l["periode"], l["note"], l["etat"]])
+                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
+                    l["categorie"], l["sous_categorie"], l["employe"], l["periode"], l["note"]])
 
         def remplir_officiel() -> None:
             for l in lignes:
@@ -334,7 +334,7 @@ class OngletBanques:
         h = self._changement()
         self.btn_annuler.configure(state="normal" if h and h["annulable"] else "disabled")
         if h:
-            morceaux = [f"N° {h['numero']}, {travail.CHAMPS.get(h['champ'], h['champ'])} : « {h['ancienne']} » devient « {h['nouvelle']} »"]
+            morceaux = [f"N° {h['numero']}, {travail.CHAMPS.get(h['champ'], h['champ'])} : « {h['ancienne'] or 'vide'} » devient « {h['nouvelle'] or 'vide'} »"]
             morceaux += [f"{t} : {v}" for t, v in (("Demande", h["demande"]), ("Motif", h["motif"]), ("Refusé", h["raison"])) if v]
             self.lbl_detail.configure(text="\n".join(morceaux))
 

@@ -16,6 +16,7 @@ flowchart LR
   m_installation["installation"]
   m_nuage["nuage"]
   m_onglet_apprentissage["onglet_apprentissage"]
+  m_onglet_banques["onglet_banques"]
   m_onglet_documents["onglet_documents"]
   m_onglet_etapes["onglet_etapes"]
   m_onglet_salaires["onglet_salaires"]
@@ -26,6 +27,16 @@ flowchart LR
   m_rapprochement["rapprochement"]
   m_societe["societe"]
   m_sorties["sorties"]
+  subgraph banques
+  m_banques__depot["depot"]
+  m_banques__export["export"]
+  m_banques__journal["journal"]
+  m_banques__lecteurs["lecteurs"]
+  m_banques__officiel["officiel"]
+  m_banques__regles["regles"]
+  m_banques__reprise["reprise"]
+  m_banques__travail["travail"]
+  end
   subgraph importation
   m_importation__banc["banc"]
   m_importation__catalogue["catalogue"]
@@ -66,6 +77,32 @@ flowchart LR
   m_apprentissage --> m_nuage
   m_apprentissage --> m_outils
   m_apprentissage --> m_rapprochement
+  m_banques__depot --> m_banques__lecteurs
+  m_banques__depot --> m_banques__officiel
+  m_banques__depot --> m_banques__regles
+  m_banques__depot --> m_banques__reprise
+  m_banques__export --> m_banques__journal
+  m_banques__export --> m_banques__travail
+  m_banques__export --> m_config
+  m_banques__export --> m_nuage
+  m_banques__export --> m_salaires__fiche
+  m_banques__export --> m_salaires__reconciliation
+  m_banques__journal --> m_banques__officiel
+  m_banques__lecteurs --> m_nuage
+  m_banques__officiel --> m_banques__lecteurs
+  m_banques__officiel --> m_config
+  m_banques__officiel --> m_nuage
+  m_banques__regles --> m_banques__journal
+  m_banques__regles --> m_banques__lecteurs
+  m_banques__regles --> m_banques__officiel
+  m_banques__regles --> m_banques__travail
+  m_banques__reprise --> m_banques__journal
+  m_banques__reprise --> m_banques__lecteurs
+  m_banques__reprise --> m_banques__officiel
+  m_banques__reprise --> m_banques__travail
+  m_banques__travail --> m_banques__journal
+  m_banques__travail --> m_banques__lecteurs
+  m_banques__travail --> m_banques__officiel
   m_chargement --> m_config
   m_chargement --> m_outils
   m_corrections --> m_config
@@ -82,6 +119,7 @@ flowchart LR
   m_fenetre --> m_installation
   m_fenetre --> m_nuage
   m_fenetre --> m_onglet_apprentissage
+  m_fenetre --> m_onglet_banques
   m_fenetre --> m_onglet_documents
   m_fenetre --> m_onglet_salaires
   m_fenetre --> m_onglets_societe
@@ -123,6 +161,15 @@ flowchart LR
   m_onglet_apprentissage --> m_config
   m_onglet_apprentissage --> m_corrections
   m_onglet_apprentissage --> m_exercices
+  m_onglet_banques --> m_banques__depot
+  m_onglet_banques --> m_banques__export
+  m_onglet_banques --> m_banques__journal
+  m_onglet_banques --> m_banques__lecteurs
+  m_onglet_banques --> m_banques__officiel
+  m_onglet_banques --> m_banques__travail
+  m_onglet_banques --> m_config
+  m_onglet_banques --> m_onglet_etapes
+  m_onglet_banques --> m_salaires__fiche
   m_onglet_documents --> m_importation__catalogue
   m_onglet_documents --> m_importation__classement
   m_onglet_salaires --> m_config
@@ -170,11 +217,19 @@ flowchart LR
 |---|---|---|---|
 | [__main__](modules/__main__.md) | `src/reconsigliere/__main__.py` | 152 | fenetre |
 | [apprentissage](modules/apprentissage.md) | `src/reconsigliere/apprentissage.py` | 474 | __main__, onglet_apprentissage |
+| [banques.depot](modules/banques/depot.md) | `src/reconsigliere/banques/depot.py` | 73 | onglet_banques |
+| [banques.export](modules/banques/export.md) | `src/reconsigliere/banques/export.py` | 102 | onglet_banques |
+| [banques.journal](modules/banques/journal.md) | `src/reconsigliere/banques/journal.py` | 49 | banques.export, banques.regles, banques.reprise, banques.travail, onglet_banques |
+| [banques.lecteurs](modules/banques/lecteurs.md) | `src/reconsigliere/banques/lecteurs.py` | 321 | banques.depot, banques.officiel, banques.regles, banques.reprise, banques.travail, onglet_banques |
+| [banques.officiel](modules/banques/officiel.md) | `src/reconsigliere/banques/officiel.py` | 308 | banques.depot, banques.journal, banques.regles, banques.reprise, banques.travail, onglet_banques |
+| [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 54 | banques.depot |
+| [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 144 | banques.depot |
+| [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 133 | banques.export, banques.regles, banques.reprise, onglet_banques |
 | [chargement](modules/chargement.md) | `src/reconsigliere/chargement.py` | 146 | __main__ |
-| [config](modules/config.md) | `src/reconsigliere/config.py` | 70 | __main__, apprentissage, chargement, corrections, fenetre, importation.pages, importation.pipeline, onglet_apprentissage, onglet_salaires, pdf_extraction, rapprochement, salaires.export_etapes, salaires.fiche, salaires.lecture_paie, salaires.lectures, salaires.reconciliation, societe, sorties |
+| [config](modules/config.md) | `src/reconsigliere/config.py` | 73 | __main__, apprentissage, banques.export, banques.officiel, chargement, corrections, fenetre, importation.pages, importation.pipeline, onglet_apprentissage, onglet_banques, onglet_salaires, pdf_extraction, rapprochement, salaires.export_etapes, salaires.fiche, salaires.lecture_paie, salaires.lectures, salaires.reconciliation, societe, sorties |
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 104 | __main__, onglet_apprentissage |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 681 | __main__, apprentissage, fenetre, onglet_apprentissage, onglets_societe |
-| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1231 | — |
+| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1234 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
 | [importation.catalogue](modules/importation/catalogue.md) | `src/reconsigliere/importation/catalogue.py` | 230 | onglet_documents |
 | [importation.classement](modules/importation/classement.md) | `src/reconsigliere/importation/classement.py` | 107 | fenetre, importation.catalogue, importation.continuite, importation.extracteurs, importation.ia, importation.pipeline, importation.sorties, onglet_documents |
@@ -184,24 +239,25 @@ flowchart LR
 | [importation.pages](modules/importation/pages.md) | `src/reconsigliere/importation/pages.py` | 147 | importation.classement, importation.continuite, importation.extracteurs, importation.pipeline |
 | [importation.pipeline](modules/importation/pipeline.md) | `src/reconsigliere/importation/pipeline.py` | 179 | __main__, fenetre |
 | [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 126 | importation.catalogue, importation.pipeline |
-| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 176 | __main__, fenetre, importation.ia, onglet_salaires, societe |
-| [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 142 | apprentissage, corrections, exercices, fenetre, importation.pipeline, importation.sorties, installation, salaires.export_etapes, salaires.fiche, salaires.lectures, salaires.reconciliation, societe, sorties |
+| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 181 | __main__, fenetre, importation.ia, onglet_salaires, societe |
+| [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 142 | apprentissage, banques.export, banques.lecteurs, banques.officiel, corrections, exercices, fenetre, importation.pipeline, importation.sorties, installation, salaires.export_etapes, salaires.fiche, salaires.lectures, salaires.reconciliation, societe, sorties |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 208 | fenetre |
+| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 428 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 234 | fenetre |
-| [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 114 | onglet_salaires |
+| [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 114 | onglet_banques, onglet_salaires |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 377 | fenetre |
-| [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 194 | fenetre |
+| [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 196 | fenetre |
 | [outils](modules/outils.md) | `src/reconsigliere/outils.py` | 79 | apprentissage, chargement, corrections, importation.catalogue, importation.classement, importation.continuite, importation.extracteurs, importation.ia, importation.pages, importation.pipeline, importation.sorties, pdf_extraction, rapprochement, sorties |
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
 | [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre |
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
 | [salaires.etapes](modules/salaires/etapes.md) | `src/reconsigliere/salaires/etapes.py` | 308 | onglet_salaires, salaires.export_etapes |
 | [salaires.export_etapes](modules/salaires/export_etapes.md) | `src/reconsigliere/salaires/export_etapes.py` | 169 | — |
-| [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | onglet_salaires, salaires.export_etapes, salaires.lecture_paie, salaires.reconciliation |
+| [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | banques.export, onglet_banques, onglet_salaires, salaires.export_etapes, salaires.lecture_paie, salaires.reconciliation |
 | [salaires.lecture_etapes](modules/salaires/lecture_etapes.md) | `src/reconsigliere/salaires/lecture_etapes.py` | 161 | salaires.etapes |
 | [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | salaires.etapes, salaires.lecture_etapes, salaires.lectures |
 | [salaires.lectures](modules/salaires/lectures.md) | `src/reconsigliere/salaires/lectures.py` | 99 | onglet_salaires |
-| [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | onglet_salaires, salaires.etapes, salaires.export_etapes |
+| [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | banques.export, onglet_salaires, salaires.etapes, salaires.export_etapes |
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
 | [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 196 | — |

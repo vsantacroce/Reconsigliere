@@ -1,5 +1,19 @@
 # Changements
 
+## 0.14.0 — onglet Banques
+
+- Nouvel onglet Banques : par compte et par année, solde initial, entrées, sorties, solde final et contrôle des soldes ligne par ligne.
+- Liste officielle, jamais modifiée, et liste de travail avec partenaire, catégorie, sous-catégorie, employé, mois concerné et note.
+- « Ajouter un relevé » : CSV de la ZKB (paiements groupés avec leurs détails), CSV de Revolut (plusieurs comptes), Excel simple. Un relevé
+  ajouté deux fois ne crée pas de doublon ; un relevé qui contredit la liste officielle n'est pas ajouté.
+- Montants transformés en dates par Excel : rétablis seulement quand un total ou les soldes le prouvent.
+- Reprise d'une liste annotée à la main comme premières corrections.
+- Corrections dictées à Claude : elles apparaissent dans la fenêtre en quelques secondes, avec l'historique et « Annuler ce changement ».
+- Propositions pour les noms et IBAN déjà validés.
+- « Exporter en Excel » : totaux, liste officielle, liste de travail, historique.
+- Barre d'onglets : six onglets par ligne.
+- 59 tests ajoutés.
+
 ## 0.13.0 — salaires en cinq étapes
 
 - Onglet Salaires : cinq pages, Employés, Payé par la banque, Fiches Odoo, Calcul, Réconciliation. Un clic sur un employé montre son détail.

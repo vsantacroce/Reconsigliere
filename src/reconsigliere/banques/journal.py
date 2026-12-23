@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .officiel import dossier, ecrire_fichier
 
-AUTEURS = {"V": "Vous", "Claude": "Claude", "regle": "Règle", "reprise": "Reprise de la liste annotée"}
+AUTEURS = {"V": "Toi", "Claude": "Claude", "regle": "Règle", "reprise": "Liste annotée"}
 
 
 def _moment(texte) -> datetime:

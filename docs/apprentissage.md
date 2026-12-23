@@ -65,6 +65,12 @@ Décrit plus haut. Visible dans l'onglet Apprentissage et dans `sorties/apprenti
 Un PDF, un statut ou une explication donnés pour une transaction sont réappliqués à chaque lancement, pour **cette** transaction
 seulement (identifiée par date, montant et libellé).
 
+### 5. Les partenaires et catégories de l'onglet Banques
+
+Quand tu ajoutes un relevé, les nouvelles lignes reçoivent une proposition si le même IBAN, sinon le même nom, a déjà été validé
+([banques.regles](modules/banques/regles.md)). Une seule validation suffit, car le résultat reste « proposé » jusqu'à ton accord. Deux valeurs
+différentes pour le même nom : plus rien n'est proposé. Ces valeurs ne servent pas encore à l'onglet Réconciliation.
+
 ## Ce qu'il ne retient pas encore
 
 - Une pièce liée à la main n'apprend rien au score : le même fournisseur sera de nouveau proposé avec le même score le mois suivant.

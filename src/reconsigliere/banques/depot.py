@@ -7,7 +7,7 @@ from pathlib import Path
 from . import officiel, regles, reprise
 from .lecteurs import FormatInconnu
 
-MONTREES = 6
+MONTREES = 3
 
 
 def _s(n: int, mot: str = "ligne") -> str:

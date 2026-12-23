@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Donne l'ordre des dix onglets de la fenêtre (Réconciliation, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
+Donne l'ordre des onze onglets de la fenêtre (Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
 Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (pour Salaires : les étapes, employé par employé). Construit les onglets simples à tableau :
 
 - **Projets** et **Revenus** : les lignes des onglets Projets et Revenus de `societe.xlsx`, avec un bouton pour ouvrir le classeur.
@@ -25,14 +25,14 @@ Rien.
   Les tests vérifient l'ordre et l'absence des anciens titres (« État de la société », « Exercices », « Assistant »).
 - Les colonnes lues (`code`, `nom`, `type`, `partenaire`, `compte`, `libelle_compte`, `occurrences`, `part`) sont celles du
   référentiel écrit par [exercices](exercices.md) ; les renommer là-bas vide ces tableaux.
-- `ONGLETS_PAR_LIGNE = 5` : la barre fait deux lignes ; plus d'onglets ajoutent une ligne.
+- `ONGLETS_PAR_LIGNE = 6` : la barre fait deux lignes ; plus d'onglets ajoutent une ligne.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (194 lignes)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (196 lignes)
 - **Dépend de :** [exercices](exercices.md), [societe](societe.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
