@@ -1,6 +1,6 @@
 # Onglet Salaires en cinq étapes : conception
 
-Date : 23.12.2026. Statut : à approuver par V. Rien n'est codé. Tous les chiffres et noms de ce document sont fictifs.
+Date : 23.12.2026. Statut : approuvé par V le 23.12.2026, livraison 1 en cours. Tous les chiffres et noms de ce document sont fictifs.
 
 ## Intention
 
