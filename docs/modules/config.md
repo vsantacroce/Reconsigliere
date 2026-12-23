@@ -45,9 +45,9 @@ Rien sur le disque. Il fournit aux autres modules :
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/config.py` (73 lignes)
+- **Fichier :** `src/reconsigliere/config.py` (74 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [banques.export](banques/export.md), [banques.officiel](banques/officiel.md), [chargement](chargement.md), [corrections](corrections.md), [fenetre](fenetre.md), [importation.pages](importation/pages.md), [importation.pipeline](importation/pipeline.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_salaires](onglet_salaires.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md)
+- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [banques.export](banques/export.md), [banques.officiel](banques/officiel.md), [chargement](chargement.md), [corrections](corrections.md), [fenetre](fenetre.md), [importation.pages](importation/pages.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

@@ -25,6 +25,7 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/09_banques/COMPTE/AAAA/officiel.csv` | Liste officielle : `numero`, `parent` (numéro du paiement groupé), `date`, `date_valeur`, `libelle`, `contrepartie`, `iban`, `reference`, `montant`, `solde`, `id_banque`, `source`. À ne pas enregistrer depuis Excel | [banques.officiel](modules/banques/officiel.md) seulement | [banques.officiel](modules/banques/officiel.md) |
 | `entrees/09_banques/COMPTE/AAAA/etat.json` | Devise, empreinte de `officiel.csv`, relevés ajoutés avec leurs alertes et réparations | [banques.officiel](modules/banques/officiel.md) seulement | [banques.officiel](modules/banques/officiel.md) |
 | `entrees/09_banques/COMPTE/AAAA/journal/*.json` | Un lot de corrections par fichier (forme ci-dessous) | Claude (corrections dictées), [banques.travail](modules/banques/travail.md) (annulations), [banques.regles](modules/banques/regles.md), [banques.reprise](modules/banques/reprise.md) | [banques.journal](modules/banques/journal.md) |
+| `entrees/10_impot_source/impot_source_AAAA.xlsx` | Onglet `tableau` : `Employé`, `Rubrique` (PBI, PNR, IS, Barème, Cor), `janv.` à `déc.`, `Année` (total donné par la source, contrôlé). Case vide : rien ce mois-là | Claude (depuis l'image de V), ou toi | [impot_source](modules/impot_source.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 

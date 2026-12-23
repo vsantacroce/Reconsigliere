@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Onze onglets principaux,
+L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Douze onglets principaux,
 un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titres et phrases d'explication dans
 [onglets_societe](onglets_societe.md)) :
 
@@ -14,6 +14,7 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
   choix manuel du type de page).
 - **Salaires** : construit par [onglet_salaires](onglet_salaires.md) ; exercice, lecture du classeur de paie,
   synthèse par employé, Générer, Ouvrir, Enregistrer sous….
+- **Impôt à la source** : construit par [onglet_impot_source](onglet_impot_source.md) ; tableau de l'année par employé et par mois.
 - **Brevets** : chiffres des brevets, tableau par famille, points d'attention, journal, tableau de bord, classeur et dossier société.
 - **Projets**, **Revenus**, **Plan comptable**, **Partenaires** : tableaux construits par [onglets_societe](onglets_societe.md).
 - **Année comptable** : construire l'année, voir ses listes, valider et verrouiller, rouvrir, demander une modification, écarts,
@@ -63,8 +64,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1234 lignes)
-- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1237 lignes)
+- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 
