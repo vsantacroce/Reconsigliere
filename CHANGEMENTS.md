@@ -4,7 +4,7 @@
 
 - Le bouton latéral « précédent » de la souris revient à l'endroit d'avant, comme dans un navigateur : onglet, page de Salaires, année, employé, assurance, compte de
   banque, type de document, « Voir la chaîne ». Le bouton « suivant » avance.
-- Si des cases ne sont pas enregistrées, le programme demande avant de quitter la page.
+- Si des cases ne sont pas enregistrées, le programme demande avant de quitter la page, et maintenant aussi avant de se fermer.
 
 ## 0.24.0 — Salaires relié à Banques, aux contrats et à l'impôt
 

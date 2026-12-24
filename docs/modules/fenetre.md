@@ -50,6 +50,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   Toucher directement aux éléments de la fenêtre depuis ce fil fait planter tkinter de façon aléatoire.
 - **Passage au OneDrive** : si un seul fichier n'a pas pu être copié, la fenêtre reste sur l'ancien dossier. Changer cela ferait
   travailler sur des données incomplètes.
+- **Saisie pas enregistrée à la fermeture** (`_demander_fermeture`) : la croix montre la fiche d'employé, l'assurance ou la petite fenêtre concernée et demande avant de fermer. Une nouvelle page
+  avec des cases doit y être ajoutée, sinon la croix perd ce qui y est écrit. La mise à jour automatique ne passe qu'avant l'ouverture de la fenêtre, jamais pendant.
 - **Fermeture** (`_fermer`) : efface le signal de ce PC. Sans elle, l'autre PC avertit à tort pendant 15 minutes.
 - **Barre de progression** : `NB_ETAPES = 5` doit suivre les lignes `N/5` de [__main__](__main__.md).
 - **Imports tardifs** : pandas et le pipeline d'import ne sont chargés qu'au clic, pour que la fenêtre s'ouvre vite. Les remonter en
@@ -75,7 +77,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1315 lignes)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1339 lignes)
 - **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune

@@ -211,9 +211,8 @@ class OngletEmployes:
         else:
             self._afficher_liste()
 
-    def _quitter(self) -> bool:
-        return not self._modifie() or messagebox.askyesno(
-            TITRE, "Ce qui est dans les cases n'est pas enregistré. Quitter quand même la page ?", parent=self.f.tk)
+    def _quitter(self, question: str = "Quitter quand même la page ?") -> bool:
+        return not self._modifie() or messagebox.askyesno(TITRE, f"Ce qui est dans les cases n'est pas enregistré. {question}", parent=self.f.tk)
 
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (année, employé ouvert)."""

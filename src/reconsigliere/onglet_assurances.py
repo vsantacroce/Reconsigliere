@@ -186,9 +186,8 @@ class OngletAssurances:
         if lieu:
             self.ouvrir(*lieu)
 
-    def _quitter(self) -> bool:
-        return not self._modifie() or messagebox.askyesno(
-            TITRE, "Ce qui est dans les cases n'est pas enregistré. Quitter quand même la page ?", parent=self.f.tk)
+    def _quitter(self, question: str = "Quitter quand même la page ?") -> bool:
+        return not self._modifie() or messagebox.askyesno(TITRE, f"Ce qui est dans les cases n'est pas enregistré. {question}", parent=self.f.tk)
 
     def fermer(self) -> None:
         if not self._quitter():

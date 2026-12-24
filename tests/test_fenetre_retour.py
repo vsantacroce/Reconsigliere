@@ -217,14 +217,18 @@ class TestRetour(unittest.TestCase):
         self.lateral(PRECEDENT)
         self.assertEqual((self.ou()[0], self.e.vars["contrats", 0, "salaire"].get()), ("salaires", "88'000"))
 
-    def test_non_garde_la_saisie_d_une_assurance(self):
-        from reconsigliere import verification
-        verification.revoquer("assurances/avs/2025", "erreur")
+    def saisir_assurance(self):
         a = self.s.assurances
         self.onglet("salaires")
         self.etape("assurances")
         self.clic(a.boutons["avs", 2025].invoke)
         a.saisie[0]["textes"][next(iter(a.saisie[0]["textes"]))] = "9,99"
+        return a
+
+    def test_non_garde_la_saisie_d_une_assurance(self):
+        from reconsigliere import verification
+        verification.revoquer("assurances/avs/2025", "erreur")
+        a = self.saisir_assurance()
         self.question.askyesno.return_value = False
         ici, saisie = self.ou(), a.saisie
         self.lateral(PRECEDENT)
@@ -232,6 +236,51 @@ class TestRetour(unittest.TestCase):
         self.question.askyesno.return_value = True
         self.lateral(PRECEDENT)
         self.assertEqual(self.ou(), ("salaires", ("assurances", None, ())))
+
+    # ---------------------------------------------------------------- la croix de la fenêtre
+
+    def croix(self):
+        self.f.tk.tk.call(self.f.tk.protocol("WM_DELETE_WINDOW"))
+
+    def fermer(self, reponse):
+        """Clique sur la croix et dit si le programme s'est fermé."""
+        self.question.askyesno.return_value = reponse
+        with mock.patch.object(self.f, "_fermer") as ferme:
+            self.croix()
+        return ferme.called
+
+    def test_fermer_sans_saisie_ne_demande_rien(self):
+        self.assertTrue(self.fermer(False))
+        self.question.askyesno.assert_not_called()
+
+    def test_fermer_montre_la_fiche_et_demande(self):
+        self.saisir()
+        self.onglet("banques")
+        self.assertFalse(self.fermer(False))
+        self.assertEqual((self.ou(), self.e.vars["contrats", 0, "salaire"].get()), (("employes", (2025, "rossi-paul")), "99'000"))
+        self.assertIn("Fermer quand même Reconsigliere ?", self.question.askyesno.call_args.args[1])
+        self.assertTrue(self.fermer(True))
+
+    def test_fermer_montre_l_assurance_et_demande(self):
+        from reconsigliere import verification
+        verification.revoquer("assurances/avs/2025", "erreur")
+        a = self.saisir_assurance()
+        self.etape("calcul")
+        self.onglet("banques")
+        saisie = a.saisie
+        self.assertFalse(self.fermer(False))
+        self.assertEqual((self.ou(), a.saisie), (("salaires", ("assurances", None, ("avs", 2025))), saisie))
+        self.assertTrue(self.fermer(True))
+
+    def test_fermer_avec_une_petite_fenetre_remplie(self):
+        from reconsigliere import fenetre
+        petite = fenetre.Journal(self.f.tk, mock.Mock())
+        self.assertTrue(self.fermer(False))
+        petite.v_evenement.set("Dépôt du brevet")
+        fenetre.messagebox.askyesno.return_value = False
+        self.assertFalse(self.fermer(True))
+        fenetre.messagebox.askyesno.return_value = True
+        self.assertTrue(self.fermer(True))
 
     def test_un_employe_retire_est_saute(self):
         self.onglet("banques")

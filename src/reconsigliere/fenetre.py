@@ -58,7 +58,7 @@ class Fenetre:
         else:
             self._actualiser()
         racine_tk.after(400, self._demarrer)
-        racine_tk.protocol("WM_DELETE_WINDOW", self._fermer)
+        racine_tk.protocol("WM_DELETE_WINDOW", self._demander_fermeture)
 
         racine_tk.bind("<FocusIn>", lambda _e: self._actualiser_compteurs())
         racine_tk.after(100, self._lire_messages)
@@ -765,6 +765,24 @@ class Fenetre:
                        "Travaille sur un seul PC à la fois : sinon OneDrive garde deux copies des fichiers modifiés "
                        "des deux côtés.", parent=self.tk)
 
+    def _demander_fermeture(self) -> None:
+        """La croix de la fenêtre : montre chaque saisie pas enregistrée et demande avant de la perdre."""
+        question = "Fermer quand même Reconsigliere ?"
+        for w in self.tk.winfo_children():
+            if isinstance(w, (Journal, Changement)) and w.modifie():
+                w.lift()
+                if not messagebox.askyesno(TITRE, f"Cette petite fenêtre n'est pas enregistrée. {question}", parent=w):
+                    return
+        for onglet, page in (("employes", self.employes), ("salaires", self.salaires.assurances)):
+            if page._modifie():
+                if onglet == "salaires":
+                    self.salaires.v_page.set(onglet_salaires_module.ASSURANCES)
+                self.montrer_onglet(onglet)
+                self.navigation.noter()
+                if not page._quitter(question):
+                    return
+        self._fermer()
+
     def _fermer(self) -> None:
         if self.dossier is not None:
             presence.retirer(self.dossier)
@@ -1121,6 +1139,9 @@ class Journal(tk.Toplevel):
         self.bind("<Return>", lambda _e: self._valider())
         self.bind("<Escape>", lambda _e: self.destroy())
 
+    def modifie(self) -> bool:
+        return any(v.get().strip() for v in (self.v_evenement, self.v_lien, self.v_montant))
+
     def _valider(self) -> None:
         quand = societe._date(self.v_date.get())
         if quand is None:
@@ -1216,6 +1237,9 @@ class Changement(tk.Toplevel):
                 valeur = ""
             v.set(valeur)
             self._origine[col] = valeur
+
+    def modifie(self) -> bool:
+        return bool(self.v_motif.get().strip()) or any(v.get() != self._origine.get(c, "") for c, v in self.v_valeurs.items())
 
     def _valider(self) -> None:
         quand = societe._date(self.v_date.get())
