@@ -163,7 +163,7 @@ class TestVueChaine(unittest.TestCase):
         self.f.salaires.v_page.set("calcul")
         self.c.depuis("salaires")
         textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
-        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances (vérifié)", textes["entre"])
+        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances (✔ vérifié)", textes["entre"])
         self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
         self.assertIn("Salaires Excel fiduciaire", textes["change"])
         self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))
@@ -179,11 +179,7 @@ class TestVueChaine(unittest.TestCase):
         etats = {c.cle: c.etat.statut for c in self.c.vue.cases}
         self.assertEqual((etats["salaires/calcul"], etats["ext/polices"]), (chaine.VERIFIEE, chaine.VERIFIEE))
 
-    # -------------------------------------------------------- l'encart et la règle du vert
-
-    def encart(self, onglet):
-        self.f.tk.update()
-        return self.f.encarts[onglet].cases
+    # -------------------------------------------------------- la règle du vert et ce que dit la vue
 
     def couleurs(self, w):
         """[(texte, couleur)] de tout ce que montre une partie de la fenêtre."""
@@ -224,24 +220,46 @@ class TestVueChaine(unittest.TestCase):
         impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": [None] * 12, "IS": [1] * 12, "Barème": [None] * 12,
                                     "Cor": [None] * 12, "annee": {}}])
 
-    def test_l_encart_montre_ce_qui_entre_et_ou_ca_va(self):
+    def test_aucune_page_ne_repete_la_chaine_en_haut(self):
         for cle, onglet in self.pages():
-            cases = self.encart(onglet)
-            self.assertEqual(list(cases["entre"]), list(avant(cle)), cle)
-            self.assertEqual([c for c in cases["sort"] if c], list(apres(cle)), cle)
-            self.assertTrue(all(c.winfo_ismapped() for c in cases["entre"].values()), cle)
+            textes = [str(x.cget("text")) for x in self.etiquettes(self.f.cadres[onglet].master)]
+            self.assertFalse([t for t in textes if t in ("Ce qui entre", "Où ça va")], cle)
 
-    def test_l_encart_suit_les_verifications(self):
-        montrer_page(self.f, "salaires/calcul", 2025)
-        self.assertIn("✔", self.encart("salaires")["entre"]["salaires/assurances"].cget("text"))
+    def etiquettes(self, w):
+        for x in w.winfo_children():
+            if x.winfo_class() in ("Label", "TLabel"):
+                yield x
+            yield from self.etiquettes(x)
+
+    def test_la_vue_dit_ce_qui_entre_combien_est_verifie_et_ou_ca_va(self):
+        for cle, onglet in self.pages():
+            self.c.depuis(onglet)
+            textes = {zone: t.get("1.0", "end") for zone, t in self.c.contrat.items()}
+            self.assertTrue(all(CONTRATS[x].titre in textes["entre"] for x in avant(cle)), cle)
+            self.assertTrue(all(CONTRATS[x].titre in textes["sort"] for x in apres(cle)), cle)
         verification.revoquer("assurances/laa/2025", "erreur")
-        self.f.salaires._montrer()
-        self.assertEqual(self.encart("salaires")["entre"]["salaires/assurances"].cget("text"), "Salaires 2. Assurances : 6 page(s) vérifiée(s) sur 7")
-
-    def test_un_clic_dans_l_encart_ouvre_la_page(self):
         montrer_page(self.f, "salaires/calcul", 2025)
-        self.encart("salaires")["entre"]["salaires/assurances"].event_generate("<Button-1>")
-        self.assertEqual(page_affichee(self.f, "salaires")[0], "salaires/assurances")
+        self.c.depuis("salaires")
+        self.assertIn("Salaires 2. Assurances (6 page(s) vérifiée(s) sur 7)", self.c.contrat["entre"].get("1.0", "end"))
+
+    def test_un_clic_sur_un_nom_ouvre_la_page_ou_le_dossier(self):
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.c.depuis("salaires")
+        self.f.tk.update()
+        with mock.patch.object(self.f, "_ouvrir") as ouvrir:
+            self.cliquer("entre", "ext/paie")
+        ouvrir.assert_called_once_with(config.DOSSIER_SALAIRES)
+        self.cliquer("entre", "salaires/assurances")
+        self.assertEqual(page_affichee(self.f, "salaires"), ("salaires/assurances", 2025))
+
+    def cliquer(self, zone, cle):
+        t = self.c.contrat[zone]
+        t.see(t.tag_ranges(f"vers {cle}")[0])
+        self.f.tk.update()
+        x, y, large, haut = t.bbox(t.tag_ranges(f"vers {cle}")[0])
+        t.event_generate("<Motion>", x=x + 1, y=y + haut // 2)
+        t.event_generate("<Button-1>", x=x + 1, y=y + haut // 2)
+        self.f.tk.update()
 
 
 if __name__ == "__main__":

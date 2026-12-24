@@ -28,8 +28,8 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_documents.py` (287 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_documents.py` (288 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

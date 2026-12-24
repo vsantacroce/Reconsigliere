@@ -41,8 +41,8 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (298 lignes)
-- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (297 lignes)
+- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 

@@ -12,7 +12,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
-from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires
+from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires, tableaux
 from .salaires import copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
@@ -95,9 +95,7 @@ class OngletSalaires:
         onglet_etapes.colonnes(self.arbre_autres, [("Rubrique", "texte"), ("Dû", "chf"), ("Payé", "chf"), ("Écart", "chf"),
                                                    ("État", "texte")])
         self.arbre_points = onglet_etapes.tableau(self.pages["points"], 20)
-        onglet_etapes.colonnes(self.arbre_points, [("Employé", "texte"), ("Point", "texte")])
-        self.arbre_points.column("0", width=px(200), stretch=False)
-        self.arbre_points.column("1", width=px(1300), minwidth=px(700), stretch=True)
+        onglet_etapes.colonnes(self.arbre_points, [("Employé", "texte"), ("Point", "texte")], largeurs={0: 200, 1: 1300})
         self.arbre_points.bind("<<TreeviewSelect>>", lambda _e: self._lire_point())
         self.lbl_point = ttk.Label(self.pages["points"], text="Clique sur un point pour le lire en entier.", wraplength=px(960),
                                    justify="left")
@@ -135,15 +133,16 @@ class OngletSalaires:
         t = ttk.Treeview(cadre, columns=[c for c, _, _ in colonnes], show="headings", height=hauteur)
         for cle, titre, largeur in colonnes:
             t.heading(cle, text=titre)
-            t.column(cle, width=px(largeur), anchor="w" if cle == "employe" else "e", stretch=cle == "employe")
+            t.column(cle, width=px(largeur), anchor="w" if cle == "employe" else "e", stretch=False)
         t.tag_configure("ecart", foreground="#b35900")
-        t.tag_configure("total", font=("Segoe UI", 9, "bold"))
+        t.tag_configure("total", font=tableaux.GRAS)
         vy = ttk.Scrollbar(cadre, orient="vertical", command=t.yview)
         t.configure(yscrollcommand=vy.set)
         t.grid(row=0, column=0, sticky="nsew")
         vy.grid(row=0, column=1, sticky="ns")
         cadre.rowconfigure(0, weight=1)
         cadre.columnconfigure(0, weight=1)
+        tableaux.regler(t)
         return t
 
     # ------------------------------------------------------------ données

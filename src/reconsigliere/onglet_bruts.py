@@ -5,7 +5,7 @@ from __future__ import annotations
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, chaine, employes, onglet_etapes
+from . import bandeau_verification, chaine, employes, onglet_etapes, tableaux
 from .salaires import bruts
 
 SOURCE = ("Calculé depuis les contrats saisis dans « Données de l'employé » : rien à saisir ici. "
@@ -28,15 +28,11 @@ class VueBruts:
         self.lbl_comparaison = ttk.Label(parent, text="", justify="left", wraplength=px(960))
         self.lbl_comparaison.pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 16)
-        # Le total juste après la rubrique : toujours visible, même sur une petite fenêtre.
-        onglet_etapes.colonnes(self.arbre, [("Employé", "texte"), ("", "texte"), ("Total", "chf"), *((m, "chf") for m in employes.MOIS)], etroites=True)
-        for c, largeur in (("0", 160), ("1", 112), ("2", 82)):  # valeur fixe : largeur des colonnes
-            self.arbre.column(c, width=px(largeur), minwidth=px(largeur))
-        for m in range(12):
-            self.arbre.column(str(m + 3), width=px(73), minwidth=px(73))
+        definition = [("Employé", "texte"), ("", "texte"), *((m, "chf") for m in employes.MOIS), ("Total", "chf")]
+        onglet_etapes.colonnes(self.arbre, definition, largeurs={0: 160, 1: 112, 14: 82, **dict.fromkeys(range(2, 14), 73)})  # valeur fixe : largeur des colonnes
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(A_COMPARER, foreground=bandeau_verification.ORANGE)
-        self.arbre.tag_configure("total", background="#dbeafe", font=("Segoe UI", 9, "bold"))
+        self.arbre.tag_configure("total", background="#dbeafe", font=tableaux.GRAS)
         self.arbre.bind("<<TreeviewSelect>>", lambda _e: self._choisir())
 
     def afficher(self, annee: int | None, contenu: dict | None, du_classeur: dict[str, list]) -> None:
@@ -65,9 +61,10 @@ class VueBruts:
                 self._ligne(x["employe"], "", "Classeur de paie", c["mois"], (*fond, *([A_COMPARER] if c["ecart"] else [])))
         for r, mois in bruts.totaux(contenu).items():
             self._ligne("", "Total" if r == "salaire" else "", TITRES[r], mois, ("total",))
+        self.arbre.reglage.ajuster("0")   # la largeur des noms, pas plus
 
     def _ligne(self, employe: str, nom: str, rubrique: str, mois: list, tags: tuple) -> None:
-        valeurs = [nom, rubrique, onglet_etapes.lisible(bruts.somme(mois)) if any(mois) else "", *(onglet_etapes.lisible(v or None) for v in mois)]
+        valeurs = [nom, rubrique, *(onglet_etapes.lisible(v or None) for v in mois), onglet_etapes.lisible(bruts.somme(mois)) if any(mois) else ""]
         self.lignes[self.arbre.insert("", "end", values=valeurs, tags=tags)] = employe
 
     def _dire_comparaison(self, annee: int, contenu: dict, compares: dict, inconnus: list[str], lu: bool) -> None:

@@ -115,11 +115,11 @@ class TestPage(Dossier):
         ajouter("Rossi Paul", 2025, contrat("2025-02-01"), enfants=[(300, "2025-03-01")], verifie=False)
         ajouter("Blanc Anna", 2025, contrat("2025-01-01"))
         lignes = [v for v, _t in self.ouvrir()]
-        self.assertEqual(lignes[0][:4], ("Blanc Anna", "Salaire brut", "60'000.00", "5'000.00"))
+        self.assertEqual((*lignes[0][:3], lignes[0][14]), ("Blanc Anna", "Salaire brut", "5'000.00", "60'000.00"))
         self.assertIn("✔ vérifié", lignes[1][0].lower())
-        self.assertEqual(lignes[2][:5], ("Rossi Paul", "Salaire brut", "55'000.00", "", "5'000.00"))
-        self.assertEqual((lignes[3][0].strip(), lignes[3][1:6]), ("contrats : à vérifier", ("Allocations", "3'000.00", "", "", "300.00")))
-        self.assertEqual(lignes[4][:3], ("Total", "Salaire brut", "115'000.00"))
+        self.assertEqual((*lignes[2][:4], lignes[2][14]), ("Rossi Paul", "Salaire brut", "", "5'000.00", "55'000.00"))
+        self.assertEqual((lignes[3][0].strip(), lignes[3][1:5], lignes[3][14]), ("contrats : à vérifier", ("Allocations", "", "", "300.00"), "3'000.00"))
+        self.assertEqual((*lignes[4][:2], lignes[4][14]), ("Total", "Salaire brut", "115'000.00"))
         self.assertIn("pas encore lu", self.v.lbl_comparaison.cget("text"))
         self.assertEqual(self.f.salaires.lbl_lecture.winfo_manager(), "")
 

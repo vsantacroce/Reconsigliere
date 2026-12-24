@@ -4,11 +4,12 @@
 
 Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'année choisie :
 
-- **Contrôle** (à l'ouverture) : par employé, le total de l'année, le salaire de chaque mois et dessous un petit carré. Bleu : totaux depuis janvier égaux à ceux du
+- **Contrôle** (à l'ouverture) : un tableau quadrillé avec, par employé, trois lignes : le salaire de chaque mois, l'impôt de chaque mois, et un petit carré de contrôle.
+  Le total de l'année est à droite, après décembre, et reste visible quand les mois défilent ; celui de tous les employés en bas. Gris : rien ce mois-là, par exemple après un départ. Bleu : totaux depuis janvier égaux à ceux du
   contrat. Vert : égaux, et tu as vérifié la page de l'employé. Rouge : différents. Un clic sur le nom ouvre les contrats, un clic sur un carré ouvre le détail.
 - **Détail**, en cliquant sur une case : mois par mois et depuis janvier, le contrat, l'impôt et l'écart ; une phrase dit à partir de quel mois les totaux sont
   différents, et pourquoi rien n'est vert. Un bouton ouvre ses contrats.
-- **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année juste après le nom pour qu'il soit toujours visible, et de tous les employés.
+- **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année après décembre, toujours visible, et celui de tous les employés.
 
 Au-dessus : le total de l'impôt de l'année, les totaux à vérifier et le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)). Deux boutons ouvrent le fichier
 Excel de l'année et son dossier.
@@ -23,6 +24,7 @@ Rien.
 
 ## Ce qui casse si on le change
 
+- **L'impôt de chaque mois** est le but de la page : ne pas le retirer de la vue Contrôle.
 - **Le vert** vient de la chaîne, jamais de la comparaison : des chiffres égaux ne sont pas des chiffres vérifiés.
 - Le tableau affiché est celui que rend le bandeau : afficher directement le fichier montrerait un badge sur des chiffres non vérifiés.
 - L'année la plus récente est choisie à l'ouverture ; l'année choisie est gardée quand tu reviens sur la page. Depuis Salaires, la page s'ouvre sur l'année choisie là-bas si elle a un tableau.
@@ -34,8 +36,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (240 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (279 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

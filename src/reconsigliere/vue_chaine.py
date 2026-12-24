@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import chaine
+from . import chaine, config
 from .bandeau_verification import VERT
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
@@ -82,7 +82,7 @@ class VueChaine:
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self.dessiner())
         ttk.Label(haut, text="Année").pack(side="right")
 
-        ttk.Label(parent, style="Doux.TLabel", text="Clique sur une case pour la placer au milieu.").pack(anchor="w", pady=(6, 0))
+        ttk.Label(parent, style="Doux.TLabel", text="Clique sur une case pour la placer au milieu, ou sur un nom en bleu sous l'image pour l'ouvrir.").pack(anchor="w", pady=(6, 0))
         legende = ttk.Frame(parent)
         legende.pack(fill="x", pady=(6, 4))
         for statut, texte in LEGENDE:
@@ -121,9 +121,12 @@ class VueChaine:
         textes = {}
         for i, cle in enumerate(("entre", "sort", "change")):
             t = tk.Text(colonnes, height=8, width=20, wrap="word", relief="flat", font=("Segoe UI", 10), background="#ffffff", padx=8, pady=6)
+            t.tag_bind("lien", "<Enter>", lambda _e, w=t: w.configure(cursor="hand2"))
+            t.tag_bind("lien", "<Leave>", lambda _e, w=t: w.configure(cursor=""))
             t.tag_configure("titre", foreground=BLEU, font=("Segoe UI", 10, "bold"))
             t.tag_configure(chaine.VERIFIEE, foreground=VERT)
             t.tag_configure("reste", foreground="#b35900")
+            t.tag_configure("lien", foreground=BLEU, underline=True)
             t.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6, 0))
             colonnes.columnconfigure(i, weight=1, uniform="contrat")
             textes[cle] = t
@@ -242,24 +245,50 @@ class VueChaine:
         else:
             self.btn_ouvrir.pack(side="right")
         self.lbl_etat.configure(text=phrase(etats.etat(cle, annee), c.genre == EXTERIEUR))
-        entre = [(f"{e.quoi} ← {CONTRATS[e.de].titre}", etats.etat(e.de, annee).statut) for e in c.entrees if e.de != cle]
-        entre += [(f"{e.quoi} ← la même page, l'année précédente", "") for e in c.entrees if e.de == cle]
-        self._ecrire("entre", "Ce qui entre", entre or [(f"Fichiers déposés dans {', '.join(c.dossiers)}", "")])
+        entre = []
+        for e in c.entrees:
+            if e.de == cle:
+                entre.append((f"{e.quoi} ← la même page, l'année précédente", [], "", ""))
+            else:
+                etat = etats.etat(e.de, annee)
+                entre.append((f"{e.quoi} ← ", [e.de], f" ({resume(etat)})", etat.statut))
+        self._ecrire("entre", "Ce qui entre", entre or [("Fichiers déposés dans ", [cle], "", "")])
         self._ecrire("sort", "Ce qui sort et où ça va", [
-            (f"{s} → {', '.join(CONTRATS[p].titre for p in vers) if vers else 'repris par aucune autre page'}", "" if vers else "reste")
+            (f"{s} → " + ("" if vers else "repris par aucune autre page"), vers, "", "" if vers else "reste")
             for s in c.sorties for vers in [utilisee_par(cle, s)]])
-        self._ecrire("change", "Si tu modifies cette page, changent aussi", [(CONTRATS[p].titre, "") for p in consequences(cle)]
-                     or [("Aucune autre page.", "")])
+        self._ecrire("change", "Si tu modifies cette page, changent aussi", [("", [p], "", "") for p in consequences(cle)]
+                     or [("Aucune autre page.", [], "", "")])
 
-    def _ecrire(self, zone: str, titre: str, lignes: list[tuple[str, str]]) -> None:
+    def _ecrire(self, zone: str, titre: str, lignes: list[tuple]) -> None:
+        """Une ligne : (texte, contrats à ouvrir d'un clic, suite, couleur de la suite ou du texte sans lien)."""
         t = self.contrat[zone]
         t.configure(state="normal")
         t.delete("1.0", "end")
         t.insert("end", f"{titre}\n", "titre")
-        for texte, marque in lignes:
-            suite = f" ({marque})" if marque and marque not in ("reste", chaine.HORS) else ""
-            t.insert("end", f"• {texte}{suite}\n", marque)
+        for texte, vers, suite, marque in lignes:
+            t.insert("end", f"• {texte}", "" if vers else marque)
+            for i, p in enumerate(vers):
+                t.insert("end", ", " if i else "")
+                t.insert("end", CONTRATS[p].titre if p != self.choisie else ", ".join(CONTRATS[p].dossiers), ("lien", f"vers {p}"))
+                t.tag_bind(f"vers {p}", "<Button-1>", lambda _e, cle=p: self._ouvrir(cle))
+            t.insert("end", f"{suite}\n", marque)
         t.configure(state="disabled")
+
+    def _ouvrir(self, cle: str) -> None:
+        """Un nom en bleu : la page dans son onglet, ou le dossier d'un document extérieur."""
+        if CONTRATS[cle].genre == EXTERIEUR:
+            self.f._ouvrir(config.RACINE / CONTRATS[cle].dossiers[0])
+        else:
+            montrer_page(self.f, cle, self._annee())
+
+
+def resume(etat: chaine.Etat) -> str:
+    """« vérifié », « 6 page(s) vérifiée(s) sur 7 », « document à toi »."""
+    if etat.statut == chaine.HORS:
+        return "document à toi"
+    if etat.statut == chaine.VERIFIEE:
+        return f"✔ {etat.statut}"
+    return etat.detail or (chaine.A_VERIFIER if etat.statut == chaine.ATTEND else etat.statut)
 
 
 def phrase(etat: chaine.Etat, exterieur: bool = False) -> str:

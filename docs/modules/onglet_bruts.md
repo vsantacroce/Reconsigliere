@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 La page « 1. Employés » de Salaires. Pour l'année choisie, elle montre par employé le salaire brut, les allocations pour enfants et les primes de chaque mois, avec le
-total de l'année juste après le nom, puis le total de l'entreprise. Rien n'est saisi ici : un clic sur un employé ouvre ses contrats dans « Données de l'employé ».
+total de l'année après décembre, toujours visible, puis le total de l'entreprise. Rien n'est saisi ici : un clic sur un employé ouvre ses contrats dans « Données de l'employé ».
 
 Sous chaque nom, l'état de ses contrats : à vérifier, vérifié ou à revoir. Si le classeur de paie de l'année est lu, son brut est écrit en dessous, en orange s'il est
 différent de celui du contrat. Un message nomme les personnes du classeur qui n'ont pas de contrat.
@@ -22,6 +22,7 @@ Rien.
 - **Le classeur de paie ne sert qu'à comparer** : il n'entre ni dans les totaux, ni dans la copie vérifiée.
 - L'état des contrats vient de la chaîne ([bandeau_verification](bandeau_verification.md)) : l'écrire autrement montrerait un « vérifié » qui ne l'est pas.
 - Une copie vérifiée avant les contrats n'a pas la même forme : la page le dit au lieu de montrer des cases vides.
+- La colonne Employé prend la largeur des noms ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows.
 
 ## Dépendances (automatique)
@@ -29,8 +30,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_bruts.py` (93 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md)
+- **Fichier :** `src/reconsigliere/onglet_bruts.py` (90 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
