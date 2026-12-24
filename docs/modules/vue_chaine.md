@@ -9,7 +9,8 @@ Ce n'est pas un onglet : le bouton **Voir la chaîne**, en haut de chaque onglet
 comme un clic sur l'onglet resté surligné ;
 **Ouvrir cette page** va à la page du milieu.
 
-En bas, le contrat de la page du milieu : ce qui entre, ce qui sort et où, et tout ce qui changera si tu modifies cette page.
+En bas, le contrat de la page du milieu : ce qui entre et combien de pages sont vérifiées, ce qui sort et où, et tout ce qui changera si tu modifies cette page.
+Un clic sur un nom en bleu ouvre la page, ou le dossier d'un document extérieur.
 
 ## Ce qu'il lit
 
@@ -17,10 +18,11 @@ Rien directement : les cases, les liens et les états viennent de [chaine](chain
 
 ## Ce qu'il écrit
 
-Rien. Les mêmes couleurs servent à l'[encart](encart_chaine.md) en haut de chaque page. On ne vérifie rien dans cette vue : la vérification se fait dans chaque page.
+Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque page.
 
 ## Ce qui casse si on le change
 
+- **Ces informations ne sont que dans cette vue** (décision D78) : ne pas les remettre en haut des pages.
 - **L'image n'est jamais dessinée à la main** : un lien absent de l'image est un lien absent des contrats.
 - **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
   gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat et ses propres années.
@@ -32,9 +34,9 @@ Rien. Les mêmes couleurs servent à l'[encart](encart_chaine.md) en haut de cha
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (278 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [contrats](contrats.md)
-- **Utilisé par :** [encart_chaine](encart_chaine.md), [fenetre](fenetre.md)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (307 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
+- **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -42,6 +44,7 @@ Fonctions et classes publiques :
 - `page_affichee` : (contrat, année) de ce que montre l'onglet : l'étape de Salaires, le type de document, sinon l'onglet lui-même.
 - `montrer_page` : Va à la page d'un contrat : son onglet, son année, son étape ou son type de document.
 - `VueChaine`
+- `resume` : « vérifié », « 6 page(s) vérifiée(s) sur 7 », « document à toi ».
 - `phrase` : L'état d'une page en une phrase.
 - `construire`
 <!-- fin-auto -->

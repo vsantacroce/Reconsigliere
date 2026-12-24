@@ -18,7 +18,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from datetime import date, datetime
 
 from .affichage import px, taille
-from . import (__version__, affichage, bandeau_verification, chaine, config, encart_chaine, exercices, installation, nuage, presence, resultats,
+from . import (__version__, affichage, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats,
                societe, tableaux, verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
@@ -36,7 +36,6 @@ class Fenetre:
     def __init__(self, racine_tk: tk.Tk) -> None:
         self.tk = racine_tk
         self.dossier: Path | None = None
-        self.encart_prevu: str | None = None   # rafraîchissement de l'encart déjà demandé
         self.messages: queue.Queue = queue.Queue()
         self.en_cours = False
         self.autres_pc: set[str] = set()
@@ -122,7 +121,6 @@ class Fenetre:
         self.onglets.pack(fill="both", expand=True)
         self.v_onglet = tk.StringVar()
         self.cadres: dict[str, ttk.Frame] = {}
-        self.encarts: dict[str, encart_chaine.Encart] = {}   # ce qui entre et où ça va, en haut de chaque onglet
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
             page = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))
             self.onglets.add(page, text=titre)
@@ -133,7 +131,6 @@ class Fenetre:
                                     wraplength=px(900), justify="left")
             explication.pack(side="left", fill="x", expand=True, anchor="w")
             explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
-            self.encarts[cle] = encart_chaine.Encart(page, self, cle)
             cadre = ttk.Frame(page)
             cadre.pack(fill="both", expand=True)
             self.cadres[cle] = cadre
@@ -470,7 +467,6 @@ class Fenetre:
         else:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
-        self.rafraichir_encart()
         self.btn_verrou.configure(text="Révoquer la vérification…" if verifiee else "Vérifier cette page…")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
@@ -770,8 +766,6 @@ class Fenetre:
     def _fermer(self) -> None:
         if self.dossier is not None:
             presence.retirer(self.dossier)
-        if self.encart_prevu is not None:
-            self.tk.after_cancel(self.encart_prevu)
         self.tk.destroy()
 
     def _choisir(self) -> None:
@@ -1036,19 +1030,7 @@ class Fenetre:
         for cle, cadre in self.cadres.items():
             if str(cadre.master) == courant and cle in self.actualisations:
                 self.actualisations[cle]()
-                self.rafraichir_encart()
                 return
-
-    def rafraichir_encart(self) -> None:
-        """L'encart de l'onglet ouvert, une seule fois, quand la page a fini de se dessiner."""
-        if self.dossier is not None and self.encart_prevu is None:
-            self.encart_prevu = self.tk.after_idle(self._rafraichir_encart)
-
-    def _rafraichir_encart(self) -> None:
-        self.encart_prevu = None
-        for cle, cadre in self.cadres.items():
-            if str(cadre.master) == self.onglets.select():
-                self.encarts[cle].actualiser()
 
     def _terminer_import(self, importes: list[dict], refuses: list[str]) -> None:
         self.en_cours = False
