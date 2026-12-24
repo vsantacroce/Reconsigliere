@@ -28,9 +28,8 @@ class VueBruts:
         self.lbl_comparaison = ttk.Label(parent, text="", justify="left", wraplength=px(960))
         self.lbl_comparaison.pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 16)
-        # Le total juste après la rubrique : toujours visible, même sur une petite fenêtre.
-        definition = [("Employé", "texte"), ("", "texte"), ("Total", "chf"), *((m, "chf") for m in employes.MOIS)]
-        onglet_etapes.colonnes(self.arbre, definition, largeurs={0: 160, 1: 112, 2: 82, **dict.fromkeys(range(3, 15), 73)})  # valeur fixe : largeur des colonnes
+        definition = [("Employé", "texte"), ("", "texte"), *((m, "chf") for m in employes.MOIS), ("Total", "chf")]
+        onglet_etapes.colonnes(self.arbre, definition, largeurs={0: 160, 1: 112, 14: 82, **dict.fromkeys(range(2, 14), 73)})  # valeur fixe : largeur des colonnes
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(A_COMPARER, foreground=bandeau_verification.ORANGE)
         self.arbre.tag_configure("total", background="#dbeafe", font=tableaux.GRAS)
@@ -65,7 +64,7 @@ class VueBruts:
         self.arbre.reglage.ajuster("0")   # la largeur des noms, pas plus
 
     def _ligne(self, employe: str, nom: str, rubrique: str, mois: list, tags: tuple) -> None:
-        valeurs = [nom, rubrique, onglet_etapes.lisible(bruts.somme(mois)) if any(mois) else "", *(onglet_etapes.lisible(v or None) for v in mois)]
+        valeurs = [nom, rubrique, *(onglet_etapes.lisible(v or None) for v in mois), onglet_etapes.lisible(bruts.somme(mois)) if any(mois) else ""]
         self.lignes[self.arbre.insert("", "end", values=valeurs, tags=tags)] = employe
 
     def _dire_comparaison(self, annee: int, contenu: dict, compares: dict, inconnus: list[str], lu: bool) -> None:

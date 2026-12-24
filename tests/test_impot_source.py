@@ -272,12 +272,12 @@ class TestOnglet(Dossier):
         self.o.actualiser()
         self.assertNotEqual(self.couleur("employe-a", 1), bandeau.VERT)
 
-    def test_total_a_cote_du_nom_et_nom_qui_ouvre_les_contrats(self):
+    def test_total_apres_decembre_et_nom_qui_ouvre_les_contrats(self):
         self._preparer()
-        textes = [w.cget("text") for w in self.o.grille.grid_slaves(column=2) if w.winfo_class() == "Label"]
+        textes = [w.cget("text") for w in self.o.grille.grid_slaves(column=14) if w.winfo_class() == "Label"]
         self.assertEqual(textes[::-1], ["Total", "61'000.50", "4'801.20", "", "9'000.00", "150.00", "", "70'000.50", "4'951.20"])   # salaire et impôt
-        self.assertEqual(self.ligne(3)[:4], ["Impôt", "4'801.20", "400.10", "400.10"])
-        self.assertEqual(self.ligne(11)[-3:], ["450.10", "450.10", "400.10"])
+        self.assertEqual((self.ligne(3)[:3], self.ligne(3)[-1]), (["Impôt", "400.10", "400.10"], "4'801.20"))
+        self.assertEqual(self.ligne(11)[-4:], ["450.10", "450.10", "400.10", "4'951.20"])
         self.o.noms["employe-b"].invoke()
         self.assertEqual(self.f.employes.employe, "employe-b")
 
@@ -303,9 +303,9 @@ class TestOnglet(Dossier):
         self.o.actualiser()
         lignes = [self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()]
         self.assertEqual(self.o.choix.get(), "2026")
-        self.assertEqual(lignes[0][:4], ("Employé A", "PBI", "60'000.00", "5'000.00"))
-        self.assertEqual(lignes[3][3], "A0N")
-        self.assertEqual((lignes[5][3], lignes[5][14]), ("", "0.00"))
+        self.assertEqual(lignes[0][:4], ("Employé A", "PBI", "5'000.00", "5'000.00"))
+        self.assertEqual((lignes[0][14], lignes[3][2]), ("60'000.00", "A0N"))
+        self.assertEqual((lignes[5][2], lignes[5][13]), ("", "0.00"))
         self.assertIn("4'951.20", self.o.lbl_message.cget("text"))
 
     def test_fichier_abime(self):
@@ -363,7 +363,7 @@ class TestOnglet(Dossier):
         self.modifier("C2", 9999)
         self._verifier()
         self.assertFalse(verification.etat("impot_source/2026").verifiee)
-        self.assertEqual(self._case(0, 3), "9'999.00")  # la page montre maintenant le nouveau chiffre
+        self.assertEqual(self._case(0, 2), "9'999.00")  # la page montre maintenant le nouveau chiffre
         bandeau.messagebox.showwarning.assert_called_once()
 
     def test_page_verifiee_garde_ses_chiffres(self):
@@ -371,11 +371,11 @@ class TestOnglet(Dossier):
         self._verifier()
         self.modifier("C2", 9999)
         self.o.actualiser()
-        self.assertEqual(self._case(0, 3), "5'000.00")
+        self.assertEqual(self._case(0, 2), "5'000.00")
         self.assertIn("1 valeur", self.o.bandeau.lbl_alerte.cget("text"))
         impot_source.chemin(2026).unlink()
         self.o.actualiser()
-        self.assertEqual(self._case(0, 3), "5'000.00")
+        self.assertEqual(self._case(0, 2), "5'000.00")
         self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_copie_retouchee_n_est_pas_presentee_comme_verifiee(self):

@@ -9,7 +9,10 @@ Règle la taille de tous les tableaux du programme.
 - **Quadrillage** : un trait autour de chaque case remplie.
 - Une colonne de noms prend la largeur des noms. Seul un texte long (remarque, motif, explication) prend la place libre, tant que tu n'as rien réglé.
 
-Les grilles d'[Impôt à la source](onglet_impot_source.md) et de [Données de l'employé](onglet_employes.md) suivent Ctrl + molette ; leurs colonnes se règlent toutes seules.
+- **Total à droite, toujours visible** : quand les mois dépassent la fenêtre, la colonne du total (« Total » ou « Année ») reste au bord droit pendant que les mois défilent.
+
+La page de cases d'[Impôt à la source](onglet_impot_source.md) suit les mêmes gestes. La grille de carrés de [Données de l'employé](onglet_employes.md) suit seulement
+Ctrl + molette ; ses colonnes se règlent toutes seules.
 
 ## Ce qu'il lit
 
@@ -24,6 +27,7 @@ tailles.
 
 - **Tout nouveau tableau** passe par `regler`, une fois ses colonnes et ses défilements posés. Sinon il ne suit ni la souris, ni la molette, et n'a pas de quadrillage.
 - **Une police dans un tableau** est `NORMAL` ou `GRAS`, jamais une taille écrite en nombre : elle ne suivrait pas la molette.
+- La colonne gardée à droite est reconnue par son titre, « Total » ou « Année », en dernière position : un autre titre ou une autre place, et elle défile avec le reste.
 - Un tableau est reconnu par ses titres sans les années : les renommer fait oublier ses largeurs, sans autre effet.
 - Les largeurs sont gardées à 100 % : elles restent justes si l'agrandissement de Windows change.
 
@@ -32,7 +36,7 @@ tailles.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/tableaux.py` (261 lignes)
+- **Fichier :** `src/reconsigliere/tableaux.py` (447 lignes)
 - **Dépend de :** [affichage](affichage.md), [installation](installation.md)
 - **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** aucune
@@ -44,5 +48,6 @@ Fonctions et classes publiques :
 - `au_changement` : `f` est appelée quand la taille change : pour ce qui n'est pas un tableau de colonnes, comme les petits carrés.
 - `cote` : Une taille pensée à 100 %, agrandie comme l'écran et comme les tableaux.
 - `Reglage` : Les largeurs d'un tableau. Celles choisies à la souris remplacent celles du programme.
+- `ReglageGrille` : Les mêmes gestes pour des cases posées une à une. Les cases demandent peu de place : c'est la colonne qui décide.
 - `regler` : À appeler quand les colonnes et les défilements du tableau sont posés, et chaque fois que ses colonnes changent.
 <!-- fin-auto -->

@@ -61,6 +61,7 @@ class OngletImpotSource:
         zone_carres.pack(fill="both", expand=True)
         self.grille = tk.Frame(fenetre._page_defilante(zone_carres, large=True), background=tableaux.TRAIT)
         self.grille.pack(anchor="nw")
+        self.reglage = tableaux.ReglageGrille(self.grille)
         tableaux.au_changement(self._agrandir)
         self._construire_detail(self.pages[DETAIL])
         self._construire_complet(self.pages[COMPLET])
@@ -82,8 +83,8 @@ class OngletImpotSource:
     def _construire_complet(self, parent) -> None:
         ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=px(960), justify="left").pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 20)
-        definition = [("Employé", "texte"), ("", "texte"), ("Total", "chf"), *((m, "chf") for m in impot_source.MOIS)]   # le total d'abord : toujours visible
-        onglet_etapes.colonnes(self.arbre, definition, etroites=True, largeurs={0: 160, 1: 62, 2: 92})
+        definition = [("Employé", "texte"), ("", "texte"), *((m, "chf") for m in impot_source.MOIS), ("Total", "chf")]
+        onglet_etapes.colonnes(self.arbre, definition, etroites=True, largeurs={0: 160, 1: 62, 14: 92})
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(impot_source.BAREME, foreground="#667085")
         self.arbre.tag_configure("IS", font=tableaux.GRAS)
@@ -136,8 +137,7 @@ class OngletImpotSource:
             self._montrer(CONTROLE)
             return
         for x in impot_source.lignes(tableau):
-            nom, rubrique, *mois, total = x["valeurs"]
-            self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in (nom, rubrique, total, *mois)],
+            self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],
                               tags=(x["rubrique"], *(["pair"] if x["bloc"] % 2 and x["rubrique"] != impot_source.TOTAL else [])))
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
@@ -164,16 +164,14 @@ class OngletImpotSource:
             ttk.Label(self.grille, text="Cette page a été vérifiée avant la comparaison avec les contrats. "
                                         "Révoque la vérification pour comparer.").grid(row=0, column=0)
             return
-        for c, titre in enumerate(("Employé", "", "Total", *impot_source.MOIS)):
-            self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 2)  # valeur fixe : les mois commencent à la quatrième colonne
-        for c in range(3, 15):
-            self.grille.columnconfigure(c, uniform="mois")
+        for c, titre in enumerate(("Employé", "", *impot_source.MOIS, "Total")):
+            self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 1)  # valeur fixe : les mois commencent à la troisième colonne
         jusqu_a, etats = impot_source.dernier_mois(tableau), chaine.Chaine()
         impots = self._impots(tableau)
         r = 1
         for x in tableau["controle"]:
             self._separer(r)
-            nom = tk.Button(self.grille, text=x["nom"], anchor="w", justify="left", relief="flat", borderwidth=0, background=BLANC, foreground=LIEN,
+            nom = tk.Button(self.grille, text=x["nom"], width=1, anchor="w", justify="left", relief="flat", borderwidth=0, background=BLANC, foreground=LIEN,
                             activebackground=FOND_TITRES, font=tableaux.GRAS, padx=px(8), command=lambda cle=x["employe"]: self._ouvrir_employe(cle))
             nom.configure(state="normal" if x["connu"] else "disabled", cursor="hand2" if x["connu"] else "")
             nom.grid(row=r + 1, column=0, rowspan=3, sticky="nsew", padx=1, pady=(0, 1))
@@ -182,11 +180,11 @@ class OngletImpotSource:
             self._montants(r + 1, "Salaire", salaires, BLANC)
             self._montants(r + 2, "Impôt", impots.get(x["employe"], []), BLANC, zeros=salaires)
             self._cellule(r + 3, 1, "Contrôle", BLANC)
-            self._cellule(r + 3, 2, "", BLANC)
+            self._cellule(r + 3, 14, "", BLANC)
             egal = self._couleur_egal(x["employe"], tableau["annee"], etats)
             for m, etat in enumerate(impot_source.etats(x, jusqu_a)):
                 fond = tk.Frame(self.grille, background=BLANC, cursor="hand2")
-                fond.grid(row=r + 3, column=m + 3, sticky="nsew", padx=(0, 1), pady=(0, 1))
+                fond.grid(row=r + 3, column=m + 2, sticky="nsew", padx=(0, 1), pady=(0, 1))
                 case = self._carre(fond, egal if etat == impot_source.EGAL else COULEURS[etat])
                 case.pack(pady=px(3))
                 for w in (fond, case):
@@ -199,6 +197,7 @@ class OngletImpotSource:
         self._montants(r + 1, "Salaire", [impot_source.somme([total[k][m] for k in ("PBI", "PNR")]) for m in range(12)], FOND_TOTAL, gras=True)
         self._montants(r + 2, "Impôt", total["IS"], FOND_TOTAL, gras=True)
         self._agrandir()
+        self.reglage.lire(egales=range(2, 14))
 
     @staticmethod
     def _impots(tableau: dict) -> dict[str, list]:
@@ -210,16 +209,16 @@ class OngletImpotSource:
         return trouves
 
     def _cellule(self, r: int, c: int, texte: str, fond: str, gras: bool = False, centre: bool = False, lignes: int = 1) -> None:
-        tk.Label(self.grille, text=texte, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(2),
+        tk.Label(self.grille, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(2),
                  anchor="center" if centre else "w" if c < 2 else "e").grid(
             row=r, column=c, rowspan=lignes, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if r else 1, 1))
 
     def _montants(self, r: int, rubrique: str, mois: list, fond: str, gras: bool = False, zeros: list | None = None) -> None:
         """`zeros` : les mois où un montant nul s'écrit « 0.00 » (un salaire sans impôt), au lieu d'une case vide."""
         self._cellule(r, 1, rubrique, fond, gras)
-        self._cellule(r, 2, onglet_etapes.lisible(impot_source.somme(mois)), fond, gras=True)
         for m in range(12):
-            self._cellule(r, m + 3, onglet_etapes.lisible(mois[m]) if mois and (mois[m] or zeros and zeros[m]) else "", fond, gras)
+            self._cellule(r, m + 2, onglet_etapes.lisible(mois[m]) if mois and (mois[m] or zeros and zeros[m]) else "", fond, gras)
+        self._cellule(r, 14, onglet_etapes.lisible(impot_source.somme(mois)), fond, gras=True)
 
     def _separer(self, r: int) -> None:
         """Un trait plus fort entre deux employés."""

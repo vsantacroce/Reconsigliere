@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 try:
     import tkinter as tk
     tk.Tk().destroy()
-    from reconsigliere import onglet_etapes, tableaux
+    from reconsigliere import fenetre, onglet_etapes, tableaux
     ECRAN = True
 except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
@@ -110,6 +110,67 @@ class TestTableaux(unittest.TestCase):
         for _ in range(40):
             tableaux._molette(types.SimpleNamespace(delta=120, widget=self.tk))
         self.assertEqual(tableaux._zoom, tableaux.GRAND)
+
+    def test_total_toujours_visible_a_droite(self):
+        mois = [("Employé", "texte"), *((f"mois {m}", "chf") for m in "abcdefghijkl"), ("Total", "chf")]
+        t = self.ouvrir(mois)
+        t.delete(*t.get_children())
+        for i in range(60):
+            t.insert("", "end", values=[f"Employé {i}", *["1.00"] * 12, f"{i}.00"], tags=("titre",))
+        t.yview_moveto(0.5)
+        self.finir()
+        fixe = t.reglage.fixe
+        self.assertEqual(fixe.winfo_x() + fixe.winfo_width(), t.winfo_width())
+        y = t.bbox(t.identify_row(100))[1] + 3
+        self.assertEqual(fixe.set(fixe.identify_row(y), "0"), t.set(t.identify_row(y), "13"))   # la même ligne en face
+        fixe.event_generate("<ButtonPress-1>", x=5, y=y)
+        self.assertEqual(t.selection(), (t.identify_row(y),))
+        self.tk.geometry("1900x400")
+        self.finir()
+        self.assertEqual(fixe.winfo_manager(), "")   # tout tient : rien à garder par-dessus
+
+    def grille(self):
+        self.ouvrir()
+        for w in self.tk.winfo_children():
+            w.destroy()
+        page = fenetre.Fenetre._page_defilante(types.SimpleNamespace(tk=self.tk), self.tk, large=True)
+        cadre = tk.Frame(page)
+        cadre.pack(anchor="nw")
+        reglage = tableaux.ReglageGrille(cadre)
+        for r in range(3):
+            for c, texte in enumerate(("Employé au nom long", *"abcdefghijkl", "Total")):
+                tk.Label(cadre, text=texte if r == 0 or c == 0 else f"{r}0'000.00", width=1, font=tableaux.NORMAL).grid(row=r, column=c, sticky="nsew")
+        reglage.lire(egales=range(1, 13))
+        self.finir()
+        return reglage
+
+    def test_cases_colonnes_a_la_souris_et_total_visible(self):
+        g = self.grille()
+        larges = [w.winfo_width() for w in g.titres]
+        self.assertEqual(len(set(larges[1:13])), 1)
+        self.assertGreaterEqual(larges[0], g.titres[0].winfo_reqwidth())
+        for x, attendu in ((larges[1] - 1, 1), (1, 0)):   # bord droit de la colonne, puis bord droit de celle d'avant
+            w, avant = g.titres[1], g.titres[attendu].winfo_width()
+            w.event_generate("<ButtonPress-1>", x=x, y=5, rootx=500, rooty=5)
+            w.event_generate("<B1-Motion>", x=x, y=5, rootx=560, rooty=5)
+            w.event_generate("<ButtonRelease-1>", x=x, y=5, rootx=560, rooty=5)
+            self.finir()
+            self.assertAlmostEqual(g.titres[attendu].winfo_width(), avant + 60, delta=1)
+        self.assertEqual([w.winfo_width() for w in g.titres[2:]], larges[2:])
+        voulu = [w.winfo_width() for w in g.titres]
+        self.tk.geometry("500x400")
+        self.finir()
+        toile = g.toile
+        self.assertLess(toile.xview()[1], 1.0)
+        for vue in (0, 0.2):
+            toile.xview_moveto(vue)
+            self.finir()
+            self.assertEqual(g.fixe.winfo_rootx() + g.fixe.winfo_width(), toile.winfo_rootx() + toile.winfo_width())
+            self.assertEqual([w.cget("text") for w in g.fixe.winfo_children()], ["Total", "10'000.00", "20'000.00"])
+        toile.xview_moveto(1)
+        self.finir()
+        self.assertEqual(g.fixe.winfo_manager(), "")
+        self.assertEqual([w.winfo_width() for w in self.grille().titres], voulu)
 
     def test_quadrillage_sur_les_lignes_remplies(self):
         t = self.ouvrir()

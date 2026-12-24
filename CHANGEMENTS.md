@@ -7,6 +7,7 @@
 - Tous les tableaux ont un quadrillage. La colonne des noms a la largeur des noms.
 - Tire le bord d'un titre pour élargir ou rétrécir une colonne. Ctrl + molette agrandit ou réduit les cases et le texte ; Ctrl + 0 revient à la taille normale. Le
   programme retient tes tailles sur ce PC.
+- Le total de l'année est à droite, après décembre. Il reste visible quand les mois ne tiennent pas dans la fenêtre.
 - « Ce qui entre » et « Où ça va » ne sont plus en haut des pages. Ils sont dans « Voir la chaîne », avec le nombre de pages vérifiées ; un clic sur un nom
   ouvre la page ou le dossier.
 
