@@ -7,7 +7,8 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from .officiel import dossier, ecrire_fichier
+from ..nuage import ecrire_fichier
+from .officiel import dossier
 
 AUTEURS = {"V": "Toi", "Claude": "Claude", "regle": "Règle", "reprise": "Liste annotée"}
 

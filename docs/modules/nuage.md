@@ -7,7 +7,8 @@ Permet de garder les données sur le OneDrive de l'entreprise, donc de les retro
 - trouve ce OneDrive sur le PC (jamais le OneDrive personnel) ; s'il y en a plusieurs, celui qui contient déjà `Reconsigliere` ;
 - reprend l'ancien dossier local : copie seulement les fichiers qui manquent ;
 - demande à Windows de garder les fichiers sur le PC, pour travailler sans connexion ;
-- réessaie un enregistrement quand OneDrive occupe le fichier.
+- réessaie un enregistrement quand OneDrive occupe le fichier ;
+- écrit un fichier sous un nom provisoire puis le renomme, pour ne jamais laisser un fichier à moitié écrit (`ecrire_fichier`, utilisé par Banques et les vérifications).
 
 ## Ce qu'il lit
 
@@ -32,9 +33,9 @@ Permet de garder les données sur le OneDrive de l'entreprise, donc de les retro
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/nuage.py` (142 lignes)
+- **Fichier :** `src/reconsigliere/nuage.py` (153 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [apprentissage](apprentissage.md), [banques.export](banques/export.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [corrections](corrections.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.pipeline](importation/pipeline.md), [importation.sorties](importation/sorties.md), [installation](installation.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md)
+- **Utilisé par :** [apprentissage](apprentissage.md), [banques.export](banques/export.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [corrections](corrections.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.pipeline](importation/pipeline.md), [importation.sorties](importation/sorties.md), [installation](installation.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md), [verification](verification.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -42,6 +43,7 @@ Fonctions et classes publiques :
 - `dossier_onedrive` : Le OneDrive professionnel synchronisé sur ce PC, ou None. Jamais le OneDrive personnel.
 - `est_dans`
 - `reessayer` : Exécute action() et recommence si Windows répond que le fichier est occupé (OneDrive l'envoie).
+- `ecrire_fichier` : Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué.
 - `garder_sur_pc` : Équivaut à « Toujours conserver sur cet appareil » : les fichiers restent lisibles sans connexion.
 - `Bilan`
 - `copier_manquants` : Copie dans cible les fichiers de source qui n'y sont pas. N'écrase rien et ne modifie pas source.

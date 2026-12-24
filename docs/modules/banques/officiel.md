@@ -14,7 +14,7 @@ Le relevé choisi (via [banques.lecteurs](lecteurs.md)) et le dossier `entrees/0
 
 ## Ce qu'il écrit
 
-Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte, relevés ajoutés, alertes) et une copie de chaque relevé dans `releves/`.
+Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte, relevés ajoutés, alertes) et une copie de chaque relevé dans `releves/`. L'écriture passe par `ecrire_fichier` de [nuage](../nuage.md).
 
 ## Ce qui casse si on le change
 
@@ -29,7 +29,7 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/officiel.py` (308 lignes)
+- **Fichier :** `src/reconsigliere/banques/officiel.py` (297 lignes)
 - **Dépend de :** [banques.lecteurs](lecteurs.md), [config](../config.md), [nuage](../nuage.md)
 - **Utilisé par :** [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
@@ -41,7 +41,6 @@ Fonctions et classes publiques :
 - `ListeModifiee` : officiel.csv n'est plus celui que le programme a écrit.
 - `dossier`
 - `comptes` : {compte: années} pour lesquels une liste officielle existe.
-- `ecrire_fichier` : Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué.
 - `a_plat`
 - `ruptures` : Les lignes principales dont le solde ne découle pas de la ligne précédente.
 - `importer` : Ajoute un relevé. Rend un bilan par compte et par année : ajoutees, connues, alertes, reparations.

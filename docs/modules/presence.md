@@ -26,7 +26,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/presence.py` (59 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Utilisé par :** [fenetre](fenetre.md), [verification](verification.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

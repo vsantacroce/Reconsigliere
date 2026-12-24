@@ -17,7 +17,9 @@ try:
 except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
-from reconsigliere import config, impot_source, installation, presence  # noqa: E402
+from reconsigliere import config, impot_source, installation, presence, verification  # noqa: E402
+if ECRAN:
+    from reconsigliere import bandeau_verification as bandeau  # noqa: E402
 
 V = None
 EMPLOYES = [
@@ -106,6 +108,38 @@ class TestTableau(Dossier):
         self.assertEqual(lignes[-2]["valeurs"][1:3] + lignes[-2]["valeurs"][-1:], ["IS", 400.10, 4951.2])
 
 
+class TestPageVerifiee(Dossier):
+    def setUp(self):
+        super().setUp()
+        impot_source.ecrire(2026, EMPLOYES)
+        verification.verifier(impot_source.page(2026), impot_source.lire(2026), "comparé")
+
+    def test_depot_refuse_et_note(self):
+        avant = impot_source.chemin(2026).read_bytes()
+        with self.assertRaises(verification.PageVerrouillee):
+            impot_source.ecrire(2026, EMPLOYES[:1])
+        self.assertEqual(impot_source.chemin(2026).read_bytes(), avant)
+        self.assertEqual(verification.journal("impot_source/2026")[0][-1]["action"], "refus")
+        impot_source.ecrire(2025, EMPLOYES)  # les autres années restent modifiables
+
+    def test_annee_visible_sans_son_fichier(self):
+        impot_source.chemin(2026).unlink()
+        self.assertEqual(impot_source.annees(), [2026])
+
+    def test_copie_rouverte_en_excel(self):
+        evenement = verification.etat("impot_source/2026").evenement
+        f = impot_source.exporter_copie(2026, evenement)
+        self.assertEqual(f.parent, self.racine / "sorties" / "verifications")
+        ws = openpyxl.load_workbook(f)["tableau"]
+        self.assertEqual([c.value for c in ws[2]][:3], ["Employé A", "PBI", 5000])
+
+    def test_difference_nommee(self):
+        self.modifier("C4", 500.10)
+        copie = verification.etat("impot_source/2026").evenement["contenu"]
+        self.assertEqual(verification.differences(impot_source.valeurs(copie), impot_source.valeurs(impot_source.lire(2026))),
+                         [("Employé A, IS, janv.", 400.10, 500.10)])
+
+
 @unittest.skipUnless(ECRAN, "pas d'écran")
 class TestOnglet(Dossier):
     def setUp(self):
@@ -116,6 +150,7 @@ class TestOnglet(Dossier):
                   mock.patch.object(Path, "home", return_value=self.dossier),
                   mock.patch.object(installation, "ouvrir", self.ouvrir),
                   mock.patch.object(presence, "nom_pc", return_value="PC1"),
+                  mock.patch.object(bandeau, "messagebox", mock.Mock()),
                   mock.patch.object(fenetre, "messagebox", mock.Mock())):
             p.start()
             self.addCleanup(p.stop)
@@ -148,6 +183,102 @@ class TestOnglet(Dossier):
         self.o.actualiser()
         self.o._ouvrir_tableau()
         self.ouvrir.assert_called_once_with(impot_source.chemin(2026))
+
+    # -------------------------------------------------------- badge
+
+    def _verifier(self, commentaire="comparé au décompte"):
+        with mock.patch.object(bandeau.simpledialog, "askstring", return_value=commentaire):
+            self.o.bandeau._agir()
+
+    def _preparer(self):
+        impot_source.ecrire(2026, EMPLOYES)
+        self.o.actualiser()
+
+    def _case(self, ligne, colonne):
+        return self.o.arbre.item(self.o.arbre.get_children()[ligne], "values")[colonne]
+
+    def test_verifier_puis_revoquer(self):
+        self._preparer()
+        self.assertIn("À VÉRIFIER", self.o.bandeau.badge.cget("text"))
+        self._verifier()
+        self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
+        self.assertIn("comparé au décompte", self.o.bandeau.lbl_detail.cget("text"))
+        self.assertIn("Révoquer", self.o.bandeau.btn_action.cget("text"))
+        with mock.patch.object(bandeau.simpledialog, "askstring", return_value="décembre corrigé"):
+            self.o.bandeau._agir()
+        self.assertIn("À VÉRIFIER", self.o.bandeau.badge.cget("text"))
+
+    def test_annuler_ne_verifie_pas_mais_commentaire_vide_oui(self):
+        self._preparer()
+        self._verifier(None)
+        self.assertFalse(verification.etat("impot_source/2026").verifiee)
+        self._verifier("")
+        self.assertTrue(verification.etat("impot_source/2026").verifiee)
+
+    def test_revoquer_sans_motif_ne_revoque_pas(self):
+        self._preparer()
+        self._verifier()
+        for reponse in (None, "  "):
+            self._verifier(reponse)
+        self.assertTrue(verification.etat("impot_source/2026").verifiee)
+
+    def test_tableau_change_juste_avant_le_clic(self):
+        self._preparer()
+        self.modifier("C2", 9999)
+        self._verifier()
+        self.assertFalse(verification.etat("impot_source/2026").verifiee)
+        self.assertEqual(self._case(0, 2), "9'999.00")  # la page montre maintenant le nouveau chiffre
+        bandeau.messagebox.showwarning.assert_called_once()
+
+    def test_page_verifiee_garde_ses_chiffres(self):
+        self._preparer()
+        self._verifier()
+        self.modifier("C2", 9999)
+        self.o.actualiser()
+        self.assertEqual(self._case(0, 2), "5'000.00")
+        self.assertIn("1 valeur", self.o.bandeau.lbl_alerte.cget("text"))
+        impot_source.chemin(2026).unlink()
+        self.o.actualiser()
+        self.assertEqual(self._case(0, 2), "5'000.00")
+        self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
+
+    def test_copie_retouchee_n_est_pas_presentee_comme_verifiee(self):
+        self._preparer()
+        self._verifier()
+        f = next((self.racine / "entrees" / "11_verifications" / "impot_source" / "2026").glob("*.json"))
+        f.write_text(f.read_text(encoding="utf-8").replace("400.1", "111.1"), encoding="utf-8")
+        self.o.actualiser()
+        self.assertNotIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
+        self.assertEqual(self._case(2, 2), "400.10")
+
+    def test_totaux_faux_demandent_confirmation(self):
+        self._preparer()
+        self.modifier("C4", 500.10)
+        self.o.actualiser()
+        bandeau.messagebox.askyesno.return_value = False
+        self._verifier()
+        self.assertFalse(verification.etat("impot_source/2026").verifiee)
+
+    def test_journal(self):
+        self._preparer()
+        self._verifier()
+        verification.revoquer("impot_source/2026", "décembre corrigé")
+        self.modifier("C2", 9999)
+        self.o.actualiser()
+        self._verifier("deuxième contrôle")
+        j = self.o.bandeau._journal()
+        self.addCleanup(j.fenetre.destroy)
+        lignes = [j.arbre.item(i, "values") for i in j.arbre.get_children()]
+        self.assertEqual([x[1] for x in lignes], ["Vérifiée", "Révoquée", "Vérifiée"])
+        self.assertEqual(lignes[1][3], "décembre corrigé")
+        self.assertEqual([j.changements.item(i, "values") for i in j.changements.get_children()],
+                         [("Employé A, PBI, janv.", "5'000.00", "9'999.00")])
+        j._ouvrir_copie()
+        self.assertEqual(self.ouvrir.call_args[0][0].parent.name, "verifications")
+
+    def test_sans_annee_pas_de_badge(self):
+        self.o.actualiser()
+        self.assertEqual(self.o.bandeau.cadre.winfo_manager(), "")
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ Les fichiers `entrees/09_banques/COMPTE/AAAA/journal/*.json`, écrits par Claude
 
 ## Ce qu'il écrit
 
-Un nouveau fichier par lot dans ce dossier. Aucun fichier n'est modifié ni effacé.
+Un nouveau fichier par lot dans ce dossier. Aucun fichier n'est modifié ni effacé. L'écriture passe par `ecrire_fichier` de [nuage](../nuage.md).
 
 ## Ce qui casse si on le change
 
@@ -23,8 +23,8 @@ Un nouveau fichier par lot dans ce dossier. Aucun fichier n'est modifié ni effa
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/journal.py` (49 lignes)
-- **Dépend de :** [banques.officiel](officiel.md)
+- **Fichier :** `src/reconsigliere/banques/journal.py` (50 lignes)
+- **Dépend de :** [banques.officiel](officiel.md), [nuage](../nuage.md)
 - **Utilisé par :** [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 

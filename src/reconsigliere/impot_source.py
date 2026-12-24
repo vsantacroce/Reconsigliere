@@ -11,7 +11,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from . import config
+from . import config, verification
 
 FEUILLE = "tableau"
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -21,6 +21,7 @@ RUBRIQUES = ["PBI", "PNR", "IS", BAREME, "Cor"]
 ENTETES = ["Employé", "Rubrique", *MOIS, "Année"]
 TOTAL = "Total"
 TOLERANCE = 0.005
+ONGLET = "impot_source"
 
 
 class FormatInconnu(Exception):
@@ -35,11 +36,16 @@ def chemin(annee: int) -> Path:
     return config.DOSSIER_IMPOT_SOURCE / f"impot_source_{annee}.xlsx"
 
 
+def page(annee: int) -> str:
+    """Le nom de la page dans l'historique des vérifications."""
+    return f"{ONGLET}/{annee}"
+
+
 def annees() -> list[int]:
-    if not config.DOSSIER_IMPOT_SOURCE.is_dir():
-        return []
-    trouvees = (re.fullmatch(r"impot_source_(\d{4})\.xlsx", f.name) for f in config.DOSSIER_IMPOT_SOURCE.iterdir())
-    return sorted(int(m.group(1)) for m in trouvees if m)
+    """Années qui ont un tableau ou un historique de vérification : une page vérifiée reste visible sans son fichier."""
+    noms = [f.name for f in config.DOSSIER_IMPOT_SOURCE.iterdir()] if config.DOSSIER_IMPOT_SOURCE.is_dir() else []
+    trouvees = {int(m.group(1)) for m in (re.fullmatch(r"impot_source_(\d{4})\.xlsx", n) for n in noms) if m}
+    return sorted(trouvees | {int(p.rsplit("/", 1)[1]) for p in verification.pages(ONGLET)})
 
 
 def somme(mois: list) -> float:
@@ -58,8 +64,7 @@ def _montant(valeur, cellule: str) -> float | None:
     return round(float(valeur), 2)
 
 
-def ecrire(annee: int, employes: list[dict]) -> Path:
-    """Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}]."""
+def _classeur(employes: list[dict]) -> openpyxl.Workbook:
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = FEUILLE
@@ -76,13 +81,29 @@ def ecrire(annee: int, employes: list[dict]) -> Path:
     for colonne in "CDEFGHIJKLMNO":
         ws.column_dimensions[colonne].width = 12
     ws.freeze_panes = "C2"
-    cible = chemin(annee)
+    return wb
+
+
+def _enregistrer(wb: openpyxl.Workbook, cible: Path) -> Path:
     cible.parent.mkdir(parents=True, exist_ok=True)
     try:
         wb.save(cible)
     except PermissionError as e:
         raise FichierOuvert(f"Ferme {cible.name} dans Excel, puis recommence.") from e
     return cible
+
+
+def ecrire(annee: int, employes: list[dict]) -> Path:
+    """Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}].
+    Refusé si la page de l'année est vérifiée ; le refus est noté dans son journal."""
+    verification.exiger_modifiable(page(annee), f"Dépôt d'un nouveau tableau {annee}")
+    return _enregistrer(_classeur(employes), chemin(annee))
+
+
+def exporter_copie(annee: int, evenement: dict) -> Path:
+    """Écrit en Excel la copie gardée par une vérification, pour la rouvrir sans toucher au tableau de l'année."""
+    cible = config.DOSSIER_SORTIES_VERIFICATIONS / f"impot_source_{annee}_verifie_{evenement['le']:%Y%m%d-%H%M%S}.xlsx"
+    return _enregistrer(_classeur(evenement["contenu"]["employes"]), cible)
 
 
 def _lire_lignes(source: Path) -> list[tuple]:
@@ -144,3 +165,8 @@ def lignes(tableau: dict) -> list[dict]:
         resultat.append({"valeurs": [TOTAL if r == MONTANTS[0] else "", r, *mois, somme(mois)], "rubrique": TOTAL,
                          "bloc": len(tableau["employes"])})
     return resultat
+
+
+def valeurs(tableau: dict) -> dict:
+    """{« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau."""
+    return {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}

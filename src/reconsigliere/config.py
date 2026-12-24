@@ -13,6 +13,7 @@ def definir_racine(racine) -> None:
     global DOSSIER_SORTIES, DOSSIER_PDF_RENOMMES, DOSSIER_A_COMPTABILISER
     global DOSSIER_SALAIRES, DOSSIER_FICHES_SALAIRES, DOSSIER_LECTURES_SALAIRES, DOSSIER_SORTIES_SALAIRES
     global DOSSIER_BANQUES, DOSSIER_SORTIES_BANQUES, DOSSIER_IMPOT_SOURCE
+    global DOSSIER_VERIFICATIONS, DOSSIER_SORTIES_VERIFICATIONS
     RACINE = Path(racine).resolve()
     DOSSIER_FACTURES = RACINE / "entrees" / "01_factures"
     DOSSIER_TRANSACTIONS = RACINE / "entrees" / "02_transactions_a_reconcilier"
@@ -30,6 +31,8 @@ def definir_racine(racine) -> None:
     DOSSIER_BANQUES = RACINE / "entrees" / "09_banques"
     DOSSIER_SORTIES_BANQUES = DOSSIER_SORTIES / "banques"
     DOSSIER_IMPOT_SOURCE = RACINE / "entrees" / "10_impot_source"
+    DOSSIER_VERIFICATIONS = RACINE / "entrees" / "11_verifications"
+    DOSSIER_SORTIES_VERIFICATIONS = DOSSIER_SORTIES / "verifications"
 
 
 definir_racine(RACINE)

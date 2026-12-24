@@ -15,6 +15,8 @@ Il recalcule le total de chaque ligne et le total de tous les employés. Si le t
 mois, il le signale : c'est le moyen de voir un chiffre mal recopié. Il ne calcule pas l'impôt et ne le compare pas encore à la banque
 ni à l'onglet Salaires.
 
+Si la page de l'année est vérifiée ([verification](verification.md)), il refuse d'écrire un nouveau tableau et le refus est noté.
+
 ## Ce qu'il lit
 
 `entrees/10_impot_source/impot_source_AAAA.xlsx`, onglet `tableau` (colonnes dans [donnees.md](../donnees.md)).
@@ -23,11 +25,15 @@ ni à l'onglet Salaires.
 
 Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêtre ne le modifie jamais.
 
+`sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` : une copie vérifiée, rouverte depuis le journal de la page.
+
 ## Ce qui casse si on le change
 
 - **Les titres de la première ligne** et les noms des rubriques doivent rester ceux du fichier : sinon l'onglet affiche « Lecture impossible ».
 - **Une case vide n'est pas zéro** : remplir les vides par des zéros ferait croire que l'employé était présent.
 - **Le nom du fichier** donne l'année ; un autre nom n'est pas trouvé.
+- **`valeurs`** nomme chaque case (employé, rubrique, mois) : c'est ce que montrent les alertes et le journal de la page.
+- **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
 - `ecrire` remplace le fichier entier : relire l'année avant d'ajouter un mois.
 
 ## Dépendances (automatique)
@@ -35,8 +41,8 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (146 lignes)
-- **Dépend de :** [config](config.md)
+- **Fichier :** `src/reconsigliere/impot_source.py` (172 lignes)
+- **Dépend de :** [config](config.md), [verification](verification.md)
 - **Utilisé par :** [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** openpyxl
 
@@ -45,9 +51,12 @@ Fonctions et classes publiques :
 - `FormatInconnu` : Le fichier de l'année n'a pas la forme attendue.
 - `FichierOuvert` : Le fichier de l'année est ouvert dans Excel.
 - `chemin`
-- `annees`
+- `page` : Le nom de la page dans l'historique des vérifications.
+- `annees` : Années qui ont un tableau ou un historique de vérification : une page vérifiée reste visible sans son fichier.
 - `somme`
 - `ecrire` : Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}].
+- `exporter_copie` : Écrit en Excel la copie gardée par une vérification, pour la rouvrir sans toucher au tableau de l'année.
 - `lire` : {employes, total, alertes} de l'année, ou None si le fichier n'existe pas.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.
+- `valeurs` : {« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau.
 <!-- fin-auto -->

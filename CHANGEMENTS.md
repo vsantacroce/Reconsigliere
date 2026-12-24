@@ -1,5 +1,14 @@
 # Changements
 
+## 0.16.0 — badge « Vérifié »
+
+- Onglet Impôt à la source : « Vérifier cette page » met un badge vert et garde une copie complète de la page, avec un commentaire facultatif.
+- Une page vérifiée ne change plus : un nouveau tableau est refusé, et un fichier modifié ailleurs déclenche une alerte sans changer les chiffres.
+- « Révoquer la vérification » demande un motif. « Journal de la page » montre tout l'historique, les changements entre deux copies, et rouvre
+  chaque copie en Excel.
+- Nouveau dossier `entrees/11_verifications`.
+- 23 tests ajoutés.
+
 ## 0.15.0 — onglet Impôt à la source
 
 - Nouvel onglet Impôt à la source : par année, le tableau par employé et par mois (PBI, PNR, IS, barème, Cor), avec le total de tous les employés.

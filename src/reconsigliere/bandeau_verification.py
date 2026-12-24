@@ -1,0 +1,223 @@
+"""Le badge « Vérifié » en haut d'une page : son état, « Vérifier » ou « Révoquer », et le journal de la page.
+
+Le même bandeau sert à tous les onglets : chacun dit comment relire, comparer et exporter sa page (classe Page).
+"""
+
+from __future__ import annotations
+
+import tkinter as tk
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from tkinter import messagebox, simpledialog, ttk
+
+from . import installation, onglet_etapes, verification
+
+TITRE = "Vérification"
+VERT, GRIS, ROUGE = "#1f8a4c", "#667085", "#b42318"
+ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Révoquée", verification.REFUS: "Modification refusée"}
+
+
+@dataclass
+class Page:
+    relire: Callable[[], dict | None]          # le contenu actuel, lu dans les fichiers d'origine
+    valeurs: Callable[[dict], dict]            # contenu → {libellé: valeur}, pour comparer deux versions
+    actualiser: Callable[[], None]             # réafficher l'onglet
+    exporter: Callable[[dict], Path]           # écrire en Excel la copie d'une vérification
+
+
+class Bandeau:
+    def __init__(self, parent, fenetre, page: Page) -> None:
+        self.f, self.p = fenetre, page
+        self.nom, self.titre = "", ""
+        self.affiche: dict | None = None
+        self.etat = verification.Etat()
+        self.place = ttk.Frame(parent)          # garde la place du bandeau quand il est caché
+        self.place.pack(fill="x")
+        self.cadre = ttk.Frame(self.place)
+        ligne = ttk.Frame(self.cadre)
+        ligne.pack(fill="x")
+        self.badge = tk.Label(ligne, text="", font=("Segoe UI", 11, "bold"), foreground="#ffffff", padx=12, pady=5)
+        self.badge.pack(side="left")
+        self.btn_action = ttk.Button(ligne, text="", command=self._agir)
+        self.btn_action.pack(side="left", padx=(12, 0))
+        ttk.Button(ligne, text="Journal de la page", command=self._journal).pack(side="left", padx=(8, 0))
+        self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=960, justify="left")
+        self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=960, justify="left")
+
+    def cacher(self) -> None:
+        self.cadre.pack_forget()
+        self.place.configure(height=1)
+
+    def montrer(self, nom: str, titre: str, actuel: dict | None, erreur: str = "") -> dict | None:
+        """Met le badge à jour et rend le contenu à afficher : la copie vérifiée, sinon le contenu actuel."""
+        self.nom, self.titre, self.etat = nom, titre, verification.etat(nom)
+        e = self.etat
+        certifiee = e.verifiee and e.intacte
+        self.affiche = e.evenement["contenu"] if certifiee else actuel
+        detail, alerte = "", ""
+        if certifiee:
+            texte, couleur = f"✔ VÉRIFIÉ le {e.evenement['le']:%d.%m.%Y à %H:%M}", VERT
+            detail = f"Commentaire : {e.evenement['explication']}" if e.evenement["explication"] else ""
+            alerte = self._ecart(actuel, erreur)
+        elif e.verifiee:
+            texte, couleur = "COPIE VÉRIFIÉE MODIFIÉE", ROUGE
+            alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "
+                      "Révoque la vérification, contrôle la page, puis vérifie-la de nouveau.")
+        else:
+            texte, couleur = "À VÉRIFIER", GRIS
+        if e.illisibles:
+            alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
+                                                    "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))
+        self.badge.configure(text=texte, background=couleur)
+        self.btn_action.configure(text="Révoquer la vérification…" if e.verifiee else "Vérifier cette page…")
+        self.btn_action.state(["!disabled" if e.verifiee or (self.affiche is not None and not e.illisibles) else "disabled"])
+        for etiquette, contenu in ((self.lbl_detail, detail), (self.lbl_alerte, alerte)):
+            etiquette.configure(text=contenu)
+            etiquette.pack_forget()
+            if contenu:
+                etiquette.pack(anchor="w", pady=(4, 0))
+        self.cadre.pack(fill="x", pady=(0, 8))
+        return self.affiche
+
+    def _ecart(self, actuel: dict | None, erreur: str) -> str:
+        """Ce qui sépare la copie vérifiée du fichier d'origine."""
+        fin = " La page garde les chiffres vérifiés."
+        if erreur:
+            return f"Le fichier d'origine ne peut pas être lu : {erreur}{fin}"
+        if actuel is None:
+            return f"Le fichier d'origine n'est plus là.{fin}"
+        ecarts = verification.differences(self.p.valeurs(self.affiche), self.p.valeurs(actuel))
+        if not ecarts:
+            return ""
+        libelle, avant, apres = ecarts[0]
+        return (f"Le fichier d'origine a changé depuis la vérification : {len(ecarts)} valeur(s) différente(s), par exemple "
+                f"{libelle} : {onglet_etapes.lisible(avant) or 'vide'} → {onglet_etapes.lisible(apres) or 'vide'}.{fin}")
+
+    # ------------------------------------------------------------ boutons
+
+    def _agir(self) -> None:
+        try:
+            self._revoquer() if self.etat.verifiee else self._verifier()
+        except (verification.PageVerrouillee, ValueError) as e:   # l'état a changé sur un autre PC
+            messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
+        except OSError as e:
+            messagebox.showerror(TITRE, f"Enregistrement impossible : {e}", parent=self.f.tk)
+        self.p.actualiser()
+
+    def _verifier(self) -> None:
+        alertes = self.affiche.get("alertes") or []
+        if alertes and not messagebox.askyesno(TITRE, f"Cette page a {len(alertes)} point(s) à vérifier :\n\n" + "\n".join(alertes[:5])
+                                               + "\n\nLa marquer quand même comme vérifiée ?", parent=self.f.tk):
+            return
+        commentaire = simpledialog.askstring(TITRE, f"Marquer « {self.titre} » comme vérifiée.\n"
+                                                    "Commentaire pour le journal (facultatif) :", parent=self.f.tk)
+        if commentaire is None:
+            return
+        try:
+            actuel = self.p.relire()
+        except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé entre-temps : chaque onglet a ses erreurs
+            messagebox.showwarning(TITRE, f"La page n'a pas été vérifiée : {e}", parent=self.f.tk)
+            return
+        if actuel != self.affiche:
+            messagebox.showwarning(TITRE, "Le fichier d'origine vient de changer : la page n'a pas été vérifiée. "
+                                          "Contrôle les nouveaux chiffres, puis recommence.", parent=self.f.tk)
+            return
+        verification.verifier(self.nom, actuel, commentaire)
+
+    def _revoquer(self) -> None:
+        motif = simpledialog.askstring(TITRE, f"Pourquoi révoquer la vérification de « {self.titre} » ?\n"
+                                              "Le motif est obligatoire et reste dans le journal.", parent=self.f.tk)
+        if motif is None:
+            return
+        if not motif.strip():
+            messagebox.showinfo(TITRE, "Écris un motif : la vérification n'a pas été révoquée.", parent=self.f.tk)
+            return
+        verification.revoquer(self.nom, motif)
+
+    def _journal(self) -> "Journal":
+        return Journal(self)
+
+
+class Journal:
+    """Tous les événements de la page, le plus récent en haut ; en dessous, ce qui a changé depuis la copie précédente."""
+
+    def __init__(self, bandeau: Bandeau) -> None:
+        self.b = bandeau
+        evenements, illisibles = verification.journal(bandeau.nom)
+        self.evenements = evenements[::-1]
+        self.fenetre = tk.Toplevel(bandeau.f.tk)
+        self.fenetre.title(f"Journal : {bandeau.titre}")
+        self.fenetre.geometry("940x560")
+        corps = ttk.Frame(self.fenetre, padding=12)
+        corps.pack(fill="both", expand=True)
+        ttk.Label(corps, style="Chemin.TLabel", text=bandeau.titre).pack(anchor="w", pady=(0, 6))
+        if illisibles:
+            ttk.Label(corps, foreground=ROUGE, text=f"{len(illisibles)} fichier(s) de l'historique pas encore lisible(s).").pack(anchor="w")
+        bas = ttk.Frame(corps)
+        bas.pack(side="bottom", fill="x", pady=(8, 0))
+        self.btn_copie = ttk.Button(bas, text="Ouvrir cette copie (Excel)", command=self._ouvrir_copie)
+        self.btn_copie.pack(side="left")
+        ttk.Button(bas, text="Fermer", command=self.fenetre.destroy).pack(side="right")
+
+        self.arbre = self._tableau(corps, 7, [("Quand", 140), ("Action", 160), ("PC", 150), ("Explication", 440)])
+        self.lbl = ttk.Label(corps, text="", wraplength=900, justify="left")
+        self.lbl.pack(anchor="w", pady=(8, 4))
+        self.changements = self._tableau(corps, 8, [("Valeur", 460), ("Avant", 210), ("Après", 210)])
+        for i, x in enumerate(self.evenements):
+            self.arbre.insert("", "end", iid=str(i), tags=(x["action"],), values=[
+                f"{x['le']:%d.%m.%Y %H:%M}", ACTIONS[x["action"]], x["pc"], x["explication"]])
+        self.arbre.tag_configure(verification.VERIFICATION, foreground=VERT)
+        self.arbre.tag_configure(verification.REFUS, foreground=ROUGE)
+        self.arbre.bind("<<TreeviewSelect>>", lambda _e: self._choisir())
+        self.btn_copie.state(["disabled"])
+        if self.evenements:
+            self.arbre.selection_set("0")
+            self._choisir()
+        else:
+            self.lbl.configure(text="Cette page n'a encore jamais été vérifiée.")
+
+    @staticmethod
+    def _tableau(parent, hauteur: int, definition: list) -> ttk.Treeview:
+        t = onglet_etapes.tableau(parent, hauteur)
+        t.configure(columns=[str(i) for i in range(len(definition))])
+        for i, (titre, largeur) in enumerate(definition):
+            t.heading(str(i), text=titre)
+            t.column(str(i), width=largeur, minwidth=80, anchor="w", stretch=titre in ("Explication", "Valeur"))
+        return t
+
+    def _choisi(self) -> int | None:
+        choix = self.arbre.selection()
+        return int(choix[0]) if choix else None
+
+    def _choisir(self) -> None:
+        self.changements.delete(*self.changements.get_children())
+        i = self._choisi()
+        if i is None:
+            return
+        x = self.evenements[i]
+        copie = x["action"] == verification.VERIFICATION
+        self.btn_copie.state(["!disabled" if copie else "disabled"])
+        explication = f"Explication : {x['explication']}" if x["explication"] else "Pas d'explication."
+        if not copie:
+            self.lbl.configure(text=explication)
+            return
+        if not verification.est_intacte(x):
+            explication += " Attention : cette copie a été modifiée en dehors de Reconsigliere."
+        precedente = next((y for y in self.evenements[i + 1:] if y["action"] == verification.VERIFICATION), None)
+        if precedente is None:
+            self.lbl.configure(text=f"{explication} C'est la première copie de cette page.")
+            return
+        ecarts = verification.differences(self.b.p.valeurs(precedente["contenu"]), self.b.p.valeurs(x["contenu"]))
+        self.lbl.configure(text=f"{explication} Changements depuis la copie du {precedente['le']:%d.%m.%Y à %H:%M} : {len(ecarts) or 'aucun'}.")
+        for libelle, avant, apres in ecarts:
+            self.changements.insert("", "end", values=[libelle, onglet_etapes.lisible(avant), onglet_etapes.lisible(apres)])
+
+    def _ouvrir_copie(self) -> None:
+        i = self._choisi()
+        if i is None:
+            return
+        try:
+            installation.ouvrir(self.b.p.exporter(self.evenements[i]))
+        except Exception as e:  # noqa: BLE001 - copie ouverte dans Excel ou disque plein : l'historique reste utilisable
+            messagebox.showerror(TITRE, f"Ouverture impossible : {e}", parent=self.fenetre)

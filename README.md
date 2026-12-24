@@ -90,6 +90,15 @@ N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme
 Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dans `entrees/10_impot_source/impot_source_AAAA.xlsx`, et l'onglet
 montre, par employé et par mois, le salaire (PBI), les prestations spéciales (PNR), l'impôt (IS), le barème et les corrections (Cor).
 
+## Pages vérifiées (badge)
+
+Pour l'instant dans l'onglet Impôt à la source ; les autres onglets suivront.
+
+1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
+2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
+3. « Révoquer la vérification… » la rend de nouveau modifiable. Le motif est obligatoire.
+4. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
+
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
 Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
