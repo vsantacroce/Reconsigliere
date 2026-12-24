@@ -1,5 +1,14 @@
 # Changements
 
+## 0.22.0 — le vert veut dire « vérifié »
+
+- Dans tous les onglets, le vert et la coche veulent dire « vérifié par toi », et rien d'autre. Avant, une case pouvait être verte parce que deux chiffres étaient
+  égaux ou qu'un mois était rempli, alors que rien n'avait été vérifié.
+- Une page vérifiée dont le fichier ou une source a changé garde ses chiffres, mais son badge devient orange : « À REVOIR ».
+- En haut de chaque page : ce qui entre, d'où ça vient, si c'est vérifié, et où ça va. Un clic ouvre la page ou le dossier.
+- Contrôle automatique : une couleur verte écrite ailleurs que par la chaîne est refusée. Un essai ouvre toutes les pages sans vérification et contrôle qu'aucune
+  n'est verte.
+
 ## 0.21.1 — taille du texte
 
 - Les onglets, les titres et le chemin du dossier ont de nouveau la bonne taille sur un écran agrandi. Ils devenaient deux fois trop petits quand le

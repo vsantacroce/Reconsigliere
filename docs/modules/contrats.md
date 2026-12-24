@@ -36,7 +36,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/contrats.py` (254 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [encart_chaine](encart_chaine.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

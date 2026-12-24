@@ -210,7 +210,8 @@ class TestOngletSalaires(unittest.TestCase):
             self.agir(cle)
         self.agir("odoo", "erreur")
         self.montrer("reconciliation")
-        self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertIn("À REVOIR", self.o.bandeau.badge.cget("text"))   # plus vert : une source n'est plus vérifiée
+        self.assertNotIn("✔", self.o.bandeau.badge.cget("text"))
         self.assertIn("ne sont plus vérifiées : Salaires 4. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_une_etape_verifiee_garde_ses_chiffres(self):

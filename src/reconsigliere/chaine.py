@@ -198,6 +198,16 @@ class Chaine:
             self._details.setdefault((cle, annee), {CONTRATS[cle].titre: etat})
         return self._etats[cle, annee]
 
+    def etat_page(self, nom: str) -> Etat:
+        """L'état d'une page par son nom dans l'historique : une seule assurance, un seul compte, un seul employé."""
+        cle, annee = contrat_de(nom)
+        if "{detail}" not in CONTRATS[cle].page:
+            return self.etat(cle, annee)
+        try:
+            return self._une(cle, annee, nom, pages_du_jour(cle, annee).get(nom))
+        except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la page n'est pas sûre, donc pas verte
+            return Etat(A_REVOIR, f"lecture impossible : {e}")
+
     def _exterieur(self, cle: str, annee: int | None) -> Etat:
         """Un document extérieur est vérifié quand toutes les pages qui le lisent le sont."""
         etats = [e for c in apres(cle) if (e := self.etat(c, annee)).statut != VIDE]

@@ -14,6 +14,9 @@ copie, tu vois ce qui a changé depuis la copie précédente et tu peux l'ouvrir
 Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont ; le bandeau nomme celles qui manquent. La règle vaut pour tous les
 onglets et vient des contrats, par [chaine](chaine.md). Si l'une est révoquée plus tard, la page garde son badge et une alerte le dit. Année comptable montre le même badge sur son verrou, avec un journal simple.
 
+**Le vert veut dire « vérifié par toi », et rien d'autre.** Une page vérifiée dont le fichier ou une source a bougé depuis garde ses chiffres, mais son badge passe
+à l'orange, « À REVOIR ». `signe` et `couleur` donnent le texte et la couleur d'une page d'après la [chaîne](chaine.md) : tous les onglets passent par là.
+
 ## Ce qu'il lit
 
 L'historique tenu par [verification](verification.md) et le contenu que l'onglet lui donne.
@@ -24,6 +27,8 @@ Rien directement : les vérifications passent par [verification](verification.md
 
 ## Ce qui casse si on le change
 
+- **`VERT` ne s'utilise pas ailleurs** : `outils/contrats.py` refuse une couleur verte ou une coche écrite dans un autre module. Deux chiffres égaux, un contrôle
+  automatique juste ou une case remplie ne sont pas des vérifications : ils prennent une autre couleur.
 - **La relecture juste avant de vérifier** : si le fichier a changé depuis l'affichage, rien n'est vérifié. La retirer permettrait de certifier
   des chiffres jamais vus. La comparaison porte sur ce qui était affiché au moment du clic, même si la page se recharge pendant la question.
 - **`montrer` rend le contenu à afficher** : un onglet qui afficherait autre chose montrerait un badge sur des chiffres non vérifiés.
@@ -36,15 +41,18 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (278 lignes)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (298 lignes)
 - **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
-- **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md)
+- **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
 - `Page`
 - `poser_badge`
+- `signe` : (texte, couleur) d'une page d'après la chaîne : verte si sa copie est intacte, ses chiffres inchangés et ses sources vérifiées.
+- `couleur` : Le vert si la page est vérifiée, sinon la couleur `sinon`.
+- `badge_verifie` : Le badge d'une page vérifiée : vert, ou orange si ses fichiers ou ses sources ont bougé depuis.
 - `page_tableaux` : Une page dont le contenu a ses tableaux sous « tableaux » (voir copies) : comparaison et Excel sont les mêmes pour toutes.
 - `Bandeau`
 - `JournalSimple` : Le journal d'une page qui a son propre verrou (Année comptable) : [(quand, action, explication)].

@@ -231,6 +231,12 @@ class OngletBanques:
             return f"{len(off['ruptures'])} écart{'s' if len(off['ruptures']) > 1 else ''}"
         return "à vérifier" if off["alertes"] else "juste"
 
+    def _etat_verifie(self, compte: str, le) -> str:
+        if not le:
+            return "à vérifier"
+        texte, _couleur = bandeau_verification.signe(officiel.page(compte, self._annee()))
+        return f"{texte.lower()} (le {le:%d.%m.%Y})"
+
     def _afficher_tous(self, comptes: dict[str, list[int]]) -> None:
         self.arbre_comptes.delete(*self.arbre_comptes.get_children())
         self.lbl_totaux.configure(text="")
@@ -245,7 +251,7 @@ class OngletBanques:
             self.arbre_comptes.insert("", "end", iid=compte, tags=() if controle == "juste" else (travail.A_COMPLETER,), values=[
                 compte, chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
                 sum(not l["parent"] for l in vue["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE],
-                f"✔ vérifiée le {le:%d.%m.%Y}" if le else "à vérifier"])
+                self._etat_verifie(compte, le)])
 
     def _afficher_compte(self, actuel: dict | None) -> None:
         self.vue = copie.vue(self.bandeau.montrer(officiel.page(self._compte(), self._annee()),

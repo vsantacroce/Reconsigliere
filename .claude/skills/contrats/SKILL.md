@@ -24,6 +24,7 @@ La seule liste des liens est `src/reconsigliere/contrats.py`. Le bouton « Voir 
 | Une page utilise une nouvelle information | une `Entree` dans son contrat, et la sortie dans le contrat de la source |
 | Un nouveau document extérieur | un contrat `ext/…` et le dossier dans `config.py` |
 | Un lien, nouveau ou modifié | un test marqué `@preuve("source", "page")` dans `tests/test_chaine_preuves.py`, qui change la source et voit la page changer |
+| Une case, un signe ou un badge de couleur | le vert et ✔ veulent dire « vérifié par V » : `bandeau_verification.signe(page)` ou `couleur(page, sinon)`. Des chiffres égaux ou une case remplie ne sont jamais verts |
 | Un taux, un plafond, un seuil | jamais dans le code : il vient d'une page vérifiée, ou de `config.py` si c'est une règle du programme. Un nombre d'affichage reste sur sa ligne avec `# valeur fixe : raison` |
 
 - Une source sans laquelle la page n'a pas de sens est `obligatoire=True` : vide, elle bloque quand même la vérification.

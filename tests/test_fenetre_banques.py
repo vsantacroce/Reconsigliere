@@ -166,7 +166,7 @@ class TestOngletBanques(unittest.TestCase):
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
         self.o.choix_compte.set("Tous les comptes")
         self.o._changer()
-        self.assertEqual([l[-1][:10] for l in self.valeurs(self.o.arbre_comptes)], ["à vérifier", "✔ vérifiée"])
+        self.assertEqual([l[-1][:10] for l in self.valeurs(self.o.arbre_comptes)], ["à vérifier", "✔ vérifié "])
 
     def test_liste_disparue_apres_verification(self):
         self.ouvrir_zkb()

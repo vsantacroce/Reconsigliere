@@ -80,7 +80,35 @@ def valeurs_en_dur(texte: str) -> list[tuple[int, object]]:
     return sorted(trouvees, key=str)
 
 
+_COULEUR = re.compile(r"#([0-9A-Fa-f]{6})\b|[\"']([0-9A-Fa-f]{6})[\"']")
+_COCHES = re.compile("[✔✓]")
+VERT_PERMIS = {"bandeau_verification", "vue_chaine", "encart_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
+
+
+def _verte(code: str) -> bool:
+    r, v, b = (int(code[i:i + 2], 16) for i in (0, 2, 4))
+    return v >= r + 12 and v >= b + 12
+
+
+def verts(texte: str) -> list[tuple[int, str]]:
+    """[(ligne, ce qui est vert)] : une couleur verte, une coche, ou VERT du bandeau. Le vert veut dire « vérifié », et rien d'autre."""
+    trouves = []
+    for n, ligne in enumerate(texte.splitlines(), 1):
+        trouves += [(n, m.group()) for m in _COULEUR.finditer(ligne) if _verte(m.group(1) or m.group(2))]
+        trouves += [(n, m.group()) for m in _COCHES.finditer(ligne)]
+        if re.search(r"bandeau_verification(?: import .*\bVERT\b|\.VERT\b)", ligne) or re.search(r"""["'](?:\w*\s*)green\w*["']""", ligne):
+            trouves.append((n, "VERT"))
+    return trouves
+
+
 # ---------------------------------------------------------------- contrôles
+
+def _controler_verts(racine: Path) -> list[str]:
+    """Le vert veut dire « vérifié par V » : seuls les modules qui suivent la chaîne peuvent l'écrire."""
+    return [f"{f.relative_to(racine).as_posix()}:{n} : « {quoi} » veut dire « vérifié » ; passe par bandeau_verification.signe ou couleur, "
+            "ou prends une autre couleur" for f in sorted((racine / docs.PAQUET).rglob("*")) if f.suffix in (".py", ".html")
+            and f.stem not in VERT_PERMIS for n, quoi in verts(f.read_text(encoding="utf-8"))]
+
 
 def _controler_modules(racine: Path, c, connus: dict[str, str]) -> list[str]:
     problemes = []
@@ -164,7 +192,7 @@ def verifier(racine: Path) -> list[str]:
     if problemes:   # le reste suppose une liste cohérente
         return problemes
     problemes = _controler_modules(racine, c, _dossiers_de_config(_charger(racine, "config")))
-    problemes += _controler_onglets(racine, c) + _controler_preuves(racine, c)
+    problemes += _controler_onglets(racine, c) + _controler_preuves(racine, c) + _controler_verts(racine)
     f = racine / PAGE_DOCS
     if not f.exists() or f.read_text(encoding="utf-8").replace("\r\n", "\n") != page(c):
         problemes.append(f"{PAGE_DOCS.as_posix()} pas à jour (lance python outils/contrats.py)")

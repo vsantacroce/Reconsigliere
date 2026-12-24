@@ -124,6 +124,14 @@ def problemes(): return []
         self.ecrire("src/reconsigliere/b.py", "from . import a\ndef net(brut):\n    return brut * 0.05\n")
         self.signale("b.py:3 : valeur 0.05 écrite en dur")
 
+    def test_vert_sans_passer_par_la_chaine(self):
+        for texte in ("c = '#1f8a4c'", "c = 'E2EFDA'", "from .bandeau_verification import GRIS, VERT", "c = bandeau_verification.VERT",
+                      "c = 'green'", "t = '✔ PDF'"):
+            self.ecrire("src/reconsigliere/b.py", f"from . import a\n{texte}\n")
+            self.signale("b.py:2 : « ")
+        self.ecrire("src/reconsigliere/b.py", "from . import a\nc = ('#1d4ed8', '#f2f4f7', '#b35900', 'VERT')\n")
+        self.assertEqual(controle.verifier(self.d), [])
+
     def test_lien_sans_preuve_et_preuve_sans_lien(self):
         self.ecrire("tests/test_chaine_preuves.py", "@preuve('e', 'a', 'b')\ndef f(): ...\n")
         self.signale("Lien sans preuve : A → B", "aucun contrat : e → b")
