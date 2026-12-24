@@ -30,7 +30,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/lecture_etapes.py` (161 lignes)
 - **Dépend de :** [salaires.lecture_paie](lecture_paie.md)
-- **Utilisé par :** [salaires.etapes](etapes.md)
+- **Utilisé par :** [salaires.calcul](calcul.md), [salaires.etapes](etapes.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

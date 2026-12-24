@@ -1,5 +1,15 @@
 # Changements
 
+## 0.19.0 — assurances et calcul des salaires nets
+
+- Salaires a une page « Assurances » : un tableau avec les années en haut et les assurances à gauche, un bouton par case, vert quand les taux sont vérifiés.
+- Un clic ouvre les taux, modifiables, et le PDF de la caisse, gardé dans le programme et affiché à droite. Un taux peut changer en cours d'année.
+- Quand les sept assurances d'une année sont vérifiées, le programme calcule les salaires nets avec ces taux ; la réconciliation, les organismes et la
+  fiche partent de ce calcul. Avant, le calcul du classeur reste affiché.
+- L'étape « 4. Calcul » ne peut être vérifiée que si les sept assurances le sont.
+- Nouveau dossier `entrees/12_assurances`, nouvelle bibliothèque `pypdfium2` (installée à l'ouverture).
+- 50 tests ajoutés.
+
 ## 0.18.0 — badge « Vérifié » dans tous les onglets
 
 - Salaires (chaque étape et année), Documents (chaque type et exercice), Plan comptable et Partenaires (chaque année), Réconciliation, Brevets,

@@ -5,13 +5,13 @@ Le contenu d'une page a tout ce que l'onglet montre et tout ce que l'Excel des �
 
 from __future__ import annotations
 
-from .. import copies, verification
+from .. import assurances, copies, verification
 from . import etapes, reconciliation
 
 ONGLET = "salaires"
 TITRES = {"employes": "1. Employés", "payes": "2. Payé par la banque", "odoo": "3. Fiches Odoo", "calcul": "4. Calcul",
           "reconciliation": "5. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
-# Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont.
+# Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont. Le calcul attend les assurances de l'année.
 SOURCES = {"reconciliation": ["payes", "odoo", "calcul"], "points": ["payes", "odoo", "calcul"], "fiduciaire": ["payes"]}
 _MOIS = [("Employé", "texte")]
 
@@ -124,6 +124,9 @@ def verifiees(annee: int) -> dict[str, dict]:
 
 def a_verifier_avant(cle: str, annee: int, actuels: dict[str, dict]) -> list[str]:
     """Les pages dont celle-ci est calculée et sur lesquelles on ne peut pas s'appuyer : pas vérifiées, ou changées depuis."""
+    if cle == "calcul":
+        taux = assurances.verifiees(annee)
+        return [f"{a.titre} (Assurances)" for a in assurances.ASSURANCES.values() if a.cle not in taux]
     manquent, tenues = [], verifiees(annee) if cle in SOURCES else {}
     for source in SOURCES.get(cle, []):
         actuel = a_verifier(actuels.get(source))

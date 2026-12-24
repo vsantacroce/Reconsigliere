@@ -18,6 +18,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
 import openpyxl  # noqa: E402
+import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 from reconsigliere import config, installation, presence, salaires, verification  # noqa: E402
 from reconsigliere.salaires import copie, fiche  # noqa: E402
@@ -170,6 +171,8 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_chaque_page_peut_etre_verifiee(self):
         self.lire()
+        assurances_fictives.verifier(2025)
+        self.o._afficher()
         for cle in ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
             self.agir(cle)
             self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"), cle)
@@ -179,6 +182,8 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_la_reconciliation_attend_ses_trois_sources(self):
         self.lire()
+        assurances_fictives.verifier(2025)
+        self.o._afficher()
         self.agir("payes")
         self.agir("odoo")
         self.montrer("reconciliation")
@@ -188,8 +193,19 @@ class TestOngletSalaires(unittest.TestCase):
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["!disabled"]))
 
+    def test_le_calcul_attend_les_assurances(self):
+        self.lire()
+        assurances_fictives.verifier(2025, sauf=("laa",))
+        self.o._afficher()
+        self.montrer("calcul")
+        self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
+        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : Accidents (LAA) (Assurances)."))
+        self.assertIn("calcul de ton classeur de paie", self.o.etapes["calcul"].lbl_message.cget("text"))
+
     def test_une_source_revoquee_se_voit_sur_la_reconciliation(self):
         self.lire()
+        assurances_fictives.verifier(2025)
+        self.o._afficher()
         for cle in ("payes", "odoo", "calcul", "reconciliation"):
             self.agir(cle)
         self.agir("odoo", "erreur")
@@ -199,10 +215,12 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_une_etape_verifiee_garde_ses_chiffres(self):
         self.lire()
+        assurances_fictives.verifier(2025)
+        self.o._afficher()
         self.agir("calcul")
         avant = self.valeurs(self.o.etapes["calcul"].arbre)
         reconciliation = self.valeurs(self.o.etapes["reconciliation"].arbre)
-        self.relire_avec(net={"Durand Alice": 12.0})
+        self.relire_avec(facteur=1.1)
         self.montrer("calcul")
         self.assertEqual(self.valeurs(self.o.etapes["calcul"].arbre), avant)
         self.assertNotEqual(self.valeurs(self.o.etapes["reconciliation"].arbre), reconciliation)
@@ -212,7 +230,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._exporter_etapes()
         ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["4 Calcul"]
         self.assertIn("Copie de la page vérifiée", ws["A2"].value)
-        self.assertEqual(ws["D5"].value, 38200.0)
+        self.assertEqual(ws["D5"].value, 38308.0)
 
     def test_les_virements_d_une_page_verifiee_ne_changent_pas(self):
         self.lire()

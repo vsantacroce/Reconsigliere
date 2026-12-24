@@ -28,7 +28,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/fiche.py` (213 lignes)
 - **Dépend de :** [config](../config.md), [nuage](../nuage.md)
-- **Utilisé par :** [banques.export](../banques/export.md), [onglet_banques](../onglet_banques.md), [onglet_salaires](../onglet_salaires.md), [salaires.export_etapes](export_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
+- **Utilisé par :** [banques.export](../banques/export.md), [onglet_assurances](../onglet_assurances.md), [onglet_banques](../onglet_banques.md), [onglet_salaires](../onglet_salaires.md), [salaires.export_etapes](export_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

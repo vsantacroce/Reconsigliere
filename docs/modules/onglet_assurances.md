@@ -1,0 +1,47 @@
+# onglet_assurances.py : Salaires › Assurances
+
+## À quoi il sert
+
+Le tableau croisé (assurances en lignes, années en colonnes) avec un bouton par case, et la page qui s'ouvre au clic : les taux à gauche, le PDF à droite.
+
+| Bouton | Sens |
+|---|---|
+| ✔ Vérifié (vert) | Les taux sont certifiés et servent au calcul |
+| À vérifier (gris) | Toutes les cases sont remplies, il reste à vérifier |
+| À remplir (gris clair) | Il manque des taux |
+| Copie modifiée ou Illisible (rouge) | Un fichier a été touché en dehors du programme |
+
+Sur la page : « Valable dès » choisit la série de taux, « + Taux changé dès… » en ajoute une, « Retirer » l'enlève ; les totaux se calculent seuls. Pour la LPP, « Ajouter un employé… ». Le badge est
+celui de tous les onglets ([bandeau_verification](bandeau_verification.md)).
+
+## Ce qu'il lit
+
+Les taux et les PDF ([assurances](assurances.md)) et, pour la première proposition, la dernière lecture du classeur de paie, sinon les noms de la fiche de salaires.
+
+## Ce qu'il écrit
+
+Rien lui-même : l'enregistrement passe par [assurances](assurances.md), la vérification par le bandeau.
+
+## Ce qui casse si on le change
+
+- **Seul ce qui est enregistré peut être vérifié** : tant qu'une case a changé, le bouton « Vérifier » reste éteint.
+- **Une actualisation ne doit pas effacer la saisie** : la fenêtre se relit souvent, les cases modifiées sont gardées.
+- Une page vérifiée montre sa copie, pas le fichier. Un fichier illisible bloque la saisie pour ne pas être écrasé.
+- Vérifier ou révoquer une page recalcule tout de suite les étapes de [onglet_salaires](onglet_salaires.md).
+
+## Dépendances (automatique)
+
+<!-- debut-auto -->
+_Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
+
+- **Fichier :** `src/reconsigliere/onglet_assurances.py` (380 lignes)
+- **Dépend de :** [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [verification](verification.md)
+- **Utilisé par :** [onglet_salaires](onglet_salaires.md)
+- **Bibliothèques externes :** aucune
+
+Fonctions et classes publiques :
+
+- `PasEnregistre` : Les cases à l'écran ne sont pas celles du fichier.
+- `OngletAssurances`
+- `construire`
+<!-- fin-auto -->
