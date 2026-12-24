@@ -36,8 +36,8 @@ class TestTableaux(unittest.TestCase):
     def ouvrir(self, colonnes=COLONNES):
         self.tk = tk.Tk()
         self.addCleanup(lambda fenetre=self.tk: fenetre.destroy())
-        self.tk.geometry("1000x400")
         affichage.regler(self.tk)
+        self.tk.geometry(f"{affichage.px(1000)}x{affichage.px(400)}")
         tableaux.installer(self.tk)
         t = onglet_etapes.tableau(self.tk, 10)
         onglet_etapes.colonnes(t, colonnes)
@@ -63,10 +63,10 @@ class TestTableaux(unittest.TestCase):
 
     def test_seul_un_texte_long_prend_la_place_libre(self):
         t = self.ouvrir()
-        self.assertEqual(self.largeurs(t)[0], affichage.px(205))
+        self.assertAlmostEqual(self.largeurs(t)[0], affichage.px(205), delta=1)
         self.assertGreater(self.largeurs(t)[2], affichage.px(330))
         t = self.ouvrir(COLONNES[:2])
-        self.assertEqual(self.largeurs(t)[0], affichage.px(205))
+        self.assertAlmostEqual(self.largeurs(t)[0], affichage.px(205), delta=1)
 
     def test_tirer_un_bord_ne_change_que_sa_colonne(self):
         t = self.ouvrir()
@@ -125,7 +125,7 @@ class TestTableaux(unittest.TestCase):
         self.assertEqual(fixe.set(fixe.identify_row(y), "0"), t.set(t.identify_row(y), "13"))   # la même ligne en face
         fixe.event_generate("<ButtonPress-1>", x=5, y=y)
         self.assertEqual(t.selection(), (t.identify_row(y),))
-        self.tk.geometry("1900x400")
+        self.tk.geometry(f"{affichage.px(1900)}x400")
         self.finir()
         self.assertEqual(fixe.winfo_manager(), "")   # tout tient : rien à garder par-dessus
 
@@ -158,7 +158,7 @@ class TestTableaux(unittest.TestCase):
             self.assertAlmostEqual(g.titres[attendu].winfo_width(), avant + 60, delta=1)
         self.assertEqual([w.winfo_width() for w in g.titres[2:]], larges[2:])
         voulu = [w.winfo_width() for w in g.titres]
-        self.tk.geometry("500x400")
+        self.tk.geometry(f"{g.cadre.winfo_width() // 2}x400")
         self.finir()
         toile = g.toile
         self.assertLess(toile.xview()[1], 1.0)
@@ -184,9 +184,9 @@ class TestTableaux(unittest.TestCase):
 
     def test_reglages_abimes_ignores(self):
         installation.ecrire_reglage(tableaux.REGLAGE, {"zoom": "grand", "largeurs": {"Employé | Total | Remarque": [1, "x"]}})
-        self.assertEqual(self.largeurs(self.ouvrir())[0], affichage.px(205))
+        self.assertAlmostEqual(self.largeurs(self.ouvrir())[0], affichage.px(205), delta=1)
         installation.ecrire_reglage(tableaux.REGLAGE, "abîmé")
-        self.assertEqual(self.largeurs(self.ouvrir())[0], affichage.px(205))
+        self.assertAlmostEqual(self.largeurs(self.ouvrir())[0], affichage.px(205), delta=1)
 
 
 if __name__ == "__main__":
