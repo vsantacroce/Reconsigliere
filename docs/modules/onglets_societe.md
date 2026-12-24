@@ -39,7 +39,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (266 lignes)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (268 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [exercices](exercices.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

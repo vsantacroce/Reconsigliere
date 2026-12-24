@@ -27,7 +27,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/onglet_etapes.py` (114 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

@@ -77,6 +77,9 @@ DOSSIERS = [
     ("entrees/12_assurances", None,
      "Ne modifie rien ici à la main : utilise Salaires, puis Assurances, dans la fenêtre.\n"
      "Un dossier par année, avec les taux de chaque assurance. Les PDF des caisses sont dans le sous-dossier documents.\n"),
+    ("entrees/13_employes", None,
+     "Ne modifie rien ici à la main : utilise l'onglet Données de l'employé.\n"
+     "Un fichier par employé, avec ses contrats, l'impôt à la source, sa famille et ses primes. Les PDF sont dans le sous-dossier documents.\n"),
     ("sorties", "Résultats",
      "Recréé à chaque lancement : reconciliation.xlsx, reconciliation.html, pdf_renommes et a_comptabiliser.\n"
      "societe.html est recréé par le bouton « Tableau de bord » de l'onglet Société.\n"),

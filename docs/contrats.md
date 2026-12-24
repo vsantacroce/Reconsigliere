@@ -10,99 +10,103 @@ flowchart LR
   c1(["Tes corrections de la fiche de salaires"])
   c2(["Polices et notices des assurances"])
   c3(["Tableau de l'impôt à la source"])
-  c4(["Relevés de la banque"])
-  c5(["Tes corrections dictées"])
-  c6(["Transactions à réconcilier"])
-  c7(["Factures et reçus"])
-  c8(["Pièces déjà comptabilisées"])
-  c9(["Mes corrections"])
-  c10(["Documents comptables"])
-  c11(["Classeur des brevets"])
-  c12(["Classeur de la société"])
-  c13(["Tes demandes de modification"])
-  c14["Salaires Assurances"]
-  c15["Salaires 1. Employés"]
-  c16["Salaires 2. Payé par la banque"]
-  c17["Salaires 3. Fiches Odoo"]
-  c18["Salaires 4. Calcul"]
-  c19["Salaires 5. Réconciliation"]
-  c20["Salaires À vérifier"]
-  c21["Salaires Historique"]
-  c22["Salaires Excel fiduciaire"]
-  c23["Banques"]
-  c24["Impôt à la source"]
-  c25["Documents : vue d'ensemble"]
-  c26["Documents : plan comptable"]
-  c27["Documents : bilan"]
-  c28["Documents : compte de résultat"]
-  c29["Documents : grand livre"]
-  c30["Documents : annexe"]
-  c31["Documents : autres pages"]
-  c32["Brevets"]
-  c33["Projets"]
-  c34["Revenus"]
-  c35["Plan comptable"]
-  c36["Partenaires"]
-  c37["Année comptable"]
-  c38["Réconciliation"]
-  c39["Apprentissage"]
-  c2 --> c14
-  c0 --> c14
+  c4(["Contrats de travail et situation de l'employé"])
+  c5(["Relevés de la banque"])
+  c6(["Tes corrections dictées"])
+  c7(["Transactions à réconcilier"])
+  c8(["Factures et reçus"])
+  c9(["Pièces déjà comptabilisées"])
+  c10(["Mes corrections"])
+  c11(["Documents comptables"])
+  c12(["Classeur des brevets"])
+  c13(["Classeur de la société"])
+  c14(["Tes demandes de modification"])
+  c15["Salaires Assurances"]
+  c16["Salaires 1. Employés"]
+  c17["Salaires 2. Payé par la banque"]
+  c18["Salaires 3. Fiches Odoo"]
+  c19["Salaires 4. Calcul"]
+  c20["Salaires 5. Réconciliation"]
+  c21["Salaires À vérifier"]
+  c22["Salaires Historique"]
+  c23["Salaires Excel fiduciaire"]
+  c24["Banques"]
+  c25["Données de l'employé"]
+  c26["Impôt à la source"]
+  c27["Documents : vue d'ensemble"]
+  c28["Documents : plan comptable"]
+  c29["Documents : bilan"]
+  c30["Documents : compte de résultat"]
+  c31["Documents : grand livre"]
+  c32["Documents : annexe"]
+  c33["Documents : autres pages"]
+  c34["Brevets"]
+  c35["Projets"]
+  c36["Revenus"]
+  c37["Plan comptable"]
+  c38["Partenaires"]
+  c39["Année comptable"]
+  c40["Réconciliation"]
+  c41["Apprentissage"]
+  c2 --> c15
   c0 --> c15
   c0 --> c16
-  c1 --> c16
   c0 --> c17
-  c14 --> c18
+  c1 --> c17
   c0 --> c18
-  c16 --> c19
-  c17 --> c19
-  c18 --> c19
+  c15 --> c19
   c0 --> c19
-  c1 --> c19
-  c16 --> c20
   c17 --> c20
   c18 --> c20
+  c19 --> c20
   c0 --> c20
   c1 --> c20
+  c17 --> c21
+  c18 --> c21
+  c19 --> c21
   c0 --> c21
-  c16 --> c22
-  c18 --> c22
-  c1 --> c22
+  c1 --> c21
   c0 --> c22
-  c4 --> c23
-  c5 --> c23
-  c3 --> c24
-  c10 --> c25
-  c10 --> c26
-  c10 --> c27
-  c10 --> c28
-  c10 --> c29
-  c10 --> c30
-  c10 --> c31
+  c17 --> c23
+  c19 --> c23
+  c1 --> c23
+  c0 --> c23
+  c5 --> c24
+  c6 --> c24
+  c4 --> c25
+  c3 --> c26
+  c25 --> c26
+  c11 --> c27
+  c11 --> c28
+  c11 --> c29
+  c11 --> c30
+  c11 --> c31
   c11 --> c32
-  c12 --> c33
+  c11 --> c33
   c12 --> c34
-  c26 --> c35
-  c29 --> c35
   c13 --> c35
-  c29 --> c36
-  c26 --> c36
   c13 --> c36
-  c35 --> c37
-  c36 --> c37
-  c32 --> c37
-  c33 --> c37
-  c34 --> c37
-  c6 --> c38
-  c7 --> c38
-  c8 --> c38
-  c9 --> c38
-  c35 --> c38
-  c36 --> c38
+  c28 --> c37
+  c31 --> c37
+  c14 --> c37
+  c31 --> c38
+  c28 --> c38
+  c14 --> c38
+  c37 --> c39
   c38 --> c39
-  c9 --> c39
+  c34 --> c39
   c35 --> c39
   c36 --> c39
+  c7 --> c40
+  c8 --> c40
+  c9 --> c40
+  c10 --> c40
+  c37 --> c40
+  c38 --> c40
+  c40 --> c41
+  c10 --> c41
+  c37 --> c41
+  c38 --> c41
 ```
 
 ## Classeur de paie
@@ -142,6 +146,14 @@ Vient de l'extérieur : `entrees/10_impot_source`.
 Ce qui sort :
 
 - Salaire, bonus, impôt et barème par mois → Impôt à la source
+
+## Contrats de travail et situation de l'employé
+
+Vient de l'extérieur : `entrees/13_employes`.
+
+Ce qui sort :
+
+- Contrat, impôt à la source, famille et primes → Données de l'employé
 
 ## Relevés de la banque
 
@@ -345,11 +357,24 @@ Ce qui sort :
 
 - Transactions avec partenaire, catégorie, employé et mois → repris par aucune autre page
 
+## Données de l'employé
+
+Ce qui entre :
+
+- Contrat, impôt à la source, famille et primes ← Contrats de travail et situation de l'employé
+
+Ce qui sort :
+
+- Salaire brut, allocations et primes dus par mois → Impôt à la source
+- Mois soumis à l'impôt à la source → Impôt à la source
+
 ## Impôt à la source
 
 Ce qui entre :
 
 - Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé
+- Mois soumis à l'impôt à la source ← Données de l'employé
 
 Ce qui sort :
 

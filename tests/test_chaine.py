@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
+from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import assurances, chaine, config, exercices, impot_source, installation, resultats, salaires, verification  # noqa: E402
 from reconsigliere.banques import copie as copie_banques, officiel  # noqa: E402
 from reconsigliere.contrats import CONTRATS  # noqa: E402
@@ -118,7 +119,11 @@ class TestAutres(Base):
         vide = [None] * 12
         impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": vide, "IS": [1] * 12, "Barème": vide, "Cor": vide,
                                     "annee": {"PBI": 12, "PNR": 0, "IS": 12, "Cor": 0}}])
-        verification.verifier("impot_source/2025", impot_source.lire(2025))
+        self.assertEqual(self.etat("impot_source").statut, chaine.EN_ATTENTE)
+        self.assertIn("l'écart avec le contrat de Employé A, depuis janvier", chaine.Chaine().a_verifier_avant("impot_source", 2025))
+        ajouter("Employé A", 2025, contrat("2025-01-01", 12))
+        self.assertEqual(self.statuts("ext/contrats", "employes"), [chaine.VERIFIEE] * 2)
+        verification.verifier("impot_source/2025", impot_source.contenu(2025))
         self.assertEqual(self.etat("impot_source").statut, chaine.VERIFIEE)
         verification.revoquer("impot_source/2025", "erreur")
         self.assertEqual(self.etat("impot_source").statut, chaine.A_VERIFIER)

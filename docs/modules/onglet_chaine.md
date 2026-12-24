@@ -30,7 +30,7 @@ Rien. On ne vérifie rien dans cet onglet : la vérification se fait dans chaque
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_chaine.py` (274 lignes)
+- **Fichier :** `src/reconsigliere/onglet_chaine.py` (275 lignes)
 - **Dépend de :** [chaine](chaine.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

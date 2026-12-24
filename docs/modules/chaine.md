@@ -40,8 +40,8 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (346 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/chaine.py` (370 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
 - **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_chaine](onglet_chaine.md)
 - **Bibliothèques externes :** aucune
 
@@ -50,7 +50,7 @@ Fonctions et classes publiques :
 - `Etat`
 - `Case`
 - `Vue`
-- `pages_du_jour` : {nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}. Banques a une page par compte, Assurances une par assurance.
+- `pages_du_jour` : {nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}.
 - `Chaine` : Les états d'un moment : chaque page n'est lue qu'une fois.
 - `contrat_de` : « salaires/calcul/2025 » → (« salaires/calcul », 2025).
 - `a_verifier_avant` : Pour le badge : les pages à vérifier avant celle-ci.

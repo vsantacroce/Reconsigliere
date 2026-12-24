@@ -26,7 +26,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/apercu_pdf.py` (120 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [onglet_assurances](onglet_assurances.md)
+- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md)
 - **Bibliothèques externes :** pypdfium2
 
 Fonctions et classes publiques :

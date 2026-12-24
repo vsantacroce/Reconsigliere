@@ -25,7 +25,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (91 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (196 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

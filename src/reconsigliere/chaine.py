@@ -86,10 +86,21 @@ def _lire_banques(annee: int) -> dict[str, dict | None]:
     return {f"banques/{compte}/{annee}": copie.valeurs(c) if c else None for compte, c in lus.items()}
 
 
-def _lire_impot(annee: int) -> dict | None:
+def _lire_employes(annee: int) -> dict[str, dict | None]:
+    from . import employes
+    return {employes.page(e, annee): employes.valeurs(c) for e, c in employes.du_jour(annee).items()}
+
+
+def _lire_impot(annee: int) -> tuple[dict | None, list[str]]:
+    """(valeurs, écarts avec les contrats)."""
     from . import impot_source
-    tableau = impot_source.lire(annee)
-    return impot_source.valeurs(tableau) if tableau else None
+    tableau = impot_source.contenu(annee)
+    return (impot_source.valeurs(tableau), impot_source.ecarts(tableau)) if tableau else (None, [])
+
+
+def _impot(annee: int) -> tuple[dict | None, list[str]]:
+    dossiers = [config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_EMPLOYES, config.DOSSIER_VERIFICATIONS / "employes"]
+    return _relire("impot_source", annee, dossiers, lambda: _lire_impot(annee))
 
 
 def _lire_societe(cle: str, annee: int | None) -> dict | None:
@@ -98,7 +109,9 @@ def _lire_societe(cle: str, annee: int | None) -> dict | None:
 
 
 def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
-    """{nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}. Banques a une page par compte, Assurances une par assurance."""
+    """{nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}.
+
+    Banques a une page par compte, Assurances une par assurance, Données de l'employé une par employé."""
     c, r = CONTRATS[cle], config.RACINE / "entrees"
     if "{annee}" in c.page and annee is None:
         return {}
@@ -112,7 +125,9 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
     elif cle == "banques":
         return _relire(cle, annee, [r / "09_banques", config.DOSSIER_VERIFICATIONS / cle], lambda: _lire_banques(annee))
     elif cle == "impot_source":
-        contenu = _relire(cle, annee, [r / "10_impot_source"], lambda: _lire_impot(annee))
+        contenu = _impot(annee)[0]
+    elif cle == "employes":
+        return _relire(cle, annee, [config.DOSSIER_EMPLOYES], lambda: _lire_employes(annee))
     elif cle == "reconciliation":
         from . import resultats
         contenu = _tableaux(resultats.lire())
@@ -169,6 +184,8 @@ class Chaine:
                             continue
                         nom = titre + (f" {a}" if a is not None and a != annee else "")
                         manquent.append(f"{nom} ({etat.detail})" if etat.statut == A_REVOIR else nom)
+            if cle == "impot_source":   # les montants doivent aussi être ceux des contrats
+                manquent += _impot(annee)[1]
             self._avant[cle, annee] = list(dict.fromkeys(manquent))
         return self._avant[cle, annee]
 
@@ -245,6 +262,9 @@ def _titre_detail(nom: str) -> str:
     if onglet == "assurances":
         from . import assurances
         return f"{assurances.ASSURANCES[detail].titre} (Assurances)"
+    if onglet == "employes":
+        from . import employes
+        return f"{employes.lire(detail)['nom']} (Données de l'employé)"
     return f"{CONTRATS[onglet].titre} {detail}"
 
 
@@ -258,6 +278,9 @@ def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
     if cle == "banques":
         from .banques import copie
         return copie.valeurs(contenu)
+    if cle == "employes":
+        from . import employes
+        return employes.valeurs(contenu)
     if cle == "impot_source":
         from . import impot_source
         return impot_source.valeurs(contenu)
@@ -333,11 +356,12 @@ def vue_complete(annee: int | None) -> Vue:
 
 def annees() -> list[int]:
     """Les années qui ont des données dans au moins un onglet."""
-    from . import exercices, impot_source, salaires
+    from . import employes, exercices, impot_source, salaires
     from .banques import copie
     from .importation import catalogue
     trouvees: set[int] = set()
-    for lire in (salaires.exercices_disponibles, impot_source.annees, exercices.lister, catalogue.exercices_verifies,
+    for lire in (salaires.exercices_disponibles, impot_source.annees, lambda: employes.annees() if employes.liste() else [],
+                 exercices.lister, catalogue.exercices_verifies,
                  lambda: [a for x in copie.comptes().values() for a in x], lambda: catalogue.exercices(catalogue.charger(config.RACINE))):
         try:
             trouvees |= set(lire())

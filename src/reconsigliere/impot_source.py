@@ -1,17 +1,19 @@
 """Impôt à la source : le tableau d'une année, un fichier Excel par année, de la même forme que le tableau du programme de paie.
 
+Les salaires et les primes du tableau sont comparés à ceux des contrats (employes.py) : l'impôt en dépend.
 Quatre montants par employé et par mois (PBI, PNR, IS, Cor) et le barème. Une case vide veut dire « rien ce mois-là », pas zéro.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import date
 from pathlib import Path
 
 import openpyxl
 from openpyxl.styles import Font
 
-from . import config, verification
+from . import config, employes, verification
 
 FEUILLE = "tableau"
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
@@ -153,6 +155,69 @@ def lire(annee: int) -> dict | None:
     return {"employes": list(employes.values()), "total": total, "alertes": alertes}
 
 
+# ------------------------------------------------------------ comparaison avec les contrats
+
+VERT, ROUGE, VIDE = "vert", "rouge", ""
+COMPARES = (("Salaire et allocations", "du", "impot"), ("Primes", "du_primes", "impot_primes"))   # contrat, puis tableau (PBI, puis PNR)
+
+
+def _controle(tableau: dict, annee: int) -> list[dict]:
+    """Par employé : ce qui est dû selon ses contrats et ce que donne le tableau, pour chaque mois soumis à l'impôt."""
+    dus = employes.dus(annee)
+    dans_tableau: dict[str, list[dict]] = {}
+    for e in tableau["employes"]:   # la même personne peut apparaître deux fois, dont une « (inactif) »
+        dans_tableau.setdefault(employes.cle(e["nom"]), []).append(e)
+    lignes = []
+    for cle in dict.fromkeys([*dans_tableau, *(c for c, x in dus.items() if any(x["mois"]["soumis"]))]):
+        sources, fiche = dans_tableau.get(cle, []), dus.get(cle)
+        x = {"employe": cle, "nom": sources[0]["nom"] if sources else fiche["nom"], "connu": fiche is not None, "dans_tableau": bool(sources)}
+        for champ, rubrique in (("impot", "PBI"), ("impot_primes", "PNR")):
+            x[champ] = [somme([e[rubrique][m] for e in sources]) for m in range(12)]
+        mois = fiche["mois"] if fiche else {}
+        for champ, rubriques in (("du", ("salaire", "allocations")), ("du_primes", ("primes",))):
+            x[champ] = [somme([mois[r][m] for r in rubriques]) if fiche and mois["soumis"][m] else 0.0 for m in range(12)]
+        lignes.append(x)
+    return lignes
+
+
+def contenu(annee: int) -> dict | None:
+    """La page de l'année : le tableau, et sa comparaison avec les données des employés."""
+    tableau = lire(annee)
+    return {**tableau, "annee": annee, "controle": _controle(tableau, annee)} if tableau else None
+
+
+def dernier_mois(tableau: dict, aujourdhui: date | None = None) -> int:
+    """Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau."""
+    if tableau["annee"] < (aujourdhui or date.today()).year:
+        return 12
+    return max((m + 1 for e in tableau["employes"] for r in ("PBI", "PNR") for m in range(12) if e[r][m]), default=0)
+
+
+def cumuls(ligne: dict, champ: str) -> list[float]:
+    """Le total de janvier à chaque mois."""
+    return [somme(ligne[champ][:m + 1]) for m in range(12)]
+
+
+def etats(ligne: dict, jusqu_a: int) -> list[str]:
+    """Une case par mois : verte si les totaux depuis janvier sont égaux, rouge sinon, vide s'il n'y a encore rien ou plus de tableau."""
+    paires = [(cumuls(ligne, du), cumuls(ligne, impot)) for _titre, du, impot in COMPARES]
+    return [VIDE if m >= jusqu_a or not any(d[m] or i[m] for d, i in paires)
+            else VERT if all(abs(d[m] - i[m]) < config.CENTIME for d, i in paires) else ROUGE for m in range(12)]
+
+
+def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
+    """Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
+    jusqu_a, trouves = dernier_mois(tableau, aujourdhui), []
+    for ligne in tableau["controle"]:
+        e = etats(ligne, jusqu_a)
+        if jusqu_a and e[jusqu_a - 1] == ROUGE:
+            depuis = max((m for m in range(jusqu_a) if e[m] != ROUGE), default=-1) + 1
+            trouves.append(f"l'écart avec le contrat de {ligne['nom']}, depuis {MOIS[depuis]}")
+    return trouves
+
+
+# ------------------------------------------------------------ affichage et comparaison de deux versions
+
 def lignes(tableau: dict) -> list[dict]:
     """Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés."""
     resultat = []
@@ -169,4 +234,7 @@ def lignes(tableau: dict) -> list[dict]:
 
 def valeurs(tableau: dict) -> dict:
     """{« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau."""
-    return {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}
+    trouvees = {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}
+    # Une copie vérifiée avant la version 0.21.0 n'a pas de comparaison avec les contrats.
+    return trouvees | {f"{x['nom']}, {titre} selon le contrat, {m}": v for x in tableau.get("controle", [])
+                       for titre, champ, _impot in COMPARES for m, v in zip(MOIS, x[champ])}

@@ -42,8 +42,8 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (172 lignes)
-- **Dépend de :** [config](config.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/impot_source.py` (240 lignes)
+- **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** openpyxl
 
@@ -58,6 +58,11 @@ Fonctions et classes publiques :
 - `ecrire` : Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}].
 - `exporter_copie` : Écrit en Excel la copie gardée par une vérification, pour la rouvrir sans toucher au tableau de l'année.
 - `lire` : {employes, total, alertes} de l'année, ou None si le fichier n'existe pas.
+- `contenu` : La page de l'année : le tableau, et sa comparaison avec les données des employés.
+- `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
+- `cumuls` : Le total de janvier à chaque mois.
+- `etats` : Une case par mois : verte si les totaux depuis janvier sont égaux, rouge sinon, vide s'il n'y a encore rien ou plus de tableau.
+- `ecarts` : Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.
 - `valeurs` : {« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau.
 <!-- fin-auto -->

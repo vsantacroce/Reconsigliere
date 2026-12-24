@@ -26,6 +26,7 @@ from . import onglet_chaine as onglet_chaine_module
 from . import onglet_documents as onglet_documents_module
 from . import onglets_societe
 
+from . import onglet_employes as onglet_employes_module
 from . import onglet_impot_source as onglet_impot_source_module
 from . import onglet_salaires as onglet_salaires_module
 
@@ -150,6 +151,7 @@ class Fenetre:
         self.documents = onglet_documents_module.construire(self.cadres["documents"], self)
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
         self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
+        self.employes = onglet_employes_module.construire(self.cadres["employes"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
         self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
         self.chaine = onglet_chaine_module.construire(self.cadres["chaine"], self)
@@ -174,6 +176,7 @@ class Fenetre:
             "documents": lambda: self.documents.actualiser(),
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
+            "employes": lambda: self.employes.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
             "impot_source": lambda: self.impot_source.actualiser(),
             "brevets": self._actualiser_societe,
