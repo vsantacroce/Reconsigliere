@@ -62,7 +62,8 @@ _LISTE = [
          "Net dû corrigé, bonus, points"),
     _ext("polices", "Polices et notices des assurances", ("entrees/12_assurances",), "Taux, plafonds et montants LPP"),
     _ext("impot", "Tableau de l'impôt à la source", ("entrees/10_impot_source",), "Salaire, bonus, impôt et barème par mois"),
-    _ext("contrats", "Contrats de travail et situation de l'employé", ("entrees/13_employes",), "Contrat, impôt à la source, famille et primes"),
+    _ext("contrats", "Contrats de travail et situation de l'employé", ("entrees/13_employes",), "Contrat, impôt à la source, famille et primes",
+         "Ton choix du contrat en vigueur pour chaque mois"),
     _ext("releves", "Relevés de la banque", ("entrees/09_banques",), "Transactions et soldes"),
     _ext("dictees", "Tes corrections dictées", ("entrees/09_banques",), "Partenaire, catégorie, employé, mois"),
     _ext("transactions", "Transactions à réconcilier", ("entrees/02_transactions_a_reconcilier", "entrees/03_infos_bancaires"),
@@ -109,8 +110,10 @@ _LISTE = [
     Contrat("banques", "Banques", ("Transactions avec partenaire, catégorie, employé et mois",),
             (Entree("ext/releves", "Transactions et soldes"), Entree("ext/dictees", "Partenaire, catégorie, employé, mois")),
             groupe="banques", onglet="banques", page="banques/{detail}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
-    Contrat("employes", "Données de l'employé", ("Salaire brut, allocations et primes dus par mois", "Mois soumis à l'impôt à la source"),
-            (Entree("ext/contrats", "Contrat, impôt à la source, famille et primes"),), groupe="employes", onglet="employes",
+    Contrat("employes", "Données de l'employé", ("Salaire brut, allocations et primes dus par mois", "Mois soumis à l'impôt à la source",
+             "Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin"),
+            (Entree("ext/contrats", "Contrat, impôt à la source, famille et primes"),
+             Entree("ext/contrats", "Ton choix du contrat en vigueur pour chaque mois")), groupe="employes", onglet="employes",
             page="employes/{detail}/{annee}", dossiers=("entrees/13_employes",)),
     # ------------------------------------------------------------ documents
     _document("ensemble", "vue d'ensemble", "État de chaque document"),
@@ -155,7 +158,7 @@ CONTRATS: dict[str, Contrat] = {c.cle: c for c in _LISTE}
 SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les assemble
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
-    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation",
+    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "config", "contrats", "copies", "fenetre", "installation",
                      "navigation", "nuage", "onglet_etapes", "outils", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),

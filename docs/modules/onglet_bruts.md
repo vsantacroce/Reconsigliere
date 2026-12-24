@@ -21,7 +21,7 @@ Rien.
 
 - **Le classeur de paie ne sert qu'à comparer** : il n'entre ni dans les totaux, ni dans la copie vérifiée.
 - L'état des contrats vient de la chaîne ([bandeau_verification](bandeau_verification.md)) : l'écrire autrement montrerait un « vérifié » qui ne l'est pas.
-- Une copie vérifiée avant les contrats n'a pas la même forme : la page le dit au lieu de montrer des cases vides.
+- Une copie vérifiée avant les contrats n'a pas la même forme : la page le dit et propose de la déverrouiller, au lieu de montrer des cases vides.
 - La colonne Employé prend la largeur des noms ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows.
 

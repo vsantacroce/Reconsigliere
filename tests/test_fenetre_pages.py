@@ -138,7 +138,7 @@ class TestPages(unittest.TestCase):
                                          (self.f.partenaires, "partenaires", "Partenaires", "Telco SA")):
             onglet.actualiser()
             self.verifier(onglet.bandeau, f"{page}/2024")
-            with self.assertRaisesRegex(exercices.ExerciceVerrouille, "Révoque"):
+            with self.assertRaisesRegex(exercices.ExerciceVerrouille, "Déverrouille"):
                 exercices.demander_changement(2024, "retrait", liste, cle, motif="essai")
             self.assertEqual(verification.journal(f"{page}/2024")[0][-1]["action"], "refus")
             self.assertEqual(exercices.lire(2024)["Changements"], [])
@@ -156,6 +156,14 @@ class TestPages(unittest.TestCase):
     def test_annee_comptable_montre_le_meme_badge(self):
         self.annee()._actualiser_exercices()
         self.assertEqual(self.f.badge_exercice.cget("text"), "À VÉRIFIER")
+        self.f._montrer_verrou(None)
+        self.assertTrue(self.f.btn_verrou.instate(["disabled"]))
+        self.assertEqual(self.f.lbl_verrou.cget("text"), "Choisis d'abord une année.")
+        images = self.f.btn_verrou.cget("image")
+        self.assertEqual(str(images[1]), "disabled")                    # sinon Windows pointille le cadenas du bouton gris
+        self.assertNotEqual(str(images[0]), str(images[2]))
+        self.f._montrer_verrou(self.f._annee())
+        self.assertEqual(self.f.lbl_verrou.cget("text"), "")
         self.f.plan.actualiser()
         self.f.partenaires.actualiser()
         self.f.btn_verrou.invoke()                                      # une année attend les pages dont elle est faite
@@ -189,7 +197,7 @@ class TestPages(unittest.TestCase):
         self.verifier(f.bandeau_reco, "reconciliation")
         f._lancer()
         self.assertFalse(f.en_cours)
-        self.assertIn("Révoque", self.boite.showwarning.call_args.args[1])
+        self.assertIn("Déverrouille", self.boite.showwarning.call_args.args[1])
         with self.assertRaises(verification.PageVerrouillee):
             __main__.main(log=lambda _t: None)
         sorties.ecrire_excel([transaction(1)], [])
@@ -213,7 +221,7 @@ class TestPages(unittest.TestCase):
             self.assertIn("à voir", self.boite.askyesno.call_args.args[1])
             a.arbre_regles.selection_set(a.arbre_regles.get_children()[0])
             a._annuler()
-            self.assertIn("Révoque", self.boite.showwarning.call_args.args[1])
+            self.assertIn("Déverrouille", self.boite.showwarning.call_args.args[1])
         with mock.patch.object(apprentissage, "lire_sortie", return_value={**relu, "regles": []}):
             a.actualiser()
             self.assertEqual(len(a.arbre_regles.get_children()), 1)

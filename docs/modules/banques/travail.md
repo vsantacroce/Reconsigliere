@@ -20,7 +20,7 @@ Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui 
 - **Ancienne valeur** : un changement dont l'ancienne valeur n'est plus la bonne est refusé. Sans ce contrôle, une correction tardive effacerait une correction plus récente.
 - **Proposé et validé** : une proposition ne remplace jamais une valeur validée.
 - **Paiement groupé** : les corrections portent sur les détails, et les totaux par catégorie comptent les détails à la place du total. Si la somme des détails est fausse, c'est l'inverse.
-- **Page vérifiée** : une correction datée pendant que la page était vérifiée est refusée, et le reste après une révocation. Sans cela, révoquer appliquerait d'un coup des corrections que tu n'as pas revues.
+- **Page vérifiée** : une correction datée pendant que la page était vérifiée est refusée, et le reste après « Déverrouiller… ». Sans cela, déverrouiller appliquerait d'un coup des corrections que tu n'as pas revues.
 - **À compléter** : une ligne sans catégorie, ou sans partenaire ni nom donné par la banque.
 
 ## Dépendances (automatique)

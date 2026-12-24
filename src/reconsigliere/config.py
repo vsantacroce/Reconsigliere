@@ -60,6 +60,7 @@ SEUIL_A_CONFIRMER = 40        # score à partir duquel le lien est proposé
 CENTIME = 0.005               # moins d'un demi-centime : deux montants sont égaux
 SEUIL_EN_ORDRE = 0.05         # salaires : en dessous, un écart est « en ordre » (voir docs/decisions.md, D32)
 ARRONDI_SALAIRES = 0.05       # salaires : chaque cotisation et chaque salaire dû est arrondi aux 5 centimes, comme dans le classeur de paie
+JOURS_PAR_SEMAINE = 5         # vacances : jours de travail d'une semaine à 100 %, pour passer des semaines du contrat aux jours du mois
 TOLERANCE_EQUILIBRE = 0.01    # documents : écart accepté entre débit et crédit, ou entre actif et passif
 
 # Salaires : vrai, les virements viennent de Banques, les salaires de « 1. Employés » et l'impôt de « 3. Impôt à la source », dès que ces

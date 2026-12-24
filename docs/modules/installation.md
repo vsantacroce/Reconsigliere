@@ -20,6 +20,7 @@ Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA.
 
 ## Ce qui casse si on le change
 
+- Les notes `LISEZMOI.md` des dossiers nomment les boutons de la fenêtre (« Vérifier et verrouiller », « Déverrouiller ») : renommer un bouton demande de les corriger.
 - **`entrees/09_banques`** n'a pas de titre dans `DOSSIERS` : il n'apparaît pas dans « Dépose tes fichiers », car les relevés passent par l'onglet Banques. `entrees/10_impot_source` non plus : Claude y dépose le tableau. `entrees/11_verifications` non plus : tout s'y fait par la fenêtre. `entrees/12_assurances` non plus : les taux et les PDF s'ajoutent dans Salaires › Assurances. `entrees/13_employes` non plus : tout s'y fait dans l'onglet Données de l'employé.
 - **La liste `DOSSIERS`** doit correspondre aux chemins de [config](config.md) et à ceux lus par [societe](societe.md),
   [exercices](exercices.md) et [importation.pipeline](importation/pipeline.md).
@@ -29,7 +30,6 @@ Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA.
 - **`passage_propose`** décide si la fenêtre propose de quitter un dossier local pour le OneDrive. Un refus (`onedrive_refuse`) est retenu :
   ensuite, seul « Choisir l'emplacement… » permet d'y passer.
 - La clé API y est stockée en clair, dans le profil de l'utilisateur, jamais dans le dépôt.
-
 ## Dépendances (automatique)
 
 <!-- debut-auto -->

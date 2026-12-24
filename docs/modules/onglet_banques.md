@@ -6,7 +6,7 @@ Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : s
 
 La fenêtre ne sert pas à saisir : tu dictes tes corrections à Claude. Elle relit le dossier toutes les 3 secondes et surligne en jaune ce qui vient d'arriver. La seule action possible sur une correction est « Annuler ce changement ».
 
-Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus des listes. Une page vérifiée montre sa copie ; « Tous les comptes » dit quelles pages sont vérifiées.
+Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus des listes. Une page vérifiée montre sa copie et demande « Déverrouiller… » avant toute correction ; « Tous les comptes » dit quelles pages sont vérifiées.
 
 ## Ce qu'il lit
 

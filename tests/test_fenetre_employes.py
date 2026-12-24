@@ -65,10 +65,13 @@ class TestOngletEmployes(unittest.TestCase):
         self.o._nouvel_employe()
         self.ecrire("contrats", 0, debut="16.03.2026", salaire="96'000", taux="80")
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.assertIn("Enregistrer", self.o.bandeau.lbl_raison.cget("text"))
         self.assertTrue(self.o._enregistrer())
         self.assertEqual(self.o.arbre.item(self.o.arbre.get_children()[0], "values")[:5], ("Salaire brut", "", "", "3'303.25", "6'400.00"))
         self.assertIn("arrivée le 16.03.2026", self.o.lbl_changements.cget("text"))
+        self.assertEqual((self.o.bandeau.lbl_raison.cget("text"), self.o.bandeau.btn_action.cget("text")), ("", "Vérifier et verrouiller…"))
         self.o.bandeau.btn_action.invoke()
+        self.assertEqual(self.o.bandeau.btn_action.cget("text"), "Déverrouiller…")
         self.assertTrue(verification.etat(employes.page("rossi-paul", 2026)).verifiee)
         self.assertIn("disabled", self.o.entrees["contrats", 0, "salaire"].state())
         self.o.fermer()
@@ -79,9 +82,11 @@ class TestOngletEmployes(unittest.TestCase):
         self.o.annee = 2025
         self.o.actualiser()
         self.assertEqual(self.etat(cle, 3), employes.COMPLET)
+        ouvert = str(self.o.verrous[cle].cget("image"))
         verifier(cle, 2025)
         self.o.actualiser()
         self.assertEqual(self.etat(cle, 3), "vérifié")
+        self.assertNotEqual(str(self.o.verrous[cle].cget("image")), ouvert)   # le cadenas s'est fermé
 
     def test_plus_ajoute_une_modification_dans_l_annee(self):
         ajouter("Rossi Paul", 2025, contrat("2025-02-01", taux=80))
@@ -125,6 +130,94 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertTrue(self.o._enregistrer())
         self.assertEqual(employes.lire("rossi-paul")["contrats"][0]["document"]["nom"], "contrat.pdf")
         self.assertIsNotNone(self.o.chemin_pdf)
+
+    def deux_contrats(self):
+        ajouter("Rossi Paul", 2026, contrat("2026-01-01", 36000), contrat("2026-06-16", 72000), verifie=False)
+        self.o.ouvrir("rossi-paul")
+
+    def salaire(self, m):
+        return self.o.textes_mois[m - 1][-1].cget("text")
+
+    def test_menu_d_un_mois(self):
+        self.deux_contrats()
+        self.assertEqual((self.salaire(1), self.salaire(6), self.salaire(7)), ("3'000.00", "4'500.00", "6'000.00"))
+        self.assertIn("Contrats 1 et 2", self.o.menus[5].get())
+        self.o._choisir_mois(4, 1)
+        self.assertEqual((self.salaire(3), self.salaire(4), self.salaire(5)), ("3'000.00", "6'000.00", "6'000.00"))
+        self.assertIn("Contrat 2", self.o.menus[4].get())                    # mai suit avril
+        self.assertIn("Avril : contrat 2", self.o.lbl_pdf.cget("text"))
+        self.assertTrue(self.o._modifie())
+        self.assertTrue(self.o._enregistrer())
+        self.assertEqual(employes.lire("rossi-paul")["choix"], {"2026-04": "2026-06-16"})
+        self.o._choisir_mois(4, 0)                                           # le contrat du mois d'avant : plus de choix
+        self.assertEqual(self.o.saisie["choix"], {})
+        self.o._choisir_mois(6, 0)
+        self.assertEqual((self.salaire(6), self.salaire(7)), ("3'000.00", "3'000.00"))
+        self.o._choisir_mois(6, 2)                                           # « Contrats 1 et 2, au jour près »
+        self.assertEqual(self.salaire(6), "4'500.00")
+
+    def test_le_contrat_du_mois_reste_montre_apres_enregistrer(self):
+        self.deux_contrats()
+        self.o._voir_mois(5)
+        self.o._enregistrer()
+        self.assertEqual((self.o.mois, self.o.contrat), (5, 0))
+        self.assertIn("Mai : contrat 1", self.o.lbl_pdf.cget("text"))
+
+    def test_les_douze_mois_tiennent_dans_la_fenetre(self):
+        from reconsigliere.affichage import px
+        self.deux_contrats()
+        self.f.montrer_onglet("employes")
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.f.tk.update()
+        toile = self.o.grille_mois.master.master
+        if self.f.tk.winfo_width() < px(1440) or self.f.tk.winfo_height() < px(800):
+            self.skipTest("écran trop petit")
+        self.assertLessEqual(self.o.grille_mois.winfo_reqwidth(), toile.winfo_width())
+        self.assertLessEqual(self.o.grille_mois.winfo_reqheight(), toile.winfo_height())
+
+    def test_le_total_de_l_annee_reste_visible(self):
+        from reconsigliere.affichage import px
+        self.deux_contrats()
+        self.f.montrer_onglet("employes")
+        self.f.tk.geometry(f"{px(1000)}x{px(560)}")
+        self.f.tk.update()
+        reglage = self.o.reglage_mois
+        self.assertTrue(reglage.bas.winfo_ismapped())
+        self.assertEqual([x.cget("text") for x in reglage.bas.winfo_children()], [x.cget("text") for x in self.o.totaux_mois])
+        self.assertEqual(reglage.bas.winfo_children()[-1].cget("text"), "55'500.00")
+        reglage.toile.yview_moveto(1)                                        # plus bas que le tableau : la vraie ligne est passée
+        self.f.tk.update()
+        self.assertFalse(reglage.bas.winfo_ismapped())
+
+    def test_le_choix_suit_une_date_corrigee_et_disparait_avec_son_contrat(self):
+        self.deux_contrats()
+        self.o._choisir_mois(4, 1)
+        self.ecrire("contrats", 1, debut="01.07.2026")
+        self.assertIn("01.07.2026", self.o.menus[3].get())
+        self.assertEqual(self.salaire(6), "3'000.00")                         # sous contrat du 1er au 15 juin seulement
+        self.o._retirer("contrats", 0)
+        self.assertEqual(self.o.saisie["choix"], {"4": 0})
+        self.o._retirer("contrats", 0)
+        self.assertEqual(self.o.saisie["choix"], {})
+
+    def test_page_verifiee_bloque_les_menus(self):
+        self.deux_contrats()
+        self.o._choisir_mois(4, 1)
+        self.o._enregistrer()
+        self.o.bandeau.btn_action.invoke()
+        self.assertTrue(all("disabled" in x.state() for x in self.o.menus))
+        self.assertEqual((self.salaire(4), self.o._modifie()), ("6'000.00", False))
+
+    def test_liste_seulement_les_presents(self):
+        ajouter("Rossi Paul", 2025, contrat("2025-01-01", fin="2025-12-31"), verifie=False)
+        ajouter("Blanc Anne", 2026, contrat("2026-01-01"), verifie=False)
+        self.o.actualiser()
+        self.assertEqual(list(self.o.plus), ["blanc-anne"])
+        self.demande.askstring.return_value = "Rossi Paul"                    # un ancien employé revient
+        self.o._nouvel_employe()
+        self.assertEqual((self.o.employe, self.o.annee, len(self.o.saisie["contrats"])), ("rossi-paul", 2026, 1))
+        self.o._retirer("contrats", 0)
+        self.assertEqual(len(employes.lire("rossi-paul")["contrats"]), 1)
 
     def test_retirer(self):
         ajouter("Rossi Paul", 2026, contrat("2026-01-01"), verifie=False)

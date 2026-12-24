@@ -45,7 +45,7 @@ class TestVerification(unittest.TestCase):
 
     def test_modification_refusee_et_notee(self):
         verification.verifier(PAGE, CONTENU)
-        with self.assertRaisesRegex(verification.PageVerrouillee, "Révoque"):
+        with self.assertRaisesRegex(verification.PageVerrouillee, "Déverrouille"):
             verification.exiger_modifiable(PAGE, "dépôt d'un nouveau tableau")
         evenements, _ = verification.journal(PAGE)
         self.assertEqual([x["action"] for x in evenements], ["verification", "refus"])

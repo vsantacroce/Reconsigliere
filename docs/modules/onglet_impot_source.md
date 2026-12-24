@@ -16,7 +16,7 @@ Excel de l'année et son dossier.
 
 ## Ce qu'il lit
 
-Le tableau préparé par [impot_source](impot_source.md), et l'état de la page de chaque employé ([chaine](chaine.md)). Si la page est vérifiée, il affiche la copie gardée par la vérification, pas le fichier.
+Le tableau préparé par [impot_source](impot_source.md), et l'état de la page de chaque employé ([chaine](chaine.md)). Si la page est vérifiée (« Déverrouiller… » pour la modifier), il affiche la copie gardée par la vérification, pas le fichier.
 
 ## Ce qu'il écrit
 

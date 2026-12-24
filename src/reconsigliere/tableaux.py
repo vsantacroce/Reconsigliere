@@ -337,16 +337,20 @@ class Reglage:
 class ReglageGrille:
     """Les mêmes gestes pour des cases posées une à une. Les cases demandent peu de place : c'est la colonne qui décide."""
 
-    def __init__(self, cadre: tk.Frame) -> None:
-        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante)."""
+    def __init__(self, cadre: tk.Frame, total_en_bas: bool = False) -> None:
+        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante). `total_en_bas` : la dernière ligne reste visible."""
         self.cadre, self.toile = cadre, cadre.master.master
         self.fixe = tk.Frame(cadre.master, background=TRAIT)   # copie de la dernière colonne, gardée visible à droite
+        self.bas = tk.Frame(self.toile, background=TRAIT) if total_en_bas else None   # copie de la dernière ligne, gardée visible en bas
         self.titres: list[tk.Label] = []
         self.largeurs: list[float] = []
         self.choisies, self.tiree, self.prevu = False, None, ""
         au_changement(self.appliquer)
         suite = str(self.toile.cget("xscrollcommand"))
         self.toile.configure(xscrollcommand=lambda *a: (self.toile.tk.call(suite, *a), self.prevoir())[1])
+        if total_en_bas:
+            suite_y = str(self.toile.cget("yscrollcommand"))
+            self.toile.configure(yscrollcommand=lambda *a: (self.toile.tk.call(suite_y, *a), self.prevoir())[1])
         for w in (self.toile, cadre):
             w.bind("<Configure>", lambda _e: self.prevoir(), add="+")
         self.toile.bind("<Destroy>", lambda _e: self.fermer(), add="+")
@@ -371,7 +375,8 @@ class ReglageGrille:
     def _large(w) -> float:
         if w.winfo_class() not in ("Label", "Button"):
             return 0
-        texte = tkfont.nametofont(str(w.cget("font")), root=w).measure(w.cget("text"))
+        police = tkfont.nametofont(str(w.cget("font")), root=w)
+        texte = max(map(police.measure, w.cget("text").split("\n")))
         return texte / _unite() + 18  # valeur fixe : marge autour du texte, à 100 %
 
     def appliquer(self) -> None:
@@ -424,6 +429,32 @@ class ReglageGrille:
 
     def _fixer(self) -> None:
         self.prevu = ""
+        self._fixer_colonne()
+        if self.bas is not None:
+            self._fixer_ligne()
+
+    def _fixer_ligne(self) -> None:
+        """Tant que la ligne du total est plus bas que la fenêtre, sa copie reste au bord du bas."""
+        cases = sorted(self.cadre.grid_slaves(row=self.cadre.grid_size()[1] - 1), key=lambda w: int(w.grid_info()["column"]))
+        haut = round(self.toile.canvasy(0))
+        fin = self.cadre.winfo_y() + cases[0].winfo_y() + cases[0].winfo_height() if cases else 0
+        if fin <= haut + self.toile.winfo_height():
+            self.bas.place_forget()
+            return
+        copies = self.bas.winfo_children()
+        while len(copies) < len(cases):
+            copies.append(tk.Label(self.bas))
+        gauche, large = round(self.toile.canvasx(0)), self.toile.winfo_width()
+        derniere = cases[-1].winfo_x() + cases[-1].winfo_width() - gauche   # le total de la ligne reste aussi à droite
+        for c, w in zip(copies, cases):
+            c.configure(**{o: w.cget(o) for o in ("text", "background", "font", "anchor", "padx", "pady")})
+            recul = max(0, derniere - large) if w is cases[-1] else 0
+            c.place(x=w.winfo_x() - gauche - recul, y=1, width=w.winfo_width(), height=w.winfo_height())
+        copies[-1].lift()
+        self.bas.place(x=0, rely=1, anchor="sw", width=min(large, derniere + 1), height=cases[0].winfo_height() + 2)  # valeur fixe : deux traits
+        self.bas.lift()
+
+    def _fixer_colonne(self) -> None:
         cases = sorted((w for w in self.cadre.grid_slaves(column=len(self.titres) - 1) if w.winfo_class() == "Label"),
                        key=lambda w: int(w.grid_info()["row"])) if self.titres else []
         droite = round(self.toile.canvasx(self.toile.winfo_width()))

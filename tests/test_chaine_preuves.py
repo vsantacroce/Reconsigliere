@@ -271,6 +271,12 @@ class TestBanquesEtImpot(Preuves):
         with self.change():
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
 
+    @preuve("ext/contrats", "employes")
+    def test_choix_du_contrat_d_un_mois(self):
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01"), contrat("2025-07-01", 72000), verifie=False)
+        with self.change():
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "choix": {"3": "2025-07-01"}})
+
     @preuve("employes", "salaires/employes")
     def test_bruts_des_contrats(self):
         cle = ajouter("Employé A", 2025, contrat("2025-01-01"), verifie=False)

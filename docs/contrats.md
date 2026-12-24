@@ -157,6 +157,7 @@ Vient de l'extérieur : `entrees/13_employes`.
 Ce qui sort :
 
 - Contrat, impôt à la source, famille et primes → Données de l'employé
+- Ton choix du contrat en vigueur pour chaque mois → Données de l'employé
 
 ## Relevés de la banque
 
@@ -380,11 +381,13 @@ Ce qui sort :
 Ce qui entre :
 
 - Contrat, impôt à la source, famille et primes ← Contrats de travail et situation de l'employé
+- Ton choix du contrat en vigueur pour chaque mois ← Contrats de travail et situation de l'employé
 
 Ce qui sort :
 
 - Salaire brut, allocations et primes dus par mois → Salaires 1. Employés, Salaires 3. Impôt à la source
 - Mois soumis à l'impôt à la source → Salaires 3. Impôt à la source
+- Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin → repris par aucune autre page
 
 ## Documents : vue d'ensemble
 

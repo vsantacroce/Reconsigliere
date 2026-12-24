@@ -150,7 +150,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._montrer()
 
     def agir(self, cle, texte="contrôlé", oui=True):
-        """Clique sur « Vérifier… » ou « Révoquer… » de la page et répond aux questions."""
+        """Clique sur « Vérifier et verrouiller… » ou « Déverrouiller… » de la page et répond aux questions."""
         from reconsigliere import bandeau_verification as b
         self.montrer(cle)
         with mock.patch.object(b.simpledialog, "askstring", return_value=texte), mock.patch.object(b, "messagebox") as boite:
@@ -241,7 +241,7 @@ class TestOngletSalaires(unittest.TestCase):
         wb.save(self.chemin)
         self.o._lire()
         self.assertEqual(fiche.chemin_fiche(2025).read_bytes(), avant)
-        self.assertIn("Révoque la vérification", self.o.lbl_lecture.cget("text"))
+        self.assertIn("Déverrouille la page", self.o.lbl_lecture.cget("text"))
         self.assertEqual(verification.journal(copie.page("payes", 2025))[0][-1]["action"], "refus")
 
     def test_l_excel_fiduciaire_ne_contredit_pas_sa_page_verifiee(self):
@@ -257,7 +257,7 @@ class TestOngletSalaires(unittest.TestCase):
         wb["du"]["B2"] = 1.0
         wb.save(f)
         self.o._generer()
-        self.assertIn("Révoque la vérification", self.boite.showerror.call_args.args[1])
+        self.assertIn("Déverrouille la page", self.boite.showerror.call_args.args[1])
 
     def test_page_vide_ne_se_verifie_pas_et_annee_sans_fichier_reste(self):
         self.lire()

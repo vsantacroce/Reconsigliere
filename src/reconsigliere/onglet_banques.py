@@ -284,7 +284,7 @@ class OngletBanques:
             f"Solde final {chf(off['solde_final'])} {off['devise']}  |  Contrôle : {self._controle(off)}"))
         self.lbl_message.configure(text=(
             f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
-            + ("Page verrouillée : révoque la vérification avant de corriger." if verrouillee else
+            + ("Page verrouillée : déverrouille la page avant de corriger." if verrouillee else
                "Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici.")))
         alertes = []
         if refusees:

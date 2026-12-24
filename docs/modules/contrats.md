@@ -46,7 +46,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (257 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (260 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

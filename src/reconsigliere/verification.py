@@ -102,7 +102,7 @@ def pages(onglet: str) -> list[str]:
 def _raison(e: Etat) -> str:
     if e.verifiee:
         return (f"Cette page est vérifiée depuis le {e.evenement['le']:%d.%m.%Y à %H:%M}. "
-                "Révoque la vérification dans la fenêtre avant de la modifier.")
+                "Déverrouille la page dans la fenêtre avant de la modifier.")
     return ("L'historique de cette page n'est pas encore entièrement lisible : OneDrive n'a peut-être pas fini de copier. "
             "Réessaie dans un instant.")
 
@@ -125,7 +125,7 @@ def verifier(page: str, contenu, commentaire: str = "") -> None:
 
 def revoquer(page: str, motif: str) -> None:
     if not motif.strip():
-        raise ValueError("Un motif est obligatoire pour révoquer une vérification.")
+        raise ValueError("Un motif est obligatoire pour déverrouiller une page.")
     if not etat(page).verifiee:
         raise ValueError("Cette page n'est pas vérifiée.")
     _noter(page, REVOCATION, motif)
