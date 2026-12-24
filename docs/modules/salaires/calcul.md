@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 Refait le calcul des salaires nets avec les taux vérifiés de l'onglet Assurances, dès que les sept assurances de l'année sont vérifiées. Avant, le calcul
-du classeur de paie reste affiché et l'étape 4 dit ce qui manque.
+du classeur de paie reste affiché et la page Calcul dit ce qui manque.
 
 Pour chaque employé et chaque mois :
 
@@ -21,7 +21,7 @@ Les bruts, l'impôt à la source et les autres rubriques de la dernière lecture
 
 ## Ce qu'il écrit
 
-Rien : il rend la lecture avec son calcul remplacé. Les étapes 4 et 5, les organismes et le net dû de la fiche partent de là.
+Rien : il rend la lecture avec son calcul remplacé. Le calcul, la réconciliation, les organismes et le net dû de la fiche partent de là.
 
 ## Ce qui casse si on le change
 

@@ -7,10 +7,9 @@ from __future__ import annotations
 
 from .. import copies, verification
 from . import etapes, reconciliation
+from .etapes import TITRES
 
 ONGLET = "salaires"
-TITRES = {"employes": "1. Employés", "payes": "2. Payé par la banque", "odoo": "3. Fiches Odoo", "calcul": "4. Calcul",
-          "reconciliation": "5. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
 _MOIS = [("Employé", "texte")]
 
 
@@ -69,7 +68,8 @@ def tableaux(contenu: dict) -> list[dict]:
 def _tableaux_etape(contenu: dict) -> list[dict]:
     vue = contenu["vue"]
     detail = [[employe, *ligne] for employe, lignes in vue["detail"].items() if employe for ligne in lignes]
-    trouves = [copies.tableau(vue["titre"], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
+    # Le titre du jour, pas celui de la copie : un numéro d'étape qui change n'est pas un chiffre qui change.
+    trouves = [copies.tableau(TITRES[vue["cle"]], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
                # Des virements n'ont pas de nom : la ligne entière est comparée. Ailleurs, l'employé et la rubrique nomment la ligne.
                copies.tableau("Détail", [*_MOIS, *vue["colonnes_detail"]], detail, None if vue["cle"] == "payes" else 2)]
     if contenu.get("taux"):

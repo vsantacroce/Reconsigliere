@@ -25,7 +25,6 @@ from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
 from . import onglets_societe, vue_chaine
 
-from . import onglet_impot_source as onglet_impot_source_module
 from . import onglet_salaires as onglet_salaires_module
 
 TITRE = "Reconsigliere"
@@ -149,7 +148,7 @@ class Fenetre:
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
         self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
-        self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
+        self.impot_source = self.salaires.impot_source   # une page de Salaires
         self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par « Voir la chaîne »
         self.onglets.add(self.page_chaine)
         self.chaine = vue_chaine.construire(self.page_chaine, self)
@@ -175,7 +174,6 @@ class Fenetre:
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
-            "impot_source": lambda: self.impot_source.actualiser(),
             "brevets": self._actualiser_societe,
             "projets": lambda: self.projets.actualiser(),
             "revenus": lambda: self.revenus.actualiser(),

@@ -132,7 +132,7 @@ def _controler_onglets(racine: Path, c) -> list[str]:
     for cle, titre in ast.literal_eval(onglets) if onglets else []:
         if cle not in avec:
             problemes.append(f"L'onglet « {titre} » n'a pas de contrat")
-    etapes = _affectation(racine, "salaires/copie.py", "TITRES")
+    etapes = _affectation(racine, "salaires/etapes.py", "TITRES")
     for cle in ast.literal_eval(etapes) if etapes else {}:
         if f"salaires/{cle}" not in c.CONTRATS:
             problemes.append(f"L'étape « {cle} » de Salaires n'a pas de contrat")

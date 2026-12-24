@@ -2,18 +2,25 @@
 
 ## À quoi il sert
 
-L'onglet « Salaires » de la fenêtre. En haut : l'année, **Lire les documents** (lit le classeur de paie, met la fiche à jour et garde la lecture), **Exporter les étapes en Excel**, **Ouvrir le dossier**. En dessous, neuf pages :
+L'onglet « Salaires » de la fenêtre. En haut : l'année, **Lire les documents** (lit le classeur de paie, met la fiche à jour et garde la lecture), **Exporter les étapes en Excel**, **Ouvrir le dossier**. En dessous, dix pages, dans l'ordre du travail. Sur la première ligne :
 
-- Assurances : les taux de chaque année, avec leur PDF ([onglet_assurances](onglet_assurances.md)). Elle montre toutes les années : le choix de l'année est caché ;
-1. Employés ; 2. Payé par la banque ; 3. Fiches Odoo ; 4. Calcul ; 5. Réconciliation (page affichée en premier, avec le total à payer ou à récupérer, les frais, les années précédentes, les bonus et les organismes) ;
+1. Employés ;
+2. Assurances : les taux de chaque année, avec leur PDF ([onglet_assurances](onglet_assurances.md)). Elle montre toutes les années : le choix de l'année est caché ;
+3. Impôt à la source : le tableau de l'année ([onglet_impot_source](onglet_impot_source.md)). Elle a ses propres années et s'ouvre sur celle choisie dans Salaires ;
+4. Fiches Odoo ;
+5. Payé par la banque.
+
+Sur la deuxième ligne :
+
+- 6\. Calcul ; 7. Réconciliation (page affichée en premier, avec le total à payer ou à récupérer, les frais, les années précédentes, les bonus et les organismes) ;
 - À vérifier : tous les points, à lire en entier d'un clic ;
 - Historique : ce qui a changé dans le classeur de paie entre deux lectures ;
 - Excel fiduciaire : **Générer**, **Ouvrir**, **Enregistrer sous…**, **Ouvrir la fiche**, la synthèse et les restes de l'année précédente, comme avant.
 
 L'année qui suit la dernière fiche est proposée même sans classeur de paie ; chaque étape dit alors quoi déposer.
 
-Chaque page a son badge ([bandeau_verification](bandeau_verification.md)) et attend les pages dont elle est calculée ([chaine](chaine.md)) : 4. Calcul attend les
-sept assurances ; 5. Réconciliation et À vérifier attendent 2, 3 et 4 ; Excel fiduciaire attend 2 et 4, car le net dû vient du calcul. Une page vérifiée montre sa copie, même si le classeur ou la fiche change ou disparaît.
+Chaque page a son badge ([bandeau_verification](bandeau_verification.md)) et attend les pages dont elle est calculée ([chaine](chaine.md)) : 6. Calcul attend les
+sept assurances ; 7. Réconciliation et À vérifier attendent 4, 5 et 6 ; Excel fiduciaire attend 5 et 6, car le net dû vient du calcul. Une page vérifiée montre sa copie, même si le classeur ou la fiche change ou disparaît.
 
 ## Ce qu'il lit
 
@@ -27,10 +34,11 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 
 ## Ce qui casse si on le change
 
-- La page Assurances a un badge par case du tableau ; celui des étapes est caché quand elle est ouverte.
+- **L'ordre des pages** est dans `PAGES`, leurs numéros dans `TITRES` de [salaires.etapes](salaires/etapes.md) et dans les contrats : un test vérifie qu'ils disent la même chose.
+- Assurances et Impôt à la source ont leur propre badge ; celui des étapes est caché quand elles sont ouvertes.
 - Construit par `construire(parent, fenetre)` et actualisé par `_onglet_change` de [fenetre](fenetre.md) (repéré par son widget).
 - Les messages d'erreur viennent des exceptions `ClasseurAbsent`, `FormatInconnu`, `FichierOuvert` du paquet salaires.
-- Si les virements sont illisibles, les étapes 1, 3 et 4 sont quand même lues et le message le dit.
+- Si les virements sont illisibles, Employés, Fiches Odoo et Calcul sont quand même lues et le message le dit.
 - Le contenu affiché et le badge doivent venir de la même copie : `_montrer` remplit de nouveau la page si son état a changé ailleurs.
 
 ## Dépendances (automatique)
@@ -38,8 +46,8 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (421 lignes)
-- **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [copies](copies.md), [installation](installation.md), [onglet_assurances](onglet_assurances.md), [onglet_etapes](onglet_etapes.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (428 lignes)
+- **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [copies](copies.md), [installation](installation.md), [onglet_assurances](onglet_assurances.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

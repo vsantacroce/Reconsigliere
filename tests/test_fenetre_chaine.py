@@ -18,8 +18,9 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
-from reconsigliere import chaine, config, installation, onglets_societe, presence, salaires  # noqa: E402
+from reconsigliere import chaine, config, impot_source, installation, onglet_salaires, onglets_societe, presence, salaires  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
+from reconsigliere.vue_chaine import montrer_page, page_affichee  # noqa: E402
 
 
 def boutons(parent):
@@ -100,7 +101,25 @@ class TestVueChaine(unittest.TestCase):
             self.f.salaires.v_page.set(cle)
             self.f.salaires._montrer()
             next(boutons(self.f.cadres["salaires"].master)).invoke()
-            self.assertEqual(self.au_milieu(), f"salaires/{cle}")
+            self.assertEqual(self.au_milieu(), cle if cle == "impot_source" else f"salaires/{cle}")
+
+    def test_pages_de_salaires_dans_l_ordre_voulu_et_contrats_au_meme_nom(self):
+        titres = [titre for _cle, titre in onglet_salaires.PAGES]
+        self.assertEqual(titres[:7], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches Odoo", "5. Payé par la banque",
+                                      "6. Calcul", "7. Réconciliation"])
+        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 5)
+        self.assertEqual([c.titre for c in CONTRATS.values() if c.onglet == "salaires"], [f"Salaires {t}" for t in titres])
+
+    def test_impot_a_la_source_suit_l_annee_de_salaires(self):
+        for annee in (2025, 2026):
+            impot_source.ecrire(annee, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": [None] * 12, "IS": [1] * 12, "Barème": [None] * 12,
+                                         "Cor": [None] * 12, "annee": {}}])
+        self.f.montrer_onglet("salaires")
+        next(b for b in self.boutons_onglets(self.f.salaires.barre) if b.cget("text") == "3. Impôt à la source").invoke()
+        self.assertEqual(self.f.impot_source.choix.get(), "2025")
+        self.assertEqual(self.f.salaires.section_annee.winfo_manager(), "")
+        montrer_page(self.f, "impot_source", 2026)
+        self.assertEqual(page_affichee(self.f, "salaires"), ("impot_source", 2026))
 
     def test_chaque_type_de_document(self):
         for cle in [c for c in CONTRATS if c.startswith("documents/")]:
@@ -142,8 +161,8 @@ class TestVueChaine(unittest.TestCase):
         self.f.salaires.v_page.set("calcul")
         self.c.depuis("salaires")
         textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
-        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires Assurances (vérifié)", textes["entre"])
-        self.assertIn("Net calculé → Salaires 5. Réconciliation", textes["sort"])
+        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances (vérifié)", textes["entre"])
+        self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
         self.assertIn("Salaires Excel fiduciaire", textes["change"])
         self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))
 

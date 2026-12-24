@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Lit dans ton classeur de paie tout ce qui sert aux étapes 1, 3 et 4 de l'onglet Salaires : employés, taux, bruts, LPP, impôt à la source, fiches Odoo recopiées, calcul définitif, frais et versements, mois par mois. Il ne calcule aucun salaire et ne modifie jamais le classeur. Il signale aussi :
+Lit dans ton classeur de paie tout ce qui sert aux pages Employés, Fiches Odoo et Calcul de l'onglet Salaires : employés, taux, bruts, LPP, impôt à la source, fiches Odoo recopiées, calcul définitif, frais et versements, mois par mois. Il ne calcule aucun salaire et ne modifie jamais le classeur. Il signale aussi :
 
 - un montant placé dans un emplacement sans nom d'employé ;
 - un total général du classeur différent de la somme des employés (les étapes utilisent la somme des employés) ;

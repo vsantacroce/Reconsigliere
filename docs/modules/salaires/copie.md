@@ -20,7 +20,8 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 
 - **Les refus** : la fiche n'est pas réécrite si cela change une page vérifiée (Payé par la banque, Excel fiduciaire), et l'Excel de la
   fiduciaire n'est pas généré s'il contredit sa page vérifiée. Relire un classeur inchangé reste possible.
-- **Les noms des étapes** sont ceux des dossiers de l'historique : les changer fait perdre les badges.
+- **Les noms des étapes** sont ceux des dossiers de l'historique : les changer fait perdre les badges. Leurs titres et numéros, eux, peuvent changer : la
+  comparaison prend toujours le titre du jour, donc une page vérifiée sous « 4. Calcul » ne signale pas de changement sous « 6. Calcul ».
 - **La forme de la copie** : les copies déjà gardées doivent rester affichables par [onglet_salaires](../onglet_salaires.md).
 
 ## Dépendances (automatique)

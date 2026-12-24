@@ -29,7 +29,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
    un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve. Les taux des assurances, avec leur PDF, servent au calcul une fois vérifiés.
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
-6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
+6. **Impôt à la source** (page de Salaires) : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
 7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Dans tous les onglets.
 8. **Chaîne** : le contrat de chaque page (ce qui entre, ce qui sort), l'image de la chaîne et la règle qui demande de vérifier les pages dans l'ordre.
 
@@ -121,7 +121,7 @@ flowchart LR
   BTR --> OUT6["onglet Banques,<br/>sorties/banques/Banque_COMPTE_AAAA.xlsx"]
 
   IMG(["image du tableau<br/>envoyée à Claude"]) --> FIS
-  FIS --> OUT7["onglet Impôt à la source"]
+  FIS --> OUT7["Salaires, page Impôt à la source"]
   OUT7 -- "Vérifier cette page" --> VER
   VER -- "copie vérifiée" --> OUT7
   OUT6 -- "Vérifier cette page" --> VER

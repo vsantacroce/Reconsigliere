@@ -20,17 +20,17 @@ flowchart LR
   c11(["Classeur des brevets"])
   c12(["Classeur de la société"])
   c13(["Tes demandes de modification"])
-  c14["Salaires Assurances"]
-  c15["Salaires 1. Employés"]
-  c16["Salaires 2. Payé par la banque"]
-  c17["Salaires 3. Fiches Odoo"]
-  c18["Salaires 4. Calcul"]
-  c19["Salaires 5. Réconciliation"]
-  c20["Salaires À vérifier"]
-  c21["Salaires Historique"]
-  c22["Salaires Excel fiduciaire"]
-  c23["Banques"]
-  c24["Impôt à la source"]
+  c14["Salaires 1. Employés"]
+  c15["Salaires 2. Assurances"]
+  c16["Salaires 3. Impôt à la source"]
+  c17["Salaires 4. Fiches Odoo"]
+  c18["Salaires 5. Payé par la banque"]
+  c19["Salaires 6. Calcul"]
+  c20["Salaires 7. Réconciliation"]
+  c21["Salaires À vérifier"]
+  c22["Salaires Historique"]
+  c23["Salaires Excel fiduciaire"]
+  c24["Banques"]
   c25["Documents : vue d'ensemble"]
   c26["Documents : plan comptable"]
   c27["Documents : bilan"]
@@ -46,32 +46,32 @@ flowchart LR
   c37["Année comptable"]
   c38["Réconciliation"]
   c39["Apprentissage"]
-  c2 --> c14
   c0 --> c14
+  c2 --> c15
   c0 --> c15
-  c0 --> c16
-  c1 --> c16
+  c3 --> c16
   c0 --> c17
-  c14 --> c18
   c0 --> c18
-  c16 --> c19
-  c17 --> c19
-  c18 --> c19
+  c1 --> c18
+  c15 --> c19
   c0 --> c19
-  c1 --> c19
-  c16 --> c20
   c17 --> c20
   c18 --> c20
+  c19 --> c20
   c0 --> c20
   c1 --> c20
+  c18 --> c21
+  c17 --> c21
+  c19 --> c21
   c0 --> c21
-  c16 --> c22
-  c18 --> c22
-  c1 --> c22
+  c1 --> c21
   c0 --> c22
-  c4 --> c23
-  c5 --> c23
-  c3 --> c24
+  c18 --> c23
+  c19 --> c23
+  c1 --> c23
+  c0 --> c23
+  c4 --> c24
+  c5 --> c24
   c10 --> c25
   c10 --> c26
   c10 --> c27
@@ -111,12 +111,12 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Employés, bruts, LPP, impôt, taux → Salaires Assurances, Salaires 1. Employés, Salaires 4. Calcul, Salaires Historique
-- Virements aux employés → Salaires 2. Payé par la banque
-- Fiches de paie Odoo → Salaires 3. Fiches Odoo
-- Net définitif et charges → Salaires 4. Calcul, Salaires Excel fiduciaire
-- Notes de frais → Salaires 5. Réconciliation
-- Contrôles du classeur → Salaires 5. Réconciliation, Salaires À vérifier
+- Employés, bruts, LPP, impôt, taux → Salaires 1. Employés, Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
+- Virements aux employés → Salaires 5. Payé par la banque
+- Fiches de paie Odoo → Salaires 4. Fiches Odoo
+- Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
+- Notes de frais → Salaires 7. Réconciliation
+- Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
 
 ## Tes corrections de la fiche de salaires
 
@@ -124,8 +124,8 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Année et part de salaire d'un virement → Salaires 2. Payé par la banque
-- Net dû corrigé, bonus, points → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Année et part de salaire d'un virement → Salaires 5. Payé par la banque
+- Net dû corrigé, bonus, points → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
 ## Polices et notices des assurances
 
@@ -133,7 +133,7 @@ Vient de l'extérieur : `entrees/12_assurances`.
 
 Ce qui sort :
 
-- Taux, plafonds et montants LPP → Salaires Assurances
+- Taux, plafonds et montants LPP → Salaires 2. Assurances
 
 ## Tableau de l'impôt à la source
 
@@ -141,7 +141,7 @@ Vient de l'extérieur : `entrees/10_impot_source`.
 
 Ce qui sort :
 
-- Salaire, bonus, impôt et barème par mois → Impôt à la source
+- Salaire, bonus, impôt et barème par mois → Salaires 3. Impôt à la source
 
 ## Relevés de la banque
 
@@ -226,17 +226,6 @@ Ce qui sort :
 - Compte ajouté, modifié ou retiré → Plan comptable
 - Partenaire ajouté, modifié ou retiré → Partenaires
 
-## Salaires Assurances
-
-Ce qui entre :
-
-- Taux, plafonds et montants LPP ← Polices et notices des assurances
-- Employés, bruts, LPP, impôt, taux ← Classeur de paie
-
-Ce qui sort :
-
-- Taux, plafonds et montants LPP vérifiés → Salaires 4. Calcul
-
 ## Salaires 1. Employés
 
 Ce qui entre :
@@ -247,7 +236,38 @@ Ce qui sort :
 
 - Bruts, LPP et impôt par employé → repris par aucune autre page
 
-## Salaires 2. Payé par la banque
+## Salaires 2. Assurances
+
+Ce qui entre :
+
+- Taux, plafonds et montants LPP ← Polices et notices des assurances
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+
+Ce qui sort :
+
+- Taux, plafonds et montants LPP vérifiés → Salaires 6. Calcul
+
+## Salaires 3. Impôt à la source
+
+Ce qui entre :
+
+- Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
+
+Ce qui sort :
+
+- Impôt par employé et par mois → repris par aucune autre page
+
+## Salaires 4. Fiches Odoo
+
+Ce qui entre :
+
+- Fiches de paie Odoo ← Classeur de paie
+
+Ce qui sort :
+
+- Net Odoo → Salaires 7. Réconciliation, Salaires À vérifier
+
+## Salaires 5. Payé par la banque
 
 Ce qui entre :
 
@@ -256,39 +276,29 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Payé par employé → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Payé par employé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
-## Salaires 3. Fiches Odoo
-
-Ce qui entre :
-
-- Fiches de paie Odoo ← Classeur de paie
-
-Ce qui sort :
-
-- Net Odoo → Salaires 5. Réconciliation, Salaires À vérifier
-
-## Salaires 4. Calcul
+## Salaires 6. Calcul
 
 Ce qui entre :
 
-- Taux, plafonds et montants LPP vérifiés ← Salaires Assurances
+- Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie
 - Net définitif et charges ← Classeur de paie
 
 Ce qui sort :
 
-- Net calculé → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
-- Dû aux assurances et aux impôts → Salaires 5. Réconciliation
+- Net calculé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Dû aux assurances et aux impôts → Salaires 7. Réconciliation
 
-## Salaires 5. Réconciliation
+## Salaires 7. Réconciliation
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net Odoo ← Salaires 3. Fiches Odoo
-- Net calculé ← Salaires 4. Calcul
-- Dû aux assurances et aux impôts ← Salaires 4. Calcul
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
+- Dû aux assurances et aux impôts ← Salaires 6. Calcul
 - Notes de frais ← Classeur de paie
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
@@ -301,9 +311,9 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque
-- Net Odoo ← Salaires 3. Fiches Odoo
-- Net calculé ← Salaires 4. Calcul
+- Payé par employé ← Salaires 5. Payé par la banque
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Net calculé ← Salaires 6. Calcul
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 
@@ -325,8 +335,8 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net calculé ← Salaires 4. Calcul
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 - Net définitif et charges ← Classeur de paie
 
@@ -344,16 +354,6 @@ Ce qui entre :
 Ce qui sort :
 
 - Transactions avec partenaire, catégorie, employé et mois → repris par aucune autre page
-
-## Impôt à la source
-
-Ce qui entre :
-
-- Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
-
-Ce qui sort :
-
-- Impôt par employé et par mois → repris par aucune autre page
 
 ## Documents : vue d'ensemble
 

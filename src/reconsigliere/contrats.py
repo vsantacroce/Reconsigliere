@@ -75,18 +75,21 @@ _LISTE = [
     _ext("demandes", "Tes demandes de modification", ("entrees/06_societe",), "Compte ajouté, modifié ou retiré",
          "Partenaire ajouté, modifié ou retiré"),
     # ------------------------------------------------------------ salaires
-    Contrat("salaires/assurances", "Salaires Assurances", ("Taux, plafonds et montants LPP vérifiés",),
+    _salaires("employes", "1. Employés", ("Bruts, LPP et impôt par employé",), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
+    Contrat("salaires/assurances", "Salaires 2. Assurances", ("Taux, plafonds et montants LPP vérifiés",),
             (Entree("ext/polices", "Taux, plafonds et montants LPP"), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
             groupe="salaires", onglet="salaires", page="assurances/{detail}/{annee}", dossiers=("entrees/12_assurances",)),
-    _salaires("employes", "1. Employés", ("Bruts, LPP et impôt par employé",), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
-    _salaires("payes", "2. Payé par la banque", ("Payé par employé",), Entree("ext/paie", "Virements aux employés"),
+    Contrat("impot_source", "Salaires 3. Impôt à la source", ("Impôt par employé et par mois",),
+            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),), groupe="impot_source", onglet="salaires",
+            page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
+    _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
+    _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("ext/paie", "Virements aux employés"),
               Entree("ext/fiche", "Année et part de salaire d'un virement")),
-    _salaires("odoo", "3. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
-    _salaires("calcul", "4. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"),
+    _salaires("calcul", "6. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"),
               Entree("salaires/assurances", "Taux, plafonds et montants LPP vérifiés", obligatoire=True),
               Entree("ext/paie", "Employés, bruts, LPP, impôt, taux"), Entree("ext/paie", "Net définitif et charges")),
-    _salaires("reconciliation", "5. Réconciliation", ("À payer ou à récupérer par employé",),
-              Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True), Entree("salaires/odoo", "Net Odoo", obligatoire=True),
+    _salaires("reconciliation", "7. Réconciliation", ("À payer ou à récupérer par employé",),
+              Entree("salaires/odoo", "Net Odoo", obligatoire=True), Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True),
               Entree("salaires/calcul", "Net calculé", obligatoire=True), Entree("salaires/calcul", "Dû aux assurances et aux impôts"),
               Entree("ext/paie", "Notes de frais"), Entree("ext/paie", "Contrôles du classeur"), Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0))),
     _salaires("points", "À vérifier", ("Points à vérifier",), Entree("salaires/payes", "Payé par employé", obligatoire=True),
@@ -96,13 +99,10 @@ _LISTE = [
     _salaires("fiduciaire", "Excel fiduciaire", ("Excel pour la fiduciaire",),
               Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True), Entree("salaires/calcul", "Net calculé", obligatoire=True),
               Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0)), Entree("ext/paie", "Net définitif et charges")),
-    # ------------------------------------------------------------ banque et impôt
+    # ------------------------------------------------------------ banque
     Contrat("banques", "Banques", ("Transactions avec partenaire, catégorie, employé et mois",),
             (Entree("ext/releves", "Transactions et soldes"), Entree("ext/dictees", "Partenaire, catégorie, employé, mois")),
             groupe="banques", onglet="banques", page="banques/{detail}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
-    Contrat("impot_source", "Impôt à la source", ("Impôt par employé et par mois",),
-            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),), groupe="impot_source", onglet="impot_source",
-            page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
     # ------------------------------------------------------------ documents
     _document("ensemble", "vue d'ensemble", "État de chaque document"),
     _document("plan_comptable", "plan comptable", "Comptes du document"),
@@ -158,6 +158,7 @@ MODULES = {
 }
 # Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.
 OUTILS_PARTAGES = {
+    ("onglet_salaires", "onglet_impot_source"): "la page est affichée dans Salaires",
     ("banques.export", "salaires.fiche"): "message « fichier ouvert dans Excel »",
     ("onglet_banques", "salaires.fiche"): "message « fichier ouvert dans Excel »",
     ("banques.export", "salaires.reconciliation"): "mise en forme des feuilles Excel",
