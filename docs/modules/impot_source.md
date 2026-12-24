@@ -50,7 +50,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (247 lignes)
+- **Fichier :** `src/reconsigliere/impot_source.py` (249 lignes)
 - **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** openpyxl
@@ -69,7 +69,7 @@ Fonctions et classes publiques :
 - `contenu` : La page de l'année : le tableau, et sa comparaison avec les données des employés.
 - `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
 - `cumuls` : Le total de janvier à chaque mois.
-- `etats` : Une case par mois : verte si les totaux depuis janvier sont égaux, rouge sinon, vide s'il n'y a encore rien ou plus de tableau.
+- `etats` : Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a encore rien ou plus de tableau.
 - `debut_ecart` : Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux.
 - `ecarts` : Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.

@@ -8,7 +8,7 @@ Une page vérifiée est écrite d'après sa copie, comme à l'écran, et la feui
 
 ## Ce qu'il lit
 
-Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](lectures.md).
+Les bruts des contrats ([salaires.bruts](bruts.md)), les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](lectures.md).
 
 ## Ce qu'il écrit
 
@@ -24,8 +24,8 @@ Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (180 lignes)
-- **Dépend de :** [config](../config.md), [copies](../copies.md), [nuage](../nuage.md), [salaires.etapes](etapes.md), [salaires.fiche](fiche.md), [salaires.reconciliation](reconciliation.md)
+- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (185 lignes)
+- **Dépend de :** [config](../config.md), [copies](../copies.md), [nuage](../nuage.md), [salaires.bruts](bruts.md), [salaires.etapes](etapes.md), [salaires.fiche](fiche.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** openpyxl
 

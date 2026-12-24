@@ -2,7 +2,8 @@
 
 ## À quoi il sert
 
-Calcule la réconciliation et prépare les cinq étapes que la fenêtre et l'Excel affichent.
+Calcule la réconciliation et prépare les étapes 4 à 7 que la fenêtre et l'Excel affichent. La page 1. Employés vient de [salaires.bruts](bruts.md) ; ce module lui donne
+seulement les bruts du classeur de paie, pour comparer.
 
 Le net calculé est celui de [salaires.calcul](calcul.md) si les assurances de l'année sont vérifiées, sinon celui du classeur ; la page Calcul dit lequel est affiché.
 
@@ -35,7 +36,7 @@ Rien : il rend les résultats à [onglet_salaires](../onglet_salaires.md) et à 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/etapes.py` (325 lignes)
+- **Fichier :** `src/reconsigliere/salaires/etapes.py` (302 lignes)
 - **Dépend de :** [config](../config.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune
@@ -44,6 +45,6 @@ Fonctions et classes publiques :
 
 - `etat_de`
 - `reconcilier` : Écarts et résultat par employé, frais, années précédentes, organismes et points à vérifier.
-- `taux_affiches` : Taux et plafonds sans les lignes de total.
+- `bruts_du_classeur` : {nom : douze bruts} du classeur de paie. Ils ne servent qu'à comparer : les salaires viennent des contrats.
 - `vues` : Une vue par étape : titre, source, colonnes, lignes par employé, détail d'un employé, message si l'étape est vide.
 <!-- fin-auto -->

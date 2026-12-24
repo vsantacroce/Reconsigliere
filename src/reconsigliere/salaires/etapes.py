@@ -1,4 +1,4 @@
-"""Les étapes calculées de l'onglet Salaires : employés, fiches Odoo, payé par la banque, calcul, réconciliation.
+"""Les étapes calculées de l'onglet Salaires : fiches Odoo, payé par la banque, calcul, réconciliation.
 
 À partir de la dernière lecture du classeur de paie et des fiches : écarts et résultat par employé, puis les vues que la fenêtre
 et l'Excel affichent telles quelles.
@@ -198,17 +198,6 @@ def _detail(lecture: dict, onglets: tuple, employe: str) -> list[list]:
     return [[x["libelle"], *x["mois"], _r(somme(x["mois"]))] for o in onglets for x in _lignes(lecture, o, employe)]
 
 
-def _taux_lisible(v: float | None) -> str:
-    if v is None:
-        return ""
-    return f"{round(v * 100, 4):g} %" if abs(v) < 1 else _f(v)
-
-
-def taux_affiches(lecture: dict) -> list[dict]:
-    """Taux et plafonds sans les lignes de total."""
-    return [t for t in lecture["valeurs"]["taux"] if not t["code"].startswith("CHARGE") and " TOT" not in t["code"]]
-
-
 def _vue(cle: str, source: str, colonnes: list, colonnes_detail: list) -> dict:
     return {"cle": cle, "titre": TITRES[cle], "source": source, "colonnes": colonnes, "colonnes_detail": colonnes_detail,
             "lignes": [], "detail": {}, "message": ""}
@@ -222,22 +211,10 @@ def _message(annee: int, lecture: dict | None, onglets: tuple) -> str:
     return f"Onglet {', '.join(absents)} absent du classeur de paie : ajoute-le, puis relis les documents." if absents else ""
 
 
-def _vue_employes(annee: int, lecture: dict | None) -> dict:
-    v = _vue("employes", "EMPLOYES, BRUT, LPP, IS, TAUX",
-             [("Employé", "texte"), ("Salaire mensuel brut", "chf"), ("LPP, part salariée", "chf"),
-              ("Impôt à la source", "chf"), ("Remarque", "texte")], COLONNES_MOIS)
-    v["message"] = _message(annee, lecture, ("BRUT",))
-    if lecture is None:
-        return v
-    for e in lecture["valeurs"]["employes"]:
-        bruts = _mois(lecture, "BRUT", e["nom"], ("SAL1", "SAL2", "SAL3"))
-        dernier = max((i for i, x in enumerate(bruts or []) if x), default=None)
-        valeurs = [None if dernier is None else (_mois(lecture, o, e["nom"], c) or [0.0] * 12)[dernier]
-                   for o, c in (("BRUT", ("SAL1", "SAL2", "SAL3")), ("LPP", ("LPP SAL",)), ("IS", ("IS",)))]
-        v["lignes"].append({"valeurs": [e["nom"], *valeurs, e["remarque"]], "etat": ""})
-        v["detail"][e["nom"]] = _detail(lecture, ("BRUT", "LPP", "IS"), e["nom"])
-    v["detail"][""] = [[t["libelle"], *[_taux_lisible(x) for x in t["mois"]], ""] for t in taux_affiches(lecture)]
-    return v
+def bruts_du_classeur(lecture: dict | None) -> dict[str, list]:
+    """{nom : douze bruts} du classeur de paie. Ils ne servent qu'à comparer : les salaires viennent des contrats."""
+    lus = {e["nom"]: _mois(lecture, "BRUT", e["nom"], ("SAL1", "SAL2", "SAL3")) for e in lecture["valeurs"]["employes"]} if lecture else {}
+    return {nom: mois for nom, mois in lus.items() if mois}
 
 
 def _vue_payes(annee: int, fiches: dict) -> dict:
@@ -321,5 +298,5 @@ def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) 
     r = r or reconcilier(annee, lecture, fiches)
     calcul = _vue_nets(annee, lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True)
     calcul["source"] = _source_du_calcul(annee, lecture)
-    return [_vue_employes(annee, lecture), _vue_nets(annee, lecture, "odoo", "ODOO", "5000", "ODOO NET", False),
+    return [_vue_nets(annee, lecture, "odoo", "ODOO", "5000", "ODOO NET", False),
             _vue_payes(annee, fiches), calcul, _vue_reconciliation(annee, lecture, r)]

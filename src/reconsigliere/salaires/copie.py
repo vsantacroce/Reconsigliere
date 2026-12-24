@@ -6,7 +6,7 @@ Le contenu d'une page a tout ce que l'onglet montre et tout ce que l'Excel des �
 from __future__ import annotations
 
 from .. import copies, verification
-from . import etapes, reconciliation
+from . import bruts, etapes, reconciliation
 from .etapes import TITRES
 
 ONGLET = "salaires"
@@ -35,7 +35,7 @@ def _resume(annee: int, fiches: dict) -> dict | None:
 def contenus(annee: int, lecture: dict | None, fiches: dict, changements: list[dict]) -> dict[str, dict]:
     r = etapes.reconcilier(annee, lecture, fiches)
     pages = {v["cle"]: {"vue": v, "vide": not v["lignes"]} for v in etapes.vues(annee, lecture, fiches, r)}
-    pages["employes"]["taux"] = etapes.taux_affiches(lecture) if lecture else []
+    pages["employes"] = bruts.contenu(annee)
     pages["reconciliation"].update(r=r, alertes=[f"{p['employe'] or 'Général'} : {p['point']}" for p in r["points"]])
     pages["points"] = {"points": r["points"], "vide": lecture is None}
     pages["historique"] = {"changements": changements, "vide": lecture is None}
@@ -52,6 +52,8 @@ def a_verifier(contenu: dict | None) -> dict | None:
 # ------------------------------------------------------------ comparer et rouvrir
 
 def tableaux(contenu: dict) -> list[dict]:
+    if "bruts" in contenu:
+        return bruts.tableaux(contenu)
     if "vue" in contenu:
         return _tableaux_etape(contenu)
     if "points" in contenu:
@@ -72,9 +74,6 @@ def _tableaux_etape(contenu: dict) -> list[dict]:
     trouves = [copies.tableau(TITRES[vue["cle"]], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
                # Des virements n'ont pas de nom : la ligne entière est comparée. Ailleurs, l'employé et la rubrique nomment la ligne.
                copies.tableau("Détail", [*_MOIS, *vue["colonnes_detail"]], detail, None if vue["cle"] == "payes" else 2)]
-    if contenu.get("taux"):
-        trouves.append(copies.tableau("Taux et plafonds", [("Rubrique", "texte"), *[(m, "texte") for m in etapes.MOIS]],
-                                      [[t["libelle"], *t["mois"]] for t in contenu["taux"]]))
     if "r" in contenu:
         r = contenu["r"]
         autres = [[f"Frais remboursés en {r['annee']}", x["employe"], x["du"], x["paye"], x["ecart"], ""] for x in r["frais"]]

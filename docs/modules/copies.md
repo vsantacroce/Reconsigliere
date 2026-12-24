@@ -29,7 +29,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/copies.py` (110 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md)
-- **Utilisé par :** [apprentissage](apprentissage.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [importation.catalogue](importation/catalogue.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [salaires.export_etapes](salaires/export_etapes.md)
+- **Utilisé par :** [apprentissage](apprentissage.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [importation.catalogue](importation/catalogue.md), [onglet_documents](onglet_documents.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.export_etapes](salaires/export_etapes.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

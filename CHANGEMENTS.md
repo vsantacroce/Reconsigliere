@@ -9,6 +9,10 @@
 - Un contrat ne change plus sans ton accord : les contrats acceptés sont gardés, et le contrôle refuse tout écart tant que ta réponse n'est pas notée.
 - Contrôle automatique : une couleur verte écrite ailleurs que par la chaîne est refusée. Un essai ouvre toutes les pages sans vérification et contrôle qu'aucune
   n'est verte.
+- Salaires › 1. Employés montre le salaire brut, les allocations et les primes par employé et par mois, avec le total de l'année, calculés depuis les contrats de
+  « Données de l'employé ». Rien à saisir ; un clic sur un employé ouvre ses contrats. Le classeur de paie n'y sert qu'à comparer.
+- Impôt à la source : total de l'année à côté du nom, petits carrés, bleus quand les chiffres sont égaux au contrat et verts seulement quand la page de l'employé est
+  vérifiée. Un clic sur le nom ouvre les contrats.
 
 ## 0.21.1 — taille du texte
 
