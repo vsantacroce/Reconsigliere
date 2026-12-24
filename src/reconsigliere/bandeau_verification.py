@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
+from .affichage import px, taille
 from . import chaine, copies, installation, onglet_etapes, verification
 
 TITRE = "Vérification"
@@ -59,8 +60,8 @@ class Bandeau:
         self.btn_action = ttk.Button(ligne, text="", command=self._agir)
         self.btn_action.pack(side="left", padx=(12, 0))
         ttk.Button(ligne, text="Journal de la page", command=self._journal).pack(side="left", padx=(8, 0))
-        self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=960, justify="left")
-        self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=960, justify="left")
+        self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=px(960), justify="left")
+        self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=px(960), justify="left")
 
     def cacher(self, raison: str = "") -> None:
         """Pas de page à vérifier ici. `raison` le dit, quand un choix suffit pour en avoir une."""
@@ -183,7 +184,7 @@ def _tableau(parent, hauteur: int, definition: list) -> ttk.Treeview:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=largeur, minwidth=80, anchor="w", stretch=titre in ("Explication", "Valeur"))
+        t.column(str(i), width=px(largeur), minwidth=px(80), anchor="w", stretch=titre in ("Explication", "Valeur"))
     return t
 
 
@@ -193,7 +194,7 @@ class JournalSimple:
     def __init__(self, parent, titre: str, lignes: list[tuple]) -> None:
         self.fenetre = tk.Toplevel(parent)
         self.fenetre.title(f"Journal : {titre}")
-        self.fenetre.geometry("820x420")
+        self.fenetre.geometry(taille(self.fenetre, 820, 420))
         corps = ttk.Frame(self.fenetre, padding=12)
         corps.pack(fill="both", expand=True)
         ttk.Button(corps, text="Fermer", command=self.fenetre.destroy).pack(side="bottom", anchor="e", pady=(8, 0))
@@ -211,7 +212,7 @@ class Journal:
         self.evenements = evenements[::-1]
         self.fenetre = tk.Toplevel(bandeau.f.tk)
         self.fenetre.title(f"Journal : {bandeau.titre}")
-        self.fenetre.geometry("940x560")
+        self.fenetre.geometry(taille(self.fenetre, 940, 560))
         corps = ttk.Frame(self.fenetre, padding=12)
         corps.pack(fill="both", expand=True)
         ttk.Label(corps, style="Chemin.TLabel", text=bandeau.titre).pack(anchor="w", pady=(0, 6))
@@ -224,7 +225,7 @@ class Journal:
         ttk.Button(bas, text="Fermer", command=self.fenetre.destroy).pack(side="right")
 
         self.arbre = _tableau(corps, 7, [("Quand", 140), ("Action", 160), ("PC", 150), ("Explication", 440)])
-        self.lbl = ttk.Label(corps, text="", wraplength=900, justify="left")
+        self.lbl = ttk.Label(corps, text="", wraplength=px(900), justify="left")
         self.lbl.pack(anchor="w", pady=(8, 4))
         self.changements = _tableau(corps, 8, [("Valeur", 460), ("Avant", 210), ("Après", 210)])
         for i, x in enumerate(self.evenements):

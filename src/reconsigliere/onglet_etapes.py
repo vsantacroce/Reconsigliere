@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 from tkinter import ttk
 
+from .affichage import px
+
 LARGEURS = {"chf": 94, "date": 94, "texte": 130}
 TEXTES_LONGS = ("Remarque", "Imputation")
 COULEURS = {"à payer": "#b35900", "à récupérer": "#1d4ed8", "incomplet": "#667085"}
@@ -49,7 +51,7 @@ def colonnes(t: ttk.Treeview, definition: list, etroites: bool = False) -> None:
         if titre in TEXTES_LONGS:
             largeur = 330
         t.heading(cle, text=titre)
-        t.column(cle, width=largeur, minwidth=largeur, anchor="e" if genre == "chf" else "w", stretch=i == extensible)
+        t.column(cle, width=px(largeur), minwidth=px(largeur), anchor="e" if genre == "chf" else "w", stretch=i == extensible)
 
 
 class VueEtape:
@@ -61,7 +63,7 @@ class VueEtape:
         haut.pack(fill="x", pady=(0, 6))
         ttk.Button(haut, text=texte_source, command=ouvrir_source).pack(side="right")
         self.btn_taux = ttk.Button(haut, text="Voir les taux et plafonds", command=lambda: self.montrer_detail(""))
-        self.lbl_message = ttk.Label(haut, style="Doux.TLabel", text="", justify="left", wraplength=560)
+        self.lbl_message = ttk.Label(haut, style="Doux.TLabel", text="", justify="left", wraplength=px(560))
         self.lbl_message.pack(side="left", fill="x", expand=True, anchor="w")
 
         self.page_liste = ttk.Frame(parent)

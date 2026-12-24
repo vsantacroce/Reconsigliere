@@ -20,14 +20,15 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
   `actualiser()` et `lbl_etat` sur l'objet renvoyé.
 - Il utilise `fenetre._importer`, `fenetre._reglages_ia`, `fenetre._ouvrir` et `fenetre.dossier`.
 - `montrer_type` ouvre le sous-onglet d'un type : la vue de la chaîne s'en sert pour revenir à la bonne page.
+- **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_documents.py` (286 lignes)
-- **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_documents.py` (287 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

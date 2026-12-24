@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
+from .affichage import px
 from . import apercu_pdf, bandeau_verification, employes, installation, onglet_etapes, verification
 from .bandeau_verification import GRIS, ROUGE, VERT
 
@@ -65,7 +66,7 @@ class OngletEmployes:
 
     def _construire_liste(self, parent) -> None:
         self.page_liste = ttk.Frame(parent)
-        ttk.Label(self.page_liste, style="Doux.TLabel", text=AIDE, wraplength=960, justify="left").pack(anchor="w", pady=(0, 6))
+        ttk.Label(self.page_liste, style="Doux.TLabel", text=AIDE, wraplength=px(960), justify="left").pack(anchor="w", pady=(0, 6))
         legende = ttk.Frame(self.page_liste)
         legende.pack(anchor="w", pady=(0, 10))
         for etat, texte in LEGENDE:
@@ -76,7 +77,7 @@ class OngletEmployes:
         dedans = self.f._page_defilante(zone)
         self.grille = ttk.Frame(dedans)
         self.grille.pack(anchor="nw")
-        self.lbl_vide = ttk.Label(dedans, style="Doux.TLabel", text="", wraplength=900, justify="left")
+        self.lbl_vide = ttk.Label(dedans, style="Doux.TLabel", text="", wraplength=px(900), justify="left")
         self.lbl_vide.pack(anchor="w", pady=(10, 0))
 
     def _afficher_liste(self) -> None:
@@ -93,7 +94,7 @@ class OngletEmployes:
                 contenu = employes.contenu(e, donnees, self.annee)
             except employes.FormatInconnu as erreur:
                 r += 1
-                ttk.Label(self.grille, text=str(erreur), foreground=ROUGE, wraplength=700).grid(row=r, column=0, columnspan=15, sticky="w")
+                ttk.Label(self.grille, text=str(erreur), foreground=ROUGE, wraplength=px(700)).grid(row=r, column=0, columnspan=15, sticky="w")
                 continue
             lignes.append((contenu is None, donnees["nom"].lower(), e, donnees["nom"], contenu))
         for r, (*_ordre, e, nom, contenu) in enumerate(sorted(lignes, key=lambda x: x[:2]), r + 1):   # sans contrat cette année : à la fin
@@ -156,7 +157,7 @@ class OngletEmployes:
         actions.pack(side="bottom", fill="x", pady=(6, 0))
         self.btn_enregistrer = ttk.Button(actions, text="Enregistrer", style="Grand.TButton", command=self._enregistrer)
         self.btn_enregistrer.pack(side="left")
-        self.lbl_etat = ttk.Label(actions, text="", wraplength=400, justify="left")
+        self.lbl_etat = ttk.Label(actions, text="", wraplength=px(400), justify="left")
         self.lbl_etat.pack(side="left", padx=(10, 0))
         self.btn_retirer = ttk.Button(actions, text="Retirer l'employé…", command=self._retirer_employe)
         self.btn_retirer.pack(side="right")

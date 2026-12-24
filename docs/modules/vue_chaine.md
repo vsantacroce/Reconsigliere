@@ -25,6 +25,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 - **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
   gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat et ses propres années.
 - Les liens qui sautent par-dessus la page du milieu ne sont pas dessinés : ils ne la concernent pas. Ils sont dans « Voir toute la chaîne ».
+- **Taille des cases** : elle vient de l'échelle commune d'[affichage](affichage.md), comme le texte.
 
 ## Dépendances (automatique)
 
@@ -32,7 +33,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/vue_chaine.py` (277 lignes)
-- **Dépend de :** [chaine](chaine.md), [contrats](contrats.md)
+- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -27,6 +27,7 @@ Rien. `python outils/contrats.py` en tire [contrats.md](../contrats.md).
   L'année suivante est montrée mais ne bloque pas, sinon rien ne pourrait être vérifié avant la fin de l'année d'après.
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
 - **Sorties sans destination** : Banques et Impôt à la source (page de Salaires) ne sont repris par aucune autre page à ce jour. La chaîne le montre en orange.
+- **Module commun** : [affichage](affichage.md) (taille du texte) est rangé avec ce que toutes les parties utilisent.
 
 ## Dépendances (automatique)
 

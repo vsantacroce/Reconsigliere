@@ -29,14 +29,15 @@ Rien directement : les vérifications passent par [verification](verification.md
 - **`montrer` rend le contenu à afficher** : un onglet qui afficherait autre chose montrerait un badge sur des chiffres non vérifiés.
 - Une page qui a des points à vérifier (total faux) demande une confirmation avant d'être certifiée.
 - **La règle des pages sources** vient de `chaine.a_verifier_avant` et n'est pas à redire par onglet ; elle est contrôlée à l'affichage et juste avant de vérifier : une source peut être révoquée pendant la question.
+- **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (277 lignes)
-- **Dépend de :** [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (278 lignes)
+- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** aucune
 
