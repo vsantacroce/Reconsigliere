@@ -30,10 +30,10 @@ class VueBruts:
         self.arbre = onglet_etapes.tableau(parent, 16)
         # Le total juste après la rubrique : toujours visible, même sur une petite fenêtre.
         onglet_etapes.colonnes(self.arbre, [("Employé", "texte"), ("", "texte"), ("Total", "chf"), *((m, "chf") for m in employes.MOIS)], etroites=True)
-        for c, largeur in (("0", 184), ("1", 100), ("2", 80)):  # valeur fixe : largeur des colonnes
+        for c, largeur in (("0", 160), ("1", 112), ("2", 82)):  # valeur fixe : largeur des colonnes
             self.arbre.column(c, width=px(largeur), minwidth=px(largeur))
         for m in range(12):
-            self.arbre.column(str(m + 3), width=px(66), minwidth=px(66))
+            self.arbre.column(str(m + 3), width=px(73), minwidth=px(73))
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(A_COMPARER, foreground=bandeau_verification.ORANGE)
         self.arbre.tag_configure("total", background="#dbeafe", font=("Segoe UI", 9, "bold"))
