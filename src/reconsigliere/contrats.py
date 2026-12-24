@@ -1,6 +1,6 @@
 """Les contrats : pour chaque onglet et sous-onglet, ce qui entre, d'où ça vient, et ce qui sort.
 
-C'est la seule liste des liens du programme. L'onglet Chaîne, le badge « Vérifié » et docs/contrats.md partent d'elle, et
+C'est la seule liste des liens du programme. Le bouton « Voir la chaîne », le badge « Vérifié » et docs/contrats.md partent d'elle, et
 outils/contrats.py compare le code à elle. Bibliothèque standard seulement : le contrôle tourne sans rien installer.
 """
 
@@ -153,7 +153,7 @@ SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les 
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
     **dict.fromkeys(("__main__", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation", "nuage",
-                     "onglet_chaine", "onglet_etapes", "outils", "presence", "verification"), SOCLE),
+                     "onglet_etapes", "outils", "presence", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),
@@ -170,7 +170,6 @@ OUTILS_PARTAGES = {
     ("banques.export", "salaires.reconciliation"): "mise en forme des feuilles Excel",
     ("importation.pages", "pdf_extraction"): "lecture du texte des images",
 }
-SANS_CONTRAT = ("chaine",)   # onglets qui montrent les contrats et ne produisent aucun chiffre
 DOSSIERS_COMMUNS = {"entrees/11_verifications", "sorties/verifications"}
 
 

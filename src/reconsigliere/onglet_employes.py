@@ -84,6 +84,7 @@ class OngletEmployes:
             w.destroy()
         self.carres, self.plus = {}, {}
         for m, nom in enumerate(employes.MOIS):
+            self.grille.columnconfigure(m + 1, uniform="mois")
             ttk.Label(self.grille, text=nom, style="Doux.TLabel").grid(row=0, column=m + 1, padx=2)
         lignes, r = [], 0
         for e in employes.liste():

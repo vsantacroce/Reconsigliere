@@ -12,7 +12,7 @@ V doit savoir d'où vient chaque information, où elle va, et qu'en bout de cha�
 (`.claude/skills/contrats/SKILL.md`) avant de coder.
 
 1. Chaque onglet et sous-onglet a son contrat dans `src/reconsigliere/contrats.py` : ce qui entre (de quelle page ou de quel document extérieur)
-   et ce qui sort. Une modification met son contrat à jour ; l'onglet Chaîne et le bouton « Voir la chaîne » suivent, car ils en sont dessinés.
+   et ce qui sort. Une modification met son contrat à jour ; la vue du bouton « Voir la chaîne » suit, car elle en est dessinée.
 2. Aucun taux, seuil ou plafond écrit en dur : il vient d'une page vérifiée ou de `config.py`.
 3. Chaque lien a sa preuve dans `tests/test_chaine_preuves.py` : changer la source change la page.
 4. Chaque page a son badge « Vérifié », et ne peut être vérifiée que si les pages avant elle le sont.

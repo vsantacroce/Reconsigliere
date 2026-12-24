@@ -10,14 +10,14 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 |---|---|
 | Voir le programme d'un coup d'œil | ce fichier, schéma ci-dessous |
 | Savoir ce que fait un module et ce qui casse si on le change | [modules/](modules/) (une page par module) |
-| Savoir d'où vient chaque information et où elle va | [contrats.md](contrats.md) (générée), ou l'onglet Chaîne |
+| Savoir d'où vient chaque information et où elle va | [contrats.md](contrats.md) (générée), ou le bouton « Voir la chaîne » |
 | Voir qui utilise qui | [carte.md](carte.md) (générée depuis le code) |
 | Savoir quel fichier est lu ou écrit, et ses colonnes | [donnees.md](donnees.md) |
 | Savoir où le programme apprend de mes corrections | [apprentissage.md](apprentissage.md) |
 | Savoir pourquoi un choix a été fait | [decisions.md](decisions.md) |
 | Voir ce qui a changé de version en version | [CHANGEMENTS.md](../CHANGEMENTS.md) |
 
-## Les huit parties du programme
+## Les neuf parties du programme
 
 1. **Réconciliation** : relie chaque transaction bancaire à sa pièce (facture, reçu) et dit si elle est déjà en comptabilité.
 2. **Import de documents** : lit un bilan, un compte de résultat, un grand livre, un plan comptable ou une annexe (PDF, photo, Excel)
@@ -29,9 +29,10 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
    un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve. Les taux des assurances, avec leur PDF, servent au calcul une fois vérifiés.
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
-6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
+6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème), comparé avec les contrats avant d'être vérifié.
 7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Dans tous les onglets.
 8. **Chaîne** : le contrat de chaque page (ce qui entre, ce qui sort), l'image de la chaîne et la règle qui demande de vérifier les pages dans l'ordre.
+9. **Données de l'employé** : par employé et par année, contrats et modifications, impôt à la source, état civil, enfants, primes, et ce qui est à payer chaque mois.
 
 ## Le flux des fichiers
 
@@ -53,6 +54,7 @@ flowchart LR
     FIS["10_impot_source<br/>impot_source_AAAA.xlsx"]
     VER["11_verifications<br/>copies vérifiées, journal"]
     ASS["12_assurances<br/>taux et PDF par année"]
+    EMP["13_employes<br/>contrats et situation"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -121,6 +123,8 @@ flowchart LR
   BTR --> OUT6["onglet Banques,<br/>sorties/banques/Banque_COMPTE_AAAA.xlsx"]
 
   IMG(["image du tableau<br/>envoyée à Claude"]) --> FIS
+  EMP -- "comparé" --> OUT7
+  EMP -- "Vérifier" --> VER
   FIS --> OUT7["onglet Impôt à la source"]
   OUT7 -- "Vérifier cette page" --> VER
   VER -- "copie vérifiée" --> OUT7

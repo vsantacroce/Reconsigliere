@@ -130,7 +130,7 @@ def _controler_onglets(racine: Path, c) -> list[str]:
     onglets = _affectation(racine, "onglets_societe.py", "ONGLETS")
     avec = {x.onglet for x in c.CONTRATS.values()}
     for cle, titre in ast.literal_eval(onglets) if onglets else []:
-        if cle not in avec and cle not in getattr(c, "SANS_CONTRAT", ()):
+        if cle not in avec:
             problemes.append(f"L'onglet « {titre} » n'a pas de contrat")
     etapes = _affectation(racine, "salaires/copie.py", "TITRES")
     for cle in ast.literal_eval(etapes) if etapes else {}:
@@ -182,7 +182,7 @@ def page(c) -> str:
     ids = {cle: f"c{i}" for i, cle in enumerate(c.CONTRATS)}
     lignes = ["# Les contrats et la chaîne", "",
               "_Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._", "",
-              "Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. L'onglet Chaîne montre la même image, avec "
+              "Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Le bouton « Voir la chaîne » montre la même image, avec "
               "les badges.", "", "```mermaid", "flowchart LR"]
     lignes += [f'  {ids[x.cle]}{"([" if x.genre == c.EXTERIEUR else "["}"{x.titre}"{"])" if x.genre == c.EXTERIEUR else "]"}'
                for x in c.CONTRATS.values()]

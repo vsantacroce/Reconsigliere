@@ -2,7 +2,7 @@
 
 _Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._
 
-Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. L'onglet Chaîne montre la même image, avec les badges.
+Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Le bouton « Voir la chaîne » montre la même image, avec les badges.
 
 ```mermaid
 flowchart LR

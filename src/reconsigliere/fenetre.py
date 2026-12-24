@@ -22,9 +22,8 @@ from . import (__version__, bandeau_verification, chaine, config, exercices, ins
                verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
-from . import onglet_chaine as onglet_chaine_module
 from . import onglet_documents as onglet_documents_module
-from . import onglets_societe
+from . import onglets_societe, vue_chaine
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_impot_source as onglet_impot_source_module
@@ -130,8 +129,7 @@ class Fenetre:
             self.onglets.add(page, text=titre)
             entete = ttk.Frame(page)
             entete.pack(fill="x", pady=(0, 8))
-            if cle != onglet_chaine_module.CLE:
-                ttk.Button(entete, text="Voir la chaîne", command=lambda c=cle: self.chaine.depuis(c)).pack(side="right", padx=(10, 0))
+            ttk.Button(entete, text="Voir la chaîne", command=lambda c=cle: self.chaine.depuis(c)).pack(side="right", padx=(10, 0))
             explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
                                     wraplength=900, justify="left")
             explication.pack(side="left", fill="x", expand=True, anchor="w")
@@ -154,7 +152,9 @@ class Fenetre:
         self.employes = onglet_employes_module.construire(self.cadres["employes"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
         self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
-        self.chaine = onglet_chaine_module.construire(self.cadres["chaine"], self)
+        self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par « Voir la chaîne »
+        self.onglets.add(self.page_chaine)
+        self.chaine = vue_chaine.construire(self.page_chaine, self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
         self.projets = onglets_societe.OngletTableau(
             self.cadres["projets"], self, "projets", onglets_societe.COLONNES_PROJETS, onglets_societe.remplir_projets,
@@ -185,7 +185,6 @@ class Fenetre:
             "plan": lambda: self.plan.actualiser(),
             "partenaires": lambda: self.partenaires.actualiser(),
             "annee": self._actualiser_exercices,
-            "chaine": lambda: self.chaine.actualiser(),
         }
         principal_reco = self._page_defilante(onglet_reco)
         self.bandeau_reco = bandeau_verification.Bandeau(principal_reco, self, bandeau_verification.page_tableaux(
@@ -1010,9 +1009,15 @@ class Fenetre:
         self.onglets.select(self.cadres[cle].master)
         self._onglet_change()
 
+    def montrer_chaine(self) -> None:
+        """La chaîne prend la place de la page ; l'onglet d'où l'on vient reste surligné, et un clic dessus y revient."""
+        self.onglets.select(self.page_chaine)
+
     def _onglet_change(self) -> None:
         """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position)."""
         courant = self.onglets.select()
+        if courant == str(self.page_chaine):
+            return
         self.v_onglet.set(courant)
         if self.dossier is None or not hasattr(self, "actualisations"):
             return

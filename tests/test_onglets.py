@@ -22,7 +22,7 @@ class TestOrdreDesOnglets(unittest.TestCase):
         titres = [titre for _cle, titre in onglets_societe.ONGLETS]
         self.assertEqual(titres, ["Réconciliation", "Banques", "Documents", "Données de l'employé", "Salaires", "Impôt à la source",
                                   "Brevets", "Projets",
-                                  "Revenus", "Plan comptable", "Partenaires", "Année comptable", "Apprentissage", "Chaîne"])
+                                  "Revenus", "Plan comptable", "Partenaires", "Année comptable", "Apprentissage"])
 
     def test_plus_de_regroupement_flou(self):
         for _cle, titre in onglets_societe.ONGLETS:

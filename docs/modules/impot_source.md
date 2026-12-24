@@ -15,11 +15,16 @@ Il recalcule le total de chaque ligne et le total de tous les employés. Si le t
 mois, il le signale : c'est le moyen de voir un chiffre mal recopié. Il ne calcule pas l'impôt et ne le compare pas encore à la banque
 ni à l'onglet Salaires.
 
+Il compare le tableau avec les contrats ([employes](employes.md)) : le salaire avec allocations d'un côté et PBI de l'autre, les primes d'un côté et PNR de l'autre,
+pour les seuls mois où la personne est soumise à l'impôt à la source. La comparaison porte sur **les totaux de janvier au mois**, pas sur le mois seul : une erreur
+corrigée le mois suivant redevient égale, et le premier mois rouge dit où l'écart commence. Si les totaux sont différents au dernier mois comparé, la page ne peut pas
+être vérifiée. L'année finie se compare jusqu'en décembre, l'année en cours jusqu'au dernier mois rempli dans le tableau.
+
 Si la page de l'année est vérifiée ([verification](verification.md)), il refuse d'écrire un nouveau tableau et le refus est noté.
 
 ## Ce qu'il lit
 
-`entrees/10_impot_source/impot_source_AAAA.xlsx`, onglet `tableau` (colonnes dans [donnees.md](../donnees.md)).
+`entrees/10_impot_source/impot_source_AAAA.xlsx`, onglet `tableau` (colonnes dans [donnees.md](../donnees.md)), et les données des employés de la même année.
 
 ## Ce qu'il écrit
 
@@ -34,6 +39,9 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **Le nom du fichier** donne l'année ; un autre nom n'est pas trouvé.
 - **`valeurs`** nomme chaque case (employé, rubrique, mois) : c'est ce que montrent les alertes et le journal de la page.
 - **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
+- **`ecarts`** bloque la vérification dans la [chaîne](chaine.md) : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
+- **`COMPARES`** dit ce qui est comparé. Enlever la ligne des primes les affiche sans les comparer.
+- Une copie vérifiée avant la version 0.21.0 n'a pas la comparaison : elle s'affiche encore, et la page est signalée comme changée.
 - `ecrire` remplace le fichier entier : relire l'année avant d'ajouter un mois.
 - Les tolérances (`CENTIME`) viennent de [config](config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
@@ -42,7 +50,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (240 lignes)
+- **Fichier :** `src/reconsigliere/impot_source.py` (247 lignes)
 - **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** openpyxl
@@ -62,6 +70,7 @@ Fonctions et classes publiques :
 - `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
 - `cumuls` : Le total de janvier à chaque mois.
 - `etats` : Une case par mois : verte si les totaux depuis janvier sont égaux, rouge sinon, vide s'il n'y a encore rien ou plus de tableau.
+- `debut_ecart` : Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux.
 - `ecarts` : Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.
 - `valeurs` : {« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau.

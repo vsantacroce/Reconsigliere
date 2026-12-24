@@ -133,12 +133,12 @@ class TestOngletEmployes(unittest.TestCase):
         self.o.fermer()
 
     def test_chaine_ouvre_la_bonne_annee(self):
-        from reconsigliere import onglet_chaine
+        from reconsigliere import vue_chaine
         ajouter("Rossi Paul", 2025, contrat("2025-02-01"))
         self.o.actualiser()
-        onglet_chaine.montrer_page(self.f, "employes", 2025)
+        vue_chaine.montrer_page(self.f, "employes", 2025)
         self.assertEqual(self.o.annee, 2025)
-        self.assertEqual(onglet_chaine.page_affichee(self.f, "employes"), ("employes", 2025))
+        self.assertEqual(vue_chaine.page_affichee(self.f, "employes"), ("employes", 2025))
 
 
 if __name__ == "__main__":

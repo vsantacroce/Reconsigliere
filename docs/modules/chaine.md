@@ -10,7 +10,7 @@ Dit où en est chaque page d'une année, et ce qu'il faut vérifier avant elle. 
 - **à revoir** : elle a son badge, mais ses chiffres ont changé depuis, ou une page avant elle n'est plus vérifiée ;
 - **rien à vérifier** : elle est vide cette année-là.
 
-Un document extérieur est couvert quand toutes les pages qui le lisent sont vérifiées. Banques et Assurances ont une page par compte ou par assurance :
+Un document extérieur est couvert quand toutes les pages qui le lisent sont vérifiées. Banques, Assurances et Données de l'employé ont une page par compte, par assurance ou par employé :
 la case est verte quand toutes le sont. Une année comptable validée couvre son plan comptable et ses partenaires.
 
 Le module place aussi les cases dans l'image : la page choisie au milieu, ce qui entre à gauche, là où ça va à droite.
@@ -30,7 +30,8 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
   ici laisserait vérifier une page trop tôt, ou bloquerait tout.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
 - **La mémoire des lectures** dépend des dossiers surveillés : le calcul des salaires dépend aussi des vérifications des assurances. Oublier un
-  dossier montrerait un état ancien.
+  dossier montrerait un état ancien. L'impôt à la source dépend aussi des données des employés et de leurs vérifications.
+- **Impôt à la source** a une condition de plus : ses totaux doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque le badge.
 - La réconciliation attend les années comptables qui couvrent les dates de ses transactions ; l'apprentissage attend la dernière année ouverte.
 - Un classeur posé à la main dans `entrees/06_societe/imports`, sans passer par l'onglet Documents, remplit l'année comptable mais n'a pas de page
   Documents : la chaîne ne peut pas le montrer.
@@ -42,7 +43,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/chaine.py` (370 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_chaine](onglet_chaine.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

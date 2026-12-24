@@ -17,6 +17,7 @@ from . import config, employes, verification
 
 FEUILLE = "tableau"
 MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
+MOIS_ENTIERS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 MONTANTS = ["PBI", "PNR", "IS", "Cor"]
 BAREME = "Barème"
 RUBRIQUES = ["PBI", "PNR", "IS", BAREME, "Cor"]
@@ -205,14 +206,20 @@ def etats(ligne: dict, jusqu_a: int) -> list[str]:
             else VERT if all(abs(d[m] - i[m]) < config.CENTIME for d, i in paires) else ROUGE for m in range(12)]
 
 
+def debut_ecart(cases: list[str], jusqu_a: int) -> str:
+    """Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux."""
+    if not jusqu_a or cases[jusqu_a - 1] != ROUGE:
+        return ""
+    return MOIS_ENTIERS[max((m for m in range(jusqu_a) if cases[m] != ROUGE), default=-1) + 1]
+
+
 def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
     """Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
     jusqu_a, trouves = dernier_mois(tableau, aujourdhui), []
     for ligne in tableau["controle"]:
-        e = etats(ligne, jusqu_a)
-        if jusqu_a and e[jusqu_a - 1] == ROUGE:
-            depuis = max((m for m in range(jusqu_a) if e[m] != ROUGE), default=-1) + 1
-            trouves.append(f"l'écart avec le contrat de {ligne['nom']}, depuis {MOIS[depuis]}")
+        depuis = debut_ecart(etats(ligne, jusqu_a), jusqu_a)
+        if depuis:
+            trouves.append(f"l'écart avec le contrat ({ligne['nom']}, depuis {depuis})")
     return trouves
 
 

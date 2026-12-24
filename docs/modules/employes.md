@@ -2,19 +2,41 @@
 
 ## À quoi il sert
 
-_À compléter._
+Garde ce que dit le contrat de chaque employé, et en tire ce que la société doit lui payer chaque mois. C'est de là que partent les salaires dans la chaîne.
+
+Pour un employé et une année, il donne : les contrats et leurs modifications, les périodes soumises à l'impôt à la source, l'état civil, les enfants et leur
+allocation, les primes, puis douze mois de montants et l'état de chaque mois :
+
+- **pas dans la société** : aucun contrat ce mois-là ;
+- **complet** : a travaillé tout ce qui était prévu ;
+- **changement** : nouveau contrat, nouveau salaire, nouveau taux, arrivée ou départ en cours de mois ;
+- **à venir** : le mois n'a pas encore commencé.
+
+Le calcul d'un mois : salaire annuel à 100 % × taux d'activité ÷ 12, arrondi aux 5 centimes. Un mois incomplet compte les jours civils du contrat sur les jours du
+mois. L'allocation d'un enfant est payée entière dès que l'employé a un contrat dans le mois. Une prime est à son mois.
+
+Un seul fichier par employé porte toutes les années : une nouvelle année reprend donc d'elle-même ce qui court encore, il ne reste qu'à la vérifier. Un nouveau
+contrat ferme le précédent la veille.
 
 ## Ce qu'il lit
 
-_À compléter._
+`entrees/13_employes/EMPLOYE.json` et les PDF de `entrees/13_employes/documents` (forme dans [donnees.md](../donnees.md)), et l'historique des
+[vérifications](verification.md).
 
 ## Ce qu'il écrit
 
-_À compléter._
+Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré va dans `entrees/13_employes/retires`, rien n'est effacé.
+`sorties/verifications/…` : une copie vérifiée, rouverte en Excel depuis le journal de la page.
 
 ## Ce qui casse si on le change
 
-_À compléter._
+- **Une année vérifiée ne change jamais** : un enregistrement qui modifierait une autre année déjà vérifiée est refusé en entier, avec le nom de l'année.
+- **Une fin au 31 décembre n'est pas montrée** sur la page de l'année : sinon un nouveau contrat au 1er janvier changerait l'année précédente déjà vérifiée.
+- **`verifiees`** est la seule fonction à utiliser pour calculer un salaire. `dus` montre aussi des données pas encore vérifiées : il ne sert qu'à comparer.
+- **La clé d'un employé** ignore les accents, les majuscules et « (inactif) ». C'est elle qui retrouve la même personne dans le tableau de l'impôt : un nom écrit
+  dans un autre ordre donnerait deux personnes.
+- **La règle du mois incomplet** (jours civils) et l'arrondi doivent être ceux de la paie : les changer ferait apparaître des écarts partout.
+- L'arrondi vient de [config](config.md) ; aucun montant d'allocation n'est écrit dans le code, il est saisi avec l'enfant.
 
 ## Dépendances (automatique)
 

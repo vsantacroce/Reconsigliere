@@ -6,7 +6,7 @@ description: À utiliser avant TOUTE modification du programme Reconsigliere (on
 # Contrats et chaîne vérifiée
 
 But fixé par V : savoir d'où vient chaque information et où elle va, ne rien écrire en dur, et qu'en bout de chaîne tout soit vérifié.
-La seule liste des liens est `src/reconsigliere/contrats.py`. L'onglet Chaîne, le bouton « Voir la chaîne », le badge « Vérifié » et
+La seule liste des liens est `src/reconsigliere/contrats.py`. Le bouton « Voir la chaîne », le badge « Vérifié » et
 `docs/contrats.md` en sont tirés : il n'y a pas d'image à dessiner, mais une liste à tenir juste.
 
 ## Avant de coder
@@ -20,7 +20,7 @@ La seule liste des liens est `src/reconsigliere/contrats.py`. L'onglet Chaîne, 
 
 | Tu fais | Tu mets à jour |
 |---|---|
-| Un nouvel onglet ou une nouvelle étape | un `Contrat` dans `contrats.py` (entrées, sorties, `page`, `dossiers`), son module dans `MODULES`, son badge (`bandeau_verification`), sa lecture dans `chaine.pages_du_jour`, et sa place dans `onglet_chaine.montrer_page` s'il a une année ou une sous-page |
+| Un nouvel onglet ou une nouvelle étape | un `Contrat` dans `contrats.py` (entrées, sorties, `page`, `dossiers`), son module dans `MODULES`, son badge (`bandeau_verification`), sa lecture dans `chaine.pages_du_jour`, et sa place dans `vue_chaine.montrer_page` s'il a une année ou une sous-page |
 | Une page utilise une nouvelle information | une `Entree` dans son contrat, et la sortie dans le contrat de la source |
 | Un nouveau document extérieur | un contrat `ext/…` et le dossier dans `config.py` |
 | Un lien, nouveau ou modifié | un test marqué `@preuve("source", "page")` dans `tests/test_chaine_preuves.py`, qui change la source et voit la page changer |

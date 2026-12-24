@@ -1,9 +1,20 @@
 # Changements
 
+## 0.21.0 — données de l'employé et contrôle de l'impôt à la source
+
+- Nouvel onglet « Données de l'employé » : douze petits carrés par employé (gris : pas dans la société, vert : a travaillé tout ce qui était prévu,
+  orange : changement ce mois-là) et un bouton + pour ajouter un contrat ou une modification dans l'année choisie.
+- La page d'un employé pour une année : contrats et modifications avec leur PDF, impôt à la source, état civil, enfants et allocations, primes, et ce qui
+  est à payer chaque mois. Une nouvelle année reprend les informations de la précédente : il reste à la vérifier.
+- Impôt à la source : sous le salaire de chaque mois, une case verte ou rouge compare les totaux depuis janvier avec le contrat. Un clic ouvre le détail et
+  dit à partir de quel mois les totaux sont différents. L'ancien tableau est derrière « Voir le tableau complet ».
+- L'impôt à la source ne peut être vérifié que si les données des employés le sont et si les totaux sont égaux.
+- Nouveau dossier `entrees/13_employes`.
+
 ## 0.20.0 — contrats et chaîne vérifiée
 
-- Nouvel onglet « Chaîne » : d'où vient chaque information, où elle va et ce qui est vérifié, avec le contrat de chaque page.
-- Dans chaque onglet, un bouton « Voir la chaîne » ouvre cette image avec la page affichée au milieu.
+- Dans chaque onglet, un bouton « Voir la chaîne » montre d'où vient chaque information, où elle va et ce qui est vérifié, avec la page affichée au milieu
+  et son contrat.
 - Dans tous les onglets, une page ne peut être vérifiée que si les pages avant elle le sont. Année comptable et l'Excel fiduciaire suivent la même règle.
 - Les tolérances écrites à plusieurs endroits sont maintenant dans un seul fichier.
 - Contrôles automatiques : lien non déclaré, onglet sans contrat, taux écrit en dur, lien sans preuve. Ils tournent sur GitHub et quand Claude travaille.

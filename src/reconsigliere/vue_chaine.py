@@ -1,4 +1,4 @@
-"""Onglet « Chaîne » : d'où vient chaque information, où elle va, et ce qui est vérifié. Dessiné depuis les contrats, jamais à la main."""
+"""La vue ouverte par « Voir la chaîne » : d'où vient chaque information, où elle va, et ce qui est vérifié. Dessiné depuis les contrats, jamais à la main."""
 
 from __future__ import annotations
 
@@ -8,7 +8,6 @@ from tkinter import ttk
 from . import chaine
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
-CLE = "chaine"
 # largeur et hauteur d'une case, espace entre les colonnes et entre les lignes, marge, taille du texte
 AUTOUR, ENSEMBLE = (218, 52, 62, 16, 24, 10), (196, 34, 44, 6, 12, 9)
 BLEU, TRAIT, ENCRE = "#1d4ed8", "#98a2b3", "#1d2939"
@@ -58,7 +57,7 @@ def montrer_page(fenetre, cle: str, annee: int | None) -> None:
         fenetre.documents.montrer_type(cle.split("/")[1])
 
 
-class OngletChaine:
+class VueChaine:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
         self.centre: str | None = None              # la page au milieu, ou None pour toute la chaîne
@@ -67,17 +66,19 @@ class OngletChaine:
         self.boites: dict[str, tuple] = {}
         haut = ttk.Frame(parent)
         haut.pack(fill="x")
+        self.btn_retour = ttk.Button(haut, text="", command=lambda: montrer_page(self.f, *self.origine))
+        self.btn_retour.pack(side="left", padx=(0, 12))
         self.lbl_titre = ttk.Label(haut, style="Chemin.TLabel", text="")
         self.lbl_titre.pack(side="left")
         self.btn_toute = ttk.Button(haut, text="Voir toute la chaîne", command=lambda: self.montrer(None))
         self.btn_toute.pack(side="right")
-        self.btn_retour = ttk.Button(haut, text="", command=lambda: montrer_page(self.f, *self.origine))
         self.v_annee = tk.StringVar()
         self.choix = ttk.Combobox(haut, state="readonly", width=7, textvariable=self.v_annee)
         self.choix.pack(side="right", padx=(6, 14))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self.dessiner())
         ttk.Label(haut, text="Année").pack(side="right")
 
+        ttk.Label(parent, style="Doux.TLabel", text="Clique sur une case pour la placer au milieu.").pack(anchor="w", pady=(6, 0))
         legende = ttk.Frame(parent)
         legende.pack(fill="x", pady=(6, 4))
         for statut, texte in LEGENDE:
@@ -136,9 +137,8 @@ class OngletChaine:
         if annee:
             self.v_annee.set(str(annee))
         self.centre = cle
-        self.f.montrer_onglet(CLE)
-        self.btn_retour.configure(text=f"Revenir à {CONTRATS[cle].titre}")
-        self.btn_retour.pack(side="right", padx=(8, 0), before=self.btn_toute)
+        self.f.montrer_chaine()
+        self.btn_retour.configure(text=f"←  Revenir à {CONTRATS[cle].titre}")
         self.montrer(cle)
 
     def montrer(self, cle: str | None) -> None:
@@ -271,5 +271,5 @@ def phrase(etat: chaine.Etat, exterieur: bool = False) -> str:
     return f"État : {etat.statut}{suite}.{avant}"
 
 
-def construire(parent, fenetre) -> OngletChaine:
-    return OngletChaine(parent, fenetre)
+def construire(parent, fenetre) -> VueChaine:
+    return VueChaine(parent, fenetre)

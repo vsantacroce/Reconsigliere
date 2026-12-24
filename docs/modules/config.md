@@ -20,7 +20,7 @@ Rien sur le disque. Il fournit aux autres modules :
 - `DEVISE = "CHF"` ;
 - `TOLERANCE_MONTANT = 0.01`, `TOLERANCE_JOURS = 15`, `SEUIL_SUR = 60`, `SEUIL_A_CONFIRMER = 40` ;
 - `TOLERANCE_JOURS_INFOS = 3` : écart de jours accepté entre une transaction et sa ligne dans les infos bancaires ;
-- `CENTIME = 0.005` (deux montants égaux), `SEUIL_EN_ORDRE = 0.05` (salaires : écart « en ordre »), `ARRONDI_SALAIRES = 0.05` (cotisations aux 5 centimes),
+- `CENTIME = 0.005` (deux montants égaux), `SEUIL_EN_ORDRE = 0.05` (salaires : écart « en ordre »), `ARRONDI_SALAIRES = 0.05` (cotisations et salaire du mois aux 5 centimes),
   `TOLERANCE_EQUILIBRE = 0.01` (débit et crédit d'un document) ;
 - `SEUIL_REGLE = 3` : corrections identiques de compte avant qu'une règle apprise s'applique seule ([apprentissage](apprentissage.md)) ;
 - `ALIAS_COLONNES` : pour chaque champ (date, montant, débit, crédit, libellé, IBAN, référence, partenaire, fichier, statut),
@@ -29,6 +29,7 @@ Rien sur le disque. Il fournit aux autres modules :
   `DOSSIER_SORTIES_SALAIRES` (`sorties/salaires`) ;
 - les chemins des banques : `DOSSIER_BANQUES` (`entrees/09_banques`), `DOSSIER_SORTIES_BANQUES` (`sorties/banques`) ;
 - le chemin des assurances : `DOSSIER_ASSURANCES` (`entrees/12_assurances`) ;
+- le chemin des données des employés : `DOSSIER_EMPLOYES` (`entrees/13_employes`) ;
 - les chemins des vérifications : `DOSSIER_VERIFICATIONS` (`entrees/11_verifications`), `DOSSIER_SORTIES_VERIFICATIONS` (`sorties/verifications`) ;
 - `CHEMIN_TESSERACT` et `LANGUES_OCR` pour la lecture des images.
 

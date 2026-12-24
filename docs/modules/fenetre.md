@@ -12,9 +12,10 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 - **Documents** : construit par [onglet_documents](onglet_documents.md) ; « Importer les documents », réglages IA, vue d'ensemble
   des fichiers importés et un sous-onglet par type de document. La fenêtre garde la logique d'import (`_importer`, `_reglages_ia`,
   choix manuel du type de page).
+- **Données de l'employé** : construit par [onglet_employes](onglet_employes.md) ; douze carrés par employé, puis la page d'un employé et d'une année.
 - **Salaires** : construit par [onglet_salaires](onglet_salaires.md) ; exercice, lecture du classeur de paie,
   synthèse par employé, Générer, Ouvrir, Enregistrer sous….
-- **Impôt à la source** : construit par [onglet_impot_source](onglet_impot_source.md) ; tableau de l'année par employé et par mois.
+- **Impôt à la source** : construit par [onglet_impot_source](onglet_impot_source.md) ; une case verte ou rouge par employé et par mois, le détail, et le tableau de l'année.
 - **Brevets** : chiffres des brevets, tableau par famille, points d'attention, journal, tableau de bord, classeur et dossier société.
 - **Projets**, **Revenus**, **Plan comptable**, **Partenaires** : tableaux construits par [onglets_societe](onglets_societe.md).
 - **Année comptable** : construire l'année, voir ses listes, valider et verrouiller, rouvrir, demander une modification, écarts,
@@ -22,7 +23,7 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 - **Apprentissage** : construit par [onglet_apprentissage](onglet_apprentissage.md) ; règles apprises de tes corrections, alertes,
   annuler, rétablir, reporter dans l'année ouverte.
 
-- **Chaîne** : construit par [onglet_chaine](onglet_chaine.md). Tous les autres onglets ont en haut un bouton « Voir la chaîne » qui l'ouvre sur la page affichée.
+Chaque onglet a en haut un bouton « Voir la chaîne » : la vue ([vue_chaine](vue_chaine.md)) prend la place de la page, sans avoir d'onglet à elle.
 
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
@@ -72,8 +73,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1303 lignes)
-- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_chaine](onglet_chaine.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1308 lignes)
+- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

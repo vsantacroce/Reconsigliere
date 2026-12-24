@@ -19,7 +19,7 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
 - `fenetre.py` appelle `construire(parent, fenetre)` et s'attend à `fenetre.btn_importer` créé ici, ainsi qu'à
   `actualiser()` et `lbl_etat` sur l'objet renvoyé.
 - Il utilise `fenetre._importer`, `fenetre._reglages_ia`, `fenetre._ouvrir` et `fenetre.dossier`.
-- `montrer_type` ouvre le sous-onglet d'un type : l'onglet Chaîne s'en sert pour revenir à la bonne page.
+- `montrer_type` ouvre le sous-onglet d'un type : la vue de la chaîne s'en sert pour revenir à la bonne page.
 
 ## Dépendances (automatique)
 

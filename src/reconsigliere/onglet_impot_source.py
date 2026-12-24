@@ -52,8 +52,12 @@ class OngletImpotSource:
         self._montrer(CONTROLE)
 
     def _construire_detail(self, parent) -> None:
-        self.lbl_detail = ttk.Label(parent, style="Chemin.TLabel", text="")
-        self.lbl_detail.pack(anchor="w")
+        ligne = ttk.Frame(parent)
+        ligne.pack(fill="x")
+        self.lbl_detail = ttk.Label(ligne, style="Chemin.TLabel", text="")
+        self.lbl_detail.pack(side="left")
+        self.btn_employe = ttk.Button(ligne, text="Ouvrir les données de l'employé", command=self._ouvrir_employe)
+        self.btn_employe.pack(side="left", padx=(12, 0))
         self.lbl_difference = ttk.Label(parent, text="", wraplength=960, justify="left")
         self.lbl_difference.pack(anchor="w", pady=(4, 8))
         self.arbre_detail = onglet_etapes.tableau(parent, 14)
@@ -162,10 +166,13 @@ class OngletImpotSource:
         x = next(x for x in self.tableau["controle"] if x["employe"] == employe)
         jusqu_a = impot_source.dernier_mois(self.tableau)
         etats = impot_source.etats(x, jusqu_a)
+        self.btn_employe.state(["!disabled" if x["connu"] else "disabled"])
         self.lbl_detail.configure(text=f"{x['nom']}, {self.tableau['annee']}")
-        if impot_source.ROUGE in etats:
-            texte = f"Les totaux sont différents à partir de {impot_source.MOIS[etats.index(impot_source.ROUGE)]}"
-            texte += "." if jusqu_a and etats[jusqu_a - 1] == impot_source.ROUGE else ", puis de nouveau égaux."
+        depuis = impot_source.debut_ecart(etats, jusqu_a)
+        if depuis:
+            texte = f"Les totaux sont différents à partir de {depuis}."
+        elif impot_source.ROUGE in etats:
+            texte = f"Les totaux sont différents en {impot_source.MOIS_ENTIERS[etats.index(impot_source.ROUGE)]}, puis de nouveau égaux."
         else:
             texte = "Les totaux depuis janvier sont égaux chaque mois." if impot_source.VERT in etats else "Rien à comparer."
         if not x["connu"]:
@@ -186,6 +193,10 @@ class OngletImpotSource:
                 valeurs = [impot_source.MOIS[m], *(onglet_etapes.lisible(v) for v in (x[du][m], x[impot][m], contrat, tableau, ecart))]
                 self.arbre_detail.insert("", "end", values=valeurs, tags=(impot_source.ROUGE,) if ecart else ())
         self._montrer(DETAIL)
+
+    def _ouvrir_employe(self) -> None:
+        self.f.montrer_onglet("employes")
+        self.f.employes.ouvrir(self.employe, self._annee())
 
     def _ouvrir_tableau(self) -> None:
         annee = self._annee()

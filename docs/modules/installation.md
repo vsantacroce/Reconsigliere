@@ -14,13 +14,13 @@ Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA.
 
 ## Ce qu'il écrit
 
-- Les dossiers `entrees/01_factures` à `entrees/12_assurances`, `entrees/06_societe/imports`, `entrees/08_salaires/fiches`, `sorties`, et un `LISEZMOI.md`
+- Les dossiers `entrees/01_factures` à `entrees/13_employes`, `entrees/06_societe/imports`, `entrees/08_salaires/fiches`, `sorties`, et un `LISEZMOI.md`
   dans chacun, sans jamais écraser un fichier existant.
 - `reglages.json` (`ecrire_reglage` change une clé sans effacer les autres).
 
 ## Ce qui casse si on le change
 
-- **`entrees/09_banques`** n'a pas de titre dans `DOSSIERS` : il n'apparaît pas dans « Dépose tes fichiers », car les relevés passent par l'onglet Banques. `entrees/10_impot_source` non plus : Claude y dépose le tableau. `entrees/11_verifications` non plus : tout s'y fait par la fenêtre. `entrees/12_assurances` non plus : les taux et les PDF s'ajoutent dans Salaires › Assurances.
+- **`entrees/09_banques`** n'a pas de titre dans `DOSSIERS` : il n'apparaît pas dans « Dépose tes fichiers », car les relevés passent par l'onglet Banques. `entrees/10_impot_source` non plus : Claude y dépose le tableau. `entrees/11_verifications` non plus : tout s'y fait par la fenêtre. `entrees/12_assurances` non plus : les taux et les PDF s'ajoutent dans Salaires › Assurances. `entrees/13_employes` non plus : tout s'y fait dans l'onglet Données de l'employé.
 - **La liste `DOSSIERS`** doit correspondre aux chemins de [config](config.md) et à ceux lus par [societe](societe.md),
   [exercices](exercices.md) et [importation.pipeline](importation/pipeline.md).
 - **L'emplacement ou le nom de `reglages.json`** : changer fait oublier le dossier de travail et la clé API à chaque installation existante.

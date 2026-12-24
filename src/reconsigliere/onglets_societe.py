@@ -27,9 +27,8 @@ ONGLETS: list[tuple[str, str]] = [
     ("partenaires", "Partenaires"),
     ("annee", "Année comptable"),
     ("apprentissage", "Apprentissage"),
-    ("chaine", "Chaîne"),
 ]
-ONGLETS_PAR_LIGNE = 7
+ONGLETS_PAR_LIGNE = 6
 
 EXPLICATIONS: dict[str, str] = {
     "reconciliation": "Rapprocher tes transactions bancaires de tes factures et de ta comptabilité.",
@@ -45,7 +44,6 @@ EXPLICATIONS: dict[str, str] = {
     "partenaires": "Chaque fournisseur ou client et le compte où il est rangé d'habitude, pour l'année choisie.",
     "annee": "Construire l'année depuis tes fichiers, demander une modification, puis la valider et la verrouiller.",
     "apprentissage": "Ce que le programme a appris de tes corrections de compte, et ses alertes.",
-    "chaine": "D'où vient chaque information, où elle va et ce qui est vérifié. Clique sur une case pour la placer au milieu.",
 }
 
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),

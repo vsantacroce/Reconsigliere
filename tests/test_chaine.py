@@ -119,8 +119,8 @@ class TestAutres(Base):
         vide = [None] * 12
         impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": vide, "IS": [1] * 12, "Barème": vide, "Cor": vide,
                                     "annee": {"PBI": 12, "PNR": 0, "IS": 12, "Cor": 0}}])
-        self.assertEqual(self.etat("impot_source").statut, chaine.EN_ATTENTE)
-        self.assertIn("l'écart avec le contrat de Employé A, depuis janvier", chaine.Chaine().a_verifier_avant("impot_source", 2025))
+        self.assertEqual(self.etat("impot_source").statut, chaine.ATTEND)
+        self.assertIn("l'écart avec le contrat (Employé A, depuis janvier)", chaine.Chaine().a_verifier_avant("impot_source", 2025))
         ajouter("Employé A", 2025, contrat("2025-01-01", 12))
         self.assertEqual(self.statuts("ext/contrats", "employes"), [chaine.VERIFIEE] * 2)
         verification.verifier("impot_source/2025", impot_source.contenu(2025))

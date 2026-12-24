@@ -169,7 +169,7 @@ class TestControle(Dossier):
         employes_du_tableau()
         self.modifier("H2", 4000)   # juin
         self.assertEqual(self.etats(), "VVVVV" + "R" * 7)
-        self.assertEqual(self.ecarts(), ["l'écart avec le contrat de Employé A, depuis juin"])
+        self.assertEqual(self.ecarts(), ["l'écart avec le contrat (Employé A, depuis juin)"])
 
     def test_un_mois_corrige_le_mois_suivant_ne_bloque_pas(self):
         employes_du_tableau()
@@ -239,6 +239,8 @@ class TestOnglet(Dossier):
         self.assertIn("à partir de juin", self.o.lbl_difference.cget("text"))
         juin = self.o.arbre_detail.item(self.o.arbre_detail.get_children()[6], "values")
         self.assertEqual(juin, ("juin", "5'000.00", "4'000.00", "30'000.00", "29'000.00", "-1'000.00"))
+        self.o.btn_employe.invoke()
+        self.assertEqual((self.f.employes.employe, self.f.employes.annee), ("employe-a", 2026))
         self.modifier("H2", 5000)
         self.o.actualiser()
         self.assertIn("égaux chaque mois", self.o.lbl_difference.cget("text"))   # le détail reste ouvert et suit
