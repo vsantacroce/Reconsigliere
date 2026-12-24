@@ -10,6 +10,7 @@ Règle la taille de tous les tableaux du programme.
 - Une colonne de noms prend la largeur des noms. Seul un texte long (remarque, motif, explication) prend la place libre, tant que tu n'as rien réglé.
 
 - **Total à droite, toujours visible** : quand les mois dépassent la fenêtre, la colonne du total (« Total » ou « Année ») reste au bord droit pendant que les mois défilent.
+- **Total en bas, toujours visible** (`total_en_bas`) : quand la page est trop courte, la dernière ligne des douze mois d'un employé reste au bord du bas.
 
 La page de cases d'[Impôt à la source](onglet_impot_source.md) suit les mêmes gestes. La grille de carrés de [Données de l'employé](onglet_employes.md) suit seulement
 Ctrl + molette ; ses colonnes se règlent toutes seules.
@@ -36,7 +37,7 @@ tailles.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/tableaux.py` (453 lignes)
+- **Fichier :** `src/reconsigliere/tableaux.py` (483 lignes)
 - **Dépend de :** [affichage](affichage.md), [installation](installation.md)
 - **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** aucune

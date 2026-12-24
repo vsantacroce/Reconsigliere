@@ -238,7 +238,7 @@ class OngletEmployes:
             self.menus.append(menu)
             self.textes_mois.append(textes)
         self.totaux_mois = [cellule(13, c, "Année" if not c else "", FOND_TITRES, True) for c in range(len(COLONNES_MOIS))]
-        self.reglage_mois = tableaux.ReglageGrille(g)
+        self.reglage_mois = tableaux.ReglageGrille(g, total_en_bas=True)
 
     @staticmethod
     def _defiler(e) -> str:

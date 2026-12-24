@@ -170,6 +170,20 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertLessEqual(self.o.grille_mois.winfo_reqwidth(), toile.winfo_width())
         self.assertLessEqual(self.o.grille_mois.winfo_reqheight(), toile.winfo_height())
 
+    def test_le_total_de_l_annee_reste_visible(self):
+        from reconsigliere.affichage import px
+        self.deux_contrats()
+        self.f.montrer_onglet("employes")
+        self.f.tk.geometry(f"{px(1000)}x{px(560)}")
+        self.f.tk.update()
+        reglage = self.o.reglage_mois
+        self.assertTrue(reglage.bas.winfo_ismapped())
+        self.assertEqual([x.cget("text") for x in reglage.bas.winfo_children()], [x.cget("text") for x in self.o.totaux_mois])
+        self.assertEqual(reglage.bas.winfo_children()[-1].cget("text"), "55'500.00")
+        reglage.toile.yview_moveto(1)                                        # plus bas que le tableau : la vraie ligne est passée
+        self.f.tk.update()
+        self.assertFalse(reglage.bas.winfo_ismapped())
+
     def test_le_choix_suit_une_date_corrigee_et_disparait_avec_son_contrat(self):
         self.deux_contrats()
         self.o._choisir_mois(4, 1)

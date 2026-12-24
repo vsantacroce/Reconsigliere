@@ -24,7 +24,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 - **On ne vérifie que ce qui est enregistré** : le bouton du badge est bloqué tant que les cases sont différentes du fichier.
 - **La saisie n'est jamais perdue en silence** : changer d'année ou revenir à la liste demande confirmation ; une date fausse laisse les cases comme elles sont.
 - **Un choix égal au contrat normal du mois n'est pas gardé** : le mois continue ainsi de suivre le mois d'avant.
-- **Les douze mois tiennent dans une fenêtre de 1440 × 800** (à 100 %) : agrandir les lignes ou les titres du tableau oblige à le faire défiler.
+- **Les douze mois tiennent dans une fenêtre de 1440 × 800** (à 100 %) : agrandir les lignes ou les titres du tableau oblige à le faire défiler. La ligne « Année » reste visible en bas ([tableaux](tableaux.md)).
 - Quand le mois change, les chiffres s'affichent d'abord ; un PDF déjà montré n'est pas relu.
 - **La molette de la souris ne change pas le menu d'un mois** : elle fait défiler la page. Sans cela, un contrat changerait sans que tu le voies.
 - Une page vérifiée ou un fichier illisible bloque les cases.
