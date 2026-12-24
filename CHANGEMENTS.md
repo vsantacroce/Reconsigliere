@@ -6,6 +6,7 @@
   égaux ou qu'un mois était rempli, alors que rien n'avait été vérifié.
 - Une page vérifiée dont le fichier ou une source a changé garde ses chiffres, mais son badge devient orange : « À REVOIR ».
 - En haut de chaque page : ce qui entre, d'où ça vient, si c'est vérifié, et où ça va. Un clic ouvre la page ou le dossier.
+- Un contrat ne change plus sans ton accord : les contrats acceptés sont gardés, et le contrôle refuse tout écart tant que ta réponse n'est pas notée.
 - Contrôle automatique : une couleur verte écrite ailleurs que par la chaîne est refusée. Un essai ouvre toutes les pages sans vérification et contrôle qu'aucune
   n'est verte.
 

@@ -72,6 +72,7 @@ OUTILS_PARTAGES, DOSSIERS_COMMUNS = {}, set()
 def avant(cle): return tuple(e.de for e in CONTRATS[cle].entrees)
 def liens(pages=False): return [(s, c) for c in CONTRATS for s in avant(c) if not pages or CONTRATS[s].genre == PAGE]
 def utilisee_par(cle, sortie): return [c for s, c in liens() if s == cle]
+def consequences(cle): return [p for s, p in liens() if s == cle]
 def partie(m): return MODULES.get(m)
 def problemes(): return []
 '''
@@ -89,6 +90,7 @@ def problemes(): return []
         self.ecrire("tests/test_chaine_preuves.py", "@preuve('e', 'a')\ndef f(): ...\n@preuve('a', 'b')\ndef g(): ...\n")
         self.ecrire("docs/contrats.md", "")
         controle.main(["--racine", str(self.d)])
+        controle.main(["--racine", str(self.d), "--accord", "départ"])
 
     def ecrire(self, nom, texte):
         f = self.d / nom
@@ -132,6 +134,31 @@ def problemes(): return []
         self.ecrire("src/reconsigliere/b.py", "from . import a\nc = ('#1d4ed8', '#f2f4f7', '#b35900', 'VERT')\n")
         self.assertEqual(controle.verifier(self.d), [])
 
+    def test_contrat_change_sans_accord(self):
+        self.ecrire("src/reconsigliere/contrats.py", self.CONTRATS.replace('sorties=("x",)', 'sorties=("x", "y")'))
+        controle.main(["--racine", str(self.d)])
+        self.signale("Contrat changé sans l'accord de V : A.")
+        [a] = [x for x in controle.changements(self.d, controle._charger(self.d, "contrats")) if x["titre"] == "A"]
+        self.assertEqual((a["avant"], a["apres"], a["touchees"]), ([], ["sort : y"], ["B"]))
+        self.assertEqual(controle.main(["--racine", str(self.d), "--accord", " "]), 2)      # il faut les mots de V
+        controle.main(["--racine", str(self.d), "--accord", "oui, d'accord"])
+        self.assertEqual(controle.verifier(self.d), [])
+        accords = json.loads((self.d / controle.ACCORDS).read_text(encoding="utf-8"))["accords"]
+        self.assertEqual([x["paroles"] for x in accords], ["départ", "oui, d'accord"])
+        self.assertIn("après, sort : y", accords[-1]["changements"][1])
+
+    def test_titre_change_n_est_pas_un_contrat_change(self):
+        self.ecrire("src/reconsigliere/contrats.py", self.CONTRATS.replace("titre=cle.upper()", "titre='Page ' + cle"))
+        controle.main(["--racine", str(self.d)])
+        self.assertEqual(controle.verifier(self.d), [])
+
+    def test_accords_effaces_ou_retouches(self):
+        f = self.d / controle.ACCORDS
+        f.write_text(f.read_text(encoding="utf-8").replace("entrees/01_a", "entrees/02_b"), encoding="utf-8")
+        self.signale("modifié sans accord noté")
+        f.unlink()
+        self.signale("accords_contrats.json manque")
+
     def test_lien_sans_preuve_et_preuve_sans_lien(self):
         self.ecrire("tests/test_chaine_preuves.py", "@preuve('e', 'a', 'b')\ndef f(): ...\n")
         self.signale("Lien sans preuve : A → B", "aucun contrat : e → b")
@@ -165,9 +192,10 @@ def problemes(): return []
                 return controle.main(["--garde"])
         dossier = "C:\\Users\\x\\Reconsigliere\\entrees\\11_verifications\\plan\\1.json"
         for refuse in ({"file_path": dossier, "content": "x"}, {"files": [{"stagedPath": "/tmp/a", "devicePath": dossier}]},
+                       {"file_path": "/x/docs/accords_contrats.json", "content": "{}"}, {"command": "echo x > docs/accords_contrats.json"},
                        {"command": "cp a.json /x/entrees/11_verifications/plan/"}, {"command": "echo x > entrees/11_verifications/a"}):
             self.assertEqual(garde(refuse), 2, refuse)
-        for permis in ({"file_path": "/x/docs/donnees.md", "content": "entrees/11_verifications"}, {"command": "ls entrees/11_verifications"},
+        for permis in ({"file_path": "/x/docs/donnees.md", "content": "entrees/11_verifications"}, {"command": "ls entrees/11_verifications"}, {"command": "python outils/contrats.py --accord 'oui'"},
                        {"command": "rm /tmp/a; ls entrees/11_verifications"}, {}):
             self.assertEqual(garde(permis), 0, permis)
 
