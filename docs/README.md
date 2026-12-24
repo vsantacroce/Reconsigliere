@@ -10,7 +10,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 |---|---|
 | Voir le programme d'un coup d'œil | ce fichier, schéma ci-dessous |
 | Savoir ce que fait un module et ce qui casse si on le change | [modules/](modules/) (une page par module) |
-| Savoir d'où vient chaque information et où elle va | [contrats.md](contrats.md) (générée), ou l'onglet Chaîne |
+| Savoir d'où vient chaque information et où elle va | [contrats.md](contrats.md) (générée), ou le bouton « Voir la chaîne » |
 | Voir qui utilise qui | [carte.md](carte.md) (générée depuis le code) |
 | Savoir quel fichier est lu ou écrit, et ses colonnes | [donnees.md](donnees.md) |
 | Savoir où le programme apprend de mes corrections | [apprentissage.md](apprentissage.md) |

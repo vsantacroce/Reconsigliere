@@ -5,7 +5,7 @@
 La liste de tous les liens du programme. Pour chaque onglet et sous-onglet, un contrat dit ce qui entre (et de quelle page ou de quel document
 extérieur), ce qui sort, dans quels dossiers sont les fichiers et comment s'appelle la page dans l'historique des vérifications.
 
-Tout le reste part de cette liste : l'image de l'onglet Chaîne ([onglet_chaine](onglet_chaine.md)), les pages à vérifier avant une autre
+Tout le reste part de cette liste : l'image de « Voir la chaîne » ([vue_chaine](vue_chaine.md)), les pages à vérifier avant une autre
 ([chaine](chaine.md)), et la page [contrats.md](../contrats.md). Une modification du contrat change donc l'image sans rien dessiner.
 
 Le contrôle `outils/contrats.py` compare le code à cette liste. Il signale une page qui en lit une autre sans le dire, un dossier non annoncé, un
@@ -33,9 +33,9 @@ Rien. `python outils/contrats.py` en tire [contrats.md](../contrats.md).
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (247 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (246 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [onglet_chaine](onglet_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

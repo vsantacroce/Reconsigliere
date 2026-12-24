@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Treize onglets principaux,
+L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Douze onglets principaux,
 un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titres et phrases d'explication dans
 [onglets_societe](onglets_societe.md)) :
 
@@ -22,7 +22,7 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 - **Apprentissage** : construit par [onglet_apprentissage](onglet_apprentissage.md) ; règles apprises de tes corrections, alertes,
   annuler, rétablir, reporter dans l'année ouverte.
 
-- **Chaîne** : construit par [onglet_chaine](onglet_chaine.md). Tous les autres onglets ont en haut un bouton « Voir la chaîne » qui l'ouvre sur la page affichée.
+Chaque onglet a en haut un bouton « Voir la chaîne » : la vue ([vue_chaine](vue_chaine.md)) prend la place de la page, sans avoir d'onglet à elle.
 
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
@@ -58,7 +58,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Onglets repérés par leur clé** : `self.cadres` (clé → cadre) et `self.actualisations` (clé → actualisation). Un nouvel onglet
   s'ajoute dans `ONGLETS` et `EXPLICATIONS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires,
   et reçoit son contrat dans [contrats](contrats.md).
-- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car treize onglets ne tiennent pas
+- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car douze onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
   Brevets et Année comptable sont dans un cadre qui défile (`_page_defilante`) ; la hauteur des lignes de tableau suit la police.
@@ -72,8 +72,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1300 lignes)
-- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_chaine](onglet_chaine.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1305 lignes)
+- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

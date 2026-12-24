@@ -113,7 +113,7 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
 Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage, Chaîne. Chaque onglet commence par une phrase qui dit ce qu'il montre, avec un bouton « Voir la chaîne »
+Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, avec un bouton « Voir la chaîne »
 qui montre d'où viennent ses chiffres, où ils vont et ce qui est vérifié. Une page ne peut être vérifiée que si les pages avant elle le sont.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.

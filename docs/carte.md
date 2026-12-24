@@ -25,7 +25,6 @@ flowchart LR
   m_onglet_apprentissage["onglet_apprentissage"]
   m_onglet_assurances["onglet_assurances"]
   m_onglet_banques["onglet_banques"]
-  m_onglet_chaine["onglet_chaine"]
   m_onglet_documents["onglet_documents"]
   m_onglet_etapes["onglet_etapes"]
   m_onglet_impot_source["onglet_impot_source"]
@@ -39,6 +38,7 @@ flowchart LR
   m_societe["societe"]
   m_sorties["sorties"]
   m_verification["verification"]
+  m_vue_chaine["vue_chaine"]
   subgraph banques
   m_banques__copie["copie"]
   m_banques__depot["depot"]
@@ -180,7 +180,6 @@ flowchart LR
   m_fenetre --> m_nuage
   m_fenetre --> m_onglet_apprentissage
   m_fenetre --> m_onglet_banques
-  m_fenetre --> m_onglet_chaine
   m_fenetre --> m_onglet_documents
   m_fenetre --> m_onglet_impot_source
   m_fenetre --> m_onglet_salaires
@@ -189,6 +188,7 @@ flowchart LR
   m_fenetre --> m_resultats
   m_fenetre --> m_societe
   m_fenetre --> m_verification
+  m_fenetre --> m_vue_chaine
   m_importation__banc --> m_importation__ia
   m_importation__catalogue --> m_config
   m_importation__catalogue --> m_copies
@@ -253,8 +253,6 @@ flowchart LR
   m_onglet_banques --> m_onglet_etapes
   m_onglet_banques --> m_salaires__fiche
   m_onglet_banques --> m_verification
-  m_onglet_chaine --> m_chaine
-  m_onglet_chaine --> m_contrats
   m_onglet_documents --> m_bandeau_verification
   m_onglet_documents --> m_copies
   m_onglet_documents --> m_importation__catalogue
@@ -326,6 +324,8 @@ flowchart LR
   m_verification --> m_config
   m_verification --> m_nuage
   m_verification --> m_presence
+  m_vue_chaine --> m_chaine
+  m_vue_chaine --> m_contrats
 ```
 
 | Module | Fichier | Lignes | Utilisé par |
@@ -344,14 +344,14 @@ flowchart LR
 | [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 57 | banques.depot |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
 | [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 140 | banques.copie, banques.export, banques.regles, banques.reprise, onglet_banques |
-| [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 346 | bandeau_verification, fenetre, onglet_chaine |
+| [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 346 | bandeau_verification, fenetre, vue_chaine |
 | [chargement](modules/chargement.md) | `src/reconsigliere/chargement.py` | 146 | __main__ |
 | [config](modules/config.md) | `src/reconsigliere/config.py` | 85 | __main__, apprentissage, assurances, banques.copie, banques.export, banques.lecteurs, banques.officiel, chaine, chargement, copies, corrections, fenetre, importation.catalogue, importation.extracteurs, importation.pages, importation.pipeline, impot_source, onglet_apprentissage, onglet_banques, onglet_impot_source, onglet_salaires, pdf_extraction, rapprochement, resultats, salaires.calcul, salaires.etapes, salaires.export_etapes, salaires.fiche, salaires.lecture_etapes, salaires.lecture_paie, salaires.lectures, salaires.reconciliation, societe, sorties, verification |
-| [contrats](modules/contrats.md) | `src/reconsigliere/contrats.py` | 247 | chaine, onglet_chaine |
+| [contrats](modules/contrats.md) | `src/reconsigliere/contrats.py` | 246 | chaine, vue_chaine |
 | [copies](modules/copies.md) | `src/reconsigliere/copies.py` | 110 | apprentissage, assurances, bandeau_verification, chaine, importation.catalogue, onglet_documents, onglet_salaires, onglets_societe, resultats, salaires.copie, salaires.export_etapes |
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 107 | __main__, onglet_apprentissage |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 697 | __main__, apprentissage, chaine, fenetre, onglet_apprentissage, onglets_societe |
-| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1300 | — |
+| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1305 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
 | [importation.catalogue](modules/importation/catalogue.md) | `src/reconsigliere/importation/catalogue.py` | 284 | chaine, importation.pipeline, onglet_documents |
 | [importation.classement](modules/importation/classement.md) | `src/reconsigliere/importation/classement.py` | 107 | fenetre, importation.catalogue, importation.continuite, importation.extracteurs, importation.ia, importation.pipeline, importation.sorties, onglet_documents |
@@ -367,12 +367,11 @@ flowchart LR
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 220 | fenetre |
 | [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 380 | onglet_salaires |
 | [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 444 | fenetre |
-| [onglet_chaine](modules/onglet_chaine.md) | `src/reconsigliere/onglet_chaine.py` | 274 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 286 | fenetre |
 | [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 114 | bandeau_verification, onglet_banques, onglet_impot_source, onglet_salaires |
 | [onglet_impot_source](modules/onglet_impot_source.md) | `src/reconsigliere/onglet_impot_source.py` | 91 | fenetre |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 421 | fenetre |
-| [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 266 | chaine, fenetre |
+| [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 264 | chaine, fenetre |
 | [outils](modules/outils.md) | `src/reconsigliere/outils.py` | 79 | apprentissage, chargement, corrections, importation.catalogue, importation.classement, importation.continuite, importation.extracteurs, importation.ia, importation.pages, importation.pipeline, importation.sorties, pdf_extraction, rapprochement, sorties |
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
 | [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre, verification |
@@ -390,4 +389,5 @@ flowchart LR
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
 | [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 136 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.reprise, banques.travail, chaine, corrections, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_documents, onglets_societe, salaires.copie |
+| [vue_chaine](modules/vue_chaine.md) | `src/reconsigliere/vue_chaine.py` | 274 | fenetre |
 | [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 196 | — |

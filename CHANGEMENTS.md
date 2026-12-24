@@ -2,8 +2,8 @@
 
 ## 0.20.0 — contrats et chaîne vérifiée
 
-- Nouvel onglet « Chaîne » : d'où vient chaque information, où elle va et ce qui est vérifié, avec le contrat de chaque page.
-- Dans chaque onglet, un bouton « Voir la chaîne » ouvre cette image avec la page affichée au milieu.
+- Dans chaque onglet, un bouton « Voir la chaîne » montre d'où vient chaque information, où elle va et ce qui est vérifié, avec la page affichée au milieu
+  et son contrat.
 - Dans tous les onglets, une page ne peut être vérifiée que si les pages avant elle le sont. Année comptable et l'Excel fiduciaire suivent la même règle.
 - Les tolérances écrites à plusieurs endroits sont maintenant dans un seul fichier.
 - Contrôles automatiques : lien non déclaré, onglet sans contrat, taux écrit en dur, lien sans preuve. Ils tournent sur GitHub et quand Claude travaille.

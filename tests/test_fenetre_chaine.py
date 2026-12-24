@@ -1,4 +1,4 @@
-"""L'onglet Chaîne et le bouton « Voir la chaîne » de chaque onglet. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
+"""Le bouton « Voir la chaîne » de chaque onglet et la vue qu'il ouvre. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
 
 import sys
 import tempfile
@@ -30,7 +30,7 @@ def boutons(parent):
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
-class TestOngletChaine(unittest.TestCase):
+class TestVueChaine(unittest.TestCase):
     def setUp(self):
         from reconsigliere import bandeau_verification, fenetre
         tmp = tempfile.TemporaryDirectory()
@@ -61,7 +61,7 @@ class TestOngletChaine(unittest.TestCase):
         return next(cle for cle, cadre in self.f.cadres.items() if str(cadre.master) == self.f.onglets.select())
 
     def au_milieu(self):
-        self.assertEqual(self.onglet_ouvert(), "chaine")
+        self.assertEqual(self.f.onglets.select(), str(self.f.page_chaine))
         self.f.tk.update()
         x0, y0, x1, y1 = self.c.boites[self.c.centre]
         cadre = self.c.toile.coords("centre")
@@ -70,12 +70,29 @@ class TestOngletChaine(unittest.TestCase):
 
     def test_chaque_onglet_a_son_bouton_et_se_place_au_milieu(self):
         for cle, _titre in onglets_societe.ONGLETS:
-            if cle == "chaine":
-                continue
             self.f.montrer_onglet(cle)
             [b] = boutons(self.f.cadres[cle].master)
             b.invoke()
             self.assertEqual(CONTRATS[self.au_milieu()].onglet, cle)
+            self.assertEqual(self.f.v_onglet.get(), str(self.f.cadres[cle].master))   # l'onglet d'où l'on vient reste surligné
+
+    def test_pas_d_onglet_chaine(self):
+        titres = [b.cget("text") for b in self.boutons_onglets(self.f.barre_onglets)]
+        self.assertEqual(titres, [titre for _cle, titre in onglets_societe.ONGLETS])
+        self.assertNotIn("Chaîne", titres)
+
+    def test_cliquer_sur_l_onglet_surligne_y_revient(self):
+        self.f.montrer_onglet("banques")
+        self.c.depuis("banques")
+        next(b for b in self.boutons_onglets() if b.cget("text") == "Banques").invoke()
+        self.f.tk.update()
+        self.assertEqual(self.onglet_ouvert(), "banques")
+
+    def boutons_onglets(self, w=None):
+        for x in (w or self.f.tk).winfo_children():
+            if x.winfo_class() == "TRadiobutton":
+                yield x
+            yield from self.boutons_onglets(x)
 
     def test_chaque_etape_de_salaires(self):
         for cle in self.f.salaires.pages:
@@ -113,8 +130,8 @@ class TestOngletChaine(unittest.TestCase):
         self.assertEqual((self.onglet_ouvert(), self.f.salaires.v_page.get()), ("salaires", "calcul"))
 
     def test_toute_la_chaine(self):
-        self.f.montrer_onglet("chaine")
-        self.c.montrer(None)
+        self.c.depuis("banques")
+        self.c.btn_toute.invoke()
         self.f.tk.update()
         self.assertEqual(set(self.c.boites), set(CONTRATS))
         x0, y0, x1, y1 = map(float, self.c.toile.cget("scrollregion").split())
