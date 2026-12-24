@@ -24,7 +24,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/lectures.py` (99 lignes)
 - **Dépend de :** [config](../config.md), [nuage](../nuage.md), [salaires.lecture_paie](lecture_paie.md)
-- **Utilisé par :** [onglet_salaires](../onglet_salaires.md)
+- **Utilisé par :** [onglet_assurances](../onglet_assurances.md), [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

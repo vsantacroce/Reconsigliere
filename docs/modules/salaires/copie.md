@@ -6,6 +6,7 @@ Fait de chaque page de l'onglet Salaires (une étape et une année) une page que
 avec les documents du jour et l'Excel d'une copie. Il tient aussi la règle des pages calculées :
 
 - **5. Réconciliation** et **À vérifier** demandent que 2. Payé par la banque, 3. Fiches Odoo et 4. Calcul soient vérifiés ;
+- **4. Calcul** demande que les sept assurances de l'année soient vérifiées ([assurances](../assurances.md)) ;
 - **Excel fiduciaire** demande que 2. Payé par la banque soit vérifié.
 
 Une source vérifiée dont le document a changé depuis ne compte pas : les chiffres calculés ne viendraient plus de la copie vérifiée.
@@ -31,8 +32,8 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/copie.py` (150 lignes)
-- **Dépend de :** [copies](../copies.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
+- **Fichier :** `src/reconsigliere/salaires/copie.py` (153 lignes)
+- **Dépend de :** [assurances](../assurances.md), [copies](../copies.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

@@ -123,6 +123,7 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
     points = []
     if lecture:
         v = lecture["valeurs"]
+        points += _calcul(lecture).get("points", [])
         for o in v["manquants"]:
             points.append({"employe": "", "point": f"Onglet {o} absent du classeur de paie : l'étape correspondante est incomplète."})
         points += [dict(a) for a in v["alertes"]]
@@ -145,8 +146,9 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
             net = [d["net_du"] for d in fiches["n"]["du"] if d["employe"] == x["employe"]]
             if net and abs(sum(net) - x["calcule"]) >= SEUIL:
                 points.append({"employe": x["employe"], "point": (
-                    f"Le net dû de la fiche {annee} est {_f(sum(net))}, l'onglet DEFINITIVE donne {_f(x['calcule'])}. "
-                    f"Les étapes utilisent DEFINITIVE, l'Excel de la fiduciaire utilise la fiche.")})
+                    f"Le net dû de la fiche {annee} est {_f(sum(net))}, l'étape 4 donne {_f(x['calcule'])}. "
+                    f"Les étapes utilisent l'étape 4, l'Excel de la fiduciaire utilise la fiche. "
+                    f"« Lire les documents » met la fiche à jour, sauf un net que tu as corrigé toi-même.")})
     if resume:
         # Les restes et les paiements de l'année sont déjà expliqués ci-dessus, avec leur cause.
         debuts = ("Reste à payer", "Payé en trop", f"Aucune fiche {annee + 1}")
@@ -260,6 +262,18 @@ def _vue_payes(annee: int, fiches: dict) -> dict:
     return v
 
 
+def _calcul(lecture: dict | None) -> dict:
+    """Ce que dit salaires.calcul : calcul refait avec les taux vérifiés, ou pourquoi il ne l'est pas."""
+    return (lecture or {}).get("calcul") or {}
+
+
+def _source_du_calcul(annee: int, lecture: dict | None) -> str:
+    c = _calcul(lecture)
+    if c.get("fait"):
+        return f"calcul de Reconsigliere avec les taux vérifiés de {annee} (Assurances), les bruts et l'impôt à la source du classeur"
+    return "calcul de ton classeur de paie (DEFINITIVE)" + (f". {c['raison']}" if c.get("raison") else "")
+
+
 def _vue_nets(annee: int, lecture: dict | None, cle: str, titre: str, onglet: str, code_brut: str, code_net: str,
               employeur: bool) -> dict:
     colonnes = [("Employé", "texte"), ("Brut", "chf"), ("Retenues", "chf"), ("Net", "chf")]
@@ -302,7 +316,9 @@ def _vue_reconciliation(annee: int, lecture: dict | None, r: dict) -> dict:
 def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) -> list[dict]:
     """Une vue par étape : titre, source, colonnes, lignes par employé, détail d'un employé, message si l'étape est vide."""
     r = r or reconcilier(annee, lecture, fiches)
+    calcul = _vue_nets(annee, lecture, "calcul", "4. Calcul", "DEFINITIVE", "BRUT", "NET", True)
+    calcul["source"] = _source_du_calcul(annee, lecture)
     return [_vue_employes(annee, lecture), _vue_payes(annee, fiches),
             _vue_nets(annee, lecture, "odoo", "3. Fiches Odoo", "ODOO", "5000", "ODOO NET", False),
-            _vue_nets(annee, lecture, "calcul", "4. Calcul", "DEFINITIVE", "BRUT", "NET", True),
+            calcul,
             _vue_reconciliation(annee, lecture, r)]

@@ -27,6 +27,8 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/09_banques/COMPTE/AAAA/journal/*.json` | Un lot de corrections par fichier (forme ci-dessous) | Claude (corrections dictées), [banques.travail](modules/banques/travail.md) (annulations), [banques.regles](modules/banques/regles.md), [banques.reprise](modules/banques/reprise.md) | [banques.journal](modules/banques/journal.md) |
 | `entrees/10_impot_source/impot_source_AAAA.xlsx` | Onglet `tableau` : `Employé`, `Rubrique` (PBI, PNR, IS, Barème, Cor), `janv.` à `déc.`, `Année` (total donné par la source, contrôlé). Case vide : rien ce mois-là | Claude (depuis l'image de V), ou toi | [impot_source](modules/impot_source.md) |
 | `entrees/11_verifications/PAGE/*.json` | Historique d'une page vérifiée, un fichier par événement (forme ci-dessous) | [verification](modules/verification.md) seulement | [verification](modules/verification.md) |
+| `entrees/12_assurances/AAAA/ASSURANCE.json` | Les taux d'une assurance et d'une année (forme ci-dessous). `ASSURANCE` : `avs`, `ac`, `fcf` (PC Familles), `af`, `laa`, `pgm`, `lpp` | [assurances](modules/assurances.md) (fenêtre), Claude si la page n'est pas vérifiée | [assurances](modules/assurances.md) |
+| `entrees/12_assurances/documents/*.pdf` | Les PDF des caisses, nommés par leur empreinte. Jamais remplacés | [assurances](modules/assurances.md), Claude | [assurances](modules/assurances.md), [apercu_pdf](modules/apercu_pdf.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 
@@ -53,10 +55,29 @@ correction est un nouveau fichier.
 - `numero` : entre guillemets, car 12.1 et 12.10 sont deux lignes différentes.
 - Pour accepter une proposition : même valeur dans `ancienne` et `nouvelle`, `etat` à `validé`.
 
+### Forme des taux d'une assurance
+
+```json
+{
+ "assurance": "laa",
+ "annee": 2025,
+ "periodes": [
+  {"des": 1, "valeurs": {"AANP SAL": 1.5, "AAP EMP": 0.2, "PLAFOND": 148200.0}},
+  {"des": 3, "valeurs": {"AANP SAL": 1.4, "AAP EMP": 0.2, "PLAFOND": 148200.0}}
+ ],
+ "document": {"nom": "police.pdf", "fichier": "0123456789ab.pdf", "empreinte": "0123456789ab…"}
+}
+```
+
+- `des` : premier mois où la série est valable, 1 pour janvier. Il faut toujours une série dès janvier.
+- `valeurs` : pour cent ; `SAL` part employé, `EMP` part employeur ; `null` : case vide, à remplir. `PLAFOND` (salaire maximum assuré) et `SEUIL` (aucune
+  cotisation en dessous) sont en CHF par an. LPP : `"Nom|SAL"` et `"Nom|EMP"`, en CHF par mois.
+- `fichier` : les douze premiers caractères de l'empreinte SHA-256 du PDF.
+
 ### Forme d'un événement de vérification
 
 `PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/ETAPE/2025` (`employes`, `payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
-`fiduciaire`), `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
+`fiduciaire`), `assurances/ASSURANCE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire, motif, ou ce qui a été refusé).
