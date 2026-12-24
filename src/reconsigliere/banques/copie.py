@@ -59,6 +59,13 @@ def valeurs(copie: dict) -> dict:
     return {f"N° {l['numero']}, {titre}": l[champ] if l[champ] != "" else None for l in copie["lignes"] for champ, titre in _COMPAREES.items()}
 
 
+def verifiees(annee: int) -> tuple[dict[str, dict], list[str]]:
+    """({compte : contenu vérifié}, comptes de l'année encore à vérifier) : les seules transactions qui servent à une autre page."""
+    etats = {c: verification.etat(officiel.page(c, annee)) for c, annees in comptes().items() if annee in annees}
+    prets = {c: e.evenement["contenu"] for c, e in etats.items() if e.verifiee and e.intacte}
+    return prets, [c for c in etats if c not in prets]
+
+
 def affichee(compte: str, annee: int) -> tuple[dict | None, datetime | None]:
     """(contenu à montrer, date de la vérification) : la copie si la page est vérifiée, sinon le contenu du jour."""
     e = verification.etat(officiel.page(compte, annee))

@@ -30,7 +30,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/banques/lecteurs.py` (321 lignes)
 - **Dépend de :** [config](../config.md), [nuage](../nuage.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md), [salaires.paiements](../salaires/paiements.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

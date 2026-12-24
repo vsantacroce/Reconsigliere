@@ -54,9 +54,12 @@ flowchart LR
   c3 --> c17
   c26 --> c17
   c0 --> c18
+  c25 --> c19
   c0 --> c19
   c1 --> c19
   c16 --> c20
+  c15 --> c20
+  c17 --> c20
   c0 --> c20
   c18 --> c21
   c19 --> c21
@@ -246,7 +249,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Salaires bruts, allocations et primes par mois → repris par aucune autre page
+- Salaires bruts, allocations et primes par mois → Salaires 6. Calcul
 
 ## Salaires 2. Assurances
 
@@ -269,7 +272,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Impôt par employé et par mois → repris par aucune autre page
+- Impôt par employé et par mois → Salaires 6. Calcul
 
 ## Salaires 4. Fiches Odoo
 
@@ -285,6 +288,7 @@ Ce qui sort :
 
 Ce qui entre :
 
+- Transactions avec partenaire, catégorie, employé et mois ← Banques
 - Virements aux employés ← Classeur de paie
 - Année et part de salaire d'un virement ← Tes corrections de la fiche de salaires
 
@@ -297,6 +301,8 @@ Ce qui sort :
 Ce qui entre :
 
 - Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances
+- Salaires bruts, allocations et primes par mois ← Salaires 1. Employés
+- Impôt par employé et par mois ← Salaires 3. Impôt à la source
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie
 - Net définitif et charges ← Classeur de paie
 
@@ -367,7 +373,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Transactions avec partenaire, catégorie, employé et mois → repris par aucune autre page
+- Transactions avec partenaire, catégorie, employé et mois → Salaires 5. Payé par la banque
 
 ## Données de l'employé
 
