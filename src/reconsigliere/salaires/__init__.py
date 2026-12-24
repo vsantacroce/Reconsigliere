@@ -10,7 +10,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from .. import config
+from .. import config, employes
 from . import calcul, copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
@@ -76,7 +76,7 @@ def contenus(annee: int) -> dict[str, dict]:
 
 
 def vues(annee: int) -> list[dict]:
-    """Les cinq étapes de l'année, prêtes à afficher."""
+    """Les étapes calculées depuis le classeur et la fiche, prêtes à afficher."""
     return etapes.vues(annee, lecture_calculee(annee), fiches(annee))
 
 
@@ -103,7 +103,7 @@ def generer(annee: int) -> tuple[Path, dict]:
 
 
 def exercices_disponibles() -> list[int]:
-    """Exercices pour lesquels une fiche, un classeur de paie ou une page vérifiée existe, plus l'année qui suit la dernière fiche."""
+    """Exercices pour lesquels une fiche, un classeur de paie ou une page vérifiée existe, années des contrats, plus l'année qui suit la dernière fiche."""
     annees, fiches_lues = copie.annees_verifiees(), set()
     if config.DOSSIER_FICHES_SALAIRES.is_dir():
         for f in config.DOSSIER_FICHES_SALAIRES.glob("fiche_salaires_*.xlsx"):
@@ -119,4 +119,8 @@ def exercices_disponibles() -> list[int]:
                     annees.add(a)
     if fiches_lues:
         annees.add(max(fiches_lues) + 1)
+    try:   # les salaires viennent des contrats : leurs années se voient sans classeur de paie
+        annees |= set(employes.annees() if employes.liste() else [])
+    except employes.FormatInconnu:   # la page 1. Employés le dit
+        pass
     return sorted(annees)

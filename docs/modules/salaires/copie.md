@@ -9,7 +9,7 @@ Ce qu'il faut vérifier avant chaque étape n'est plus ici : c'est dans les cont
 
 ## Ce qu'il lit
 
-Les vues de [salaires.etapes](etapes.md), le résumé de [salaires.reconciliation](reconciliation.md) et l'historique des pages vérifiées
+Les bruts des contrats ([salaires.bruts](bruts.md)), les vues de [salaires.etapes](etapes.md), le résumé de [salaires.reconciliation](reconciliation.md) et l'historique des pages vérifiées
 ([verification](../verification.md)).
 
 ## Ce qu'il écrit
@@ -29,8 +29,8 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/copie.py` (136 lignes)
-- **Dépend de :** [copies](../copies.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
+- **Fichier :** `src/reconsigliere/salaires/copie.py` (135 lignes)
+- **Dépend de :** [copies](../copies.md), [salaires.bruts](bruts.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
 - **Utilisé par :** [chaine](../chaine.md), [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

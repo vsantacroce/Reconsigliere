@@ -117,8 +117,9 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         return {}
     if cle == "salaires/assurances":
         return _relire(cle, annee, [config.DOSSIER_ASSURANCES], lambda: _lire_assurances(annee))
-    if c.groupe == "salaires":   # le calcul utilise les taux vérifiés : une vérification d'assurance le change aussi
-        dossiers = [r / "08_salaires", config.DOSSIER_ASSURANCES, config.DOSSIER_VERIFICATIONS / "assurances"]
+    if c.groupe == "salaires":   # une vérification d'assurance ou d'employé change aussi les chiffres
+        dossiers = [r / "08_salaires", config.DOSSIER_ASSURANCES, config.DOSSIER_VERIFICATIONS / "assurances",
+                    config.DOSSIER_EMPLOYES, config.DOSSIER_VERIFICATIONS / "employes"]
         contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":
         contenu = _relire("documents", annee, [r / "06_societe" / "imports"], lambda: _lire_documents(annee))[cle]
