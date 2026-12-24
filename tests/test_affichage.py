@@ -90,7 +90,7 @@ class TestLanceur(unittest.TestCase):
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
 class TestFenetre(unittest.TestCase):
-    def ouvrir(self, dpi):
+    def ouvrir(self, dpi, afficher=True):
         from tkinter import font
         from reconsigliere import fenetre
         self.addCleanup(setattr, affichage, "_facteur", affichage._facteur)
@@ -100,7 +100,8 @@ class TestFenetre(unittest.TestCase):
             font.nametofont(nom, root=racine).configure(size=-round(12 * dpi / 96))   # comme Windows : 9 points
         f = fenetre.Fenetre(racine)
         self.addCleanup(f._fermer)
-        racine.update()
+        if afficher:
+            racine.update()
         return f
 
     def setUp(self):
@@ -128,21 +129,16 @@ class TestFenetre(unittest.TestCase):
                 hauteur = font.Font(root=f.tk, font=style.lookup(nom, "font")).metrics("linespace")
                 self.assertGreaterEqual(hauteur, normal, f"{nom} à {dpi} points par pouce")
 
-    def test_titres_de_colonnes_lisibles_a_toutes_les_echelles(self):
-        from tkinter import font
-
-        def tableaux(w):
+    def test_colonnes_agrandies_comme_le_texte(self):
+        """Largeurs lues avant l'affichage : ensuite, les colonnes s'étirent selon la place."""
+        def largeurs(w):
             for x in w.winfo_children():
                 if x.winfo_class() == "Treeview":
-                    yield x
-                yield from tableaux(x)
-        for dpi in (96, 192):
-            f = self.ouvrir(dpi)
-            police = font.nametofont("TkHeadingFont", root=f.tk)
-            for t in tableaux(f.tk):
-                for c in t.cget("columns"):
-                    titre = t.heading(c, "text")
-                    self.assertGreaterEqual(int(t.column(c, "width")), police.measure(titre), f"{titre} à {dpi} points par pouce")
+                    yield from ((str(x), x.heading(c, "text"), x.column(c, "width")) for c in x.cget("columns"))
+                yield from largeurs(x)
+        normales, doubles = (list(largeurs(self.ouvrir(dpi, afficher=False).tk)) for dpi in (96, 192))
+        self.assertGreater(len(normales), 50)
+        self.assertEqual([(t, titre, 2 * largeur) for t, titre, largeur in normales], doubles)
 
 
 if __name__ == "__main__":
