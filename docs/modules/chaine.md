@@ -44,7 +44,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/chaine.py` (381 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [encart_chaine](encart_chaine.md), [fenetre](fenetre.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

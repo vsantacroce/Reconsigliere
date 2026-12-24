@@ -89,7 +89,7 @@ def valeurs_en_dur(texte: str) -> list[tuple[int, object]]:
 
 _COULEUR = re.compile(r"#([0-9A-Fa-f]{6})\b|[\"']([0-9A-Fa-f]{6})[\"']")
 _COCHES = re.compile("[✔✓]")
-VERT_PERMIS = {"bandeau_verification", "vue_chaine", "encart_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
+VERT_PERMIS = {"bandeau_verification", "vue_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
 
 
 def _verte(code: str) -> bool:

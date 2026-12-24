@@ -13,7 +13,7 @@ from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
 from .affichage import px, taille
-from . import chaine, copies, installation, onglet_etapes, verification
+from . import chaine, copies, installation, onglet_etapes, tableaux, verification
 
 TITRE = "Vérification"
 # Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
@@ -83,7 +83,6 @@ class Bandeau:
 
     def cacher(self, raison: str = "") -> None:
         """Pas de page à vérifier ici. `raison` le dit, quand un choix suffit pour en avoir une."""
-        self.f.rafraichir_encart()
         self.cadre.pack_forget()
         self.lbl_absent.configure(text=raison)
         if raison:
@@ -94,7 +93,6 @@ class Bandeau:
 
     def montrer(self, nom: str, titre: str, actuel: dict | None, erreur: str = "") -> dict | None:
         """Met le badge à jour et rend le contenu à afficher : la copie vérifiée, sinon le contenu actuel."""
-        self.f.rafraichir_encart()
         self.nom, self.titre, self.etat = nom, titre, verification.etat(nom)
         e = self.etat
         certifiee = e.verifiee and e.intacte
@@ -204,7 +202,8 @@ def _tableau(parent, hauteur: int, definition: list) -> ttk.Treeview:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=px(largeur), minwidth=px(80), anchor="w", stretch=titre in ("Explication", "Valeur"))
+        t.column(str(i), width=px(largeur), anchor="w", stretch=titre in ("Explication", "Valeur"))
+    tableaux.regler(t)
     return t
 
 

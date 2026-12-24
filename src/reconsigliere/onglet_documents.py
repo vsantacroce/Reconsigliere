@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, copies, verification
+from . import bandeau_verification, copies, tableaux, verification
 from .importation import catalogue
 from .importation.classement import LIBELLES
 
@@ -133,7 +133,8 @@ class OngletDocuments:
         cadre.rowconfigure(0, weight=1)
         cadre.columnconfigure(0, weight=1)
         t.tag_configure("ecart", foreground="#b35900")
-        t.tag_configure("total", font=("Segoe UI", 9, "bold"))
+        t.tag_configure("total", font=tableaux.GRAS)
+        tableaux.regler(t)
         return t
 
     def _construire_type(self, cadre, type_: str) -> dict:

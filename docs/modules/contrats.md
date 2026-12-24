@@ -37,7 +37,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
   L'année suivante est montrée mais ne bloque pas, sinon rien ne pourrait être vérifié avant la fin de l'année d'après.
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
 - **Sorties sans destination** : Banques et Impôt à la source (page de Salaires) ne sont repris par aucune autre page à ce jour. La chaîne le montre en orange.
-- **Module commun** : [affichage](affichage.md) (taille du texte) est rangé avec ce que toutes les parties utilisent.
+- **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 
 ## Dépendances (automatique)
 
@@ -46,7 +46,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/contrats.py` (255 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [encart_chaine](encart_chaine.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

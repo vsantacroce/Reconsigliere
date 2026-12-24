@@ -8,7 +8,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import apercu_pdf, bandeau_verification, chaine, employes, installation, onglet_etapes, verification
+from . import apercu_pdf, bandeau_verification, chaine, employes, installation, onglet_etapes, tableaux, verification
 from .bandeau_verification import GRIS, ROUGE
 
 TITRE = "Données de l'employé"
@@ -27,7 +27,7 @@ class PasEnregistre(Exception):
 
 def carre(parent, couleur: str, commande=None, texte: str = "") -> tk.Label:
     """Un petit carré de couleur."""
-    c = tk.Label(parent, text=texte, width=3, background=couleur, foreground="#ffffff", font=("Segoe UI", 9, "bold"), relief="flat",
+    c = tk.Label(parent, text=texte, width=3, background=couleur, foreground="#ffffff", font=tableaux.GRAS, relief="flat",
                  highlightthickness=1, highlightbackground="#98a2b3")
     if commande:
         c.configure(cursor="hand2")
@@ -74,7 +74,7 @@ class OngletEmployes:
             ttk.Label(legende, text=texte, style="Doux.TLabel").pack(side="left", padx=(5, 16))
         zone = ttk.Frame(self.page_liste)
         zone.pack(fill="both", expand=True)
-        dedans = self.f._page_defilante(zone)
+        dedans = self.f._page_defilante(zone, large=True)
         self.grille = ttk.Frame(dedans)
         self.grille.pack(anchor="nw")
         self.lbl_vide = ttk.Label(dedans, style="Doux.TLabel", text="", wraplength=px(900), justify="left")
@@ -86,7 +86,7 @@ class OngletEmployes:
         self.carres, self.plus = {}, {}
         for m, nom in enumerate(employes.MOIS):
             self.grille.columnconfigure(m + 1, uniform="mois")
-            ttk.Label(self.grille, text=nom, style="Doux.TLabel").grid(row=0, column=m + 1, padx=2)
+            ttk.Label(self.grille, text=nom, style="Doux.TLabel", font=tableaux.NORMAL).grid(row=0, column=m + 1, padx=2)
         lignes, r, etats = [], 0, chaine.Chaine()
         for e in employes.liste():
             try:
@@ -102,19 +102,19 @@ class OngletEmployes:
         self.lbl_vide.configure(text="" if r else "Aucun employé pour l'instant. Clique sur « + Nouvel employé… ».")
 
     def _ligne(self, r: int, employe: str, nom: str, contenu: dict | None, etats: chaine.Chaine) -> None:
-        ttk.Button(self.grille, text=nom, width=28, command=lambda: self.ouvrir(employe)).grid(row=r, column=0, sticky="w", padx=(0, 10), pady=4)
+        ttk.Button(self.grille, text=nom, width=28, style="Tableau.TButton", command=lambda: self.ouvrir(employe)).grid(row=r, column=0, sticky="w", padx=(0, 10), pady=4)
         page = employes.page(employe, self.annee)
         complet = bandeau_verification.couleur(page, BLEU, etats)   # vert seulement si V a vérifié la page
         for m, etat in enumerate(employes.carres(contenu, self.annee)):
             c = carre(self.grille, complet if etat == employes.COMPLET else COULEURS[etat], lambda: self.ouvrir(employe))
             c.grid(row=r, column=m + 1, padx=2, ipady=4)
             self.carres[employe, m + 1] = c
-        self.plus[employe] = ttk.Button(self.grille, text="+", width=3, command=lambda: self._ajouter_depuis_la_liste(employe))
+        self.plus[employe] = ttk.Button(self.grille, text="+", width=3, style="Tableau.TButton", command=lambda: self._ajouter_depuis_la_liste(employe))
         self.plus[employe].grid(row=r, column=13, padx=(12, 10))
         e = verification.etat(page)
         texte, couleur = (("Copie modifiée", ROUGE) if e.verifiee and not e.intacte else bandeau_verification.signe(page, etats)
                           if e.verifiee or contenu else ("Pas de contrat", GRIS))
-        ttk.Label(self.grille, text=texte, foreground=couleur).grid(row=r, column=14, sticky="w")
+        ttk.Label(self.grille, text=texte, foreground=couleur, font=tableaux.NORMAL).grid(row=r, column=14, sticky="w")
 
     def _nouvel_employe(self) -> None:
         nom = simpledialog.askstring(TITRE, "Nom de l'employé, écrit comme dans le tableau de l'impôt à la source :", parent=self.f.tk)

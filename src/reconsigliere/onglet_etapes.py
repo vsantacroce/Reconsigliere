@@ -5,10 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from tkinter import ttk
 
+from . import tableaux
 from .affichage import px
 
 LARGEURS = {"chf": 94, "date": 94, "texte": 130}
-TEXTES_LONGS = ("Remarque", "Imputation")
+TEXTES_LONGS = ("Remarque", "Imputation", "Point")   # ils prennent la place libre
 COULEURS = {"à payer": "#b35900", "à récupérer": "#1d4ed8", "incomplet": "#667085"}
 
 
@@ -37,21 +38,23 @@ def tableau(parent, hauteur: int) -> ttk.Treeview:
     cadre.columnconfigure(0, weight=1)
     for etat, couleur in COULEURS.items():
         t.tag_configure(etat, foreground=couleur)
-    t.tag_configure("titre", font=("Segoe UI", 9, "bold"))
+    t.tag_configure("titre", font=tableaux.GRAS)
     return t
 
 
-def colonnes(t: ttk.Treeview, definition: list, etroites: bool = False) -> None:
+def colonnes(t: ttk.Treeview, definition: list, etroites: bool = False, largeurs: dict[int, int] | None = None) -> None:
+    """`largeurs` : {rang de la colonne : largeur à 100 %}, à la place de celle de son genre."""
     cles = [str(i) for i in range(len(definition))]
     t.configure(columns=cles)
-    extensible = next((i for i, (titre, _g) in enumerate(definition) if titre in TEXTES_LONGS), 0)
     for i, (cle, (titre, genre)) in enumerate(zip(cles, definition)):
         largeur = 205 if i == 0 and genre == "texte" else 78 if etroites and genre == "chf" else LARGEURS[genre]
         largeur = max(largeur, 7 * len(titre) + 18)  # valeur fixe : largeur de colonne
         if titre in TEXTES_LONGS:
             largeur = 330
+        largeur = (largeurs or {}).get(i, largeur)
         t.heading(cle, text=titre)
-        t.column(cle, width=px(largeur), minwidth=px(largeur), anchor="e" if genre == "chf" else "w", stretch=i == extensible)
+        t.column(cle, width=px(largeur), anchor="e" if genre == "chf" else "w", stretch=titre in TEXTES_LONGS)
+    tableaux.regler(t)
 
 
 class VueEtape:
