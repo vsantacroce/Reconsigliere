@@ -41,13 +41,14 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 - Si les virements sont illisibles, Employés, Fiches Odoo et Calcul sont quand même lues et le message le dit.
 - Le contenu affiché et le badge doivent venir de la même copie : `_montrer` remplit de nouveau la page si son état a changé ailleurs.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
+- **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). Une nouvelle page qui a sa propre année ou son propre détail doit y être ajoutée.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (437 lignes)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (462 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [copies](copies.md), [installation](installation.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

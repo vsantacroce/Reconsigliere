@@ -30,13 +30,14 @@ Rien.
 - L'année la plus récente est choisie à l'ouverture ; l'année choisie est gardée quand tu reviens sur la page. Depuis Salaires, la page s'ouvre sur l'année choisie là-bas si elle a un tableau.
 - Le tableau à deux défilements vient de [onglet_etapes](onglet_etapes.md) : le changer change aussi les onglets Salaires et Banques.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
+- **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). Une nouvelle vue de la page doit pouvoir y être rouverte.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (279 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (295 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

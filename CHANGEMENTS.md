@@ -1,5 +1,24 @@
 # Changements
 
+## 0.25.0 — revenir en arrière avec la souris
+
+- Le bouton latéral « précédent » de la souris revient à l'endroit d'avant, comme dans un navigateur : onglet, page de Salaires, année, employé, assurance, compte de
+  banque, type de document, « Voir la chaîne ». Le bouton « suivant » avance.
+- Si des cases ne sont pas enregistrées, le programme demande avant de quitter la page, et maintenant aussi avant de se fermer.
+
+## 0.24.0 — Salaires relié à Banques, aux contrats et à l'impôt
+
+- 5. Payé par la banque : les virements viennent de Banques, dès que tous les comptes de l'année y sont vérifiés. Tes corrections de la fiche sont gardées.
+- 6. Calcul : les salaires viennent de 1. Employés et l'impôt de 3. Impôt à la source, dès que ces deux pages sont vérifiées.
+- Avant ces vérifications, l'Excel de paie reste utilisé. Chaque page dit d'où viennent ses chiffres et ce qui reste à vérifier.
+- L'Excel de paie sert ensuite à comparer : chaque différence est dans « À vérifier ». Un virement incertain n'est pas compté, il est signalé.
+- L'ordre de vérification change : Payé par la banque attend les comptes de Banques, Calcul attend Employés et Impôt à la source.
+
+## 0.23.1 — une seule ouverture à la fois
+
+- Un second clic sur l'icône ramène la fenêtre déjà ouverte, ou attend la fin de l'ouverture en cours. Deux ouvertures en même temps pendant une mise
+  à jour pouvaient faire échouer le démarrage.
+
 ## 0.23.0 — tableaux lisibles et à ta taille
 
 - Impôt à la source : le quadrillage est revenu, avec l'impôt de chaque mois et son total sous le salaire, et le total de tous les employés en bas. Les mois après le

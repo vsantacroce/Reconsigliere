@@ -3,7 +3,8 @@
 ## À quoi il sert
 
 Prépare la page « 1. Employés » de Salaires : le brut, les allocations et les primes de chaque employé par mois, tels que ses contrats les donnent, et les totaux.
-Compare aussi ces bruts à ceux du classeur de paie. C'est la base du salaire dans la chaîne.
+Compare aussi ces bruts à ceux du classeur de paie. C'est la base du salaire dans la chaîne : une fois la page vérifiée, `verifies` donne sa copie à
+[salaires.calcul](calcul.md).
 
 ## Ce qu'il lit
 
@@ -25,15 +26,16 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/bruts.py` (49 lignes)
-- **Dépend de :** [config](../config.md), [copies](../copies.md), [employes](../employes.md)
-- **Utilisé par :** [onglet_bruts](../onglet_bruts.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
+- **Fichier :** `src/reconsigliere/salaires/bruts.py` (56 lignes)
+- **Dépend de :** [config](../config.md), [copies](../copies.md), [employes](../employes.md), [verification](../verification.md)
+- **Utilisé par :** [onglet_bruts](../onglet_bruts.md), [salaires.calcul](calcul.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
 - `somme`
 - `contenu` : {bruts : {annee, employes : [{employe, nom, mois : {salaire, allocations, primes}}], erreur}, vide}. Un fichier d'employé
+- `verifies` : Les employés de la page vérifiée et intacte, ou None : les seuls salaires qui servent au calcul.
 - `totaux` : {rubrique : le total de l'entreprise, mois par mois}.
 - `comparer` : ({employé : {mois : bruts du classeur, ecart : vrai s'ils ne sont pas ceux du contrat}}, noms du classeur sans contrat).
 - `tableaux`

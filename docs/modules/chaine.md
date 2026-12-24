@@ -30,7 +30,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 - **`a_verifier_avant`** est la règle du badge de tous les onglets ([bandeau_verification](bandeau_verification.md)) et d'Année comptable : une erreur
   ici laisserait vérifier une page trop tôt, ou bloquerait tout.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
-- **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi des vérifications des assurances, des données des employés et de leurs vérifications. Oublier un
+- **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
   dossier montrerait un état ancien. L'impôt à la source dépend aussi des données des employés et de leurs vérifications.
 - **Impôt à la source** a une condition de plus : ses totaux doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque le badge.
 - La réconciliation attend les années comptables qui couvrent les dates de ses transactions ; l'apprentissage attend la dernière année ouverte.

@@ -5,7 +5,7 @@ Rien n'est saisi ici : tout vient de « Données de l'employé ». Le classeur d
 
 from __future__ import annotations
 
-from .. import config, copies, employes
+from .. import config, copies, employes, verification
 
 RUBRIQUES = employes.MONTANTS
 
@@ -24,6 +24,13 @@ def contenu(annee: int) -> dict:
         erreur = str(e)
     lignes = [{"employe": e, "nom": c["nom"], "mois": {r: c["mois"][r] for r in RUBRIQUES}} for e, c in dus.items()]
     return {"bruts": {"annee": annee, "employes": sorted(lignes, key=lambda x: x["nom"].lower()), "erreur": erreur}, "vide": not lignes}
+
+
+def verifies(annee: int) -> list[dict] | None:
+    """Les employés de la page vérifiée et intacte, ou None : les seuls salaires qui servent au calcul."""
+    e = verification.etat(f"salaires/employes/{annee}")
+    contenu = e.evenement["contenu"] if e.verifiee and e.intacte else {}
+    return contenu["bruts"]["employes"] if "bruts" in contenu else None   # une copie d'avant les contrats n'en a pas
 
 
 def totaux(contenu: dict) -> dict[str, list]:

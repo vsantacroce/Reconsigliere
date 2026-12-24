@@ -38,7 +38,7 @@ def contenus(annee: int, lecture: dict | None, fiches: dict, changements: list[d
     pages["employes"] = bruts.contenu(annee)
     pages["reconciliation"].update(r=r, alertes=[f"{p['employe'] or 'Général'} : {p['point']}" for p in r["points"]])
     pages["points"] = {"points": r["points"], "vide": lecture is None}
-    pages["historique"] = {"changements": changements, "vide": lecture is None}
+    pages["historique"] = {"changements": changements, "vide": lecture is None or bool(lecture.get("sans_classeur"))}
     resume = _resume(annee, fiches)
     pages["fiduciaire"] = {"resume": resume, "fiche_vide": bool(fiches["n"] and fiches["n"].get("vide")), "vide": resume is None}
     return {cle: copies.figer(c) for cle, c in pages.items()}

@@ -87,10 +87,12 @@ _LISTE = [
              Entree("employes", "Mois soumis à l'impôt à la source", obligatoire=True)), groupe="impot_source", onglet="salaires",
             page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
     _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
-    _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("ext/paie", "Virements aux employés"),
+    _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("banques", "Transactions avec partenaire, catégorie, employé et mois"),
+              Entree("ext/paie", "Virements aux employés"),
               Entree("ext/fiche", "Année et part de salaire d'un virement")),
     _salaires("calcul", "6. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"),
               Entree("salaires/assurances", "Taux, plafonds et montants LPP vérifiés", obligatoire=True),
+              Entree("salaires/employes", "Salaires bruts, allocations et primes par mois"), Entree("impot_source", "Impôt par employé et par mois"),
               Entree("ext/paie", "Employés, bruts, LPP, impôt, taux"), Entree("ext/paie", "Net définitif et charges")),
     _salaires("reconciliation", "7. Réconciliation", ("À payer ou à récupérer par employé",),
               Entree("salaires/odoo", "Net Odoo", obligatoire=True), Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True),
@@ -154,7 +156,7 @@ SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les 
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
     **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation",
-                     "nuage", "onglet_etapes", "outils", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
+                     "navigation", "nuage", "onglet_etapes", "outils", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),

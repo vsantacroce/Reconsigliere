@@ -151,6 +151,31 @@ class OngletSalaires:
         v = self.choix.get()
         return int(v) if v.isdigit() else None
 
+    def lieu(self) -> tuple:
+        """Ce que montre l'onglet, pour y revenir avec la souris : (page, année, ce qui est ouvert dans la page)."""
+        page = self.v_page.get()
+        if page in (ASSURANCES, IMPOT):   # elles ont leurs années à elles
+            return page, None, (self.assurances if page == ASSURANCES else self.impot_source).lieu()
+        return page, self._annee(), (self.etapes[page].employe if page in self.etapes else "",)
+
+    def laisser(self, lieu: tuple) -> bool:
+        page, _annee, detail = lieu
+        return page != ASSURANCES or self.assurances.laisser(detail)
+
+    def aller(self, lieu: tuple) -> None:
+        page, annee, detail = lieu
+        self.v_page.set(page)
+        if annee and annee != self._annee() and str(annee) in self.choix.cget("values"):
+            self.choix.set(str(annee))
+            self._afficher()
+        else:
+            self._montrer()
+        if page in (ASSURANCES, IMPOT):
+            (self.assurances if page == ASSURANCES else self.impot_source).aller(detail)
+        elif page in self.etapes:
+            etape = self.etapes[page]
+            etape.montrer_detail(*detail) if detail[0] in etape.vue["detail"] else etape.montrer_liste()
+
     def actualiser(self) -> None:
         if self.f.dossier is None:
             return

@@ -15,6 +15,15 @@
     "Salaires 1. Employés\n  avant, entre : Employés, bruts, LPP, impôt, taux, depuis Classeur de paie\n  avant, sort : Bruts, LPP et impôt par employé\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  après, sort : Salaires bruts, allocations et primes par mois\n  pages touchées ensuite : aucune"
    ],
    "empreinte": "ef512e2527b816a4d3aa1aea42f0a5edac5716768c57894cb0bee3853aa248d0"
+  },
+  {
+   "le": "2026-12-24",
+   "paroles": "oui (réponse de V du 24.12.2026 à la question : relier Banques et Impôt à la source à Salaires ; lecture : option 1, garder l'Excel de paie jusqu'à la vérification)",
+   "changements": [
+    "Salaires 5. Payé par la banque\n  après, entre : Transactions avec partenaire, catégorie, employé et mois, depuis Banques\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Salaires 6. Calcul\n  après, entre : Salaires bruts, allocations et primes par mois, depuis Salaires 1. Employés\n  après, entre : Impôt par employé et par mois, depuis Salaires 3. Impôt à la source\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "e816560f589fd8a0237a2d077165f05a14dd75e71f7598a222e3a2e35b0db090"
   }
  ],
  "contrats": {
@@ -311,6 +320,14 @@
    "page": "salaires/payes/{annee}",
    "entrees": [
     {
+     "de": "banques",
+     "quoi": "Transactions avec partenaire, catégorie, employé et mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
      "de": "ext/paie",
      "quoi": "Virements aux employés",
      "annees": [
@@ -347,6 +364,22 @@
       0
      ],
      "obligatoire": true
+    },
+    {
+     "de": "salaires/employes",
+     "quoi": "Salaires bruts, allocations et primes par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "impot_source",
+     "quoi": "Impôt par employé et par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
     },
     {
      "de": "ext/paie",

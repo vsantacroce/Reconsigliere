@@ -147,7 +147,7 @@ def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict
     points = tenues["points"]["points"] if "points" in tenues else r_["points"]
     historique = tenues["historique"]["changements"] if "historique" in tenues else historique
     lu = (f"Classeur {lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
-          if lecture else "")
+          if lecture and not lecture.get("sans_classeur") else "")
 
     def source(cle: str) -> str:
         return f"Copie de la page vérifiée le {verifiees[cle]['le']:%d.%m.%Y à %H:%M}." if cle in tenues else lu

@@ -191,6 +191,15 @@ class OngletTableau:
     def _annee(self) -> int | None:
         return int(self.v_annee.get()) if self.v_annee.get().isdigit() else None
 
+    def lieu(self) -> tuple:
+        """Ce que montre l'onglet, pour y revenir avec la souris : son année."""
+        return (self._annee(),)
+
+    def aller(self, lieu: tuple) -> None:
+        if self.cb_annee is not None:
+            self.v_annee.set(str(lieu[0] or ""))
+            self.actualiser()
+
     def _nom(self) -> str:
         return self.page if self.cb_annee is None else f"{self.page}/{self._annee()}"
 
