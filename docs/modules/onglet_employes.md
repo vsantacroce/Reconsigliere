@@ -2,11 +2,13 @@
 
 ## À quoi il sert
 
-L'onglet « Données de l'employé », le seul endroit où les contrats se saisissent. D'abord la liste : une ligne par employé, douze petits carrés pour l'année choisie, un bouton **+** et l'état de la page
+L'onglet « Données de l'employé », le seul endroit où les contrats se saisissent. D'abord la liste : une ligne par employé qui a un contrat dans l'année, douze petits carrés pour l'année choisie, un bouton **+** et l'état de la page
 (vérifiée ou non). Un mois complet est bleu, puis vert quand tu as vérifié la page. Un clic sur un nom ou un carré ouvre sa page pour cette année.
 
-La page montre à gauche les cases à remplir, chaque partie avec son **+** (contrats et modifications, impôt à la source, état civil, enfants, primes) ; à droite le PDF
-du contrat ; en bas ce qui est à payer chaque mois et la liste des changements de l'année. Le badge « Vérifié » est en haut.
+La page montre à gauche les douze mois : un menu avec le contrat en vigueur, puis ce qu'il donne (taux, vacances, salaire annuel, début, fin, salaire du mois) et le
+total de l'année. Un mois en orange suit un contrat que tu as choisi. En dessous, les autres cases à remplir, chaque partie avec son **+** (impôt à la source, état civil,
+enfants, primes). À droite, les contrats de l'année et le PDF : un clic sur un mois montre son contrat. Les chiffres suivent les cases pendant la saisie ; rien n'est
+gardé avant « Enregistrer ». Un ancien employé revient par « + Nouvel employé… », en écrivant son nom. En bas ce qui est à payer chaque mois et la liste des changements de l'année. Le badge « Vérifié » est en haut.
 
 ## Ce qu'il lit
 
@@ -21,6 +23,8 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 
 - **On ne vérifie que ce qui est enregistré** : le bouton du badge est bloqué tant que les cases sont différentes du fichier.
 - **La saisie n'est jamais perdue en silence** : changer d'année ou revenir à la liste demande confirmation ; une date fausse laisse les cases comme elles sont.
+- **Un choix égal au contrat normal du mois n'est pas gardé** : le mois continue ainsi de suivre le mois d'avant.
+- **La molette de la souris ne change pas le menu d'un mois** : elle fait défiler la page. Sans cela, un contrat changerait sans que tu le voies.
 - Une page vérifiée ou un fichier illisible bloque les cases.
 - Les couleurs des carrés suivent les états donnés par [employes](employes.md) : un nouvel état doit recevoir sa couleur et sa légende. Le vert vient de la chaîne ([bandeau_verification](bandeau_verification.md)).
 - `ouvrir(employé, année)` est aussi appelé par [onglet_impot_source](onglet_impot_source.md) et [onglet_bruts](onglet_bruts.md), et `choix` par [vue_chaine](vue_chaine.md).
@@ -33,7 +37,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (471 lignes)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (631 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

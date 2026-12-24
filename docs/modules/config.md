@@ -20,7 +20,7 @@ Rien sur le disque. Il fournit aux autres modules :
 - `DEVISE = "CHF"` ;
 - `TOLERANCE_MONTANT = 0.01`, `TOLERANCE_JOURS = 15`, `SEUIL_SUR = 60`, `SEUIL_A_CONFIRMER = 40` ;
 - `TOLERANCE_JOURS_INFOS = 3` : écart de jours accepté entre une transaction et sa ligne dans les infos bancaires ;
-- `CENTIME = 0.005` (deux montants égaux), `SEUIL_EN_ORDRE = 0.05` (salaires : écart « en ordre »), `ARRONDI_SALAIRES = 0.05` (cotisations et salaire du mois aux 5 centimes),
+- `CENTIME = 0.005` (deux montants égaux), `SEUIL_EN_ORDRE = 0.05` (salaires : écart « en ordre »), `ARRONDI_SALAIRES = 0.05` (cotisations et salaire du mois aux 5 centimes), `JOURS_PAR_SEMAINE = 5` (vacances des employés),
   `TOLERANCE_EQUILIBRE = 0.01` (débit et crédit d'un document) ;
 - `SALAIRES_DEPUIS_LES_PAGES = True` : Salaires prend ses chiffres dans les pages vérifiées ; `CATEGORIE_SALAIRES` : la catégorie de Banques qui veut dire « salaire » ;
 - `SEUIL_REGLE = 3` : corrections identiques de compte avant qu'une règle apprise s'applique seule ([apprentissage](apprentissage.md)) ;
@@ -55,7 +55,7 @@ Rien sur le disque. Il fournit aux autres modules :
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/config.py` (91 lignes)
+- **Fichier :** `src/reconsigliere/config.py` (92 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.export](banques/export.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [chaine](chaine.md), [chargement](chargement.md), [copies](copies.md), [corrections](corrections.md), [employes](employes.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.extracteurs](importation/extracteurs.md), [importation.pages](importation/pages.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.etapes](salaires/etapes.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_etapes](salaires/lecture_etapes.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.paiements](salaires/paiements.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

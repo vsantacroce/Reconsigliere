@@ -1,5 +1,6 @@
 """Tests des données de l'employé (personnes fictives)."""
 
+import json
 import sys
 import tempfile
 import unittest
@@ -50,6 +51,92 @@ class TestMontants(Dossier):
     def test_annee_bissextile(self):
         c = self.contenu(ajouter("A", 2028, contrat("2028-02-16", 34800), impot=[]), 2028)
         self.assertEqual(c["mois"]["salaire"][1], 1400.0)   # 14 jours sur 29
+
+
+class TestContratDuMois(Dossier):
+    """Deux contrats : 36'000 par an puis, dès le 16 juin, 72'000."""
+
+    def deux(self, annee=2026, **choix):
+        cle = ajouter("A", annee, contrat(f"{annee}-01-01", 36000), contrat(f"{annee}-06-16", 72000), verifie=False)
+        self.modifier(cle, annee, choix=choix)
+        return cle
+
+    def salaires(self, cle, annee=2026):
+        return self.contenu(cle, annee)["mois"]["salaire"]
+
+    def test_sans_choix_les_dates_decident(self):
+        c = self.contenu(self.deux())
+        self.assertEqual(c["mois"]["salaire"], [3000.0] * 5 + [4500.0] + [6000.0] * 6)   # juin : 15 jours de chaque
+        self.assertEqual([len(v["contrats"]) for v in c["vigueur"]], [1] * 5 + [2] + [1] * 6)
+        self.assertEqual(employes.en_vigueur(c["vigueur"][5], "salaire"), "36000 → 72000")
+        self.assertFalse(any(v["choisi"] for v in c["vigueur"]))
+
+    def test_un_choix_vaut_jusqu_au_prochain_contrat(self):
+        cle = self.deux(**{"2": "2026-06-16"})
+        self.assertEqual(self.salaires(cle), [3000.0, *[6000.0] * 4, 4500.0, *[6000.0] * 6])
+        self.assertIn("choisi par toi", self.contenu(cle)["changements"]["2"])
+        self.assertNotIn("3", self.contenu(cle)["changements"])
+
+    def test_un_seul_contrat_pour_le_mois_du_changement(self):
+        self.assertEqual(self.salaires(self.deux(**{"6": "2026-01-01"})), [3000.0] * 12)
+
+    def test_un_choix_compte_les_jours_sous_contrat(self):
+        cle = ajouter("A", 2026, contrat("2026-04-16", 36000), contrat("2026-10-01", 72000, fin="2026-11-15"), verifie=False)
+        self.modifier(cle, 2026, choix={"4": "2026-10-01", "11": "2026-04-16", "12": "2026-10-01"})
+        s = self.salaires(cle)
+        self.assertEqual((s[3], s[4], s[10], s[11]), (3000.0, 6000.0, 1500.0, 6000.0))   # décembre : hors contrat, mois entier
+
+    def test_janvier_reprend_decembre(self):
+        cle = self.deux(2025, **{"8": "2025-01-01"})
+        self.assertEqual(self.salaires(cle), [3000.0] * 12)
+        self.assertEqual([x["debut"] for x in employes.lignes_de(employes.lire(cle), 2026)["contrats"]], ["2025-01-01", "2025-06-16"])
+        self.modifier(cle, 2026, choix={"5": "2025-06-16"})
+        self.assertEqual(self.salaires(cle), [3000.0] * 4 + [6000.0] * 8)
+        self.assertEqual(employes.choix_de(employes.lire(cle), 2025), {"8": "2025-01-01"})
+
+    def test_un_depart_arrete_le_choix(self):
+        cle = ajouter("A", 2026, contrat("2026-01-01", 36000, fin="2026-03-31"), contrat("2026-04-01", 72000, fin="2026-08-31"), verifie=False)
+        self.modifier(cle, 2026, choix={"5": "2026-01-01"})
+        self.assertEqual(self.salaires(cle), [3000.0] * 3 + [6000.0] + [3000.0] * 4 + [None] * 4)
+
+    def test_un_choix_ne_change_pas_une_annee_verifiee(self):
+        cle = self.deux(2025)
+        verifier(cle, 2026)
+        with self.assertRaises(verification.PageVerrouillee):
+            self.modifier(cle, 2025, choix={"12": "2025-01-01"})
+        self.assertEqual(self.salaires(cle, 2025)[11], 6000.0)
+
+    def test_un_contrat_choisi_ne_disparait_pas(self):
+        cle = self.deux(**{"2": "2026-06-16"})
+        with self.assertRaisesRegex(employes.SaisieInvalide, "02.2026"):
+            self.modifier(cle, 2026, contrats=[contrat("2026-01-01", 36000)])
+
+    def test_essayer_n_ecrit_rien(self):
+        cle = self.deux()
+        avant, donnees = employes.chemin(cle).read_bytes(), employes.lire(cle)
+        c = employes.essayer(donnees, 2026, {**employes.lignes_de(donnees, 2026), "choix": {"6": "2026-06-16"}})
+        self.assertEqual(c["mois"]["salaire"][5], 6000.0)
+        self.assertEqual(employes.chemin(cle).read_bytes(), avant)
+
+    def test_vacances_du_mois(self):
+        cle = ajouter("A", 2026, {**contrat("2026-01-01", taux=60), "vacances": 4.0}, {**contrat("2026-06-16"), "vacances": 5.0}, verifie=False)
+        vacances = [v["vacances"] for v in self.contenu(cle)["vigueur"]]
+        self.assertEqual((vacances[0], vacances[5], vacances[6]), (1.0, 1.54, 2.08))   # 4 × 5 × 60 % ÷ 12 ; moitié-moitié ; 5 × 5 ÷ 12
+        self.assertIsNone(self.contenu(self.deux2())["vigueur"][0]["vacances"])
+
+    def deux2(self):
+        return ajouter("B", 2026, contrat("2026-01-01"), verifie=False)
+
+    def test_fichier_et_copie_d_avant(self):
+        cle = ajouter("A", 2026, contrat("2026-01-01"), verifie=False)
+        f = employes.chemin(cle)
+        lu = json.loads(f.read_text(encoding="utf-8"))
+        del lu["choix"], lu["contrats"][0]["vacances"]
+        f.write_text(json.dumps(lu), encoding="utf-8")
+        c = self.contenu(cle)
+        ancienne = {k: v for k, v in c.items() if k != "vigueur"}
+        ancienne["contrats"] = [{k: v for k, v in x.items() if k != "vacances"} for x in c["contrats"]]
+        self.assertEqual(verification.differences(employes.valeurs(ancienne), employes.valeurs(c)), [])
 
 
 class TestCarres(Dossier):
@@ -131,7 +218,7 @@ class TestSaisie(Dossier):
                 self.modifier(cle, 2026, contrats=lignes)
 
     def test_textes_des_cases(self):
-        debut, fin, salaire, taux = employes.SECTIONS["contrats"].colonnes
+        debut, fin, salaire, taux, _vacances = employes.SECTIONS["contrats"].colonnes
         self.assertEqual(employes.depuis_texte("6.3.2026", debut, "x"), "2026-03-06")
         self.assertEqual(employes.depuis_texte("96'000.50", salaire, "x"), 96000.5)
         self.assertEqual(employes.depuis_texte("80 %", taux, "x"), 80.0)

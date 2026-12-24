@@ -4,7 +4,7 @@ from reconsigliere import employes, verification
 
 
 def contrat(debut, salaire=60000.0, taux=100.0, fin=None):
-    return {"debut": debut, "fin": fin, "salaire": salaire, "taux": taux, "document": None}
+    return {"debut": debut, "fin": fin, "salaire": salaire, "taux": taux, "vacances": None, "document": None}
 
 
 def ajouter(nom, annee, *contrats, impot=(("2025-01-01", None),), enfants=(), primes=(), verifie=True):

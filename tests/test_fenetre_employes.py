@@ -126,6 +126,61 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertEqual(employes.lire("rossi-paul")["contrats"][0]["document"]["nom"], "contrat.pdf")
         self.assertIsNotNone(self.o.chemin_pdf)
 
+    def deux_contrats(self):
+        ajouter("Rossi Paul", 2026, contrat("2026-01-01", 36000), contrat("2026-06-16", 72000), verifie=False)
+        self.o.ouvrir("rossi-paul")
+
+    def salaire(self, m):
+        return self.o.textes_mois[m - 1][-1].cget("text")
+
+    def test_menu_d_un_mois(self):
+        self.deux_contrats()
+        self.assertEqual((self.salaire(1), self.salaire(6), self.salaire(7)), ("3'000.00", "4'500.00", "6'000.00"))
+        self.assertIn("Contrats 1 et 2", self.o.menus[5].get())
+        self.o._choisir_mois(4, 1)
+        self.assertEqual((self.salaire(3), self.salaire(4), self.salaire(5)), ("3'000.00", "6'000.00", "6'000.00"))
+        self.assertIn("Contrat 2", self.o.menus[4].get())                    # mai suit avril
+        self.assertIn("Avril : contrat 2", self.o.lbl_pdf.cget("text"))
+        self.assertTrue(self.o._modifie())
+        self.assertTrue(self.o._enregistrer())
+        self.assertEqual(employes.lire("rossi-paul")["choix"], {"2026-04": "2026-06-16"})
+        self.o._choisir_mois(4, 0)                                           # le contrat du mois d'avant : plus de choix
+        self.assertEqual(self.o.saisie["choix"], {})
+        self.o._choisir_mois(6, 0)
+        self.assertEqual((self.salaire(6), self.salaire(7)), ("3'000.00", "3'000.00"))
+        self.o._choisir_mois(6, 2)                                           # « Contrats 1 et 2, au jour près »
+        self.assertEqual(self.salaire(6), "4'500.00")
+
+    def test_le_choix_suit_une_date_corrigee_et_disparait_avec_son_contrat(self):
+        self.deux_contrats()
+        self.o._choisir_mois(4, 1)
+        self.ecrire("contrats", 1, debut="01.07.2026")
+        self.assertIn("01.07.2026", self.o.menus[3].get())
+        self.assertEqual(self.salaire(6), "3'000.00")                         # sous contrat du 1er au 15 juin seulement
+        self.o._retirer("contrats", 0)
+        self.assertEqual(self.o.saisie["choix"], {"4": 0})
+        self.o._retirer("contrats", 0)
+        self.assertEqual(self.o.saisie["choix"], {})
+
+    def test_page_verifiee_bloque_les_menus(self):
+        self.deux_contrats()
+        self.o._choisir_mois(4, 1)
+        self.o._enregistrer()
+        self.o.bandeau.btn_action.invoke()
+        self.assertTrue(all("disabled" in x.state() for x in self.o.menus))
+        self.assertEqual((self.salaire(4), self.o._modifie()), ("6'000.00", False))
+
+    def test_liste_seulement_les_presents(self):
+        ajouter("Rossi Paul", 2025, contrat("2025-01-01", fin="2025-12-31"), verifie=False)
+        ajouter("Blanc Anne", 2026, contrat("2026-01-01"), verifie=False)
+        self.o.actualiser()
+        self.assertEqual(list(self.o.plus), ["blanc-anne"])
+        self.demande.askstring.return_value = "Rossi Paul"                    # un ancien employé revient
+        self.o._nouvel_employe()
+        self.assertEqual((self.o.employe, self.o.annee, len(self.o.saisie["contrats"])), ("rossi-paul", 2026, 1))
+        self.o._retirer("contrats", 0)
+        self.assertEqual(len(employes.lire("rossi-paul")["contrats"]), 1)
+
     def test_retirer(self):
         ajouter("Rossi Paul", 2026, contrat("2026-01-01"), verifie=False)
         self.o.ouvrir("rossi-paul")

@@ -24,6 +24,15 @@
     "Salaires 6. Calcul\n  après, entre : Salaires bruts, allocations et primes par mois, depuis Salaires 1. Employés\n  après, entre : Impôt par employé et par mois, depuis Salaires 3. Impôt à la source\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "e816560f589fd8a0237a2d077165f05a14dd75e71f7598a222e3a2e35b0db090"
+  },
+  {
+   "le": "2026-12-24",
+   "paroles": "Oui, page et contrats",
+   "changements": [
+    "Contrats de travail et situation de l'employé\n  après, sort : Ton choix du contrat en vigueur pour chaque mois\n  pages touchées ensuite : Données de l'employé, Salaires 1. Employés, Salaires 3. Impôt à la source, Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Données de l'employé\n  après, entre : Ton choix du contrat en vigueur pour chaque mois, depuis Contrats de travail et situation de l'employé\n  après, sort : Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin\n  pages touchées ensuite : Salaires 1. Employés, Salaires 3. Impôt à la source, Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "22866626a2b78ab3668d6c1f5c7cd0d3a9fffe0eb03406fa36e2641eec16931c"
   }
  ],
  "contrats": {
@@ -80,7 +89,8 @@
   "ext/contrats": {
    "titre": "Contrats de travail et situation de l'employé",
    "sorties": [
-    "Contrat, impôt à la source, famille et primes"
+    "Contrat, impôt à la source, famille et primes",
+    "Ton choix du contrat en vigueur pour chaque mois"
    ],
    "dossiers": [
     "entrees/13_employes"
@@ -632,7 +642,8 @@
    "titre": "Données de l'employé",
    "sorties": [
     "Salaire brut, allocations et primes dus par mois",
-    "Mois soumis à l'impôt à la source"
+    "Mois soumis à l'impôt à la source",
+    "Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin"
    ],
    "dossiers": [
     "entrees/13_employes"
@@ -642,6 +653,14 @@
     {
      "de": "ext/contrats",
      "quoi": "Contrat, impôt à la source, famille et primes",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/contrats",
+     "quoi": "Ton choix du contrat en vigueur pour chaque mois",
      "annees": [
       0
      ],

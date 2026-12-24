@@ -1,5 +1,13 @@
 # Changements
 
+## 0.26.0 — le contrat en vigueur, mois par mois
+
+- Données de l'employé : la page d'un employé montre les douze mois de l'année, chacun avec un menu pour choisir le contrat en vigueur. Un mois reprend le contrat du
+  mois d'avant, et janvier celui de décembre. À droite : les contrats de l'année et le PDF du contrat choisi.
+- Chaque mois donne le salaire du mois, le salaire annuel, le taux, les vacances, le début et la fin du contrat. Les semaines de vacances sont une nouvelle case du contrat.
+- Si le contrat change en cours de mois, les deux comptent leurs jours. Tu peux aussi n'en garder qu'un pour ce mois.
+- La liste ne montre que les employés qui ont un contrat dans l'année. Un ancien employé revient par « + Nouvel employé… ».
+
 ## 0.25.0 — revenir en arrière avec la souris
 
 - Le bouton latéral « précédent » de la souris revient à l'endroit d'avant, comme dans un navigateur : onglet, page de Salaires, année, employé, assurance, compte de

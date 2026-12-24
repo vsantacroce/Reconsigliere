@@ -36,7 +36,7 @@ class SaisieInvalide(Exception):
 class Colonne:
     champ: str
     titre: str
-    genre: str              # date, mois, chf, taux ou texte
+    genre: str              # date, mois, chf, taux, semaines ou texte
     vide: bool = False      # la case peut rester vide
 
 
@@ -52,7 +52,7 @@ _DEBUT, _FIN = Colonne("debut", "Du", "date"), Colonne("fin", "Au", "date", True
 SECTIONS = {
     "contrats": Section("Contrats et modifications", (
         Colonne("debut", "Début", "date"), Colonne("fin", "Fin", "date", True), Colonne("salaire", "Salaire annuel à 100 %", "chf"),
-        Colonne("taux", "Taux, %", "taux")), "Contrat ou modification", True),
+        Colonne("taux", "Taux, %", "taux"), Colonne("vacances", "Vacances, semaines par an", "semaines", True)), "Contrat ou modification", True),
     "impot": Section("Impôt à la source", (_DEBUT, _FIN, Colonne("raison", "Raison de la fin", "texte", True)), "Période d'impôt à la source", True),
     "etat_civil": Section("État civil", (Colonne("debut", "Depuis le", "date"), Colonne("etat", "État civil", "texte")), "État civil"),
     "enfants": Section("Enfants", (
@@ -91,11 +91,14 @@ def liste() -> list[str]:
 
 
 def lire(employe: str) -> dict:
-    """{nom, contrats, impot, etat_civil, enfants, primes} : toutes les années. Les dates sont écrites AAAA-MM-JJ."""
+    """{nom, contrats, impot, etat_civil, enfants, primes, choix} : toutes les années. Les dates sont écrites AAAA-MM-JJ.
+    `choix` : {« 2026-03 » : début du contrat que V a choisi pour ce mois}. Un fichier d'avant la version 0.26.0 n'a ni choix ni vacances."""
     f = chemin(employe)
     try:
         lu = json.loads(nuage.reessayer(lambda: f.read_text(encoding="utf-8")))
-        donnees = {"nom": str(lu["nom"]), **{s: [dict(x) for x in lu[s]] for s in SECTIONS}}
+        donnees = {"nom": str(lu["nom"]), **{s: [dict(x) for x in lu[s]] for s in SECTIONS}, "choix": dict(lu.get("choix") or {})}
+        for x in donnees["contrats"]:
+            x.setdefault("vacances", None)
         for s, section in SECTIONS.items():
             for ligne in donnees[s]:
                 for c in section.colonnes:
@@ -104,8 +107,12 @@ def lire(employe: str) -> dict:
                             raise ValueError(f"{c.titre} manque")
                     elif c.genre == "date":
                         date.fromisoformat(ligne[c.champ])
-                    elif c.genre in ("chf", "taux"):
+                    elif c.genre in ("chf", "taux", "semaines"):
                         ligne[c.champ] = float(ligne[c.champ])
+        for mois in donnees["choix"]:
+            date.fromisoformat(f"{mois}-01")
+        if not set(donnees["choix"].values()) <= {x["debut"] for x in donnees["contrats"]}:
+            raise ValueError("un mois est rattaché à un contrat qui n'existe pas")
         return donnees
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise FormatInconnu(f"{f.name} est illisible : {e}. OneDrive n'a peut-être pas fini de copier.") from e
@@ -123,7 +130,7 @@ def creer(nom: str) -> str:
         raise SaisieInvalide("Écris le nom de l'employé.")
     if chemin(employe).exists():
         raise SaisieInvalide(f"{nom} est déjà dans la liste.")
-    _ecrire(employe, {"nom": nom, **{s: [] for s in SECTIONS}})
+    _ecrire(employe, {"nom": nom, **{s: [] for s in SECTIONS}, "choix": {}})
     return employe
 
 
@@ -154,12 +161,35 @@ def _touche(section: str, ligne: dict, annee: int, suivante: dict | None = None)
     return _jour(ligne["debut"]) <= date(annee, 12, 31) and (fin is None or fin >= date(annee, 1, 1))
 
 
+def _choisis(donnees: dict, annee: int) -> list[str | None]:
+    """Pour chaque mois, le début du contrat choisi par V, ou None : le mois suit les dates des contrats. Un choix vaut aussi pour les mois
+    suivants, d'une année à l'autre, jusqu'au prochain contrat ou jusqu'au départ."""
+    contrats, choix, tenu = donnees["contrats"], donnees["choix"], None
+    r: list[str | None] = []
+    for a in range(min([annee, *(int(k[:4]) for k in choix)]), annee + 1):
+        r = []
+        for m in range(1, 13):
+            mois = f"{a}-{m:02d}"
+            present = any(_jours_du_mois(c, a, m) for c in contrats)
+            if mois in choix:
+                tenu = choix[mois]
+            elif not present or any(c["debut"].startswith(mois) for c in contrats):
+                tenu = None
+            r.append(tenu)
+    return r
+
+
+def choix_de(donnees: dict, annee: int) -> dict[str, str]:
+    """{« 3 » : début du contrat choisi pour mars} : les choix faits dans l'année, sans ceux qui en découlent."""
+    return {str(int(k[5:])): d for k, d in donnees["choix"].items() if k.startswith(f"{annee}-")}
+
+
 def _separer(donnees: dict, annee: int) -> tuple[dict, dict]:
-    """(lignes qui touchent l'année, les autres), par section."""
-    dedans, dehors = {}, {}
+    """(lignes qui touchent l'année, les autres), par section. Un contrat fini mais encore choisi pour un mois touche l'année."""
+    dedans, dehors, choisis = {}, {}, _choisis(donnees, annee)
     for s in SECTIONS:
         lignes = donnees[s]
-        choix = [_touche(s, x, annee, lignes[i + 1] if s == "etat_civil" and i + 1 < len(lignes) else None) for i, x in enumerate(lignes)]
+        choix = [s == "contrats" and x["debut"] in choisis or _touche(s, x, annee, lignes[i + 1] if s == "etat_civil" and i + 1 < len(lignes) else None) for i, x in enumerate(lignes)]
         dedans[s] = [x for x, oui in zip(lignes, choix) if oui]
         dehors[s] = [x for x, oui in zip(lignes, choix) if not oui]
     return dedans, dehors
@@ -184,12 +214,43 @@ def _somme(montants: list) -> float | None:
     return round(sum(montants), 2) if montants else None
 
 
-def _mois(vues: dict, annee: int) -> dict[str, list]:
+def _vigueur(contrats: list[dict], choisis: list[str | None], annee: int) -> list[dict | None]:
+    """Le contrat de chaque mois : {choisi, contrats : [{debut, fin, salaire, taux, vacances, jours}], vacances : jours du mois}, ou None.
+
+    Sans choix de V, chaque contrat compte ses jours civils : un mois où le contrat change en a deux. Un contrat choisi par V compte seul,
+    pour tous les jours sous contrat du mois, ou pour le mois entier s'il n'y en a aucun."""
+    r: list[dict | None] = []
+    for m, choisi in enumerate(choisis, 1):
+        total = monthrange(annee, m)[1]
+        jours = [(c, j) for c in contrats if (j := _jours_du_mois(c, annee, m))]
+        if choisi:
+            jours = [(next(c for c in contrats if c["debut"] == choisi), sum(j for _c, j in jours) or total)]
+        semaines = [c.get("vacances") for c, _j in jours]
+        vacances = None if None in semaines else round(
+            sum(v * config.JOURS_PAR_SEMAINE * c["taux"] / 100 / 12 * j / total for v, (c, j) in zip(semaines, jours)), 2)
+        r.append({"choisi": bool(choisi), "vacances": vacances, "contrats": [
+            {**{k: c.get(k) for k in ("debut", "fin", "salaire", "taux", "vacances")}, "jours": j} for c, j in jours]} if jours else None)
+    return r
+
+
+def vigueur(c: dict) -> list[dict | None]:
+    """Le contrat de chaque mois d'une page. Une page vérifiée avant la version 0.26.0 n'en a pas la liste : elle suit les dates."""
+    return c["vigueur"] if "vigueur" in c else _vigueur(c["contrats"], [None] * 12, c["annee"])
+
+
+def en_vigueur(mois: dict, champ: str) -> str:
+    """Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois."""
+    genre = next(c.genre for c in SECTIONS["contrats"].colonnes if c.champ == champ)
+    textes = [en_texte(x[champ], genre) or ("sans fin" if champ == "fin" else "") for x in mois["contrats"]]
+    return " → ".join(dict.fromkeys(textes))
+
+
+def _mois(vues: dict, vigueur: list[dict | None], annee: int) -> dict[str, list]:
     """Douze valeurs par rubrique. None : rien ce mois-là, ce qui n'est pas zéro."""
     r: dict[str, list] = {"salaire": [], "allocations": [], "primes": [], "soumis": []}
-    for m in range(1, 13):
-        jours = [(c, j) for c in vues["contrats"] if (j := _jours_du_mois(c, annee, m))]
-        r["salaire"].append(_somme([_arrondi(c["salaire"] * c["taux"] / 100 / 12 * j / monthrange(annee, m)[1]) for c, j in jours]))
+    for m, v in enumerate(vigueur, 1):
+        jours = v["contrats"] if v else []
+        r["salaire"].append(_somme([_arrondi(c["salaire"] * c["taux"] / 100 / 12 * c["jours"] / monthrange(annee, m)[1]) for c in jours]))
         r["allocations"].append(_somme([e["allocation"] for e in vues["enfants"] if jours and _jours_du_mois(e, annee, m)]))
         r["primes"].append(_somme([p["montant"] for p in vues["primes"] if p["mois"] == f"{annee}-{m:02d}"]))
         r["soumis"].append(any(_jours_du_mois(p, annee, m) for p in vues["impot"]))
@@ -219,6 +280,8 @@ def _changements(donnees: dict, annee: int) -> dict[str, str]:
         continue_ = apres is not None and fin is not None and date.fromisoformat(apres["debut"]) == fin + timedelta(days=1)
         if fin and fin.year == annee and not continue_ and (fin + timedelta(days=1)).month == fin.month:
             textes.setdefault(fin.month, []).append(f"départ le {_fr(c['fin'])}")
+    for m, debut in choix_de(donnees, annee).items():
+        textes.setdefault(int(m), []).append(f"contrat du {_fr(debut)} choisi par toi")
     return {str(m): " ; ".join(t) for m, t in sorted(textes.items())}
 
 
@@ -234,10 +297,13 @@ def contenu(employe: str, donnees: dict, annee: int) -> dict | None:
     alertes = [] if all(c.get("document") for c in vues["contrats"]) else ["Un contrat ou une modification n'a pas de PDF."]
     if not vues["etat_civil"]:
         alertes.append("L'état civil n'est pas indiqué.")
-    mois = _mois(vues, annee)
+    if any(x["vacances"] is None for x in vues["contrats"]):
+        alertes.append("Les semaines de vacances d'un contrat ne sont pas indiquées.")
+    vigueur = _vigueur(vues["contrats"], _choisis(donnees, annee), annee)
+    mois = _mois(vues, vigueur, annee)
     if any(p is not None and s is None for p, s in zip(mois["primes"], mois["salaire"])):
         alertes.append("Une prime est payée un mois sans contrat.")
-    return {"employe": employe, "nom": donnees["nom"], "annee": annee, **vues, "mois": mois,
+    return {"employe": employe, "nom": donnees["nom"], "annee": annee, **vues, "mois": mois, "vigueur": vigueur,
             "changements": _changements(donnees, annee), "alertes": alertes}
 
 
@@ -260,7 +326,7 @@ def en_texte(valeur, genre: str) -> str:
         return _fr(valeur)
     if genre == "mois":
         return f"{valeur[5:]}.{valeur[:4]}"
-    if genre in ("chf", "taux"):
+    if genre in ("chf", "taux", "semaines"):
         return f"{valeur:.2f}" if round(valeur * 100) % 100 else f"{valeur:.0f}"
     return str(valeur)
 
@@ -292,6 +358,8 @@ def depuis_texte(texte: str, c: Colonne, ou: str):
     valeur = float(nombre)
     if c.genre == "taux" and not 0 < valeur <= 100:
         raise SaisieInvalide(f"{ou} : le taux d'activité va de 1 à 100 %.")
+    if c.genre == "semaines" and valeur > 52:  # valeur fixe : semaines d'une année
+        raise SaisieInvalide(f"{ou} : les vacances sont en semaines par an, par exemple 4 ou 5.")
     return valeur
 
 
@@ -313,16 +381,35 @@ def _ranger(s: str, lignes: list[dict]) -> list[dict]:
     return lignes
 
 
-def enregistrer(employe: str, annee: int, sections: dict[str, list[dict]]) -> None:
-    """Remplace ce qui touche l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre."""
-    avant = lire(employe)
-    apres = {"nom": avant["nom"]}
+def _fusionner(avant: dict, annee: int, sections: dict) -> dict:
+    """Les données de toutes les années, où `sections` remplace ce qui touche `annee`. Sans « choix », ceux de l'année restent."""
+    apres, choisis = {"nom": avant["nom"]}, _choisis(avant, annee)
     for s, dehors in _separer(avant, annee)[1].items():
         for x in sections[s]:
-            if not _touche(s, x, annee):
+            if not _touche(s, x, annee) and not (s == "contrats" and x["debut"] in choisis):
                 quand = en_texte(x["mois"], "mois") if s == "primes" else _fr(x["debut"])
                 raise SaisieInvalide(f"{SECTIONS[s].titre} : la ligne du {quand} ne concerne pas {annee}. Choisis d'abord la bonne année.")
         apres[s] = _ranger(s, [*dehors, *sections[s]])
+    apres["choix"] = {k: d for k, d in avant["choix"].items() if "choix" not in sections or not k.startswith(f"{annee}-")}
+    apres["choix"].update({f"{annee}-{int(m):02d}": d for m, d in sections.get("choix", {}).items()})
+    apres["choix"] = dict(sorted(apres["choix"].items()))
+    debuts = {x["debut"] for x in apres["contrats"]}
+    if perdu := next((k for k, d in apres["choix"].items() if d not in debuts), None):
+        raise SaisieInvalide(f"Le contrat du {_fr(apres['choix'][perdu])} est choisi pour le mois {en_texte(perdu, 'mois')}. "
+                             "Choisis d'abord un autre contrat pour ce mois.")
+    return apres
+
+
+def essayer(donnees: dict, annee: int, sections: dict) -> dict | None:
+    """La page telle qu'elle serait après « Enregistrer », sans rien écrire."""
+    return contenu(cle(donnees["nom"]), _fusionner(donnees, annee, sections), annee)
+
+
+def enregistrer(employe: str, annee: int, sections: dict) -> None:
+    """Remplace ce qui touche l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
+    `sections` : les lignes de chaque section et, si V en a changé, « choix » (voir `choix_de`)."""
+    avant = lire(employe)
+    apres = _fusionner(avant, annee, sections)
     for p in verification.pages(f"{ONGLET}/{employe}"):
         a = int(p.rsplit("/", 1)[1])
         if contenu(employe, avant, a) != contenu(employe, apres, a):
@@ -394,8 +481,13 @@ def tableaux(c: dict) -> list[dict]:
         lignes = []
         for x in c[s]:
             documents = [(x.get("document") or {}).get(k) for k in ("nom", "empreinte")] if pdfs else []
-            lignes.append([en_texte(x[k.champ], k.genre) if k.genre != "chf" else x[k.champ] for k in section.colonnes] + documents)
+            lignes.append([en_texte(x.get(k.champ), k.genre) if k.genre != "chf" else x[k.champ] for k in section.colonnes] + documents)
         trouves.append(copies.tableau(section.titre, [(k.titre, "chf" if k.genre == "chf" else "texte") for k in section.colonnes] + pdfs, lignes))
+    par_mois = [[MOIS[m], *(en_vigueur(v, k) for k in ("debut", "fin", "salaire", "taux")), v["vacances"], c["mois"]["salaire"][m],
+                 "choisi par toi" if v["choisi"] else ""] for m, v in enumerate(vigueur(c)) if v]
+    trouves.append(copies.tableau("Contrat en vigueur par mois", [
+        ("Mois", "texte"), ("Début", "texte"), ("Fin", "texte"), ("Salaire annuel à 100 %", "texte"), ("Taux, %", "texte"),
+        ("Vacances, jours", "chf"), ("Salaire du mois", "chf"), ("Choix", "texte")], par_mois))
     mois = [[t, *c["mois"][k], _somme([v for v in c["mois"][k] if v is not None])] for k, t in MONTANTS.items()]
     mois.append(["Soumis à l'impôt à la source", *("oui" if x else "non" for x in c["mois"]["soumis"]), None])
     return [*trouves, copies.tableau("À payer par mois", [("Rubrique", "texte"), *((m, "chf") for m in MOIS), ("Année", "chf")], mois)]

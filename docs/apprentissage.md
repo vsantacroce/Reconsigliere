@@ -71,6 +71,11 @@ Quand tu ajoutes un relevé, les nouvelles lignes reçoivent une proposition si 
 ([banques.regles](modules/banques/regles.md)). Une seule validation suffit, car le résultat reste « proposé » jusqu'à ton accord. Deux valeurs
 différentes pour le même nom : plus rien n'est proposé. Ces valeurs ne servent pas encore à l'onglet Réconciliation.
 
+### 6. Le contrat choisi pour un mois (Données de l'employé)
+
+Quand tu choisis un contrat pour un mois, les mois suivants le reprennent, l'année suivante aussi, jusqu'au prochain contrat ou au départ
+([employes](modules/employes.md)). Rien n'est deviné : seul ton choix est gardé, dans le fichier de l'employé.
+
 ## Ce qu'il ne retient pas encore
 
 - Une pièce liée à la main n'apprend rien au score : le même fournisseur sera de nouveau proposé avec le même score le mois suivant.

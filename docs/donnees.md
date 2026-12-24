@@ -82,17 +82,20 @@ correction est un nouveau fichier.
 ```json
 {
  "nom": "Employé A",
- "contrats": [{"debut": "2025-03-16", "fin": null, "salaire": 60000.0, "taux": 80.0,
+ "contrats": [{"debut": "2025-03-16", "fin": null, "salaire": 60000.0, "taux": 80.0, "vacances": 5.0,
                "document": {"nom": "contrat.pdf", "fichier": "0123456789ab.pdf", "empreinte": "0123456789ab…"}}],
  "impot": [{"debut": "2025-03-16", "fin": null, "raison": null}],
  "etat_civil": [{"debut": "2025-03-16", "etat": "célibataire"}],
  "enfants": [{"nom": "Enfant", "naissance": "2024-05-01", "allocation": 100.0, "debut": "2025-03-16", "fin": null}],
- "primes": [{"mois": "2025-11", "montant": 1000.0, "motif": "prime de fin d'année"}]
+ "primes": [{"mois": "2025-11", "montant": 1000.0, "motif": "prime de fin d'année"}],
+ "choix": {"2025-04": "2025-03-16"}
 }
 ```
 
 - Toutes les années sont dans le même fichier. Une année verte dans la fenêtre ne doit plus changer : une correction s'ajoute avec une nouvelle ligne.
 - `salaire` : CHF par an pour un taux de 100 %. `taux` : taux d'activité en pour cent. `allocation` et `montant` : CHF, par mois et une seule fois.
+- `vacances` : semaines par an, `null` si ce n'est pas encore indiqué. `choix` : le contrat que V a choisi pour un mois, par sa date de début ; seulement les choix
+  faits à la main, Claude n'en écrit pas. Un fichier d'avant la version 0.26.0 n'a ni l'un ni l'autre.
 - `fin` : dernier jour compris, `null` si ça court encore. `document` : `null` sans PDF.
 
 ### Forme d'un événement de vérification

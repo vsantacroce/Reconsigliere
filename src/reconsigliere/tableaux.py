@@ -371,7 +371,8 @@ class ReglageGrille:
     def _large(w) -> float:
         if w.winfo_class() not in ("Label", "Button"):
             return 0
-        texte = tkfont.nametofont(str(w.cget("font")), root=w).measure(w.cget("text"))
+        police = tkfont.nametofont(str(w.cget("font")), root=w)
+        texte = max(map(police.measure, w.cget("text").split("\n")))
         return texte / _unite() + 18  # valeur fixe : marge autour du texte, à 100 %
 
     def appliquer(self) -> None:
