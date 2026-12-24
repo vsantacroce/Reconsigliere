@@ -471,4 +471,4 @@ flowchart LR
 | [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 452 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_etapes, onglet_impot_source, onglet_salaires, onglets_societe |
 | [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 136 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.reprise, banques.travail, chaine, corrections, employes, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_documents, onglet_employes, onglets_societe, salaires.bruts, salaires.copie |
 | [vue_chaine](modules/vue_chaine.md) | `src/reconsigliere/vue_chaine.py` | 315 | fenetre |
-| [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 209 | — |
+| [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 277 | — |

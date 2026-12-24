@@ -14,6 +14,11 @@
 - L'Excel de paie sert ensuite à comparer : chaque différence est dans « À vérifier ». Un virement incertain n'est pas compté, il est signalé.
 - L'ordre de vérification change : Payé par la banque attend les comptes de Banques, Calcul attend Employés et Impôt à la source.
 
+## 0.23.1 — une seule ouverture à la fois
+
+- Un second clic sur l'icône ramène la fenêtre déjà ouverte, ou attend la fin de l'ouverture en cours. Deux ouvertures en même temps pendant une mise
+  à jour pouvaient faire échouer le démarrage.
+
 ## 0.23.0 — tableaux lisibles et à ta taille
 
 - Impôt à la source : le quadrillage est revenu, avec l'impôt de chaque mois et son total sous le salaire, et le total de tous les employés en bas. Les mois après le
