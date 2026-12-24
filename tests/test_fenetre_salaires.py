@@ -20,6 +20,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 import openpyxl  # noqa: E402
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
+from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import config, installation, presence, salaires, verification  # noqa: E402
 from reconsigliere.salaires import copie, fiche  # noqa: E402
 
@@ -67,7 +68,7 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_les_cinq_etapes_sont_remplies(self):
         self.lire()
-        self.assertEqual(list(self.o.etapes), ["employes", "payes", "odoo", "calcul", "reconciliation"])
+        self.assertEqual(list(self.o.etapes), ["payes", "odoo", "calcul", "reconciliation"])
         for cle, vue in self.o.etapes.items():
             self.assertTrue(vue.arbre.get_children(), cle)
         ligne = self.valeurs(self.o.etapes["reconciliation"].arbre)[0]
@@ -94,12 +95,6 @@ class TestOngletSalaires(unittest.TestCase):
         self.tk.update()
         self.assertTrue(vue.page_liste.winfo_manager())
         self.assertEqual(vue.arbre.selection(), ())
-
-    def test_taux_et_plafonds(self):
-        self.lire()
-        vue = self.o.etapes["employes"]
-        vue.montrer_detail("")
-        self.assertIn(("AVS — salariée", "4.35 %"), [v[:2] for v in self.valeurs(vue.arbre_detail)])
 
     def test_point_long_lisible_en_entier(self):
         self.lire(libre_lpp=3000.0)
@@ -172,6 +167,7 @@ class TestOngletSalaires(unittest.TestCase):
     def test_chaque_page_peut_etre_verifiee(self):
         self.lire()
         assurances_fictives.verifier(2025)
+        ajouter("Durand Alice", 2025, contrat("2025-01-01"))
         self.o._afficher()
         for cle in ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
             self.agir(cle)
@@ -210,7 +206,8 @@ class TestOngletSalaires(unittest.TestCase):
             self.agir(cle)
         self.agir("odoo", "erreur")
         self.montrer("reconciliation")
-        self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertIn("À REVOIR", self.o.bandeau.badge.cget("text"))   # plus vert : une source n'est plus vérifiée
+        self.assertNotIn("✔", self.o.bandeau.badge.cget("text"))
         self.assertIn("ne sont plus vérifiées : Salaires 4. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_une_etape_verifiee_garde_ses_chiffres(self):

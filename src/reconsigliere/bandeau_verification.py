@@ -8,6 +8,7 @@ from __future__ import annotations
 import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
@@ -15,7 +16,8 @@ from .affichage import px, taille
 from . import chaine, copies, installation, onglet_etapes, verification
 
 TITRE = "Vérification"
-VERT, GRIS, ROUGE = "#1f8a4c", "#667085", "#b42318"
+# Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
+VERT, GRIS, ROUGE, ORANGE = "#1f8a4c", "#667085", "#b42318", "#b35900"
 ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Révoquée", verification.REFUS: "Modification refusée"}
 
 
@@ -30,6 +32,22 @@ class Page:
 
 def poser_badge(etiquette: tk.Label, texte: str, couleur: str) -> None:
     etiquette.configure(text=texte, background=couleur, font=("Segoe UI", 11, "bold"), foreground="#ffffff", padx=12, pady=5)
+
+
+def signe(nom: str, etats: chaine.Chaine | None = None) -> tuple[str, str]:
+    """(texte, couleur) d'une page d'après la chaîne : verte si sa copie est intacte, ses chiffres inchangés et ses sources vérifiées."""
+    statut = (etats or chaine.Chaine()).etat_page(nom).statut
+    return {chaine.VERIFIEE: ("✔ Vérifié", VERT), chaine.A_REVOIR: ("À revoir", ORANGE)}.get(statut, ("À vérifier", GRIS))
+
+
+def couleur(nom: str, sinon: str = GRIS, etats: chaine.Chaine | None = None) -> str:
+    """Le vert si la page est vérifiée, sinon la couleur `sinon`."""
+    return VERT if signe(nom, etats)[1] == VERT else sinon
+
+
+def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
+    """Le badge d'une page vérifiée : vert, ou orange si ses fichiers ou ses sources ont bougé depuis."""
+    return (f"VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}, À REVOIR", ORANGE) if a_revoir else (f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", VERT)
 
 
 def _dire_avant(pages: list[str]) -> str:
@@ -65,6 +83,7 @@ class Bandeau:
 
     def cacher(self, raison: str = "") -> None:
         """Pas de page à vérifier ici. `raison` le dit, quand un choix suffit pour en avoir une."""
+        self.f.rafraichir_encart()
         self.cadre.pack_forget()
         self.lbl_absent.configure(text=raison)
         if raison:
@@ -75,6 +94,7 @@ class Bandeau:
 
     def montrer(self, nom: str, titre: str, actuel: dict | None, erreur: str = "") -> dict | None:
         """Met le badge à jour et rend le contenu à afficher : la copie vérifiée, sinon le contenu actuel."""
+        self.f.rafraichir_encart()
         self.nom, self.titre, self.etat = nom, titre, verification.etat(nom)
         e = self.etat
         certifiee = e.verifiee and e.intacte
@@ -82,11 +102,11 @@ class Bandeau:
         detail, alerte = "", ""
         avant = self._avant() if self.affiche is not None else []
         if certifiee:
-            texte, couleur = f"✔ VÉRIFIÉ le {e.evenement['le']:%d.%m.%Y à %H:%M}", VERT
             detail = f"Commentaire : {e.evenement['explication']}" if e.evenement["explication"] else ""
             alerte = self._ecart(actuel, erreur)
             if avant:
                 alerte = " ".join(filter(None, [alerte, f"Cette page est calculée depuis des pages qui ne sont plus vérifiées : {', '.join(avant)}."]))
+            texte, couleur = badge_verifie(e.evenement["le"], bool(alerte))
         elif e.verifiee:
             texte, couleur = "COPIE VÉRIFIÉE MODIFIÉE", ROUGE
             alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "

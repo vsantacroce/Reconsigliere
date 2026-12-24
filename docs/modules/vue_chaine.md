@@ -17,7 +17,7 @@ Rien directement : les cases, les liens et les états viennent de [chaine](chain
 
 ## Ce qu'il écrit
 
-Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque page.
+Rien. Les mêmes couleurs servent à l'[encart](encart_chaine.md) en haut de chaque page. On ne vérifie rien dans cette vue : la vérification se fait dans chaque page.
 
 ## Ce qui casse si on le change
 
@@ -32,9 +32,9 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (277 lignes)
-- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [contrats](contrats.md)
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (278 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [contrats](contrats.md)
+- **Utilisé par :** [encart_chaine](encart_chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

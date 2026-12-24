@@ -234,11 +234,11 @@ class OngletDocuments:
             methodes = ", ".join(f"{METHODES.get(m, m)} {n}" for m, n in d["methodes"].items())
             ok = d["etat"] == "ok"
             item = t.insert("", "end", values=(d["fichier"], d["exercice"] or "", d["pages"], d["sections"], methodes,
-                                               "✓ OK" if ok else "⚠ à vérifier"), tags=() if ok else ("ecart",))
+                                               "contrôles justes" if ok else "⚠ à vérifier"), tags=() if ok else ("ecart",))
             self.ensemble_items[item] = self._import(d["fichier"])
         a_verifier = sum(1 for d in documents if d["etat"] != "ok")
         self.lbl_etat.configure(text=f"{len(documents)} document(s) importé(s)"
-                                     + (f", {a_verifier} à vérifier." if a_verifier else ", tous OK.")
+                                     + (f", {a_verifier} à vérifier." if a_verifier else ", contrôles justes.")
                                 if documents else "Aucun document importé pour l'instant.")
 
     def _remplir_type(self, page: dict, v: dict) -> None:
@@ -253,8 +253,8 @@ class OngletDocuments:
         for w in page["controles"].winfo_children():
             w.destroy()
         for c in v["controles"]:
-            signe = {"ok": "✓", "info": "ℹ"}.get(c["resultat"], "⚠")
-            couleur = {"ok": "#1a7f37", "info": "#57606a"}.get(c["resultat"], "#b35900")
+            signe = {"ok": "•", "info": "ℹ"}.get(c["resultat"], "⚠")
+            couleur = {"ok": "#1d4ed8", "info": "#57606a"}.get(c["resultat"], "#b35900")
             tk.Label(page["controles"], text=f"{signe} {c['controle']} : {c['detail']}", fg=couleur,
                      anchor="w", justify="left").pack(anchor="w")
         t = page["table"]

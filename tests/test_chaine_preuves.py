@@ -96,7 +96,7 @@ class TestSalaires(Preuves):
         wb[feuille].cell(ligne, entete.index(colonne) + 1, valeur)
         wb.save(f)
 
-    @preuve("ext/paie", "salaires/employes", "salaires/odoo", "salaires/calcul", "salaires/reconciliation", "salaires/points",
+    @preuve("ext/paie", "salaires/odoo", "salaires/calcul", "salaires/reconciliation", "salaires/points",
             "salaires/historique", "salaires/fiduciaire")
     def test_classeur_de_paie(self):
         self.paie(facteur=1.05)          # l'historique ne montre que des changements : il en faut un premier
@@ -225,6 +225,12 @@ class TestBanquesEtImpot(Preuves):
 
     @preuve("ext/contrats", "employes")
     def test_contrat_de_travail(self):
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01"), verifie=False)
+        with self.change():
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+
+    @preuve("employes", "salaires/employes")
+    def test_bruts_des_contrats(self):
         cle = ajouter("Employé A", 2025, contrat("2025-01-01"), verifie=False)
         with self.change():
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})

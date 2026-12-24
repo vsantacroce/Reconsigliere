@@ -24,6 +24,7 @@ Les fiches N−1, N et N+1 ([salaires.fiche](fiche.md)).
 
 ## Ce qui casse si on le change
 
+- Dans l'Excel, un virement d'une autre année est sur fond bleu clair, pas vert : le vert est réservé à ce que tu as vérifié.
 - Les formules `SUMIFS` de la synthèse visent les colonnes A (employé), E (exercice) et F (part salaire) des feuilles de virements : changer l'ordre des colonnes casse la synthèse.
 - Changer le mot « Bonus » au début du type d'un virement le fait compter comme salaire.
 - La colonne « Selon votre classeur (FRAIS) » vise la colonne E de la feuille Dû N : déplacer cette colonne casse le bloc du bas.

@@ -23,7 +23,7 @@ _SOUS_TITRE = Font(bold=True, size=12)
 _ENTETE = PatternFill("solid", fgColor="DDE4EE")
 _TOTAL = PatternFill("solid", fgColor="F2F2F2")
 _SAISIE = PatternFill("solid", fgColor="FFF2CC")
-_AUTRE_EXERCICE = PatternFill("solid", fgColor="E2EFDA")
+_AUTRE_EXERCICE = PatternFill("solid", fgColor="DDEBF7")
 _BAS = Border(bottom=Side(style="thin", color="999999"))
 
 COLONNES_VIREMENTS = ["Employé", "Date", "Banque", "Montant viré", "Exercice", "Part salaire", "Autre (frais, prêt)",

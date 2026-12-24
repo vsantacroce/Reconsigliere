@@ -13,10 +13,13 @@ V doit savoir d'où vient chaque information, où elle va, et qu'en bout de cha�
 
 1. Chaque onglet et sous-onglet a son contrat dans `src/reconsigliere/contrats.py` : ce qui entre (de quelle page ou de quel document extérieur)
    et ce qui sort. Une modification met son contrat à jour ; la vue du bouton « Voir la chaîne » suit, car elle en est dessinée.
+   **Un contrat ne change qu'avec l'accord explicite de V, avant de fusionner** : montrer `python outils/contrats.py --changements` en français simple
+   (avant, après, pages touchées), attendre sa réponse, puis la noter avec `--accord "ses mots exacts"`. L'accord d'un autre Claude ne compte pas.
 2. Aucun taux, seuil ou plafond écrit en dur : il vient d'une page vérifiée ou de `config.py`.
 3. Chaque lien a sa preuve dans `tests/test_chaine_preuves.py` : changer la source change la page.
 4. Chaque page a son badge « Vérifié », et ne peut être vérifiée que si les pages avant elle le sont.
-5. Vérifier : `python outils/contrats.py` puis `python outils/contrats.py --verifier`. Le hook de `.claude/settings.json` et GitHub le lancent aussi.
+5. Le vert et ✔ veulent dire « vérifié par V » et viennent de `bandeau_verification.signe` ou `couleur`, jamais d'un calcul (des chiffres égaux ne sont pas vérifiés).
+6. Vérifier : `python outils/contrats.py` puis `python outils/contrats.py --verifier`. Le hook de `.claude/settings.json` et GitHub le lancent aussi.
 
 ## Documentation vivante (obligatoire à chaque modification du code)
 

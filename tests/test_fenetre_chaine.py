@@ -1,5 +1,6 @@
 """Le bouton « Voir la chaîne » de chaque onglet et la vue qu'il ouvre. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
 
+import shutil
 import sys
 import tempfile
 import unittest
@@ -18,8 +19,9 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
-from reconsigliere import chaine, config, impot_source, installation, onglet_salaires, onglets_societe, presence, salaires  # noqa: E402
-from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
+from reconsigliere import (chaine, config, employes, impot_source, installation, onglet_salaires, onglets_societe, presence, salaires,  # noqa: E402
+                           verification)
+from reconsigliere.contrats import CONTRATS, PAGE, apres, avant  # noqa: E402
 from reconsigliere.vue_chaine import montrer_page, page_affichee  # noqa: E402
 
 
@@ -176,6 +178,70 @@ class TestVueChaine(unittest.TestCase):
         self.c.depuis("salaires")
         etats = {c.cle: c.etat.statut for c in self.c.vue.cases}
         self.assertEqual((etats["salaires/calcul"], etats["ext/polices"]), (chaine.VERIFIEE, chaine.VERIFIEE))
+
+    # -------------------------------------------------------- l'encart et la règle du vert
+
+    def encart(self, onglet):
+        self.f.tk.update()
+        return self.f.encarts[onglet].cases
+
+    def couleurs(self, w):
+        """[(texte, couleur)] de tout ce que montre une partie de la fenêtre."""
+        for x in w.winfo_children():
+            for option in ("background", "foreground", "highlightbackground"):
+                try:
+                    yield x.winfo_class(), option, str(x.cget(option))
+                except tk.TclError:
+                    pass
+            if x.winfo_class() == "Treeview":
+                for item in x.get_children():
+                    for t in x.item(item, "tags"):
+                        for option in ("background", "foreground"):
+                            yield x.item(item, "values")[:1], option, str(x.tag_configure(t, option))
+            yield from self.couleurs(x)
+
+    def pages(self):
+        for cle, contrat in CONTRATS.items():
+            if contrat.genre == PAGE:
+                montrer_page(self.f, cle, 2025)
+                self.f.tk.update()
+                yield cle, contrat.onglet
+
+    def test_rien_n_est_vert_quand_rien_n_est_verifie(self):
+        shutil.rmtree(config.DOSSIER_VERIFICATIONS)
+        config.DOSSIER_VERIFICATIONS.mkdir()
+        self.remplir()
+        for cle, onglet in self.pages():
+            for quoi, option, couleur in self.couleurs(self.f.cadres[onglet].master):
+                rgb = [v // 256 for v in self.f.tk.winfo_rgb(couleur)] if couleur else [0, 0, 0]
+                self.assertFalse(rgb[1] >= rgb[0] + 12 and rgb[1] >= rgb[2] + 12, (cle, quoi, option, couleur))
+
+    def remplir(self):
+        """Des données partout où une case pourrait devenir verte."""
+        e = employes.creer("Employé A")
+        vide = {s: [] for s in employes.SECTIONS}
+        employes.enregistrer(e, 2025, {**vide, "contrats": [{"debut": "2025-01-01", "fin": None, "salaire": 12.0, "taux": 100.0, "document": None}]})
+        impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": [None] * 12, "IS": [1] * 12, "Barème": [None] * 12,
+                                    "Cor": [None] * 12, "annee": {}}])
+
+    def test_l_encart_montre_ce_qui_entre_et_ou_ca_va(self):
+        for cle, onglet in self.pages():
+            cases = self.encart(onglet)
+            self.assertEqual(list(cases["entre"]), list(avant(cle)), cle)
+            self.assertEqual([c for c in cases["sort"] if c], list(apres(cle)), cle)
+            self.assertTrue(all(c.winfo_ismapped() for c in cases["entre"].values()), cle)
+
+    def test_l_encart_suit_les_verifications(self):
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.assertIn("✔", self.encart("salaires")["entre"]["salaires/assurances"].cget("text"))
+        verification.revoquer("assurances/laa/2025", "erreur")
+        self.f.salaires._montrer()
+        self.assertEqual(self.encart("salaires")["entre"]["salaires/assurances"].cget("text"), "Salaires 2. Assurances : 6 page(s) vérifiée(s) sur 7")
+
+    def test_un_clic_dans_l_encart_ouvre_la_page(self):
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.encart("salaires")["entre"]["salaires/assurances"].event_generate("<Button-1>")
+        self.assertEqual(page_affichee(self.f, "salaires")[0], "salaires/assurances")
 
 
 if __name__ == "__main__":

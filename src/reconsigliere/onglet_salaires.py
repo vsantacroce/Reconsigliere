@@ -12,7 +12,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
-from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_etapes, onglet_impot_source, salaires
+from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires
 from .salaires import copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
@@ -22,7 +22,7 @@ ASSURANCES, IMPOT = "assurances", "impot_source"   # deux pages avec leurs propr
 PAGES = [(cle, {ASSURANCES: "2. Assurances", IMPOT: "3. Impôt à la source"}.get(cle) or copie.TITRES[cle]) for cle in (
     "employes", ASSURANCES, IMPOT, "odoo", "payes", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
 PAGES_PAR_LIGNE = 5
-SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
+SOURCES = {"payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
            "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
         "« Lire les documents ».")
@@ -43,6 +43,7 @@ class OngletSalaires:
         self.f = fenetre
         self.actuels: dict[str, dict] = {}    # ce que donnent les fichiers, par page
         self.affiches: dict[str, dict] = {}   # ce que montre l'onglet : la copie d'une page vérifiée, sinon les fichiers
+        self.du_classeur: dict[str, list] = {}   # bruts du classeur de paie, pour comparer
         self.erreur = ""
 
         s1 = fenetre._section(parent, "Année et documents")
@@ -79,7 +80,8 @@ class OngletSalaires:
         for c in range(PAGES_PAR_LIGNE):
             barre.columnconfigure(c, weight=1, uniform="etapes")
 
-        parents = {cle: self.pages[cle] for cle in ("employes", "payes", "odoo", "calcul")}
+        self.bruts = onglet_bruts.VueBruts(self.pages["employes"], fenetre)
+        parents = {cle: self.pages[cle] for cle in ("payes", "odoo", "calcul")}
         parents["reconciliation"] = fenetre._page_defilante(self.pages["reconciliation"])
         self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=px(880), justify="left")
         self.lbl_total.pack(anchor="w", pady=(0, 6))
@@ -184,6 +186,10 @@ class OngletSalaires:
             return
         if not self.section_annee.winfo_manager():
             self.section_annee.pack(fill="x", pady=(0, 10), before=self.barre)
+        if choisie == "employes":   # elle vient des contrats : la lecture du classeur n'y change rien
+            self.lbl_lecture.pack_forget()
+        elif not self.lbl_lecture.winfo_manager():
+            self.lbl_lecture.pack(anchor="w", pady=(6, 0))
         if annee is None:
             self.bandeau.cacher()
             return
@@ -203,12 +209,13 @@ class OngletSalaires:
 
     def _afficher(self) -> None:
         annee = self._annee()
-        self.actuels, self.erreur = {}, ""
+        self.actuels, self.erreur, self.du_classeur = {}, "", {}
         tenues: dict[str, dict] = {}
         if annee is not None:
             tenues = copie.verifiees(annee)
             try:
                 self.actuels = salaires.contenus(annee)
+                self.du_classeur = etapes.bruts_du_classeur(lectures.derniere(annee))
                 self._dire_lecture(annee)
             except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
                 self.actuels, self.erreur = {}, str(e)
@@ -235,6 +242,8 @@ class OngletSalaires:
             self.etapes[cle].afficher(c.get("vue") or VUE_VIDE)
             if cle == "reconciliation":
                 self._afficher_autres(c.get("r"))
+        elif cle == "employes":
+            self.bruts.afficher(self._annee(), contenu, self.du_classeur)
         elif cle == "points":
             self._vider(self.arbre_points)
             for p in c.get("points", []):
@@ -366,7 +375,7 @@ class OngletSalaires:
         installation.ouvrir(chemin)
 
     def _ouvrir_source(self, cle: str) -> None:
-        """Employés, fiches Odoo et calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
+        """Fiches Odoo et calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
         annee = self._exige()
         if annee is None:
             return

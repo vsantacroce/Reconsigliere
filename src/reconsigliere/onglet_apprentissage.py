@@ -16,7 +16,7 @@ COLONNES_REGLES = [("partenaire", "Partenaire", 140), ("compte", "Compte", 110),
                    ("etat", "État", 105), ("fiabilite", "Fiabilité", 170), ("compte_reference", "Référentiel", 90),
                    ("explication", "Pourquoi", 300)]
 COLONNES_ALERTES = [("niveau", "Niveau", 80), ("partenaire", "Partenaire", 150), ("message", "Message", 880)]
-COULEURS = {apprentissage.ACTIVE: "#1f8a4c", apprentissage.CONDITIONNELLE: "#1f5f8a",
+COULEURS = {apprentissage.ACTIVE: "#1d4ed8", apprentissage.CONDITIONNELLE: "#1f5f8a",
             apprentissage.EN_OBSERVATION: "#667085", apprentissage.SUSPENDUE: "#b35900",
             apprentissage.ANNULEE: "#98a2b3"}
 EXPLICATION = (

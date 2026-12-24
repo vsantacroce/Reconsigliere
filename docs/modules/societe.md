@@ -23,6 +23,7 @@ Tout classeur Excel de `entrees/06_societe` (sauf les sous-dossiers `exercices` 
 
 ## Ce qui casse si on le change
 
+- Dans le tableau de bord, « Active » et « En cours » sont en bleu canard, pas en vert : le vert est réservé à ce que tu as vérifié.
 - **Reconnaissance des colonnes** (`ALIAS_…`) : le classeur des brevets n'est pas modifié pour le programme ; si une colonne n'est plus
   reconnue, les brevets ou les coûts disparaissent du tableau de bord sans erreur.
 - **Règle capitalisable / charge** : lue telle quelle dans la colonne Classification. Un coût qui cite deux familles va dans « à répartir ».

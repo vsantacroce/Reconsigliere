@@ -48,6 +48,8 @@ class TestSalaires(Base):
         salaires.lire_documents(2025)
 
     def verifier(self, *cles):
+        if "employes" in cles:
+            ajouter("Durand Alice", 2025, contrat("2025-01-01"))
         for cle in cles:
             verification.verifier(copie.page(cle, 2025), salaires.contenus(2025)[cle])
 

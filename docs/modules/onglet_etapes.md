@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste. La page Employés a aussi un bouton pour voir les taux et plafonds.
+Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste.
 
 Son tableau à deux défilements sert aussi aux onglets [Banques](onglet_banques.md) et [Impôt à la source](onglet_impot_source.md).
 
@@ -26,9 +26,9 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_etapes.py` (116 lignes)
+- **Fichier :** `src/reconsigliere/onglet_etapes.py` (110 lignes)
 - **Dépend de :** [affichage](affichage.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

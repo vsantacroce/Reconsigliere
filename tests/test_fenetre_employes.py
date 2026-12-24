@@ -16,7 +16,7 @@ try:
 except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
-from employes_fictifs import ajouter, contrat  # noqa: E402
+from employes_fictifs import ajouter, contrat, verifier  # noqa: E402
 from pdf_fictif import ecrire_pdf  # noqa: E402
 from reconsigliere import config, employes, installation, presence, verification  # noqa: E402
 
@@ -51,7 +51,7 @@ class TestOngletEmployes(unittest.TestCase):
         self.addCleanup(self.f._fermer)
         self.o = self.f.employes
         self.o.annee = 2026
-        self.couleurs = {v: k for k, v in onglet_employes.COULEURS.items()}
+        self.couleurs = {bandeau_verification.VERT: "vérifié", **{v: k for k, v in onglet_employes.COULEURS.items()}}
 
     def ecrire(self, s, i, **cases):
         for champ, texte in cases.items():
@@ -72,7 +72,16 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertTrue(verification.etat(employes.page("rossi-paul", 2026)).verifiee)
         self.assertIn("disabled", self.o.entrees["contrats", 0, "salaire"].state())
         self.o.fermer()
-        self.assertEqual([self.etat("rossi-paul", m) for m in (2, 3, 4)], [employes.ABSENT, employes.CHANGEMENT, employes.COMPLET])
+        self.assertEqual([self.etat("rossi-paul", m) for m in (2, 3, 4)], [employes.ABSENT, employes.CHANGEMENT, "vérifié"])
+
+    def test_pas_de_vert_avant_la_verification(self):
+        cle = ajouter("Rossi Paul", 2025, contrat("2025-02-01"), verifie=False)
+        self.o.annee = 2025
+        self.o.actualiser()
+        self.assertEqual(self.etat(cle, 3), employes.COMPLET)
+        verifier(cle, 2025)
+        self.o.actualiser()
+        self.assertEqual(self.etat(cle, 3), "vérifié")
 
     def test_plus_ajoute_une_modification_dans_l_annee(self):
         ajouter("Rossi Paul", 2025, contrat("2025-02-01", taux=80))

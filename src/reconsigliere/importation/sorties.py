@@ -92,7 +92,7 @@ def ecrire_html(tables: dict[str, list[dict]], meta: dict, racine: Path, nom: st
         f"<td class='m-{p['methode']}'>{METHODES.get(p['methode'], p['methode'])}</td></tr>"
         for p in tables["pages"])
     controles = "".join(
-        f"<li class='{c['resultat']}'>{'✓' if c['resultat'] == 'ok' else '⚠'} {html.escape(c['controle'])} : "
+        f"<li class='{c['resultat']}'>{'•' if c['resultat'] == 'ok' else '⚠'} {html.escape(c['controle'])} : "
         f"{html.escape(c['detail'])}</li>" for c in tables["controles"]) or "<li>Aucun contrôle applicable.</li>"
     blocs = []
     for cle, titre in TITRES.items():
@@ -106,8 +106,8 @@ def ecrire_html(tables: dict[str, list[dict]], meta: dict, racine: Path, nom: st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Import {html.escape(meta['fichier_source'])}</title>
 <style>
-:root {{ --fond:#f7f7f5; --texte:#1f2328; --bord:#d8d8d2; --accent:#2f5d8a; --ok:#1a7f37; --ko:#b35900; }}
-@media (prefers-color-scheme: dark) {{ :root {{ --fond:#16181b; --texte:#e6e6e3; --bord:#34383d; --accent:#7fb0e0; --ok:#57c785; --ko:#f0a050; }} }}
+:root {{ --fond:#f7f7f5; --texte:#1f2328; --bord:#d8d8d2; --accent:#2f5d8a; --ok:#1d4ed8; --ko:#b35900; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --fond:#16181b; --texte:#e6e6e3; --bord:#34383d; --accent:#7fb0e0; --ok:#7fb0e0; --ko:#f0a050; }} }}
 body {{ font-family: "Segoe UI", system-ui, sans-serif; background:var(--fond); color:var(--texte); margin:0 auto; padding:16px; max-width:1200px; }}
 h1 {{ font-size:1.4rem; }} h2 {{ font-size:1.1rem; color:var(--accent); margin-top:2rem; }} small {{ font-weight:normal; opacity:.7; }}
 table {{ border-collapse:collapse; width:100%; font-size:.85rem; display:block; overflow-x:auto; }}

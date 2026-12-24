@@ -78,7 +78,7 @@ class TestPages(unittest.TestCase):
         self.assertEqual(bandeau.lbl_alerte.cget("text"), "")
 
     def alerte(self, bandeau, texte):
-        self.assertIn("✔ VÉRIFIÉ", bandeau.badge.cget("text"))
+        self.assertIn("À REVOIR", bandeau.badge.cget("text"))   # ses chiffres sont gardés, mais elle n'est plus verte
         self.assertIn(texte, bandeau.lbl_alerte.cget("text"))
 
     # ------------------------------------------------------------ société

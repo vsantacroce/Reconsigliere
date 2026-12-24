@@ -156,7 +156,7 @@ class TestControle(Dossier):
 
     def etats(self, employe=0, jour=date(2027, 1, 5)):
         c = impot_source.contenu(2026)
-        return "".join({"vert": "V", "rouge": "R", "": "-"}[x] for x in impot_source.etats(c["controle"][employe], impot_source.dernier_mois(c, jour)))
+        return "".join({"égal": "V", "écart": "R", "": "-"}[x] for x in impot_source.etats(c["controle"][employe], impot_source.dernier_mois(c, jour)))
 
     def ecarts(self):
         return impot_source.ecarts(impot_source.contenu(2026), date(2027, 1, 5))
@@ -232,7 +232,7 @@ class TestOnglet(Dossier):
         self._preparer()
         self.modifier("H2", 4000)
         self.o.actualiser()
-        self.assertEqual([self.o.cases["employe-a", m].cget("text") for m in (5, 6, 12)], ["✔", "✘", "✘"])
+        self.assertEqual([self.couleur("employe-a", m) for m in (5, 6, 12)], [bandeau.VERT, bandeau.ROUGE, bandeau.ROUGE])
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
         self.assertIn("Employé A, depuis juin", self.o.bandeau.lbl_detail.cget("text"))
         self.o.ouvrir_detail("employe-a")
@@ -241,6 +241,7 @@ class TestOnglet(Dossier):
         self.assertEqual(juin, ("juin", "5'000.00", "4'000.00", "30'000.00", "29'000.00", "-1'000.00"))
         self.o.btn_employe.invoke()
         self.assertEqual((self.f.employes.employe, self.f.employes.annee), ("employe-a", 2026))
+        self.assertEqual(self.f.onglets.select(), str(self.f.cadres["employes"].master))
         self.modifier("H2", 5000)
         self.o.actualiser()
         self.assertIn("égaux chaque mois", self.o.lbl_difference.cget("text"))   # le détail reste ouvert et suit
@@ -254,6 +255,33 @@ class TestOnglet(Dossier):
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
         self.assertIn("Employe B (Données de l'employé)", self.o.bandeau.lbl_detail.cget("text"))
 
+    def test_rien_n_est_vert_sans_la_page_de_l_employe_verifiee(self):
+        self._preparer()
+        self.assertEqual({self.couleur("employe-b", m) for m in (9, 10, 11)}, {bandeau.VERT})
+        verification.revoquer(employes.page("employe-b", 2026), "à revoir")
+        self.o.actualiser()
+        self.assertNotIn(bandeau.VERT, {self.couleur("employe-b", m) for m in range(1, 13)})
+        self.assertEqual(self.couleur("employe-a", 1), bandeau.VERT)
+        self.o.ouvrir_detail("employe-b")
+        self.assertIn("n'est pas encore vérifiée", self.o.lbl_difference.cget("text"))
+
+    def test_une_copie_verifiee_modifiee_n_est_plus_verte(self):
+        self._preparer()
+        f = next((self.racine / "entrees" / "11_verifications" / "employes" / "employe-a" / "2026").glob("*.json"))
+        f.write_text(f.read_text(encoding="utf-8").replace("60000.0", "60001.0"), encoding="utf-8")
+        self.o.actualiser()
+        self.assertNotEqual(self.couleur("employe-a", 1), bandeau.VERT)
+
+    def test_total_a_cote_du_nom_et_nom_qui_ouvre_les_contrats(self):
+        self._preparer()
+        textes = [w.cget("text") for w in self.o.grille.grid_slaves(column=2)]
+        self.assertEqual(set(textes), {"Total", "61'000.50", "9'000.00"})
+        self.o.noms["employe-b"].invoke()
+        self.assertEqual(self.f.employes.employe, "employe-b")
+
+    def couleur(self, employe, mois):
+        return self.o.cases[employe, mois].cget("background")
+
     def test_vide(self):
         self.o.actualiser()
         self.assertIn("Aucun tableau", self.o.lbl_message.cget("text"))
@@ -263,9 +291,9 @@ class TestOnglet(Dossier):
         self.o.actualiser()
         lignes = [self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()]
         self.assertEqual(self.o.choix.get(), "2026")
-        self.assertEqual(lignes[0][:3], ("Employé A", "PBI", "5'000.00"))
-        self.assertEqual(lignes[3][2], "A0N")
-        self.assertEqual((lignes[5][2], lignes[5][13]), ("", "0.00"))
+        self.assertEqual(lignes[0][:4], ("Employé A", "PBI", "60'000.00", "5'000.00"))
+        self.assertEqual(lignes[3][3], "A0N")
+        self.assertEqual((lignes[5][3], lignes[5][14]), ("", "0.00"))
         self.assertIn("4'951.20", self.o.lbl_message.cget("text"))
 
     def test_fichier_abime(self):
@@ -323,7 +351,7 @@ class TestOnglet(Dossier):
         self.modifier("C2", 9999)
         self._verifier()
         self.assertFalse(verification.etat("impot_source/2026").verifiee)
-        self.assertEqual(self._case(0, 2), "9'999.00")  # la page montre maintenant le nouveau chiffre
+        self.assertEqual(self._case(0, 3), "9'999.00")  # la page montre maintenant le nouveau chiffre
         bandeau.messagebox.showwarning.assert_called_once()
 
     def test_page_verifiee_garde_ses_chiffres(self):
@@ -331,11 +359,11 @@ class TestOnglet(Dossier):
         self._verifier()
         self.modifier("C2", 9999)
         self.o.actualiser()
-        self.assertEqual(self._case(0, 2), "5'000.00")
+        self.assertEqual(self._case(0, 3), "5'000.00")
         self.assertIn("1 valeur", self.o.bandeau.lbl_alerte.cget("text"))
         impot_source.chemin(2026).unlink()
         self.o.actualiser()
-        self.assertEqual(self._case(0, 2), "5'000.00")
+        self.assertEqual(self._case(0, 3), "5'000.00")
         self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_copie_retouchee_n_est_pas_presentee_comme_verifiee(self):
@@ -345,7 +373,7 @@ class TestOnglet(Dossier):
         f.write_text(f.read_text(encoding="utf-8").replace("400.1", "111.1"), encoding="utf-8")
         self.o.actualiser()
         self.assertNotIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
-        self.assertEqual(self._case(2, 2), "400.10")
+        self.assertEqual(self._case(2, 3), "400.10")
 
     def test_totaux_faux_demandent_confirmation(self):
         self._preparer()

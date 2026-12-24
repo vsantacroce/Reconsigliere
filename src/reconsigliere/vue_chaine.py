@@ -7,6 +7,7 @@ from tkinter import ttk
 
 from .affichage import px
 from . import chaine
+from .bandeau_verification import VERT
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
 # largeur et hauteur d'une case, espace entre les colonnes et entre les lignes, marge, taille du texte
@@ -14,7 +15,7 @@ AUTOUR, ENSEMBLE = (218, 52, 62, 16, 24, 10), (196, 34, 44, 6, 12, 9)
 BLEU, TRAIT, ENCRE = "#1d4ed8", "#98a2b3", "#1d2939"
 # état → (fond, bord, texte)
 COULEURS = {
-    chaine.VERIFIEE: ("#1f8a4c", "#1f8a4c", "#ffffff"), chaine.A_VERIFIER: ("#667085", "#667085", "#ffffff"),
+    chaine.VERIFIEE: (VERT, VERT, "#ffffff"), chaine.A_VERIFIER: ("#667085", "#667085", "#ffffff"),
     chaine.ATTEND: ("#fff4e5", "#b35900", "#7a3d00"), chaine.A_REVOIR: ("#fef3f2", "#b42318", "#b42318"),
     chaine.VIDE: ("#f2f4f7", "#d0d5dd", "#667085"), chaine.HORS: ("#ffffff", TRAIT, ENCRE)}
 LEGENDE = ((chaine.VERIFIEE, "Vérifié"), (chaine.A_VERIFIER, "À vérifier"), (chaine.ATTEND, "Attend une page avant elle"),
@@ -121,7 +122,7 @@ class VueChaine:
         for i, cle in enumerate(("entre", "sort", "change")):
             t = tk.Text(colonnes, height=8, width=20, wrap="word", relief="flat", font=("Segoe UI", 10), background="#ffffff", padx=8, pady=6)
             t.tag_configure("titre", foreground=BLEU, font=("Segoe UI", 10, "bold"))
-            t.tag_configure(chaine.VERIFIEE, foreground="#1f8a4c")
+            t.tag_configure(chaine.VERIFIEE, foreground=VERT)
             t.tag_configure("reste", foreground="#b35900")
             t.grid(row=0, column=i, sticky="nsew", padx=(0 if i == 0 else 6, 0))
             colonnes.columnconfigure(i, weight=1, uniform="contrat")
@@ -222,7 +223,7 @@ class VueChaine:
         x0, y0, x1, y1 = self.boites[c.cle]
         fond, bord, encre = COULEURS[c.etat.statut]
         if CONTRATS[c.cle].genre == EXTERIEUR and c.etat.statut == chaine.VERIFIEE:
-            fond, encre = "#ffffff", "#1f8a4c"
+            fond, encre = "#ffffff", VERT
         tags = ("case", c.cle)
         if c.cle == self.centre:
             self.toile.create_rectangle(x0 - 7, y0 - 7, x1 + 7, y1 + 7, outline=BLEU, width=4, tags=("centre",))

@@ -117,8 +117,9 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         return {}
     if cle == "salaires/assurances":
         return _relire(cle, annee, [config.DOSSIER_ASSURANCES], lambda: _lire_assurances(annee))
-    if c.groupe == "salaires":   # le calcul utilise les taux vérifiés : une vérification d'assurance le change aussi
-        dossiers = [r / "08_salaires", config.DOSSIER_ASSURANCES, config.DOSSIER_VERIFICATIONS / "assurances"]
+    if c.groupe == "salaires":   # une vérification d'assurance ou d'employé change aussi les chiffres
+        dossiers = [r / "08_salaires", config.DOSSIER_ASSURANCES, config.DOSSIER_VERIFICATIONS / "assurances",
+                    config.DOSSIER_EMPLOYES, config.DOSSIER_VERIFICATIONS / "employes"]
         contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":
         contenu = _relire("documents", annee, [r / "06_societe" / "imports"], lambda: _lire_documents(annee))[cle]
@@ -197,6 +198,16 @@ class Chaine:
             self._etats[cle, annee] = etat
             self._details.setdefault((cle, annee), {CONTRATS[cle].titre: etat})
         return self._etats[cle, annee]
+
+    def etat_page(self, nom: str) -> Etat:
+        """L'état d'une page par son nom dans l'historique : une seule assurance, un seul compte, un seul employé."""
+        cle, annee = contrat_de(nom)
+        if "{detail}" not in CONTRATS[cle].page:
+            return self.etat(cle, annee)
+        try:
+            return self._une(cle, annee, nom, pages_du_jour(cle, annee).get(nom))
+        except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la page n'est pas sûre, donc pas verte
+            return Etat(A_REVOIR, f"lecture impossible : {e}")
 
     def _exterieur(self, cle: str, annee: int | None) -> Etat:
         """Un document extérieur est vérifié quand toutes les pages qui le lisent le sont."""

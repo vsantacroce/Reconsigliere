@@ -8,13 +8,13 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import apercu_pdf, bandeau_verification, employes, installation, onglet_etapes, verification
-from .bandeau_verification import GRIS, ROUGE, VERT
+from . import apercu_pdf, bandeau_verification, chaine, employes, installation, onglet_etapes, verification
+from .bandeau_verification import GRIS, ROUGE
 
 TITRE = "Données de l'employé"
-ORANGE, ORANGE_TEXTE = "#f59e0b", "#b35900"
-COULEURS = {employes.ABSENT: "#c3c7ce", employes.COMPLET: VERT, employes.CHANGEMENT: ORANGE, employes.A_VENIR: "#ffffff"}
-LEGENDE = [(employes.ABSENT, "pas dans la société"), (employes.COMPLET, "a travaillé tout ce qui était prévu"),
+ORANGE, ORANGE_TEXTE, BLEU = "#f59e0b", "#b35900", "#8fb4f0"
+COULEURS = {employes.ABSENT: "#c3c7ce", employes.COMPLET: BLEU, employes.CHANGEMENT: ORANGE, employes.A_VENIR: "#ffffff"}
+LEGENDE = [(employes.ABSENT, "pas dans la société"), (employes.COMPLET, "a travaillé tout ce qui était prévu, vert quand tu as vérifié sa page"),
            (employes.CHANGEMENT, "changement ce mois-là"), (employes.A_VENIR, "à venir")]
 AIDE = "Clique sur un employé pour ouvrir sa page, ou sur + pour ajouter un contrat ou une modification dans l'année choisie."
 LARGEURS = {"date": 11, "mois": 9, "chf": 13, "taux": 8, "texte": 17}
@@ -87,7 +87,7 @@ class OngletEmployes:
         for m, nom in enumerate(employes.MOIS):
             self.grille.columnconfigure(m + 1, uniform="mois")
             ttk.Label(self.grille, text=nom, style="Doux.TLabel").grid(row=0, column=m + 1, padx=2)
-        lignes, r = [], 0
+        lignes, r, etats = [], 0, chaine.Chaine()
         for e in employes.liste():
             try:
                 donnees = employes.lire(e)
@@ -98,20 +98,22 @@ class OngletEmployes:
                 continue
             lignes.append((contenu is None, donnees["nom"].lower(), e, donnees["nom"], contenu))
         for r, (*_ordre, e, nom, contenu) in enumerate(sorted(lignes, key=lambda x: x[:2]), r + 1):   # sans contrat cette année : à la fin
-            self._ligne(r, e, nom, contenu)
+            self._ligne(r, e, nom, contenu, etats)
         self.lbl_vide.configure(text="" if r else "Aucun employé pour l'instant. Clique sur « + Nouvel employé… ».")
 
-    def _ligne(self, r: int, employe: str, nom: str, contenu: dict | None) -> None:
+    def _ligne(self, r: int, employe: str, nom: str, contenu: dict | None, etats: chaine.Chaine) -> None:
         ttk.Button(self.grille, text=nom, width=28, command=lambda: self.ouvrir(employe)).grid(row=r, column=0, sticky="w", padx=(0, 10), pady=4)
+        page = employes.page(employe, self.annee)
+        complet = bandeau_verification.couleur(page, BLEU, etats)   # vert seulement si V a vérifié la page
         for m, etat in enumerate(employes.carres(contenu, self.annee)):
-            c = carre(self.grille, COULEURS[etat], lambda: self.ouvrir(employe))
+            c = carre(self.grille, complet if etat == employes.COMPLET else COULEURS[etat], lambda: self.ouvrir(employe))
             c.grid(row=r, column=m + 1, padx=2, ipady=4)
             self.carres[employe, m + 1] = c
         self.plus[employe] = ttk.Button(self.grille, text="+", width=3, command=lambda: self._ajouter_depuis_la_liste(employe))
         self.plus[employe].grid(row=r, column=13, padx=(12, 10))
-        e = verification.etat(employes.page(employe, self.annee))
-        texte, couleur = (("✔ Vérifié", VERT) if e.verifiee and e.intacte else ("Copie modifiée", ROUGE) if e.verifiee
-                          else ("À vérifier", GRIS) if contenu else ("Pas de contrat", GRIS))
+        e = verification.etat(page)
+        texte, couleur = (("Copie modifiée", ROUGE) if e.verifiee and not e.intacte else bandeau_verification.signe(page, etats)
+                          if e.verifiee or contenu else ("Pas de contrat", GRIS))
         ttk.Label(self.grille, text=texte, foreground=couleur).grid(row=r, column=14, sticky="w")
 
     def _nouvel_employe(self) -> None:
@@ -335,7 +337,7 @@ class OngletEmployes:
             v.trace_add("write", lambda *_a, s=s, i=i, champ=colonne.champ, v=v: self._ecrire_case(s, i, champ, v.get()))
             self.vars[s, i, colonne.champ], self.entrees[s, i, colonne.champ] = v, case
         if s == "contrats":
-            ttk.Button(grille, text="PDF ✔" if ligne["document"] else "PDF…", width=6, command=lambda: self._choisir_contrat(i)
+            ttk.Button(grille, text="PDF joint" if ligne["document"] else "PDF…", width=9, command=lambda: self._choisir_contrat(i)
                        ).grid(row=i + 1, column=len(colonnes), padx=(0, 4))
         if not self.verrouillee:
             ttk.Button(grille, text="✕", width=2, command=lambda: self._retirer(s, i)).grid(row=i + 1, column=len(colonnes) + 1)
@@ -352,7 +354,7 @@ class OngletEmployes:
         elif not self.saisie.get("contrats"):
             texte, couleur = f"Pas de contrat en {self.annee}. Clique sur + à côté de « Contrats et modifications ».", ORANGE_TEXTE
         else:
-            texte, couleur = "Enregistré. Contrôle avec le contrat, puis vérifie la page.", VERT
+            texte, couleur = "Enregistré, pas encore vérifié. Contrôle avec le contrat, puis vérifie la page.", GRIS
         self.lbl_etat.configure(text=texte, foreground=couleur)
         if not self.verrouillee:   # on ne vérifie que ce qui est enregistré
             self.bandeau.btn_action.state(["!disabled" if self.contenu and not self._modifie() else "disabled"])

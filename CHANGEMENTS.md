@@ -1,9 +1,23 @@
 # Changements
 
-## 0.21.2 — une seule ouverture à la fois
+## 0.22.1 — une seule ouverture à la fois
 
 - Un second clic sur l'icône ramène la fenêtre déjà ouverte, ou attend la fin de l'ouverture en cours. Deux ouvertures en même temps pendant une mise
   à jour pouvaient faire échouer le démarrage.
+
+## 0.22.0 — le vert veut dire « vérifié »
+
+- Dans tous les onglets, le vert et la coche veulent dire « vérifié par toi », et rien d'autre. Avant, une case pouvait être verte parce que deux chiffres étaient
+  égaux ou qu'un mois était rempli, alors que rien n'avait été vérifié.
+- Une page vérifiée dont le fichier ou une source a changé garde ses chiffres, mais son badge devient orange : « À REVOIR ».
+- En haut de chaque page : ce qui entre, d'où ça vient, si c'est vérifié, et où ça va. Un clic ouvre la page ou le dossier.
+- Un contrat ne change plus sans ton accord : les contrats acceptés sont gardés, et le contrôle refuse tout écart tant que ta réponse n'est pas notée.
+- Contrôle automatique : une couleur verte écrite ailleurs que par la chaîne est refusée. Un essai ouvre toutes les pages sans vérification et contrôle qu'aucune
+  n'est verte.
+- Salaires › 1. Employés montre le salaire brut, les allocations et les primes par employé et par mois, avec le total de l'année, calculés depuis les contrats de
+  « Données de l'employé ». Rien à saisir ; un clic sur un employé ouvre ses contrats. Le classeur de paie n'y sert qu'à comparer.
+- Impôt à la source : total de l'année à côté du nom, petits carrés, bleus quand les chiffres sont égaux au contrat et verts seulement quand la page de l'employé est
+  vérifiée. Un clic sur le nom ouvre les contrats.
 
 ## 0.21.1 — taille du texte
 
