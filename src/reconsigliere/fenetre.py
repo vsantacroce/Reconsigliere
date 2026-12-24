@@ -470,7 +470,7 @@ class Fenetre:
         else:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
-        self.btn_verrou.configure(text=bandeau_verification.texte_du_bouton(verifiee))
+        bandeau_verification.poser_bouton(self.btn_verrou, verifiee, couleur)
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
 

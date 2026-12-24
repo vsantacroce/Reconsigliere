@@ -11,7 +11,8 @@ Montre l'état de la page et les deux boutons qui vont avec :
 « Journal de la page » ouvre la liste des vérifications, révocations et modifications refusées, avec les explications. En choisissant une
 copie, tu vois ce qui a changé depuis la copie précédente et tu peux l'ouvrir en Excel. Le même bandeau sert à tous les onglets.
 
-Quand le bouton est gris, la raison est écrite à côté : cases pas enregistrées, contrat manquant, pages d'avant pas encore vérifiées. L'onglet donne la sienne par `bloquer`.
+Quand le bouton est gris, la raison est écrite à côté : cases pas enregistrées, contrat manquant, pages d'avant pas encore vérifiées. L'onglet donne la sienne par `bloquer`. Le bouton
+porte un cadenas ([cadenas](cadenas.md)) : ouvert, puis fermé, de la couleur du badge.
 
 Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont ; le bandeau nomme celles qui manquent. La règle vaut pour tous les
 onglets et vient des contrats, par [chaine](chaine.md). Si l'une est révoquée plus tard, la page garde son badge et une alerte le dit. Année comptable montre le même badge sur son verrou, avec un journal simple.
@@ -43,8 +44,8 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (313 lignes)
-- **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (314 lignes)
+- **Dépend de :** [affichage](affichage.md), [cadenas](cadenas.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
@@ -55,7 +56,7 @@ Fonctions et classes publiques :
 - `signe` : (texte, couleur) d'une page d'après la chaîne : verte si sa copie est intacte, ses chiffres inchangés et ses sources vérifiées.
 - `couleur` : Le vert si la page est vérifiée, sinon la couleur `sinon`.
 - `badge_verifie` : Le badge d'une page vérifiée : vert, ou orange si ses fichiers ou ses sources ont bougé depuis.
-- `texte_du_bouton` : Le même bouton sur toutes les pages, Année comptable comprise.
+- `poser_bouton` : Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée.
 - `page_tableaux` : Une page dont le contenu a ses tableaux sous « tableaux » (voir copies) : comparaison et Excel sont les mêmes pour toutes.
 - `Bandeau`
 - `JournalSimple` : Le journal d'une page qui a son propre verrou (Année comptable) : [(quand, action, explication)].

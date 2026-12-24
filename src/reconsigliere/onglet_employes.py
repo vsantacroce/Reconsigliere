@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import apercu_pdf, bandeau_verification, chaine, employes, installation, onglet_etapes, tableaux, verification
+from . import apercu_pdf, bandeau_verification, cadenas, chaine, employes, installation, onglet_etapes, tableaux, verification
 from .bandeau_verification import GRIS, ROUGE
 
 TITRE = "Données de l'employé"
@@ -54,6 +54,7 @@ class OngletEmployes:
         self.verrouillee, self.contrat = False, 0          # contrat : la ligne dont le PDF est montré
         self.carres: dict[tuple[str, int], tk.Label] = {}
         self.plus: dict[str, ttk.Button] = {}
+        self.verrous: dict[str, ttk.Label] = {}
 
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 8))
@@ -92,7 +93,7 @@ class OngletEmployes:
     def _afficher_liste(self) -> None:
         for w in self.grille.winfo_children():
             w.destroy()
-        self.carres, self.plus = {}, {}
+        self.carres, self.plus, self.verrous = {}, {}, {}
         for m, nom in enumerate(employes.MOIS):
             self.grille.columnconfigure(m + 1, uniform="mois")
             ttk.Label(self.grille, text=nom, style="Doux.TLabel", font=tableaux.NORMAL).grid(row=0, column=m + 1, padx=2)
@@ -124,7 +125,11 @@ class OngletEmployes:
         e = verification.etat(page)
         texte, couleur = (("Copie modifiée", ROUGE) if e.verifiee and not e.intacte else bandeau_verification.signe(page, etats)
                           if e.verifiee or contenu else ("Pas de contrat", GRIS))
-        ttk.Label(self.grille, text=texte, foreground=couleur, font=tableaux.NORMAL).grid(row=r, column=14, sticky="w")
+        verrou = ttk.Label(self.grille, text=f" {texte}", foreground=couleur, font=tableaux.NORMAL, compound="left",
+                           image=cadenas.image(self.grille, e.verifiee, couleur), cursor="hand2")   # fermé : la page est verrouillée
+        verrou.bind("<Button-1>", lambda _e: self.ouvrir(employe))
+        verrou.grid(row=r, column=14, sticky="w")
+        self.verrous[employe] = verrou
 
     def _nouvel_employe(self) -> None:
         nom = simpledialog.askstring(TITRE, "Nom de l'employé, écrit comme dans le tableau de l'impôt à la source. "

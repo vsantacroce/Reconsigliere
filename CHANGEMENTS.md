@@ -7,6 +7,7 @@
 - Chaque mois donne le salaire du mois, le salaire annuel, le taux, les vacances, le début et la fin du contrat. Les semaines de vacances sont une nouvelle case du contrat.
 - Si le contrat change en cours de mois, les deux comptent leurs jours. Tu peux aussi n'en garder qu'un pour ce mois.
 - Dans tous les onglets, le bouton du badge est plus grand et s'appelle « Vérifier et verrouiller… », puis « Déverrouiller… ». Quand il est gris, la raison est à côté.
+- Un cadenas montre l'état : ouvert tant que la page n'est pas verrouillée, fermé ensuite, vert si elle est vérifiée. Il est aussi dans la liste des employés.
 - La liste ne montre que les employés qui ont un contrat dans l'année. Un ancien employé revient par « + Nouvel employé… ».
 
 ## 0.25.0 — revenir en arrière avec la souris

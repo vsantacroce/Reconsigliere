@@ -13,7 +13,7 @@ from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
 from .affichage import px, taille
-from . import chaine, copies, installation, onglet_etapes, tableaux, verification
+from . import cadenas, chaine, copies, installation, onglet_etapes, tableaux, verification
 
 TITRE = "Vérification"
 # Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
@@ -50,9 +50,10 @@ def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
     return (f"VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}, À REVOIR", ORANGE) if a_revoir else (f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", VERT)
 
 
-def texte_du_bouton(verifiee: bool) -> str:
-    """Le même bouton sur toutes les pages, Année comptable comprise."""
-    return "Déverrouiller…" if verifiee else "Vérifier et verrouiller…"
+def poser_bouton(bouton: ttk.Button, verifiee: bool, couleur: str) -> None:
+    """Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée."""
+    bouton.configure(text="Déverrouiller…" if verifiee else "Vérifier et verrouiller…", compound="left",
+                     image=cadenas.image(bouton, verifiee, couleur))
 
 
 def _dire_avant(pages: list[str]) -> str:
@@ -124,7 +125,7 @@ class Bandeau:
             alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
                                                     "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))
         poser_badge(self.badge, texte, couleur)
-        self.btn_action.configure(text=texte_du_bouton(e.verifiee))
+        poser_bouton(self.btn_action, e.verifiee, couleur)
         self.empeche = ("" if e.verifiee else "L'historique n'est pas encore lisible." if e.illisibles else
                         "Rien à verrouiller ici pour l'instant." if self.affiche is None else "Vérifie d'abord les pages d'avant." if avant else "")
         self.bloquer("")

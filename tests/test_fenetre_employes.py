@@ -82,9 +82,11 @@ class TestOngletEmployes(unittest.TestCase):
         self.o.annee = 2025
         self.o.actualiser()
         self.assertEqual(self.etat(cle, 3), employes.COMPLET)
+        ouvert = str(self.o.verrous[cle].cget("image"))
         verifier(cle, 2025)
         self.o.actualiser()
         self.assertEqual(self.etat(cle, 3), "vérifié")
+        self.assertNotEqual(str(self.o.verrous[cle].cget("image")), ouvert)   # le cadenas s'est fermé
 
     def test_plus_ajoute_une_modification_dans_l_annee(self):
         ajouter("Rossi Paul", 2025, contrat("2025-02-01", taux=80))

@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 L'onglet « Données de l'employé », le seul endroit où les contrats se saisissent. D'abord la liste : une ligne par employé qui a un contrat dans l'année, douze petits carrés pour l'année choisie, un bouton **+** et l'état de la page
-(vérifiée ou non). Un mois complet est bleu, puis vert quand tu as vérifié la page. Un clic sur un nom ou un carré ouvre sa page pour cette année.
+(cadenas ouvert ou fermé, vérifiée ou non). Un mois complet est bleu, puis vert quand tu as vérifié la page. Un clic sur un nom ou un carré ouvre sa page pour cette année.
 
 La page montre à gauche les douze mois : un menu avec le contrat en vigueur, puis ce qu'il donne (taux, vacances, salaire annuel, début, fin, salaire du mois) et le
 total de l'année. Un mois en orange suit un contrat que tu as choisi. En dessous, les autres cases à remplir, chaque partie avec son **+** (impôt à la source, état civil,
@@ -39,8 +39,8 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (641 lignes)
-- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (646 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 
