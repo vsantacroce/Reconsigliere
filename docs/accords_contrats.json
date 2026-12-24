@@ -7,6 +7,14 @@
     "État de départ"
    ],
    "empreinte": "a4b10c815284cc18ab49cc89bc0870cfa60fcf4b3556c3a8bea8682a8e8af0bb"
+  },
+  {
+   "le": "2026-12-24",
+   "paroles": "Oui, accepter et mettre en service (option choisie par V sur la carte « Acceptes-tu ce changement de contrat et la mise en service de la version 0.22.0 ? »)",
+   "changements": [
+    "Salaires 1. Employés\n  avant, entre : Employés, bruts, LPP, impôt, taux, depuis Classeur de paie\n  avant, sort : Bruts, LPP et impôt par employé\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  après, sort : Salaires bruts, allocations et primes par mois\n  pages touchées ensuite : aucune"
+   ],
+   "empreinte": "ef512e2527b816a4d3aa1aea42f0a5edac5716768c57894cb0bee3853aa248d0"
   }
  ],
  "contrats": {
@@ -188,7 +196,7 @@
   "salaires/employes": {
    "titre": "Salaires 1. Employés",
    "sorties": [
-    "Bruts, LPP et impôt par employé"
+    "Salaires bruts, allocations et primes par mois"
    ],
    "dossiers": [
     "entrees/08_salaires",
@@ -197,12 +205,12 @@
    "page": "salaires/employes/{annee}",
    "entrees": [
     {
-     "de": "ext/paie",
-     "quoi": "Employés, bruts, LPP, impôt, taux",
+     "de": "employes",
+     "quoi": "Salaire brut, allocations et primes dus par mois",
      "annees": [
       0
      ],
-     "obligatoire": false
+     "obligatoire": true
     }
    ]
   },
