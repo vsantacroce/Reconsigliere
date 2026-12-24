@@ -8,6 +8,8 @@ corrections, totaux, historique), la relit, la compare au contenu du jour et l'�
 Il dit aussi quoi montrer : la copie si la page est vérifiée, sinon la liste du jour. Avant de vérifier, il liste les points encore ouverts :
 soldes faux, lignes à compléter, propositions à confirmer.
 
+`verifiees` donne les copies vérifiées d'une année à [salaires.paiements](../salaires/paiements.md), et nomme les comptes encore à vérifier.
+
 ## Ce qu'il lit
 
 La liste du jour ([banques.travail](travail.md)) et l'historique des pages vérifiées ([verification](../verification.md)).
@@ -18,7 +20,7 @@ Rien lui-même : l'Excel passe par [banques.export](export.md), dans `sorties/ba
 
 ## Ce qui casse si on le change
 
-- **La forme de la copie** : les copies déjà gardées doivent rester lisibles. On peut ajouter une information, pas en renommer ni en retirer une.
+- **La forme de la copie** : les copies déjà gardées doivent rester lisibles. On peut ajouter une information, pas en renommer ni en retirer une. Salaires y lit le partenaire, la catégorie, l'employé et le mois.
 - **Les valeurs comparées** : en retirer une cacherait un changement fait après la vérification.
 - Une page vérifiée reste visible même si sa liste officielle a disparu du dossier.
 
@@ -27,9 +29,9 @@ Rien lui-même : l'Excel passe par [banques.export](export.md), dans `sorties/ba
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/copie.py` (82 lignes)
+- **Fichier :** `src/reconsigliere/banques/copie.py` (89 lignes)
 - **Dépend de :** [banques.export](export.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.travail](travail.md), [config](../config.md), [verification](../verification.md)
-- **Utilisé par :** [chaine](../chaine.md), [onglet_banques](../onglet_banques.md)
+- **Utilisé par :** [chaine](../chaine.md), [onglet_banques](../onglet_banques.md), [salaires.paiements](../salaires/paiements.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -39,6 +41,7 @@ Fonctions et classes publiques :
 - `relire` : Le contenu du jour, ou None si la liste officielle n'existe pas.
 - `vue` : L'inverse de `contenu` : la forme qu'affichent l'onglet et l'Excel.
 - `valeurs` : {« N° 12, Catégorie » : valeur}, pour comparer deux versions.
+- `verifiees` : ({compte : contenu vérifié}, comptes de l'année encore à vérifier) : les seules transactions qui servent à une autre page.
 - `affichee` : (contenu à montrer, date de la vérification) : la copie si la page est vérifiée, sinon le contenu du jour.
 - `exporter` : L'Excel de la page affichée.
 - `exporter_copie`

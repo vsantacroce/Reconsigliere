@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import assurances_fictives  # noqa: E402
+import banques_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
 from employes_fictifs import ajouter, contrat, verifier  # noqa: E402
@@ -172,6 +173,47 @@ class TestSalaires(Preuves):
     def reverifier(self, cle, taux):
         assurances.enregistrer(cle, 2025, [{"des": 1, "valeurs": taux}])
         verification.verifier(assurances.page(cle, 2025), assurances.lire(cle, 2025))
+
+    def pages_du_calcul(self, salaire=60000.0, impot=400):
+        """Ce que V vérifierait avant le calcul : l'employé, 1. Employés et 3. Impôt à la source."""
+        vide = [None] * 12
+        cle = ajouter("Durand Alice", 2025, contrat("2025-01-01", salaire))
+        verification.verifier("salaires/employes/2025", salaires.contenus(2025)["employes"])
+        impot_source.ecrire(2025, [{"nom": "Durand Alice", "PBI": vide, "PNR": vide, "IS": [impot] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
+        verification.verifier("impot_source/2025", impot_source.contenu(2025))
+        return cle
+
+    @preuve("salaires/employes", "salaires/calcul")
+    def test_les_salaires_des_contrats_entrent_dans_le_calcul(self):
+        self.paie()
+        assurances_fictives.verifier(2025)
+        salaires.lire_documents(2025)
+        cle = self.pages_du_calcul()
+        with self.change():
+            for page in ("salaires/employes/2025", employes.page(cle, 2025)):
+                verification.revoquer(page, "augmentation")
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+            verifier(cle, 2025)
+            verification.verifier("salaires/employes/2025", salaires.contenus(2025)["employes"])
+
+    @preuve("impot_source", "salaires/calcul")
+    def test_l_impot_entre_dans_le_calcul(self):
+        self.paie()
+        assurances_fictives.verifier(2025)
+        salaires.lire_documents(2025)
+        self.pages_du_calcul()
+        with self.change():
+            verification.revoquer("impot_source/2025", "erreur")
+            vide = [None] * 12
+            impot_source.ecrire(2025, [{"nom": "Durand Alice", "PBI": vide, "PNR": vide, "IS": [500] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
+            verification.verifier("impot_source/2025", impot_source.contenu(2025))
+
+    @preuve("banques", "salaires/payes")
+    def test_les_virements_de_la_banque(self):
+        self.paie()
+        salaires.lire_documents(2025)
+        with self.change():
+            banques_fictives.deposer(self.recus, sauf=("BNK/2025/00010",))
 
     @preuve("salaires/odoo", "salaires/reconciliation", "salaires/points")
     def test_net_odoo(self):

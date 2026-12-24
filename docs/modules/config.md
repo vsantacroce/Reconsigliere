@@ -22,6 +22,7 @@ Rien sur le disque. Il fournit aux autres modules :
 - `TOLERANCE_JOURS_INFOS = 3` : écart de jours accepté entre une transaction et sa ligne dans les infos bancaires ;
 - `CENTIME = 0.005` (deux montants égaux), `SEUIL_EN_ORDRE = 0.05` (salaires : écart « en ordre »), `ARRONDI_SALAIRES = 0.05` (cotisations et salaire du mois aux 5 centimes),
   `TOLERANCE_EQUILIBRE = 0.01` (débit et crédit d'un document) ;
+- `SALAIRES_DEPUIS_LES_PAGES = True` : Salaires prend ses chiffres dans les pages vérifiées ; `CATEGORIE_SALAIRES` : la catégorie de Banques qui veut dire « salaire » ;
 - `SEUIL_REGLE = 3` : corrections identiques de compte avant qu'une règle apprise s'applique seule ([apprentissage](apprentissage.md)) ;
 - `ALIAS_COLONNES` : pour chaque champ (date, montant, débit, crédit, libellé, IBAN, référence, partenaire, fichier, statut),
   les en-têtes de colonnes acceptés ;
@@ -41,6 +42,7 @@ Rien sur le disque. Il fournit aux autres modules :
   [decisions.md](../decisions.md).
 - **Les quatre tolérances de contrôle** servent à toutes les parties du programme : en changer une la change partout. Un taux d'assurance n'est jamais ici, il
   vient de la page Assurances. Le contrôle `outils/contrats.py` refuse qu'une de ces valeurs soit réécrite dans un autre module.
+- **SALAIRES_DEPUIS_LES_PAGES** : mis à `False`, les virements, les bruts et l'impôt reviennent tous au classeur de paie. Rien n'est effacé.
 - **ALIAS_COLONNES** : retirer un nom fait disparaître la colonne correspondante d'un relevé (montant ou date absents = la ligne est ignorée).
   Ajouter un nom trop général (par exemple `compte` pour l'IBAN) peut mal associer une colonne.
 - **Noms des dossiers** dans `definir_racine` : doivent rester identiques à ceux de [installation](installation.md) (`DOSSIERS`),
@@ -53,9 +55,9 @@ Rien sur le disque. Il fournit aux autres modules :
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/config.py` (86 lignes)
+- **Fichier :** `src/reconsigliere/config.py` (91 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.export](banques/export.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [chaine](chaine.md), [chargement](chargement.md), [copies](copies.md), [corrections](corrections.md), [employes](employes.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.extracteurs](importation/extracteurs.md), [importation.pages](importation/pages.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.etapes](salaires/etapes.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_etapes](salaires/lecture_etapes.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.export](banques/export.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [chaine](chaine.md), [chargement](chargement.md), [copies](copies.md), [corrections](corrections.md), [employes](employes.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.extracteurs](importation/extracteurs.md), [importation.pages](importation/pages.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.etapes](salaires/etapes.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_etapes](salaires/lecture_etapes.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.paiements](salaires/paiements.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

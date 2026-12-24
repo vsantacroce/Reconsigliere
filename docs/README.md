@@ -27,6 +27,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
    pour chaque transaction.
 4. **Salaires** : par exercice et par employé, le net dû, payé dans l'année, reporté et payé l'année suivante ;
    un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve. Les taux des assurances, avec leur PDF, servent au calcul une fois vérifiés.
+   Les virements viennent de Banques, les bruts des contrats et l'impôt de son tableau, dès que ces pages sont vérifiées ; le classeur de paie sert alors à comparer.
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
 6. **Impôt à la source** (page de Salaires) : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème), comparé avec les contrats avant d'être vérifié.
@@ -78,6 +79,7 @@ flowchart LR
     LE["salaires.lecture_etapes<br/>et lectures"]
     ET["salaires.etapes"]
     CAL["salaires.calcul"]
+    PAI["salaires.paiements"]
   end
 
   subgraph banq["Banques"]
@@ -142,7 +144,11 @@ flowchart LR
   LE --> LEC
   LEC --> CAL
   ASS -- "Vérifier" --> VER
-  VER -- "taux vérifiés" --> CAL
+  VER -- "taux, bruts et impôt vérifiés" --> CAL
+  VER -- "comptes de Banques vérifiés" --> PAI
+  FIC -- "corrections" --> PAI
+  PAI --> RS
+  PAI --> ET
   CAL --> ET
   CAL -- "net dû" --> FI
   FIC --> ET

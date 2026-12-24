@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from .. import config
-from . import reconciliation
+from . import paiements, reconciliation
 from .lecture_etapes import somme
 from .lecture_paie import MOIS
 
@@ -128,7 +128,9 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
     if lecture:
         v = lecture["valeurs"]
         points += _calcul(lecture).get("points", [])
-        for o in v["manquants"]:
+        if lecture.get("sans_classeur"):
+            points.append({"employe": "", "point": f"Aucun classeur de paie {annee} lu : les fiches Odoo et les notes de frais manquent."})
+        for o in v["manquants"] if not lecture.get("sans_classeur") else []:
             points.append({"employe": "", "point": f"Onglet {o} absent du classeur de paie : l'étape correspondante est incomplète."})
         points += [dict(a) for a in v["alertes"]]
         for c in v["controles"]:
@@ -218,7 +220,7 @@ def bruts_du_classeur(lecture: dict | None) -> dict[str, list]:
 
 
 def _vue_payes(annee: int, fiches: dict) -> dict:
-    v = _vue("payes", "Bank Transactions, puis la fiche avec tes corrections",
+    v = _vue("payes", paiements.source(annee, fiches["n"]),
              [("Employé", "texte"), (f"Salaire {annee}", "chf"), ("Autres années, bonus", "chf"), ("Frais", "chf"),
               ("Prêts", "chf"), ("Total viré", "chf")],
              [("Date", "date"), ("Compte", "texte"), ("Montant", "chf"), ("Part salaire", "chf"), ("Année", "texte"),
@@ -251,7 +253,11 @@ def _calcul(lecture: dict | None) -> dict:
 def _source_du_calcul(annee: int, lecture: dict | None) -> str:
     c = _calcul(lecture)
     if c.get("fait"):
-        return f"calcul de Reconsigliere avec les taux vérifiés de {annee} (Assurances), les bruts et l'impôt à la source du classeur"
+        if c["pages"]:
+            return (f"calcul de Reconsigliere avec les pages vérifiées de {annee} : salaires de 1. Employés, taux de 2. Assurances, "
+                    f"impôt de 3. Impôt à la source")
+        return (f"calcul de Reconsigliere avec les taux vérifiés de {annee} (Assurances), les bruts et l'impôt à la source du classeur"
+                + (f", tant que ces pages {annee} ne sont pas vérifiées : {', '.join(c['attend'])}" if c["attend"] else ""))
     return "calcul de ton classeur de paie (DEFINITIVE)" + (f". {c['raison']}" if c.get("raison") else "")
 
 

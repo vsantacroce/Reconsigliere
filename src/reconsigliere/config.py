@@ -62,6 +62,11 @@ SEUIL_EN_ORDRE = 0.05         # salaires : en dessous, un écart est « en ordre
 ARRONDI_SALAIRES = 0.05       # salaires : chaque cotisation et chaque salaire dû est arrondi aux 5 centimes, comme dans le classeur de paie
 TOLERANCE_EQUILIBRE = 0.01    # documents : écart accepté entre débit et crédit, ou entre actif et passif
 
+# Salaires : vrai, les virements viennent de Banques, les salaires de « 1. Employés » et l'impôt de « 3. Impôt à la source », dès que ces
+# pages sont vérifiées. Faux : tout revient au classeur de paie, comme avant la version 0.24.0.
+SALAIRES_DEPUIS_LES_PAGES = True
+CATEGORIE_SALAIRES = "salaire"   # Banques : début de la catégorie des paiements aux employés (« Salaires & RH »), en minuscules, sans accents
+
 # Apprentissage : nombre de corrections identiques de compte pour un partenaire avant que le programme
 # applique seul ce compte aux transactions suivantes (voir docs/apprentissage.md).
 SEUIL_REGLE = 3

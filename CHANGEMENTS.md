@@ -6,6 +6,14 @@
   banque, type de document, « Voir la chaîne ». Le bouton « suivant » avance.
 - Si des cases ne sont pas enregistrées, le programme demande avant de quitter la page.
 
+## 0.24.0 — Salaires relié à Banques, aux contrats et à l'impôt
+
+- 5. Payé par la banque : les virements viennent de Banques, dès que tous les comptes de l'année y sont vérifiés. Tes corrections de la fiche sont gardées.
+- 6. Calcul : les salaires viennent de 1. Employés et l'impôt de 3. Impôt à la source, dès que ces deux pages sont vérifiées.
+- Avant ces vérifications, l'Excel de paie reste utilisé. Chaque page dit d'où viennent ses chiffres et ce qui reste à vérifier.
+- L'Excel de paie sert ensuite à comparer : chaque différence est dans « À vérifier ». Un virement incertain n'est pas compté, il est signalé.
+- L'ordre de vérification change : Payé par la banque attend les comptes de Banques, Calcul attend Employés et Impôt à la source.
+
 ## 0.23.0 — tableaux lisibles et à ta taille
 
 - Impôt à la source : le quadrillage est revenu, avec l'impôt de chaque mois et son total sous le salaire, et le total de tous les employés en bas. Les mois après le

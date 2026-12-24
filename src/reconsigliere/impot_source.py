@@ -187,6 +187,12 @@ def contenu(annee: int) -> dict | None:
     return {**tableau, "annee": annee, "controle": _controle(tableau, annee)} if tableau else None
 
 
+def verifiee(annee: int) -> dict | None:
+    """La copie vérifiée et intacte de l'année : la seule qui sert au calcul des salaires."""
+    e = verification.etat(page(annee))
+    return e.evenement["contenu"] if e.verifiee and e.intacte else None
+
+
 def dernier_mois(tableau: dict, aujourdhui: date | None = None) -> int:
     """Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau."""
     if tableau["annee"] < (aujourdhui or date.today()).year:

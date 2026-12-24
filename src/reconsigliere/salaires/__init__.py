@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import config, employes
-from . import calcul, copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
+from . import calcul, copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, paiements, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
 from ..verification import PageVerrouillee  # noqa: F401 - réexporté pour la fenêtre
@@ -22,7 +22,7 @@ class ClasseurAbsent(Exception):
 
 
 def lecture_calculee(annee: int) -> dict | None:
-    """La dernière lecture, avec le calcul refait si les assurances de l'année sont vérifiées."""
+    """La dernière lecture, avec le calcul refait si les pages dont il a besoin sont vérifiées."""
     return calcul.appliquer(annee, lectures.derniere(annee))
 
 
@@ -37,11 +37,14 @@ def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
     nets = calcul.nets(calcul.appliquer(annee, {"valeurs": lu_etapes or lecture_etapes.lire(chemin)}))
     for d in lu["du"]:
         if d["employe"] in nets:
-            d.update(net_du=nets[d["employe"]], source=f"Calcul avec les taux d'assurances {annee} vérifiés")
+            d.update(net_du=nets.pop(d["employe"]), source=f"Calcul avec les taux d'assurances {annee} vérifiés")
+    # Un employé qui a un contrat, mais que le classeur ne connaît pas.
+    lu["du"] += [{"employe": nom, "net_du": net, "source": f"Calcul avec les taux d'assurances {annee} vérifiés", "remarque": "",
+                  "reste_prec_classeur": None, "note_classeur": ""} for nom, net in nets.items()]
     nouvelle = {"du": lu["du"], "virements": lu["virements"], "points": []}
     nouvelle["auto"] = fiche.valeurs_auto(nouvelle)
     resultat, bilan = fiche.fusionner(fiche.lire(annee), nouvelle)
-    copie.exiger_fiche_modifiable(annee, fiches(annee), resultat)
+    copie.exiger_fiche_modifiable(annee, fiches(annee), paiements.appliquer(annee, resultat))
     fiche.ecrire(annee, resultat)
     bilan.update({"classeur": chemin, "fiche": fiche.chemin_fiche(annee), "controles": lu["controles"]})
     return bilan
@@ -81,12 +84,14 @@ def vues(annee: int) -> list[dict]:
 
 
 def fiches(annee: int) -> dict:
-    """Fiches N, N−1, N+1 et N−2. Sans fiche ni classeur N, une fiche vide si la fiche N−1 existe (année en cours)."""
+    """Fiches N, N−1, N+1 et N−2, avec les virements de Banques pour les années vérifiées. Sans fiche ni classeur N, une fiche vide si la
+    fiche N−1 existe (année en cours)."""
     f = {"n": fiche.lire(annee), "prec": fiche.lire(annee - 1), "suiv": fiche.lire(annee + 1),
          "prec2": fiche.lire(annee - 2)}
     if f["n"] is None and f["prec"] is not None and lecture_paie.trouver_classeur(annee) is None:
         f["n"] = fiche.vide()
-    return f
+    # Une autre année sans fiche reste absente : ses virements seuls ne disent pas ce qui était dû.
+    return {k: paiements.appliquer(annee + n, f[k]) if f[k] or k == "n" else None for k, n in (("n", 0), ("prec", -1), ("suiv", 1), ("prec2", -2))}
 
 
 def generer(annee: int) -> tuple[Path, dict]:

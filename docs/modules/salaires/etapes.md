@@ -5,7 +5,8 @@
 Calcule la réconciliation et prépare les étapes 4 à 7 que la fenêtre et l'Excel affichent. La page 1. Employés vient de [salaires.bruts](bruts.md) ; ce module lui donne
 seulement les bruts du classeur de paie, pour comparer.
 
-Le net calculé est celui de [salaires.calcul](calcul.md) si les assurances de l'année sont vérifiées, sinon celui du classeur ; la page Calcul dit lequel est affiché.
+Le net calculé est celui de [salaires.calcul](calcul.md) si les assurances de l'année sont vérifiées, sinon celui du classeur. Les pages « Payé par la banque » et « Calcul »
+disent toujours d'où viennent leurs chiffres, et ce qui reste à vérifier pour ne plus dépendre du classeur.
 
 - **Écart de calcul** = net calculé − net Odoo : la fiche de paie diffère du calcul.
 - **Écart de paiement** = net Odoo − payé : la banque n'a pas versé ce que dit la fiche.
@@ -16,7 +17,7 @@ Les frais, les années précédentes et les bonus restent dans des blocs sépar�
 
 ## Ce qu'il lit
 
-La dernière lecture ([salaires.lectures](lectures.md)) et les fiches ([salaires.fiche](fiche.md)). Le net vient du calcul fait avec les taux vérifiés, sinon de l'onglet DEFINITIVE, le net Odoo de l'onglet ODOO, le payé des virements de la fiche avec tes corrections. Le détail payé mois par mois vient de l'onglet PAYé, donc sans tes corrections.
+La dernière lecture ([salaires.lectures](lectures.md)) et les fiches ([salaires.fiche](fiche.md)). Le net vient du calcul fait avec les taux vérifiés, sinon de l'onglet DEFINITIVE, le net Odoo de l'onglet ODOO, le payé des virements de Banques une fois vérifiés ([salaires.paiements](paiements.md)), sinon de la fiche, toujours avec tes corrections. Le détail payé mois par mois vient de l'onglet PAYé, donc sans tes corrections.
 
 ## Ce qu'il écrit
 
@@ -36,8 +37,8 @@ Rien : il rend les résultats à [onglet_salaires](../onglet_salaires.md) et à 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/etapes.py` (302 lignes)
-- **Dépend de :** [config](../config.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
+- **Fichier :** `src/reconsigliere/salaires/etapes.py` (308 lignes)
+- **Dépend de :** [config](../config.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.paiements](paiements.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune
 

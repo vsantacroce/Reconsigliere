@@ -3,12 +3,14 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import assurances_fictives  # noqa: E402
-from reconsigliere import assurances, salaires, verification  # noqa: E402
+from employes_fictifs import ajouter, contrat  # noqa: E402
+from reconsigliere import assurances, config, impot_source, salaires, verification  # noqa: E402
 from reconsigliere.salaires import calcul, fiche, lectures  # noqa: E402
 from test_salaires_etapes import AvecDossier  # noqa: E402
 
@@ -89,6 +91,88 @@ class TestAppliquer(AvecCalcul):
 
     def test_aucune_lecture(self):
         self.assertIsNone(calcul.appliquer(2025, None))
+
+
+def verifier_salaires(annee=2025):
+    verification.verifier(f"salaires/employes/{annee}", salaires.contenus(annee)["employes"])
+
+
+def verifier_impot(montants, annee=2025, cor=None):
+    """`montants` : {employé: impôt de chaque mois}."""
+    vide = [None] * 12
+    impot_source.ecrire(annee, [{"nom": n, "PBI": vide, "PNR": vide, "IS": [x] * 12, "Barème": vide, "Cor": [cor] * 12, "annee": {}}
+                                for n, x in montants.items()])
+    verification.verifier(impot_source.page(annee), impot_source.contenu(annee))
+
+
+class TestDepuisLesPages(AvecCalcul):
+    """Le salaire vient de « 1. Employés » et l'impôt de « 3. Impôt à la source », les deux ensemble."""
+
+    def setUp(self):
+        super().setUp()
+        self.lire()
+        assurances_fictives.verifier(2025)
+
+    def pages(self):
+        ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0), enfants=[(300.0, "2025-01-01")], primes=[("2025-03", 1000.0)])
+
+    def points(self, employe):
+        return " ".join(p["point"] for p in salaires.contenus(2025)["points"]["points"] if p["employe"] == employe)
+
+    def test_une_seule_page_verifiee_ne_change_rien(self):
+        avant = self.ligne("NET")
+        self.pages()
+        verifier_salaires()
+        self.assertEqual(self.ligne("NET"), avant)
+        self.assertIn("tant que ces pages 2025 ne sont pas vérifiées : 3. Impôt à la source", salaires.contenus(2025)["calcul"]["vue"]["source"])
+
+    def test_les_deux_pages(self):
+        self.pages()
+        verifier_salaires()
+        verifier_impot({"Durand Alice (inactif)": 400.0, "Durand Alice": None})
+        self.assertEqual(self.ligne("BRUT")[:3], [10300.0, 10300.0, 11300.0])
+        self.assertEqual((self.ligne("AF SAL")[0], self.ligne("BASE")[2]), (300.0, 11000.0))
+        self.assertEqual(self.ligne("IS SAL")[11], -400.0)
+        self.assertEqual(self.ligne("AVS SAL")[0], -530.0)   # 10'000 × 5.3 %, sans les allocations
+        self.assertIn("salaires de 1. Employés", salaires.contenus(2025)["calcul"]["vue"]["source"])
+        self.assertIn("Le brut de l'année est 124'600.00 dans 1. Employés ; ton classeur de paie donne 44'000.00", self.points("Durand Alice"))
+        self.assertIn("L'impôt à la source de l'année est 4'800.00", self.points("Durand Alice"))
+        self.assertIn("pas dans 1. Employés", self.points("Meier Bruno"))
+
+    def test_revoquer_ou_regler_rend_le_calcul_au_classeur(self):
+        avant = self.ligne("NET")
+        self.pages()
+        verifier_salaires()
+        verifier_impot({"Durand Alice": 400.0})
+        self.assertNotEqual(self.ligne("NET"), avant)
+        with mock.patch.object(config, "SALAIRES_DEPUIS_LES_PAGES", False):
+            self.assertEqual(self.ligne("NET"), avant)
+        verification.revoquer(impot_source.page(2025), "erreur")
+        self.assertEqual(self.ligne("NET"), avant)
+
+    def test_employe_inconnu_du_classeur(self):
+        self.pages()
+        ajouter("Nouveau Paul", 2025, contrat("2025-01-01", 60000.0))
+        verifier_salaires()
+        verifier_impot({"Durand Alice": 400.0, "Autre Luc": 50.0}, cor=5.0)
+        self.assertEqual(self.ligne("BRUT", "Nouveau Paul")[0], 5000.0)
+        salaires.lire_documents(2025)
+        self.assertIn("Nouveau Paul", [d["employe"] for d in fiche.lire(2025)["du"]])
+        self.assertIn("aucun salaire dans 1. Employés", self.points("Autre Luc"))
+        self.assertIn("« Cor »", self.points("Durand Alice"))
+
+
+class TestSansClasseur(AvecCalcul):
+    def test_le_calcul_n_a_pas_besoin_du_classeur(self):
+        ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0))
+        assurances_fictives.verifier(2025)
+        self.assertIsNone(salaires.lecture_calculee(2025))
+        verifier_salaires()
+        verifier_impot({"Durand Alice": 400.0})
+        pages = salaires.contenus(2025)
+        self.assertEqual(pages["calcul"]["vue"]["lignes"][0]["valeurs"][:2], ["Durand Alice", 120000.0])
+        self.assertTrue(pages["historique"]["vide"])
+        self.assertIn("Aucun classeur de paie 2025 lu", " ".join(p["point"] for p in pages["points"]["points"]))
 
 
 class TestDansLesEtapes(AvecCalcul):

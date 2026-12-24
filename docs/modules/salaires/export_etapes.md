@@ -8,7 +8,7 @@ Une page vérifiée est écrite d'après sa copie, comme à l'écran, et la feui
 
 ## Ce qu'il lit
 
-Les bruts des contrats ([salaires.bruts](bruts.md)), les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](lectures.md).
+Les bruts des contrats ([salaires.bruts](bruts.md)), les mêmes vues que l'écran, donc les mêmes sources ([salaires.etapes](etapes.md)), et l'historique de [salaires.lectures](lectures.md).
 
 ## Ce qu'il écrit
 

@@ -18,6 +18,7 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 
 ## Ce qui casse si on le change
 
+- **Un virement changé dans Banques** ne modifie pas une page déjà vérifiée : elle garde sa copie et son badge passe à « À revoir ».
 - **Les refus** : la fiche n'est pas réécrite si cela change une page vérifiée (Payé par la banque, Excel fiduciaire), et l'Excel de la
   fiduciaire n'est pas généré s'il contredit sa page vérifiée. Relire un classeur inchangé reste possible.
 - **Les noms des étapes** sont ceux des dossiers de l'historique : les changer fait perdre les badges. Leurs titres et numéros, eux, peuvent changer : la
