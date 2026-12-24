@@ -7,6 +7,8 @@ Ce fichier est copié par installer.ps1 dans %LOCALAPPDATA%\\Reconsigliere et la
 3. il réinstalle les bibliothèques si requirements.txt a changé ;
 4. il ouvre la fenêtre.
 
+Une seule ouverture à la fois : si la fenêtre est déjà là, elle revient devant et rien n'est mis à jour.
+
 Sans internet ou en cas d'erreur, la version déjà installée s'ouvre. Le dossier de données
 (Documents\\Reconsigliere par défaut) n'est jamais touché.
 """
@@ -41,6 +43,10 @@ APP = BASE / "app"
 FICHIER_VERSION = BASE / "version.txt"
 FICHIER_BRANCHE = BASE / "branche.txt"
 JOURNAL = BASE / "journal.txt"
+VERROU = BASE / "verrou"
+TITRE_FENETRE = "Reconsigliere — réconciliation et état de la société"   # le même que dans fenetre.py
+ATTENTE = 0.5      # secondes entre deux essais quand une autre ouverture est en cours
+ATTENTE_MAX = 900  # secondes : une mise à jour avec des bibliothèques peut durer plusieurs minutes
 
 
 def journaliser(texte: str) -> None:
@@ -188,6 +194,50 @@ def verifier_mise_a_jour() -> None:
         ecran.fermer()
 
 
+def ramener_fenetre() -> bool:
+    """Remet devant la fenêtre de Reconsigliere si elle est ouverte. Faux si elle ne l'est pas."""
+    if not sys.platform.startswith("win"):
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        user32 = ctypes.WinDLL("user32")
+        user32.FindWindowW.argtypes, user32.FindWindowW.restype = [wintypes.LPCWSTR, wintypes.LPCWSTR], wintypes.HWND
+        for fonction in (user32.IsIconic, user32.SetForegroundWindow):
+            fonction.argtypes = [wintypes.HWND]
+        user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+        fenetre = user32.FindWindowW(None, TITRE_FENETRE)
+        if not fenetre:
+            return False
+        if user32.IsIconic(fenetre):
+            user32.ShowWindow(fenetre, 9)   # 9 : sortir de la barre des tâches
+        user32.SetForegroundWindow(fenetre)
+        return True
+    except Exception:  # noqa: BLE001 - un confort : au pire, le verrou suffit
+        return False
+
+
+def prendre_verrou():
+    """Le fichier verrouillé, à garder ouvert jusqu'à la fin du programme, ou None si une autre ouverture le tient.
+
+    Le système le libère tout seul quand le programme se ferme ou plante : il ne peut pas rester coincé.
+    """
+    BASE.mkdir(parents=True, exist_ok=True)
+    fichier = VERROU.open("a+b")
+    try:
+        if sys.platform.startswith("win"):
+            import msvcrt
+            fichier.seek(0)
+            msvcrt.locking(fichier.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(fichier, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        fichier.close()
+        return None
+    return fichier
+
+
 def ouvrir() -> None:
     if not (APP / "src" / "reconsigliere").is_dir():
         import tkinter.messagebox as mb
@@ -200,10 +250,28 @@ def ouvrir() -> None:
     fenetre.lancer()
 
 
-if __name__ == "__main__":
-    verifier_mise_a_jour()
+def demarrer() -> None:
+    fin = time.monotonic() + ATTENTE_MAX
+    while True:
+        if ramener_fenetre():
+            return
+        verrou = prendre_verrou()
+        if verrou is not None:
+            break
+        if time.monotonic() > fin:
+            journaliser("une autre ouverture est déjà en cours : abandon")
+            return
+        time.sleep(ATTENTE)
     try:
+        verifier_mise_a_jour()
         ouvrir()
+    finally:
+        verrou.close()
+
+
+if __name__ == "__main__":
+    try:
+        demarrer()
     except Exception:  # noqa: BLE001
         journaliser("erreur au lancement :\n" + traceback.format_exc())
         raise

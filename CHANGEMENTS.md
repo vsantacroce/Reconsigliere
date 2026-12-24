@@ -1,5 +1,10 @@
 # Changements
 
+## 0.21.2 — une seule ouverture à la fois
+
+- Un second clic sur l'icône ramène la fenêtre déjà ouverte, ou attend la fin de l'ouverture en cours. Deux ouvertures en même temps pendant une mise
+  à jour pouvaient faire échouer le démarrage.
+
 ## 0.21.1 — taille du texte
 
 - Les onglets, les titres et le chemin du dossier ont de nouveau la bonne taille sur un écran agrandi. Ils devenaient deux fois trop petits quand le
