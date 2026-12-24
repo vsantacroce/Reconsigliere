@@ -5,6 +5,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from .affichage import px
 from . import chaine
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
@@ -183,9 +184,8 @@ class VueChaine:
         self.boites = {}
         if not cases:
             return
-        echelle = max(1.0, float(t.tk.call("tk", "scaling")) / (96 / 72))  # valeur fixe : points par pouce
         *mesures, police = AUTOUR if self.centre else ENSEMBLE
-        larg, haut, entre_colonnes, entre_lignes, marge = (round(m * echelle) for m in mesures)
+        larg, haut, entre_colonnes, entre_lignes, marge = (px(m) for m in mesures)
         pas_x, pas_y = larg + entre_colonnes, haut + entre_lignes
         colonnes = sorted({c.colonne for c in cases})
         entete = marge if self.centre else 0

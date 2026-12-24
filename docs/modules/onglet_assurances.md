@@ -28,14 +28,15 @@ Rien lui-même : l'enregistrement passe par [assurances](assurances.md), la vér
 - **Une actualisation ne doit pas effacer la saisie** : la fenêtre se relit souvent, les cases modifiées sont gardées.
 - Une page vérifiée montre sa copie, pas le fichier. Un fichier illisible bloque la saisie pour ne pas être écrasé.
 - Vérifier ou révoquer une page recalcule tout de suite les étapes de [onglet_salaires](onglet_salaires.md).
+- **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_assurances.py` (380 lignes)
-- **Dépend de :** [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_assurances.py` (381 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [verification](verification.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

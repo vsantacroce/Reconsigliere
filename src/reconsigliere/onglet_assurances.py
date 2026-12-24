@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
+from .affichage import px
 from . import apercu_pdf, assurances, bandeau_verification, installation, verification
 from .bandeau_verification import GRIS, ROUGE, VERT
 from .salaires import fiche, lectures
@@ -47,7 +48,7 @@ class OngletAssurances:
         self.exercices: list[int] = []
 
         self.page_tableau = ttk.Frame(parent)
-        ttk.Label(self.page_tableau, style="Doux.TLabel", text=AIDE, wraplength=900, justify="left").pack(anchor="w", pady=(0, 10))
+        ttk.Label(self.page_tableau, style="Doux.TLabel", text=AIDE, wraplength=px(900), justify="left").pack(anchor="w", pady=(0, 10))
         self.grille = ttk.Frame(self.page_tableau)
         self.grille.pack(anchor="nw")
 
@@ -62,7 +63,7 @@ class OngletAssurances:
             cause="Les taux enregistrés ont changé"))
         corps = ttk.Frame(self.page_detail)
         corps.pack(fill="both", expand=True)
-        gauche = ttk.Frame(corps, width=LARGEUR_TAUX)
+        gauche = ttk.Frame(corps, width=px(LARGEUR_TAUX))
         gauche.pack(side="left", fill="y", padx=(0, 12))
         gauche.pack_propagate(False)
         droite = ttk.Frame(corps)
@@ -77,9 +78,9 @@ class OngletAssurances:
         self.btn_enregistrer = ttk.Button(bas, text="Enregistrer les taux", style="Grand.TButton", command=self._enregistrer)
         self.btn_enregistrer.pack(side="left")
         self.btn_employe = ttk.Button(bas, text="Ajouter un employé…", command=self._ajouter_employe)
-        self.lbl_etat = ttk.Label(parent, text="", wraplength=LARGEUR_TAUX - 20, justify="left")
+        self.lbl_etat = ttk.Label(parent, text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
         self.lbl_etat.pack(side="bottom", anchor="w", pady=(8, 0))
-        self.lbl_aide = ttk.Label(parent, style="Doux.TLabel", text="", wraplength=LARGEUR_TAUX - 20, justify="left")
+        self.lbl_aide = ttk.Label(parent, style="Doux.TLabel", text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
         self.lbl_aide.pack(side="bottom", anchor="w")
         ligne = ttk.Frame(parent)
         ligne.pack(fill="x", pady=(0, 8))
@@ -232,7 +233,7 @@ class OngletAssurances:
         lignes = assurances.lignes(self.cle, [{"valeurs": p["textes"]} for p in self.saisie])
         r = 0
         for r, (libelle, *codes) in enumerate(lignes, 1):
-            ttk.Label(self.cases, text=libelle, wraplength=165, justify="left").grid(row=r, column=0, sticky="w", padx=(0, 8), pady=3)
+            ttk.Label(self.cases, text=libelle, wraplength=px(165), justify="left").grid(row=r, column=0, sticky="w", padx=(0, 8), pady=3)
             for c, code in enumerate(codes, 1):
                 if code:
                     self._case(code, textes, r, c)
@@ -251,7 +252,7 @@ class OngletAssurances:
                 self.totaux.append((etiquette, choisis))
         for libelle, code in assurances.ASSURANCES[self.cle].limites:
             r += 1
-            ttk.Label(self.cases, text=libelle, wraplength=255, justify="left").grid(row=r, column=0, columnspan=2, sticky="w", pady=(10, 3))
+            ttk.Label(self.cases, text=libelle, wraplength=px(255), justify="left").grid(row=r, column=0, columnspan=2, sticky="w", pady=(10, 3))
             self._case(code, textes, r, 2)
         libre = "!disabled" if not self.verrouillee else "disabled"
         for b in (self.btn_ajouter, self.btn_enregistrer, self.btn_employe, self.btn_pdf):

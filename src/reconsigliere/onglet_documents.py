@@ -8,6 +8,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from .affichage import px
 from . import bandeau_verification, copies, verification
 from .importation import catalogue
 from .importation.classement import LIBELLES
@@ -65,7 +66,7 @@ class OngletDocuments:
         self.cb_exercice = ttk.Combobox(haut, textvariable=self.v_exercice, values=[TOUS], width=8, state="readonly")
         self.cb_exercice.pack(side="left")
         self.cb_exercice.bind("<<ComboboxSelected>>", lambda _e: self.afficher())
-        self.lbl_etat = ttk.Label(parent, style="Doux.TLabel", wraplength=860,
+        self.lbl_etat = ttk.Label(parent, style="Doux.TLabel", wraplength=px(860),
                                   text="Dépose tes documents dans « Dossier à importer », puis clique sur Importer.")
         self.lbl_etat.pack(anchor="w", pady=(6, 6))
 
@@ -119,10 +120,10 @@ class OngletDocuments:
                          height=12)
         if arbre:
             t.heading("#0", text="Libellé")
-            t.column("#0", width=520)
+            t.column("#0", width=px(520))
         for cle, titre, largeur in colonnes:
             t.heading(cle, text=titre)
-            t.column(cle, width=largeur, anchor="e" if cle in MONTANTS else "w", stretch=False)
+            t.column(cle, width=px(largeur), anchor="e" if cle in MONTANTS else "w", stretch=False)
         vy = ttk.Scrollbar(cadre, orient="vertical", command=t.yview)
         vx = ttk.Scrollbar(cadre, orient="horizontal", command=t.xview)
         t.configure(yscrollcommand=vy.set, xscrollcommand=vx.set)
@@ -136,7 +137,7 @@ class OngletDocuments:
         return t
 
     def _construire_type(self, cadre, type_: str) -> dict:
-        sources = ttk.Label(cadre, text="", wraplength=860, justify="left")
+        sources = ttk.Label(cadre, text="", wraplength=px(860), justify="left")
         sources.pack(anchor="w")
         controles = ttk.Frame(cadre)
         controles.pack(anchor="w", fill="x", pady=(4, 6))

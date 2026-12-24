@@ -23,13 +23,15 @@ Dans `%LOCALAPPDATA%\Reconsigliere` : le dossier `app` (remplacé à chaque mise
 - Il est copié par [installer.ps1](installer.md) : une modification de ce fichier n'atteint les installations existantes que par
   la mise à jour elle-même ; une erreur qui l'empêche de démarrer oblige à relancer l'installateur.
 - Nouvelle bibliothèque dans `requirements.txt` : installée automatiquement à la prochaine ouverture (connexion requise).
+- **Netteté avant « Mise à jour… »** : cette petite fenêtre s'ouvre avant le programme, dans le même processus. Sans le réglage fait juste avant,
+  les onglets et les titres du programme sont deux fois trop petits après chaque mise à jour.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `windows/demarrer.pyw` (196 lignes)
+- **Fichier :** `windows/demarrer.pyw` (209 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
@@ -44,6 +46,7 @@ Fonctions et classes publiques :
 - `python_console` : pythonw.exe n'a pas de sortie : pip doit tourner avec python.exe, dans le même dossier.
 - `installer_bibliotheques`
 - `mettre_a_jour`
+- `nettete` : Avant la première fenêtre : Tk garde l'échelle lue à ce moment-là, et le programme s'ouvre ensuite dans le même processus.
 - `Ecran` : Petite fenêtre « Mise à jour… », créée seulement si une mise à jour a lieu.
 - `verifier_mise_a_jour`
 - `ouvrir`

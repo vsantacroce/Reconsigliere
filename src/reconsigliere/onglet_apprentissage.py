@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from tkinter import messagebox, ttk
 
+from .affichage import px
 from . import apprentissage, bandeau_verification, config, corrections, exercices, verification
 
 TITRE = "Apprentissage"
@@ -52,10 +53,10 @@ class OngletApprentissage:
         self.lbl_etat.pack(side="left", padx=(16, 0))
         self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.page_tableaux(
             lambda: corrections.PAGE, lambda: TITRE, apprentissage.contenu, self.actualiser, "Ce que le programme a appris a changé"))
-        self.lbl_resume = ttk.Label(parent, text="", wraplength=840, justify="left", style="Chemin.TLabel")
+        self.lbl_resume = ttk.Label(parent, text="", wraplength=px(840), justify="left", style="Chemin.TLabel")
         self.lbl_resume.pack(anchor="w", pady=(8, 2))
         self.lbl_aide = ttk.Label(parent, text=EXPLICATION.format(seuil=config.SEUIL_REGLE), style="Doux.TLabel",
-                                  wraplength=840, justify="left")
+                                  wraplength=px(840), justify="left")
         self.lbl_aide.pack(anchor="w", pady=(0, 8))
 
         cadre_regles = fenetre._section(parent, "Règles apprises", extensible=True)
@@ -63,7 +64,7 @@ class OngletApprentissage:
         for etat, couleur in COULEURS.items():
             self.arbre_regles.tag_configure(etat, foreground=couleur)
         self.lbl_regle = ttk.Label(cadre_regles, text="Clique sur une règle pour voir son détail.", style="Doux.TLabel",
-                                   wraplength=840, justify="left")
+                                   wraplength=px(840), justify="left")
         self.lbl_regle.pack(anchor="w", pady=(6, 0))
         self.arbre_regles.bind("<<TreeviewSelect>>", lambda _e: self._detail_regle())
         boutons = ttk.Frame(cadre_regles)
@@ -76,7 +77,7 @@ class OngletApprentissage:
         self.arbre_alertes = self._tableau(cadre_alertes, COLONNES_ALERTES, hauteur=4)
         self.arbre_alertes.tag_configure(apprentissage.ATTENTION, foreground="#b35900")
         self.lbl_alerte = ttk.Label(cadre_alertes, text="Clique sur une alerte pour la lire en entier.", style="Doux.TLabel",
-                                    wraplength=840, justify="left")
+                                    wraplength=px(840), justify="left")
         self.lbl_alerte.pack(anchor="w", pady=(6, 0))
         self.arbre_alertes.bind("<<TreeviewSelect>>", lambda _e: self._detail_alerte())
 
@@ -101,7 +102,7 @@ class OngletApprentissage:
         t = ttk.Treeview(cadre, columns=[c for c, _, _ in colonnes], show="headings", height=hauteur)
         for cle, titre, largeur in colonnes:
             t.heading(cle, text=titre)
-            t.column(cle, width=largeur, anchor="w", stretch=cle in ("explication", "message"))
+            t.column(cle, width=px(largeur), anchor="w", stretch=cle in ("explication", "message"))
         vy = ttk.Scrollbar(cadre, orient="vertical", command=t.yview)
         vx = ttk.Scrollbar(cadre, orient="horizontal", command=t.xview)
         t.configure(yscrollcommand=vy.set, xscrollcommand=vx.set)

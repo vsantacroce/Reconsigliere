@@ -1,5 +1,12 @@
 # Changements
 
+## 0.21.1 — taille du texte
+
+- Les onglets, les titres et le chemin du dossier ont de nouveau la bonne taille sur un écran agrandi. Ils devenaient deux fois trop petits quand le
+  programme s'ouvrait juste après une mise à jour.
+- Les colonnes, les textes et les petites fenêtres suivent l'agrandissement de Windows : plus de titres coupés à 125, 150 ou 200 %.
+- À la première ouverture après cette mise à jour, la fenêtre peut se fermer et se rouvrir une fois, toute seule.
+
 ## 0.21.0 — données de l'employé et contrôle de l'impôt à la source
 
 - Nouvel onglet « Données de l'employé » : douze petits carrés par employé (gris : pas dans la société, vert : a travaillé tout ce qui était prévu,

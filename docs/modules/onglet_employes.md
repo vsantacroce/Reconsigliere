@@ -24,14 +24,15 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 - Une page vérifiée ou un fichier illisible bloque les cases.
 - Les couleurs des carrés suivent les états donnés par [employes](employes.md) : un nouvel état doit recevoir sa couleur et sa légende.
 - `ouvrir(employé, année)` est aussi appelé par [onglet_impot_source](onglet_impot_source.md), et `choix` par [vue_chaine](vue_chaine.md).
+- **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (445 lignes)
-- **Dépend de :** [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (446 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

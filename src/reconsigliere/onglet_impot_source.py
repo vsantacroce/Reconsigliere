@@ -5,6 +5,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from .affichage import px
 from . import bandeau_verification, config, impot_source, onglet_etapes
 from .bandeau_verification import ROUGE, VERT
 
@@ -40,7 +41,7 @@ class OngletImpotSource:
             relire=lambda: impot_source.contenu(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
             exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement),
             cause="Le tableau ou les données des employés ont changé"))
-        self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=960, justify="left")
+        self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=px(960), justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
         zone = ttk.Frame(parent)
         zone.pack(fill="both", expand=True)
@@ -58,20 +59,20 @@ class OngletImpotSource:
         self.lbl_detail.pack(side="left")
         self.btn_employe = ttk.Button(ligne, text="Ouvrir les données de l'employé", command=self._ouvrir_employe)
         self.btn_employe.pack(side="left", padx=(12, 0))
-        self.lbl_difference = ttk.Label(parent, text="", wraplength=960, justify="left")
+        self.lbl_difference = ttk.Label(parent, text="", wraplength=px(960), justify="left")
         self.lbl_difference.pack(anchor="w", pady=(4, 8))
         self.arbre_detail = onglet_etapes.tableau(parent, 14)
         onglet_etapes.colonnes(self.arbre_detail, COLONNES_DETAIL)
         self.arbre_detail.tag_configure(impot_source.ROUGE, foreground=ROUGE)
 
     def _construire_complet(self, parent) -> None:
-        ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=960, justify="left").pack(anchor="w", pady=(0, 6))
+        ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=px(960), justify="left").pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 20)
         onglet_etapes.colonnes(self.arbre, [("Employé", "texte"), ("", "texte"), *[(m, "chf") for m in impot_source.MOIS],
                                             ("Année", "chf")], etroites=True)
-        self.arbre.column("0", width=225, minwidth=225)
-        self.arbre.column("1", width=62, minwidth=62)
-        self.arbre.column("14", width=92, minwidth=92)
+        self.arbre.column("0", width=px(225), minwidth=px(225))
+        self.arbre.column("1", width=px(62), minwidth=px(62))
+        self.arbre.column("14", width=px(92), minwidth=px(92))
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(impot_source.BAREME, foreground="#667085")
         self.arbre.tag_configure("IS", font=("Segoe UI", 9, "bold"))
@@ -147,7 +148,7 @@ class OngletImpotSource:
         jusqu_a = impot_source.dernier_mois(tableau)
         for i, x in enumerate(tableau["controle"]):
             r = 1 + 3 * i  # valeur fixe : trois lignes par employé
-            ttk.Label(self.grille, text=x["nom"], style="Chemin.TLabel", wraplength=170, justify="left").grid(row=r, column=0, rowspan=2, sticky="w")
+            ttk.Label(self.grille, text=x["nom"], style="Chemin.TLabel", wraplength=px(170), justify="left").grid(row=r, column=0, rowspan=2, sticky="w")
             ttk.Label(self.grille, text="Salaire", style="Doux.TLabel").grid(row=r, column=1, sticky="w", padx=(8, 8))
             ttk.Label(self.grille, text="Contrôle", style="Doux.TLabel").grid(row=r + 1, column=1, sticky="w", padx=(8, 8))
             for m, etat in enumerate(impot_source.etats(x, jusqu_a)):

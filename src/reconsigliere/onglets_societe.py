@@ -10,6 +10,7 @@ import tkinter as tk
 from datetime import date, datetime
 from tkinter import ttk
 
+from .affichage import px
 from . import bandeau_verification, copies, exercices, societe, verification
 
 # Ordre des onglets principaux : (clé, titre affiché).
@@ -45,11 +46,11 @@ EXPLICATIONS: dict[str, str] = {
 }
 
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),
-                    ("Statut", 110), ("Montant activé CHF", 120)]
+                    ("Statut", 110), ("Montant activé CHF", 135)]
 TUILES_BREVETS = [("familles", "Familles de brevets actives"), ("depots", "Dépôts actifs"),
                   ("capitalisable", "Coûts brevets capitalisables (CHF)"), ("charge", "Coûts brevets en charge (CHF)")]
 COLONNES_REVENUS = [("Source", 140), ("Client", 130), ("Type", 90), ("Contrat", 90), ("Début", 85), ("Fin", 85),
-                    ("Montant annuel CHF", 120), ("Compte", 65), ("Statut", 80)]
+                    ("Montant annuel CHF", 135), ("Compte", 65), ("Statut", 80)]
 COLONNES_REFERENTIEL = {
     "PlanComptable": [("Compte", 80), ("Nom", 340), ("Type", 160)],
     "Partenaires": [("Partenaire", 220), ("Compte habituel", 110), ("Nom du compte", 220), ("Écritures", 80),
@@ -174,7 +175,7 @@ class OngletTableau:
         self.arbre = ttk.Treeview(cadre, columns=noms, show="headings", height=12)
         for nom, (titre, largeur) in zip(noms, colonnes):
             self.arbre.heading(nom, text=titre)
-            self.arbre.column(nom, width=largeur, anchor="w", stretch=True)
+            self.arbre.column(nom, width=px(largeur), anchor="w", stretch=True)
         defil = ttk.Scrollbar(cadre, orient="vertical", command=self.arbre.yview)
         self.arbre.configure(yscrollcommand=defil.set)
         self.arbre.pack(side="left", fill="both", expand=True)

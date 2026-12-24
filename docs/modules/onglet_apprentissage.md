@@ -33,14 +33,15 @@ dit que les règles ont changé. Annuler et rétablir une règle sont refusés t
 - Si `mes_corrections.xlsx` est ouvert dans Excel, l'écriture échoue : l'onglet affiche « Ferme mes_corrections.xlsx dans Excel ».
 - L'onglet est actualisé par `_onglet_change` de [fenetre](fenetre.md), repéré par son widget.
 - Hauteur des tableaux (6 et 4 lignes) choisie pour tenir dans la fenêtre de 920 × 880.
+- **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (220 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (221 lignes)
+- **Dépend de :** [affichage](affichage.md), [apprentissage](apprentissage.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

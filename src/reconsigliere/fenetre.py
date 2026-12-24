@@ -18,7 +18,8 @@ from tkinter import font as tkfont
 
 from datetime import date, datetime
 
-from . import (__version__, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats, societe,
+from .affichage import px, taille
+from . import (__version__, affichage, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats, societe,
                verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
@@ -43,7 +44,7 @@ class Fenetre:
         racine_tk.title(f"{TITRE} — réconciliation et état de la société")
         self._icone()
         self._style()
-        echelle = max(1.0, float(racine_tk.tk.call("tk", "scaling")) / (96 / 72))  # valeur fixe : points par pouce
+        echelle = affichage.regler(racine_tk)
         racine_tk.minsize(min(round(820 * echelle), racine_tk.winfo_screenwidth() - 40),  # valeur fixe : taille de la fenêtre
                           min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))  # valeur fixe : taille de la fenêtre
         racine_tk.geometry(onglets_societe.geometrie(racine_tk.winfo_screenwidth(),
@@ -93,7 +94,7 @@ class Fenetre:
         # Carnet sans rangée d'onglets : la barre de boutons (deux lignes) la remplace.
         style.layout("SansOnglets.TNotebook.Tab", [])
         style.configure("SansOnglets.TNotebook", borderwidth=0, tabmargins=0)
-        style.configure("Onglet.TRadiobutton", font=("Segoe UI", 11), padding=(10, 7), anchor="center",
+        style.configure("Onglet.TRadiobutton", font=("Segoe UI", 11), padding=(2, 7), anchor="center",
                         background="#e4e7ec", foreground="#1d2939", indicatorsize=0, indicatormargin=0,
                         relief="flat")
         style.layout("Onglet.TRadiobutton", [("Radiobutton.padding", {"sticky": "nswe", "children": [
@@ -130,7 +131,7 @@ class Fenetre:
             entete.pack(fill="x", pady=(0, 8))
             ttk.Button(entete, text="Voir la chaîne", command=lambda c=cle: self.chaine.depuis(c)).pack(side="right", padx=(10, 0))
             explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
-                                    wraplength=900, justify="left")
+                                    wraplength=px(900), justify="left")
             explication.pack(side="left", fill="x", expand=True, anchor="w")
             explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
             cadre = ttk.Frame(page)
@@ -191,7 +192,7 @@ class Fenetre:
         # 1. Dossier de travail
         s1 = self._section(principal_reco, "1. Dossier de travail")
         self.lbl_dossier = ttk.Label(s1, text="Aucun dossier choisi", style="Chemin.TLabel",
-                                     wraplength=480)
+                                     wraplength=px(480))
         self.lbl_dossier.grid(row=0, column=0, sticky="w")
         boutons1 = ttk.Frame(s1)
         boutons1.grid(row=0, column=1, sticky="e")
@@ -251,7 +252,7 @@ class Fenetre:
 
         # 4. Résultats
         s4 = self._section(principal_reco, "4. Résultats")
-        self.lbl_resume = ttk.Label(s4, text="Aucun résultat pour l'instant.", style="Doux.TLabel", wraplength=700)
+        self.lbl_resume = ttk.Label(s4, text="Aucun résultat pour l'instant.", style="Doux.TLabel", wraplength=px(700))
         self.lbl_resume.pack(anchor="w", pady=(0, 8))
         boutons4 = ttk.Frame(s4)
         boutons4.pack(anchor="w")
@@ -326,14 +327,14 @@ class Fenetre:
                 ("famille", "Famille", 130, "w"), ("titre", "Titre", 300, "w"), ("statut", "Statut", 150, "w"),
                 ("pays", "Pays", 90, "w"), ("capitalisable", "Capitalisable", 100, "e"), ("charge", "Charge", 90, "e")]:
             self.arbre.heading(col, text=texte)
-            self.arbre.column(col, width=largeur, anchor=ancre, stretch=(col == "titre"))
+            self.arbre.column(col, width=px(largeur), anchor=ancre, stretch=(col == "titre"))
         self.arbre.pack(fill="both", expand=True)
-        self.lbl_attention = ttk.Label(milieu, text="", wraplength=760, justify="left", foreground="#c2410c")
+        self.lbl_attention = ttk.Label(milieu, text="", wraplength=px(760), justify="left", foreground="#c2410c")
         self.lbl_attention.pack(fill="x", anchor="w", pady=(8, 0))
         self._texte_souple(self.lbl_attention)
 
         bas = self._section(parent, "Mettre à jour")
-        self.lbl_societe = ttk.Label(bas, style="Doux.TLabel", wraplength=760, justify="left", text="")
+        self.lbl_societe = ttk.Label(bas, style="Doux.TLabel", wraplength=px(760), justify="left", text="")
         self.lbl_societe.pack(fill="x", anchor="w", pady=(0, 8))
         self._texte_souple(self.lbl_societe)
         boutons = ttk.Frame(bas)
@@ -367,10 +368,10 @@ class Fenetre:
         self.cb_exercice.bind("<<ComboboxSelected>>", lambda _e: self._actualiser_exercices())
         self.lbl_statut_exercice = ttk.Label(ligne, text="", style="Chemin.TLabel")
         self.lbl_statut_exercice.pack(side="left")
-        self.lbl_compteurs_exercice = ttk.Label(haut, text="", style="Doux.TLabel", wraplength=760, justify="left")
+        self.lbl_compteurs_exercice = ttk.Label(haut, text="", style="Doux.TLabel", wraplength=px(760), justify="left")
         self.lbl_compteurs_exercice.pack(fill="x", anchor="w", pady=(6, 0))
         self._texte_souple(self.lbl_compteurs_exercice)
-        self.lbl_alerte_exercice = ttk.Label(haut, text="", foreground="#c2410c", wraplength=760, justify="left")
+        self.lbl_alerte_exercice = ttk.Label(haut, text="", foreground="#c2410c", wraplength=px(760), justify="left")
         self.lbl_alerte_exercice.pack(fill="x", anchor="w")
         self._texte_souple(self.lbl_alerte_exercice)
 
@@ -381,7 +382,7 @@ class Fenetre:
                                     ("cle", "Élément", 110), ("champ", "Champ", 80), ("avant", "Avant", 110),
                                     ("apres", "Après", 110), ("motif", "Motif", 180)]:
             self.arbre_changements.heading(col, text=texte)
-            self.arbre_changements.column(col, width=largeur, anchor="w", stretch=(col == "motif"))
+            self.arbre_changements.column(col, width=px(largeur), anchor="w", stretch=(col == "motif"))
         self.arbre_changements.pack(fill="both", expand=True)
 
         bas = self._section(parent, "Que faire avec cette année")
@@ -983,7 +984,7 @@ class Fenetre:
         fenetre.grab_set()
         cadre = ttk.Frame(fenetre, padding=12)
         cadre.pack(fill="both", expand=True)
-        ttk.Label(cadre, wraplength=520,
+        ttk.Label(cadre, wraplength=px(520),
                   text=f"Je n'ai pas reconnu la page {page.numero}. Que contient-elle ?").pack(anchor="w")
         apercu = tk.Text(cadre, height=14, width=80, wrap="word", relief="flat", background="#f6f7f9")
         apercu.insert("1.0", page.texte[:1500])
@@ -1054,7 +1055,7 @@ class Fenetre:
         fenetre.grab_set()
         cadre = ttk.Frame(fenetre, padding=12)
         cadre.pack(fill="both", expand=True)
-        ttk.Label(cadre, wraplength=460, text=(
+        ttk.Label(cadre, wraplength=px(460), text=(
             "L'IA ne sert qu'aux pages que Reconsigliere n'a pas reconnues seul. Elle reçoit un extrait "
             "de 2000 caractères au plus. Sans clé, ces pages te sont demandées.")).grid(row=0, column=0, columnspan=2, sticky="w")
         ttk.Label(cadre, text="Clé API Anthropic").grid(row=1, column=0, sticky="w", pady=(10, 0))
@@ -1238,14 +1239,14 @@ class Ecarts(tk.Toplevel):
         suggestions = on_appliquer is not None
         self.title(f"Suggestions pour {annee}" if suggestions else f"Écarts entre {reference} et {annee}")
         self.transient(parent)
-        self.geometry("860x460")
+        self.geometry(taille(self, 860, 460))
         self.lignes, self.on_appliquer = list(lignes), on_appliquer
         cadre = ttk.Frame(self, padding=12)
         cadre.pack(fill="both", expand=True)
         entete = (f"{len(lignes)} différence(s) entre les fichiers déposés et le référentiel {annee}. "
                   "Sélectionne celles à appliquer (Ctrl ou Maj pour plusieurs)." if suggestions
                   else f"{len(lignes)} écart(s) entre {reference} et {annee}.")
-        ttk.Label(cadre, text=entete, style="Chemin.TLabel", wraplength=820).pack(anchor="w", pady=(0, 8))
+        ttk.Label(cadre, text=entete, style="Chemin.TLabel", wraplength=px(820)).pack(anchor="w", pady=(0, 8))
         colonnes = ("liste", "cle", "nature", "champ", "avant", "apres")
         self.arbre = ttk.Treeview(cadre, columns=colonnes, show="headings",
                                   selectmode="extended" if suggestions else "browse")
@@ -1253,7 +1254,7 @@ class Ecarts(tk.Toplevel):
         for col, texte, largeur in [("liste", "Liste", 100), ("cle", "Élément", 120), ("nature", "Nature", 95),
                                     ("champ", "Champ", 85), ("avant", avant, 210), ("apres", apres, 210)]:
             self.arbre.heading(col, text=texte)
-            self.arbre.column(col, width=largeur, anchor="w")
+            self.arbre.column(col, width=px(largeur), anchor="w")
         self._remplir()
         self.arbre.pack(fill="both", expand=True)
         bas = ttk.Frame(cadre)
@@ -1285,19 +1286,12 @@ class Ecarts(tk.Toplevel):
             self._remplir()
 
 
-def _nettete_windows() -> None:
-    """Évite une fenêtre floue sur les écrans haute résolution de Windows."""
-    if sys.platform.startswith("win"):
-        try:
-            import ctypes
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except Exception:  # noqa: BLE001
-            pass
-
-
 def lancer() -> None:
-    _nettete_windows()
+    affichage.nettete()
     racine = tk.Tk()
+    if not affichage.echelle_juste(racine) and affichage.relancer():   # un ancien lanceur a ouvert « Mise à jour… » avant
+        racine.destroy()
+        return
     Fenetre(racine)
     racine.mainloop()
 

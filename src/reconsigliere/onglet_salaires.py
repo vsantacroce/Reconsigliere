@@ -11,6 +11,7 @@ from datetime import date, datetime
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
+from .affichage import px
 from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_etapes, onglet_impot_source, salaires
 from .salaires import copie, etapes, fiche, lectures, reconciliation
 
@@ -26,7 +27,7 @@ SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche",
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
         "« Lire les documents ».")
 COLONNES = [("employe", "Employé", 220), ("du", "Dû", 110), ("paye", "Payé dans l'année", 120),
-            ("reporte", "Reporté", 125), ("paye_suivant", "Payé l'année suivante", 125), ("ecart", "Écart", 95)]
+            ("reporte", "Reporté", 125), ("paye_suivant", "Payé l'année suivante", 145), ("ecart", "Écart", 95)]
 COLONNES_RESTES = [("employe", "Employé", 230), ("reporte", "Reporté", 140),
                    ("selon", "Selon ton classeur (FRAIS)", 170), ("paye", "Payé", 125),
                    ("ecart", "Écart", 95)]
@@ -56,7 +57,7 @@ class OngletSalaires:
         ttk.Button(ligne, text="Ouvrir le dossier",
                    command=lambda: fenetre._ouvrir(config.DOSSIER_SALAIRES if fenetre.dossier else None)
                    ).pack(side="left", padx=(8, 0))
-        self.lbl_lecture = ttk.Label(s1, style="Doux.TLabel", wraplength=840, justify="left", text=AIDE)
+        self.lbl_lecture = ttk.Label(s1, style="Doux.TLabel", wraplength=px(840), justify="left", text=AIDE)
         self.lbl_lecture.pack(anchor="w", pady=(6, 0))
 
         self.pages: dict[str, ttk.Frame] = {}
@@ -80,7 +81,7 @@ class OngletSalaires:
 
         parents = {cle: self.pages[cle] for cle in ("employes", "payes", "odoo", "calcul")}
         parents["reconciliation"] = fenetre._page_defilante(self.pages["reconciliation"])
-        self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=880, justify="left")
+        self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=px(880), justify="left")
         self.lbl_total.pack(anchor="w", pady=(0, 6))
         self.etapes = {}
         for cle, parent_etape in parents.items():
@@ -93,10 +94,10 @@ class OngletSalaires:
                                                    ("État", "texte")])
         self.arbre_points = onglet_etapes.tableau(self.pages["points"], 20)
         onglet_etapes.colonnes(self.arbre_points, [("Employé", "texte"), ("Point", "texte")])
-        self.arbre_points.column("0", width=200, stretch=False)
-        self.arbre_points.column("1", width=1300, minwidth=700, stretch=True)
+        self.arbre_points.column("0", width=px(200), stretch=False)
+        self.arbre_points.column("1", width=px(1300), minwidth=px(700), stretch=True)
         self.arbre_points.bind("<<TreeviewSelect>>", lambda _e: self._lire_point())
-        self.lbl_point = ttk.Label(self.pages["points"], text="Clique sur un point pour le lire en entier.", wraplength=960,
+        self.lbl_point = ttk.Label(self.pages["points"], text="Clique sur un point pour le lire en entier.", wraplength=px(960),
                                    justify="left")
         self.lbl_point.pack(anchor="w", pady=(6, 0), before=self.arbre_points.master)
         self.lbl_historique = ttk.Label(self.pages["historique"], style="Doux.TLabel", text="")
@@ -116,10 +117,10 @@ class OngletSalaires:
         ttk.Button(s2, text="Ouvrir", command=self._ouvrir_resultat).pack(side="left", padx=(8, 0))
         ttk.Button(s2, text="Enregistrer sous…", command=self._enregistrer_sous).pack(side="left", padx=(8, 0))
         ttk.Button(s2, text="Ouvrir la fiche", command=self._ouvrir_fiche).pack(side="left", padx=(8, 0))
-        self.lbl_resultat = ttk.Label(s2, style="Doux.TLabel", text="", wraplength=360, justify="left")
+        self.lbl_resultat = ttk.Label(s2, style="Doux.TLabel", text="", wraplength=px(360), justify="left")
         self.lbl_resultat.pack(side="left", padx=(12, 0))
 
-        self.lbl_resume = ttk.Label(parent, style="Chemin.TLabel", text="", wraplength=880, justify="left")
+        self.lbl_resume = ttk.Label(parent, style="Chemin.TLabel", text="", wraplength=px(880), justify="left")
         self.lbl_resume.pack(anchor="w", pady=(0, 6))
         self.cadre_synthese = fenetre._section(parent, "Synthèse de l'année", extensible=True)
         self.arbre = self._tableau(self.cadre_synthese, COLONNES, 11)
@@ -132,7 +133,7 @@ class OngletSalaires:
         t = ttk.Treeview(cadre, columns=[c for c, _, _ in colonnes], show="headings", height=hauteur)
         for cle, titre, largeur in colonnes:
             t.heading(cle, text=titre)
-            t.column(cle, width=largeur, anchor="w" if cle == "employe" else "e", stretch=cle == "employe")
+            t.column(cle, width=px(largeur), anchor="w" if cle == "employe" else "e", stretch=cle == "employe")
         t.tag_configure("ecart", foreground="#b35900")
         t.tag_configure("total", font=("Segoe UI", 9, "bold"))
         vy = ttk.Scrollbar(cadre, orient="vertical", command=t.yview)

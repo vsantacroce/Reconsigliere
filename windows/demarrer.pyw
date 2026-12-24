@@ -125,6 +125,16 @@ def mettre_a_jour(sha: str, afficher) -> None:
         pass
 
 
+def nettete() -> None:
+    """Avant la première fenêtre : Tk garde l'échelle lue à ce moment-là, et le programme s'ouvre ensuite dans le même processus."""
+    if sys.platform.startswith("win"):
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except Exception:  # noqa: BLE001 - ancien Windows
+            pass
+
+
 class Ecran:
     """Petite fenêtre « Mise à jour… », créée seulement si une mise à jour a lieu."""
 
@@ -136,15 +146,18 @@ class Ecran:
         try:
             import tkinter as tk
             if self.tk is None:
+                nettete()
                 self.tk = tk.Tk()
                 self.tk.title("Reconsigliere")
                 self.tk.resizable(False, False)
                 self.label = tk.Label(self.tk, padx=32, pady=24, font=("Segoe UI", 11))
                 self.label.pack()
                 self.tk.update_idletasks()
-                x = (self.tk.winfo_screenwidth() - 360) // 2
-                y = (self.tk.winfo_screenheight() - 100) // 2
-                self.tk.geometry(f"360x100+{x}+{y}")
+                echelle = max(1.0, float(self.tk.tk.call("tk", "scaling")) * 72 / 96)
+                largeur, hauteur = round(360 * echelle), round(100 * echelle)
+                x = (self.tk.winfo_screenwidth() - largeur) // 2
+                y = (self.tk.winfo_screenheight() - hauteur) // 2
+                self.tk.geometry(f"{largeur}x{hauteur}+{x}+{y}")
             self.label.configure(text=texte)
             self.tk.update()
         except Exception:  # noqa: BLE001 - l'écran est un confort, jamais un blocage
