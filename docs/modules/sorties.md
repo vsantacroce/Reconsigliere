@@ -22,6 +22,7 @@ Les transactions complétées par [rapprochement](rapprochement.md) et [exercice
 
 ## Ce qui casse si on le change
 
+- Dans la page de résultats, « Comptabilisé » est en bleu canard, pas en vert : le vert est réservé à ce que tu as vérifié.
 - **Colonnes de `reconciliation.xlsx`** : `id_transaction` est la colonne que l'utilisateur copie dans `mes_corrections.xlsx`.
   Le gabarit `modele.html` lit les mêmes noms de champs : changer l'un sans l'autre casse la page.
 - **Le nom logique des PDF** : un nom différent à chaque version fait perdre les liens dans `mes_corrections.xlsx` (colonne `pdf`

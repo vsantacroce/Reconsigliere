@@ -17,6 +17,7 @@ Les tableaux et les métadonnées préparés par [importation.pipeline](pipeline
 
 ## Ce qui casse si on le change
 
+- Dans la page de résultat, un contrôle automatique juste est en bleu : le vert est réservé à ce que tu as vérifié.
 - **`COLONNES`** est le contrat avec [exercices](../exercices.md) (`lire_imports`) : renommer un onglet ou une colonne vide le plan
   comptable ou le grand livre de l'exercice sans erreur visible.
 - **Le dossier `imports/AAAA`** : l'année vient de l'exercice détecté. Ne jamais écrire dans `exercices/AAAA`, réservé aux référentiels versionnés.
