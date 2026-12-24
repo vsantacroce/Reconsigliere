@@ -405,7 +405,7 @@ class TestOnglet(Dossier):
         j = self.o.bandeau._journal()
         self.addCleanup(j.fenetre.destroy)
         lignes = [j.arbre.item(i, "values") for i in j.arbre.get_children()]
-        self.assertEqual([x[1] for x in lignes], ["Vérifiée", "Révoquée", "Vérifiée"])
+        self.assertEqual([x[1] for x in lignes], ["Vérifiée", "Déverrouillée", "Vérifiée"])
         self.assertEqual(lignes[1][3], "décembre corrigé")
         self.assertEqual([j.changements.item(i, "values") for i in j.changements.get_children()],
                          [("Employé A, IS, janv.", "400.10", "999.90")])

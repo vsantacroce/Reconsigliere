@@ -5,7 +5,7 @@
 Tient l'historique de chaque page que tu certifies. Une page est un onglet pour une année, par exemple Impôt à la source 2026.
 
 - **Vérifier** garde une copie complète de la page, avec la date, le PC et ton commentaire.
-- **Révoquer** demande un motif. L'ancienne copie reste.
+- **Déverrouiller** (« révocation » dans les fichiers) demande un motif. L'ancienne copie reste.
 - **Refuser** : un module qui veut modifier une page vérifiée reçoit un refus, noté dans le journal de la page.
 
 Il compare aussi deux copies pour dire ce qui a changé. Tous les onglets l'utilisent. Une page est
