@@ -135,7 +135,12 @@ def au_changement(f: Callable[[], None]) -> None:
 
 def cote(pixels: int) -> int:
     """Une taille pensée à 100 %, agrandie comme l'écran et comme les tableaux."""
-    return round(px(pixels) * _zoom)
+    return round(pixels * _unite())
+
+
+def _unite() -> float:
+    """Combien de points d'écran pour un point pensé à 100 % ; sans arrondi, sinon les largeurs dérivent d'un point à chaque réglage."""
+    return px(100_000) / 100_000 * _zoom  # valeur fixe : assez grand pour que l'arrondi ne compte pas
 
 
 # ------------------------------------------------------------ colonnes et quadrillage d'un tableau
@@ -164,7 +169,7 @@ class Reglage:
         """Prend les largeurs que le programme vient de donner aux colonnes."""
         t = self.t
         self.colonnes = [*(["#0"] if "tree" in str(t.cget("show")) else []), *t["columns"]]
-        self.largeurs = {c: t.column(c, "width") / px(100) * 100 for c in self.colonnes}  # valeur fixe : largeur à 100 %
+        self.largeurs = {c: t.column(c, "width") * _zoom / _unite() for c in self.colonnes}
         self.etirables = [c for c in self.colonnes if t.column(c, "stretch")]
         self.cle = _cle(t.heading(c, "text") for c in self.colonnes)
         gardees = _largeurs_gardees(self.cle, len(self.colonnes))
@@ -194,7 +199,7 @@ class Reglage:
             return
         textes = [str(self.t.set(i, colonne)) for i in self.t.get_children()]
         police = _polices[GRAS][0]
-        self.largeurs[colonne] = (max(map(police.measure, textes), default=0) / _zoom / px(100) * 100 + 14)  # valeur fixe : marge autour du texte
+        self.largeurs[colonne] = (max(map(police.measure, textes), default=0) / _unite() + 14)  # valeur fixe : marge autour du texte
         self.appliquer()
 
     # -------- à la souris
@@ -220,9 +225,9 @@ class Reglage:
             return None
         if not self.choisies:   # les autres colonnes gardent la largeur que l'on voit
             self.choisies = True
-            self.largeurs = {c: self.t.column(c, "width") / cote(100) * 100 for c in self.colonnes}  # valeur fixe : largeur à 100 %
+            self.largeurs = {c: self.t.column(c, "width") / _unite() for c in self.colonnes}
         colonne, depart, largeur = self.tiree
-        self.largeurs[colonne] = max(px(MINIMUM), largeur + e.x - depart) / cote(100) * 100  # valeur fixe : largeur à 100 %
+        self.largeurs[colonne] = max(px(MINIMUM), largeur + e.x - depart) / _unite()
         self.appliquer()
         return "break"
 
@@ -367,7 +372,7 @@ class ReglageGrille:
         if w.winfo_class() not in ("Label", "Button"):
             return 0
         texte = tkfont.nametofont(str(w.cget("font")), root=w).measure(w.cget("text"))
-        return texte / cote(100) * 100 + 18  # valeur fixe : marge autour du texte, à 100 %
+        return texte / _unite() + 18  # valeur fixe : marge autour du texte, à 100 %
 
     def appliquer(self) -> None:
         for c, large in enumerate(self.largeurs):
@@ -398,7 +403,7 @@ class ReglageGrille:
             return
         colonne, depart, large = self.tiree
         self.choisies = True
-        self.largeurs[colonne] = max(px(MINIMUM), large + e.x_root - depart) / cote(100) * 100  # valeur fixe : largeur à 100 %
+        self.largeurs[colonne] = max(px(MINIMUM), large + e.x_root - depart) / _unite()
         self.appliquer()
 
     def lacher(self) -> None:
