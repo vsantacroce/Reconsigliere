@@ -75,8 +75,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1318 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [encart_chaine](encart_chaine.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1326 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [encart_chaine](encart_chaine.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

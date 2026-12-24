@@ -139,7 +139,7 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 
 | Chemin | Contenu | Module |
 |---|---|---|
-| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé) | [installation](modules/installation.md) |
+| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
 | `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société

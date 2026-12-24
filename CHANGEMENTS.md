@@ -1,5 +1,13 @@
 # Changements
 
+## 0.23.0 — tableaux lisibles et à ta taille
+
+- Impôt à la source : le quadrillage est revenu, avec l'impôt de chaque mois et son total sous le salaire, et le total de tous les employés en bas. Les mois après le
+  départ d'un employé sont gris. Les noms ne sont plus coupés.
+- Tous les tableaux ont un quadrillage. La colonne des noms a la largeur des noms.
+- Tire le bord d'un titre pour élargir ou rétrécir une colonne. Ctrl + molette agrandit ou réduit les cases et le texte ; Ctrl + 0 revient à la taille normale. Le
+  programme retient tes tailles sur ce PC.
+
 ## 0.22.0 — le vert veut dire « vérifié »
 
 - Dans tous les onglets, le vert et la coche veulent dire « vérifié par toi », et rien d'autre. Avant, une case pouvait être verte parce que deux chiffres étaient

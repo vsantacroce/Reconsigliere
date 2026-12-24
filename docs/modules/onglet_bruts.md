@@ -22,6 +22,7 @@ Rien.
 - **Le classeur de paie ne sert qu'à comparer** : il n'entre ni dans les totaux, ni dans la copie vérifiée.
 - L'état des contrats vient de la chaîne ([bandeau_verification](bandeau_verification.md)) : l'écrire autrement montrerait un « vérifié » qui ne l'est pas.
 - Une copie vérifiée avant les contrats n'a pas la même forme : la page le dit au lieu de montrer des cases vides.
+- La colonne Employé prend la largeur des noms ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows.
 
 ## Dépendances (automatique)
@@ -29,8 +30,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_bruts.py` (93 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md)
+- **Fichier :** `src/reconsigliere/onglet_bruts.py` (91 lignes)
+- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

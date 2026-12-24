@@ -11,7 +11,7 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, copies, exercices, societe, verification
+from . import bandeau_verification, copies, exercices, societe, tableaux, verification
 
 # Ordre des onglets principaux : (clé, titre affiché).
 ONGLETS: list[tuple[str, str]] = [
@@ -180,6 +180,7 @@ class OngletTableau:
         self.arbre.configure(yscrollcommand=defil.set)
         self.arbre.pack(side="left", fill="both", expand=True)
         defil.pack(side="right", fill="y")
+        tableaux.regler(self.arbre)
 
         if boutons:
             bas = ttk.Frame(parent)

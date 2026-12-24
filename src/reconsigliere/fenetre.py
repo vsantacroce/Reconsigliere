@@ -14,13 +14,12 @@ import traceback
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
-from tkinter import font as tkfont
 
 from datetime import date, datetime
 
 from .affichage import px, taille
 from . import (__version__, affichage, bandeau_verification, chaine, config, encart_chaine, exercices, installation, nuage, presence, resultats,
-               societe, verification)
+               societe, tableaux, verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
@@ -88,9 +87,7 @@ class Fenetre:
         style.configure("Grand.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 10))
         style.configure("Section.TLabelframe.Label", font=("Segoe UI", 10, "bold"))
         style.configure("Avance.Horizontal.TProgressbar", background="#1d4ed8", troughcolor="#e4e7ec")
-        # Hauteur des lignes de tableau suivant la police : sinon les lignes se chevauchent en affichage agrandi.
-        ligne = tkfont.nametofont("TkDefaultFont").metrics("linespace")
-        style.configure("Treeview", rowheight=max(20, round(ligne * 1.35)))  # valeur fixe : hauteur des lignes
+        tableaux.installer(self.tk)   # police et hauteur des lignes des tableaux
         style.configure("Explication.TLabel", font=("Segoe UI", 11), foreground="#344054")
         # Carnet sans rangée d'onglets : la barre de boutons (deux lignes) la remplace.
         style.layout("SansOnglets.TNotebook.Tab", [])
@@ -274,7 +271,7 @@ class Fenetre:
 
         commit = os.environ.get("RECONSIGLIERE_COMMIT", "")
         version = f"Version {__version__}" + (f" ({commit}, mise à jour automatique)" if commit else "")
-        ttk.Label(principal, text=f"{version} · tes fichiers restent sur cet ordinateur.",
+        ttk.Label(principal, text=f"{tableaux.AIDE} · {version} · tes fichiers restent sur cet ordinateur.",
                   style="Doux.TLabel").pack(side="bottom", anchor="e", pady=(6, 0), before=self.barre_onglets)
 
     @staticmethod
@@ -282,18 +279,26 @@ class Fenetre:
         """Le texte revient à la ligne selon la largeur réelle, pas selon un nombre de pixels fixe."""
         etiquette.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
 
-    def _page_defilante(self, parent) -> ttk.Frame:
-        """Cadre qui défile verticalement quand l'écran est trop petit (affichage agrandi de Windows)."""
+    def _page_defilante(self, parent, large: bool = False) -> ttk.Frame:
+        """Cadre qui défile verticalement quand l'écran est trop petit (affichage agrandi de Windows). `large` : aussi en largeur."""
         fond = ttk.Style(self.tk).lookup("TFrame", "background") or "#dcdad5"
         toile = tk.Canvas(parent, highlightthickness=0, borderwidth=0, background=fond)
         defil = ttk.Scrollbar(parent, orient="vertical", command=toile.yview)
         interieur = ttk.Frame(toile)
         fenetre_id = toile.create_window((0, 0), window=interieur, anchor="nw")
         toile.configure(yscrollcommand=defil.set)
+        defil_large = ttk.Scrollbar(parent, orient="horizontal", command=toile.xview)
+        toile.configure(xscrollcommand=defil_large.set)
 
         def ajuster(_e=None) -> None:
-            toile.itemconfigure(fenetre_id, width=toile.winfo_width())
+            depasse = large and interieur.winfo_reqwidth() > toile.winfo_width()
+            toile.itemconfigure(fenetre_id, width=interieur.winfo_reqwidth() if depasse else toile.winfo_width())
             toile.configure(scrollregion=toile.bbox("all"))
+            if depasse:
+                defil_large.pack(side="bottom", fill="x", before=toile)
+            else:
+                defil_large.pack_forget()
+                toile.xview_moveto(0)
             if interieur.winfo_reqheight() > toile.winfo_height():
                 defil.pack(side="right", fill="y")
             else:
@@ -332,6 +337,7 @@ class Fenetre:
             self.arbre.heading(col, text=texte)
             self.arbre.column(col, width=px(largeur), anchor=ancre, stretch=(col == "titre"))
         self.arbre.pack(fill="both", expand=True)
+        tableaux.regler(self.arbre)
         self.lbl_attention = ttk.Label(milieu, text="", wraplength=px(760), justify="left", foreground="#c2410c")
         self.lbl_attention.pack(fill="x", anchor="w", pady=(8, 0))
         self._texte_souple(self.lbl_attention)
@@ -387,6 +393,7 @@ class Fenetre:
             self.arbre_changements.heading(col, text=texte)
             self.arbre_changements.column(col, width=px(largeur), anchor="w", stretch=(col == "motif"))
         self.arbre_changements.pack(fill="both", expand=True)
+        tableaux.regler(self.arbre_changements)
 
         bas = self._section(parent, "Que faire avec cette année")
         b1 = ttk.Frame(bas)
@@ -1275,6 +1282,7 @@ class Ecarts(tk.Toplevel):
             self.arbre.column(col, width=px(largeur), anchor="w")
         self._remplir()
         self.arbre.pack(fill="both", expand=True)
+        tableaux.regler(self.arbre)
         bas = ttk.Frame(cadre)
         bas.pack(fill="x", pady=(8, 0))
         ttk.Button(bas, text="Fermer", command=self.destroy).pack(side="right")

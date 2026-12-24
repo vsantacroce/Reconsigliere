@@ -24,6 +24,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 - Une page vérifiée ou un fichier illisible bloque les cases.
 - Les couleurs des carrés suivent les états donnés par [employes](employes.md) : un nouvel état doit recevoir sa couleur et sa légende. Le vert vient de la chaîne ([bandeau_verification](bandeau_verification.md)).
 - `ouvrir(employé, année)` est aussi appelé par [onglet_impot_source](onglet_impot_source.md) et [onglet_bruts](onglet_bruts.md), et `choix` par [vue_chaine](vue_chaine.md).
+- La taille des carrés et du texte suit Ctrl + molette ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 
 ## Dépendances (automatique)
@@ -32,7 +33,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/onglet_employes.py` (448 lignes)
-- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -163,7 +163,7 @@ class TestControle(Dossier):
 
     def test_tout_est_egal(self):
         employes_du_tableau()
-        self.assertEqual((self.etats(0), self.etats(1), self.ecarts()), ("V" * 12, "-" * 8 + "VVVV", []))
+        self.assertEqual((self.etats(0), self.etats(1), self.ecarts()), ("V" * 12, "-" * 8 + "VVV-", []))
 
     def test_les_totaux_divergent_a_partir_d_un_mois(self):
         employes_du_tableau()
@@ -274,10 +274,22 @@ class TestOnglet(Dossier):
 
     def test_total_a_cote_du_nom_et_nom_qui_ouvre_les_contrats(self):
         self._preparer()
-        textes = [w.cget("text") for w in self.o.grille.grid_slaves(column=2)]
-        self.assertEqual(set(textes), {"Total", "61'000.50", "9'000.00"})
+        textes = [w.cget("text") for w in self.o.grille.grid_slaves(column=2) if w.winfo_class() == "Label"]
+        self.assertEqual(textes[::-1], ["Total", "61'000.50", "4'801.20", "", "9'000.00", "150.00", "", "70'000.50", "4'951.20"])   # salaire et impôt
+        self.assertEqual(self.ligne(3)[:4], ["Impôt", "4'801.20", "400.10", "400.10"])
+        self.assertEqual(self.ligne(11)[-3:], ["450.10", "450.10", "400.10"])
         self.o.noms["employe-b"].invoke()
         self.assertEqual(self.f.employes.employe, "employe-b")
+
+    def ligne(self, r):
+        return [w.cget("text") for w in self.o.grille.grid_slaves(row=r)[::-1] if w.winfo_class() == "Label"]
+
+    def test_chaque_case_a_son_quadrillage(self):
+        self._preparer()
+        places = {(int(i["row"]) + k, int(i["column"]) + c) for w in self.o.grille.winfo_children() for i in [w.grid_info()]
+                  for k in range(i["rowspan"]) for c in range(i["columnspan"])}
+        lignes, colonnes = max(r for r, _c in places) + 1, 15
+        self.assertEqual(places, {(r, c) for r in range(lignes) for c in range(colonnes)})   # pas de trou dans le tableau
 
     def couleur(self, employe, mois):
         return self.o.cases[employe, mois].cget("background")

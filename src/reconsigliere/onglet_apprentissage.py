@@ -9,7 +9,7 @@ from __future__ import annotations
 from tkinter import messagebox, ttk
 
 from .affichage import px
-from . import apprentissage, bandeau_verification, config, corrections, exercices, verification
+from . import apprentissage, bandeau_verification, config, corrections, exercices, tableaux, verification
 
 TITRE = "Apprentissage"
 COLONNES_REGLES = [("partenaire", "Partenaire", 140), ("compte", "Compte", 110), ("condition", "Condition", 220),
@@ -111,6 +111,7 @@ class OngletApprentissage:
         vx.grid(row=1, column=0, sticky="ew")
         cadre.rowconfigure(0, weight=1)
         cadre.columnconfigure(0, weight=1)
+        tableaux.regler(t)
         return t
 
     # ------------------------------------------------------------ affichage

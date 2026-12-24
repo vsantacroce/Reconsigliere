@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, chaine, config, impot_source, onglet_etapes
+from . import bandeau_verification, chaine, config, impot_source, onglet_etapes, tableaux
 from .bandeau_verification import ROUGE
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
@@ -15,6 +15,8 @@ LEGENDE = ("PBI : salaire, allocations pour enfants comprises. PNR : prestations
            "source. Cor : corrections.")
 BLEU, VIDE = "#8fb4f0", "#c3c7ce"
 COULEURS = {impot_source.EGAL: BLEU, impot_source.ECART: ROUGE, impot_source.VIDE: VIDE}   # égal devient vert avec la page de l'employé vérifiée
+BLANC, FOND_TOTAL, SEPARE, LIEN = "#ffffff", "#dbeafe", "#98a2b3", "#1d4ed8"
+FOND_TITRES = "#eef1f5"
 LEGENDE_CARRES = [(BLEU, "égal au contrat, vert quand tu as vérifié la page de l'employé"),
                   (ROUGE, "différent du contrat"), (VIDE, "rien ce mois-là")]
 COTE = 13   # côté d'un carré, avant l'agrandissement de l'écran
@@ -57,8 +59,9 @@ class OngletImpotSource:
             ttk.Label(legende, text=texte, style="Doux.TLabel").pack(side="left", padx=(5, 14))
         zone_carres = ttk.Frame(self.pages[CONTROLE])
         zone_carres.pack(fill="both", expand=True)
-        self.grille = ttk.Frame(fenetre._page_defilante(zone_carres))
-        self.grille.pack(anchor="nw", fill="x")
+        self.grille = tk.Frame(fenetre._page_defilante(zone_carres, large=True), background=tableaux.TRAIT)
+        self.grille.pack(anchor="nw")
+        tableaux.au_changement(self._agrandir)
         self._construire_detail(self.pages[DETAIL])
         self._construire_complet(self.pages[COMPLET])
         self._montrer(CONTROLE)
@@ -79,15 +82,12 @@ class OngletImpotSource:
     def _construire_complet(self, parent) -> None:
         ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=px(960), justify="left").pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 20)
-        onglet_etapes.colonnes(self.arbre, [("Employé", "texte"), ("", "texte"), ("Total", "chf"),
-                                            *[(m, "chf") for m in impot_source.MOIS]], etroites=True)   # le total d'abord : toujours visible
-        self.arbre.column("0", width=px(225), minwidth=px(225))
-        self.arbre.column("1", width=px(62), minwidth=px(62))
-        self.arbre.column("2", width=px(92), minwidth=px(92))
+        definition = [("Employé", "texte"), ("", "texte"), ("Total", "chf"), *((m, "chf") for m in impot_source.MOIS)]   # le total d'abord : toujours visible
+        onglet_etapes.colonnes(self.arbre, definition, etroites=True, largeurs={0: 160, 1: 62, 2: 92})
         self.arbre.tag_configure("pair", background="#f2f4f7")
         self.arbre.tag_configure(impot_source.BAREME, foreground="#667085")
-        self.arbre.tag_configure("IS", font=("Segoe UI", 9, "bold"))
-        self.arbre.tag_configure(impot_source.TOTAL, background="#dbeafe", font=("Segoe UI", 9, "bold"))
+        self.arbre.tag_configure("IS", font=tableaux.GRAS)
+        self.arbre.tag_configure(impot_source.TOTAL, background="#dbeafe", font=tableaux.GRAS)
 
     def _montrer(self, vue: str) -> None:
         self.vue = vue
@@ -142,6 +142,7 @@ class OngletImpotSource:
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
                                                   *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else [])]))
+        self.arbre.reglage.ajuster("0")
         self._afficher_controle(tableau)
         if self.vue == DETAIL:
             ligne = next((x for x in tableau.get("controle", []) if x["employe"] == self.employe), None)
@@ -163,31 +164,70 @@ class OngletImpotSource:
             ttk.Label(self.grille, text="Cette page a été vérifiée avant la comparaison avec les contrats. "
                                         "Révoque la vérification pour comparer.").grid(row=0, column=0)
             return
-        ttk.Label(self.grille, text="Total", style="Chemin.TLabel").grid(row=0, column=2, sticky="e", padx=(0, 10))
-        for m, nom in enumerate(impot_source.MOIS):
-            self.grille.columnconfigure(m + 3, weight=1, uniform="mois")
-            ttk.Label(self.grille, text=nom, style="Doux.TLabel").grid(row=0, column=m + 3)
+        for c, titre in enumerate(("Employé", "", "Total", *impot_source.MOIS)):
+            self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 2)  # valeur fixe : les mois commencent à la quatrième colonne
+        for c in range(3, 15):
+            self.grille.columnconfigure(c, uniform="mois")
         jusqu_a, etats = impot_source.dernier_mois(tableau), chaine.Chaine()
-        for i, x in enumerate(tableau["controle"]):
-            r = 1 + 3 * i  # valeur fixe : trois lignes par employé
-            nom = ttk.Button(self.grille, text=x["nom"], width=27, command=lambda cle=x["employe"]: self._ouvrir_employe(cle))
-            nom.state(["!disabled" if x["connu"] else "disabled"])
-            nom.grid(row=r, column=0, rowspan=2, sticky="w")
-            egal = self._couleur_egal(x["employe"], tableau["annee"], etats)
+        impots = self._impots(tableau)
+        r = 1
+        for x in tableau["controle"]:
+            self._separer(r)
+            nom = tk.Button(self.grille, text=x["nom"], anchor="w", justify="left", relief="flat", borderwidth=0, background=BLANC, foreground=LIEN,
+                            activebackground=FOND_TITRES, font=tableaux.GRAS, padx=px(8), command=lambda cle=x["employe"]: self._ouvrir_employe(cle))
+            nom.configure(state="normal" if x["connu"] else "disabled", cursor="hand2" if x["connu"] else "")
+            nom.grid(row=r + 1, column=0, rowspan=3, sticky="nsew", padx=1, pady=(0, 1))
             self.noms[x["employe"]] = nom
-            ttk.Label(self.grille, text="Salaire", style="Doux.TLabel").grid(row=r, column=1, sticky="w", padx=(8, 8))
-            ttk.Label(self.grille, text="Contrôle", style="Doux.TLabel").grid(row=r + 1, column=1, sticky="w", padx=(8, 8))
-            total = impot_source.somme([*x["impot"], *x["impot_primes"]])
-            ttk.Label(self.grille, text=onglet_etapes.lisible(total), font=("Segoe UI", 9, "bold")).grid(row=r, column=2, sticky="e", padx=(0, 10))
+            salaires = [a + b for a, b in zip(x["impot"], x["impot_primes"])]
+            self._montants(r + 1, "Salaire", salaires, BLANC)
+            self._montants(r + 2, "Impôt", impots.get(x["employe"], []), BLANC, zeros=salaires)
+            self._cellule(r + 3, 1, "Contrôle", BLANC)
+            self._cellule(r + 3, 2, "", BLANC)
+            egal = self._couleur_egal(x["employe"], tableau["annee"], etats)
             for m, etat in enumerate(impot_source.etats(x, jusqu_a)):
-                montant = x["impot"][m] + x["impot_primes"][m]
-                ttk.Label(self.grille, text=onglet_etapes.lisible(montant) if montant else "", font=("Segoe UI", 9)).grid(row=r, column=m + 3, padx=2)
-                case = self._carre(self.grille, egal if etat == impot_source.EGAL else COULEURS[etat])
-                case.configure(cursor="hand2")
-                case.grid(row=r + 1, column=m + 3, pady=(1, 0))
-                case.bind("<Button-1>", lambda _e, cle=x["employe"]: self.ouvrir_detail(cle))
+                fond = tk.Frame(self.grille, background=BLANC, cursor="hand2")
+                fond.grid(row=r + 3, column=m + 3, sticky="nsew", padx=(0, 1), pady=(0, 1))
+                case = self._carre(fond, egal if etat == impot_source.EGAL else COULEURS[etat])
+                case.pack(pady=px(3))
+                for w in (fond, case):
+                    w.bind("<Button-1>", lambda _e, cle=x["employe"]: self.ouvrir_detail(cle))
                 self.cases[x["employe"], m + 1] = case
-            ttk.Frame(self.grille, height=14).grid(row=r + 2, column=0)
+            r += 4  # valeur fixe : un trait et trois lignes par employé
+        self._separer(r)
+        total = tableau["total"]
+        self._cellule(r + 1, 0, "Total", FOND_TOTAL, gras=True, lignes=2)
+        self._montants(r + 1, "Salaire", [impot_source.somme([total[k][m] for k in ("PBI", "PNR")]) for m in range(12)], FOND_TOTAL, gras=True)
+        self._montants(r + 2, "Impôt", total["IS"], FOND_TOTAL, gras=True)
+        self._agrandir()
+
+    @staticmethod
+    def _impots(tableau: dict) -> dict[str, list]:
+        """{employé : son impôt par mois}. La même personne peut avoir deux lignes dans le tableau."""
+        trouves: dict[str, list] = {}
+        for e in tableau["employes"]:
+            cle = impot_source.employes.cle(e["nom"])
+            trouves[cle] = [impot_source.somme(x) for x in zip(trouves.get(cle, [0.0] * 12), e["IS"])]
+        return trouves
+
+    def _cellule(self, r: int, c: int, texte: str, fond: str, gras: bool = False, centre: bool = False, lignes: int = 1) -> None:
+        tk.Label(self.grille, text=texte, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(2),
+                 anchor="center" if centre else "w" if c < 2 else "e").grid(
+            row=r, column=c, rowspan=lignes, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if r else 1, 1))
+
+    def _montants(self, r: int, rubrique: str, mois: list, fond: str, gras: bool = False, zeros: list | None = None) -> None:
+        """`zeros` : les mois où un montant nul s'écrit « 0.00 » (un salaire sans impôt), au lieu d'une case vide."""
+        self._cellule(r, 1, rubrique, fond, gras)
+        self._cellule(r, 2, onglet_etapes.lisible(impot_source.somme(mois)), fond, gras=True)
+        for m in range(12):
+            self._cellule(r, m + 3, onglet_etapes.lisible(mois[m]) if mois and (mois[m] or zeros and zeros[m]) else "", fond, gras)
+
+    def _separer(self, r: int) -> None:
+        """Un trait plus fort entre deux employés."""
+        tk.Frame(self.grille, height=px(2), background=SEPARE).grid(row=r, column=0, columnspan=15, sticky="ew")
+
+    def _agrandir(self) -> None:
+        for case in self.cases.values():
+            case.configure(width=tableaux.cote(COTE), height=tableaux.cote(COTE))
 
     # ------------------------------------------------------------ le détail d'un employé
 

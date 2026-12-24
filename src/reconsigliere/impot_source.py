@@ -200,12 +200,18 @@ def cumuls(ligne: dict, champ: str) -> list[float]:
 
 
 def etats(ligne: dict, jusqu_a: int) -> list[str]:
-    """Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a encore rien ou plus de tableau.
+    """Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a rien ce mois-là ou plus de tableau.
 
     « Égal » ne veut pas dire vérifié : le vert est décidé par la page, avec le badge de l'employé."""
     paires = [(cumuls(ligne, du), cumuls(ligne, impot)) for _titre, du, impot in COMPARES]
-    return [VIDE if m >= jusqu_a or not any(d[m] or i[m] for d, i in paires)
-            else EGAL if all(abs(d[m] - i[m]) < config.CENTIME for d, i in paires) else ECART for m in range(12)]
+
+    def etat(m: int) -> str:
+        if m >= jusqu_a or not any(d[m] or i[m] for d, i in paires):
+            return VIDE
+        if any(abs(d[m] - i[m]) >= config.CENTIME for d, i in paires):
+            return ECART
+        return EGAL if any(ligne[champ][m] for _titre, *champs in COMPARES for champ in champs) else VIDE   # après un départ : rien, pas « égal »
+    return [etat(m) for m in range(12)]
 
 
 def debut_ecart(cases: list[str], jusqu_a: int) -> str:

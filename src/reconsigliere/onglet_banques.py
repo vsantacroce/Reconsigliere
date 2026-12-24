@@ -9,7 +9,7 @@ from __future__ import annotations
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import bandeau_verification, config, onglet_etapes, verification
+from . import bandeau_verification, config, onglet_etapes, tableaux, verification
 from .banques import copie, depot, journal, officiel, travail
 from .banques.lecteurs import chf, jour
 from .salaires.fiche import FichierOuvert
@@ -37,7 +37,8 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur, ancre) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=px(largeur), minwidth=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus"))
+        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus"))
+    tableaux.regler(t)
     t.tag_configure("nouveau", background="#fff3bf")
     t.tag_configure(travail.PROPOSE, foreground="#1d4ed8")
     t.tag_configure(travail.A_COMPLETER, foreground="#b35900")
