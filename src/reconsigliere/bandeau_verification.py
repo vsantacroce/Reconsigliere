@@ -18,6 +18,7 @@ from . import cadenas, chaine, copies, installation, onglet_etapes, tableaux, ve
 TITRE = "Vérification"
 # Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
 VERT, GRIS, ROUGE, ORANGE = "#1f8a4c", "#667085", "#b42318", "#b35900"
+INACTIF = "#b4bac4"   # le cadenas d'un bouton gris
 ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Déverrouillée", verification.REFUS: "Modification refusée"}
 
 
@@ -51,9 +52,10 @@ def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
 
 
 def poser_bouton(bouton: ttk.Button, verifiee: bool, couleur: str) -> None:
-    """Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée."""
+    """Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée.
+    Bouton gris : une image à lui, sinon Windows pointille le cadenas."""
     bouton.configure(text="Déverrouiller…" if verifiee else "Vérifier et verrouiller…", compound="left",
-                     image=cadenas.image(bouton, verifiee, couleur))
+                     image=(cadenas.image(bouton, verifiee, couleur), "disabled", cadenas.image(bouton, verifiee, INACTIF)))
 
 
 def _dire_avant(pages: list[str]) -> str:

@@ -156,6 +156,14 @@ class TestPages(unittest.TestCase):
     def test_annee_comptable_montre_le_meme_badge(self):
         self.annee()._actualiser_exercices()
         self.assertEqual(self.f.badge_exercice.cget("text"), "À VÉRIFIER")
+        self.f._montrer_verrou(None)
+        self.assertTrue(self.f.btn_verrou.instate(["disabled"]))
+        self.assertEqual(self.f.lbl_verrou.cget("text"), "Choisis d'abord une année.")
+        images = self.f.btn_verrou.cget("image")
+        self.assertEqual(str(images[1]), "disabled")                    # sinon Windows pointille le cadenas du bouton gris
+        self.assertNotEqual(str(images[0]), str(images[2]))
+        self.f._montrer_verrou(self.f._annee())
+        self.assertEqual(self.f.lbl_verrou.cget("text"), "")
         self.f.plan.actualiser()
         self.f.partenaires.actualiser()
         self.f.btn_verrou.invoke()                                      # une année attend les pages dont elle est faite

@@ -412,7 +412,7 @@ flowchart LR
 | [apercu_pdf](modules/apercu_pdf.md) | `src/reconsigliere/apercu_pdf.py` | 120 | onglet_assurances, onglet_employes |
 | [apprentissage](modules/apprentissage.md) | `src/reconsigliere/apprentissage.py` | 491 | __main__, chaine, onglet_apprentissage |
 | [assurances](modules/assurances.md) | `src/reconsigliere/assurances.py` | 270 | chaine, onglet_assurances, salaires.calcul |
-| [bandeau_verification](modules/bandeau_verification.md) | `src/reconsigliere/bandeau_verification.py` | 314 | fenetre, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
+| [bandeau_verification](modules/bandeau_verification.md) | `src/reconsigliere/bandeau_verification.py` | 316 | fenetre, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
 | [banques.copie](modules/banques/copie.md) | `src/reconsigliere/banques/copie.py` | 89 | chaine, onglet_banques, salaires.paiements |
 | [banques.depot](modules/banques/depot.md) | `src/reconsigliere/banques/depot.py` | 74 | onglet_banques |
 | [banques.export](modules/banques/export.md) | `src/reconsigliere/banques/export.py` | 103 | banques.copie |
@@ -431,7 +431,7 @@ flowchart LR
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 107 | __main__, onglet_apprentissage |
 | [employes](modules/employes.md) | `src/reconsigliere/employes.py` | 513 | chaine, impot_source, onglet_bruts, onglet_employes, salaires.bruts, salaires.calcul, salaires.paiements |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 697 | __main__, apprentissage, chaine, fenetre, onglet_apprentissage, onglets_societe |
-| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1340 | — |
+| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1343 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
 | [importation.catalogue](modules/importation/catalogue.md) | `src/reconsigliere/importation/catalogue.py` | 284 | chaine, importation.pipeline, onglet_documents |
 | [importation.classement](modules/importation/classement.md) | `src/reconsigliere/importation/classement.py` | 107 | fenetre, importation.catalogue, importation.continuite, importation.extracteurs, importation.ia, importation.pipeline, importation.sorties, onglet_documents |

@@ -16,6 +16,7 @@ Rien. L'image est faite en mémoire, à la taille de l'écran, et gardée jusqu'
 
 - **La couleur n'est pas choisie ici** : le vert vient du badge ([bandeau_verification](bandeau_verification.md)), donc seulement d'une page que tu as vérifiée.
 - L'image est dessinée à la taille exacte de l'écran ([affichage](affichage.md)) : l'agrandir ensuite la rendrait floue à 200 %.
+- **Un bouton gris a son image à lui**, plus claire : sans elle, Windows pointille le cadenas.
 - Windows efface une image que le programme ne garde pas : le bouton n'aurait plus de cadenas.
 
 ## Dépendances (automatique)

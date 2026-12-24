@@ -365,6 +365,8 @@ class Fenetre:
         self.badge_exercice.pack(side="left")
         self.btn_verrou = ttk.Button(verrou, text="", style="Verrou.TButton", command=self._basculer_verrou)
         self.btn_verrou.pack(side="left", padx=(12, 0))
+        self.lbl_verrou = ttk.Label(verrou, foreground=bandeau_verification.ORANGE, text="")
+        self.lbl_verrou.pack(side="left", padx=(8, 0))
         self.btn_journal_exercice = ttk.Button(verrou, text="Journal de la page", command=self._journal_exercice)
         self.btn_journal_exercice.pack(side="left", padx=(8, 0))
         haut = self._section(parent, "Année")
@@ -471,6 +473,7 @@ class Fenetre:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
         bandeau_verification.poser_bouton(self.btn_verrou, verifiee, couleur)
+        self.lbl_verrou.configure(text="" if annee else "Choisis d'abord une année.")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
 
