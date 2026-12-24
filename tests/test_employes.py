@@ -124,6 +124,10 @@ class TestContratDuMois(Dossier):
         self.assertEqual((vacances[0], vacances[5], vacances[6]), (1.0, 1.54, 2.08))   # 4 × 5 × 60 % ÷ 12 ; moitié-moitié ; 5 × 5 ÷ 12
         self.assertIsNone(self.contenu(self.deux2())["vigueur"][0]["vacances"])
 
+    def test_vacances_de_l_annee_arrondies_une_fois(self):
+        cle = ajouter("A", 2026, {**contrat("2026-01-01"), "vacances": 4.0}, verifie=False)
+        self.assertEqual(employes.vacances_de_l_annee(self.contenu(cle)), 20.0)   # douze fois 1.67 donneraient 20.04
+
     def deux2(self):
         return ajouter("B", 2026, contrat("2026-01-01"), verifie=False)
 

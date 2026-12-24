@@ -23,7 +23,7 @@ AIDE_MOIS = "Un mois reprend le contrat du mois d'avant. Change le menu d'un moi
 LARGEURS = {"date": 11, "mois": 9, "chf": 10, "taux": 6, "semaines": 5, "texte": 17}
 COURTS = {"salaire": "Annuel 100 %", "vacances": "Vac., sem."}   # titres des cases des contrats, à côté du PDF
 NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-COLONNES_MOIS = ("Mois", "Contrat en vigueur", "Taux", "Vacances", "Annuel à 100 %", "Début", "Fin", "Salaire du mois")
+COLONNES_MOIS = ("Mois", "Contrat en vigueur", "Taux", "Vacances", "Annuel\nà 100 %", "Début", "Fin", "Salaire\ndu mois")
 FOND, FOND_CHOISI, FOND_TITRES = "#ffffff", "#dbe7fb", "#eaecf0"
 ERREURS = (employes.FormatInconnu, employes.SaisieInvalide, verification.PageVerrouillee, OSError)
 
@@ -186,7 +186,6 @@ class OngletEmployes:
         self.lbl_etat.pack(side="left", padx=(10, 0))
         self.btn_retirer = ttk.Button(actions, text="Retirer l'employé…", command=self._retirer_employe)
         self.btn_retirer.pack(side="right")
-        ttk.Label(gauche, text="Contrat en vigueur, mois par mois", style="Chemin.TLabel").pack(anchor="w", pady=(0, 2))
         zone = ttk.Frame(gauche)
         zone.pack(fill="both", expand=True)
         dedans = self.f._page_defilante(zone, large=True)
@@ -209,26 +208,28 @@ class OngletEmployes:
         self.lbl_pdf.pack(anchor="w", pady=(0, 4))
         self.apercu = apercu_pdf.ApercuPdf(droite)
         self.chemin_pdf: Path | None = None
+        self.document: dict | None = None   # celui dont le PDF est affiché
 
     def _construire_mois(self) -> None:
         """Une ligne par mois : le menu du contrat, puis ce que ce contrat donne. Les textes changent, les cases restent."""
         g = self.grille_mois
 
         def cellule(l: int, c: int, texte: str, fond: str, gras: bool = False) -> tk.Label:
-            x = tk.Label(g, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(6), pady=px(3),
+            x = tk.Label(g, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(5), pady=px(1),
                          anchor="w" if c < 2 else "e")
             x.grid(row=l, column=c, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if l else 1, 1))
             return x
 
         for c, titre in enumerate(COLONNES_MOIS):
             cellule(0, c, titre, FOND_TITRES, True)
+        ttk.Style(self.f.tk).configure("Mois.TCombobox", padding=0)   # les douze mois doivent tenir dans la fenêtre
         self.menus: list[ttk.Combobox] = []
         self.textes_mois: list[list[tk.Label]] = []
         for m, nom in enumerate(NOMS_MOIS, 1):
             textes = [cellule(m, c, nom if not c else "", FOND, c == len(COLONNES_MOIS) - 1) for c in range(len(COLONNES_MOIS)) if c != 1]
             for x in textes:
                 x.bind("<Button-1>", lambda _e, m=m: self._voir_mois(m))
-            menu = ttk.Combobox(g, state="readonly", width=24, font=tableaux.NORMAL)
+            menu = ttk.Combobox(g, state="readonly", width=23, font=tableaux.NORMAL, style="Mois.TCombobox")
             menu.grid(row=m, column=1, sticky="ew", padx=(0, 1), pady=(0, 1))
             menu.bind("<Button-1>", lambda _e, m=m: self._voir_mois(m), add="+")
             menu.bind("<<ComboboxSelected>>", lambda _e, m=m: self._choisir_mois(m, self.menus[m - 1].current()))
@@ -354,6 +355,8 @@ class OngletEmployes:
         if self.verrouillee or not garder_saisie:
             self.saisie = self._en_textes(lignes, choix)
             self.contrat = max(0, len(self.saisie["contrats"]) - 1)
+        if rangs := self._rangs(self.mois) if self.mois else []:   # à droite, toujours le contrat du mois choisi
+            self.contrat = rangs[-1]
         self._montrer_cases()
         if erreur:
             self.lbl_etat.configure(text=erreur, foreground=ROUGE)
@@ -408,10 +411,11 @@ class OngletEmployes:
     def _voir_mois(self, m: int) -> None:
         """Montre à droite le contrat du mois ; le plus récent si deux contrats se le partagent."""
         self.mois, rangs = m, self._rangs(m)
+        self._montrer_mois()
         if rangs:
             self.contrat = rangs[-1]
-            self._montrer_pdf()
-        self._montrer_mois()
+            self.f.tk.update_idletasks()   # les chiffres d'abord : un gros PDF met du temps à s'ouvrir
+            self._montrer_pdf(relire=False)
 
     def _montrer_mois(self) -> None:
         contrats = self.saisie["contrats"]
@@ -434,8 +438,8 @@ class OngletEmployes:
             for x in self.textes_mois[m - 1]:
                 x.configure(background=FOND_CHOISI if m == self.mois else FOND)
             self.textes_mois[m - 1][0].configure(foreground=ORANGE_TEXTE if v and v["choisi"] else "#000000")
-        vacances = [v["vacances"] for v in par_mois if v]
-        self.totaux_mois[3].configure(text="" if not vacances or None in vacances else f"{sum(vacances):.2f} j")
+        vacances = employes.vacances_de_l_annee(self.vu) if self.vu else None
+        self.totaux_mois[3].configure(text="" if vacances is None else f"{vacances:.2f} j")
         self.totaux_mois[-1].configure(text=onglet_etapes.lisible(sum(x or 0 for x in self.vu["mois"]["salaire"])) if self.vu else "")
         self.reglage_mois.lire()
 
@@ -450,6 +454,7 @@ class OngletEmployes:
     def _montrer_a_payer(self) -> None:
         self.arbre.delete(*self.arbre.get_children())
         c = self.vu
+        self.arbre.configure(height=2 + sum(any(c["mois"][k]) for k in ("allocations", "primes")) if c else 2)   # la place va aux mois
         self.lbl_changements.configure(text=" | ".join(f"{employes.MOIS[int(m) - 1]} : {t}" for m, t in c["changements"].items()) if c else "")
         if not c:
             return
@@ -610,17 +615,22 @@ class OngletEmployes:
             return
         self._montrer_cases()
 
-    def _montrer_pdf(self) -> None:
+    def _montrer_pdf(self, relire: bool = True) -> None:
+        """`relire` faux : un PDF déjà affiché n'est pas relu quand seul le mois change."""
         contrats = self.saisie["contrats"]
         ligne = contrats[self.contrat] if self.contrat < len(contrats) else None
         document = ligne["document"] if ligne else None
-        self.chemin_pdf, probleme = employes.pdf(document)
+        deja = not relire and self.chemin_pdf is not None and document is not None and self.document == document
+        if not deja:
+            self.chemin_pdf, probleme = employes.pdf(document)
+            self.document = document
         self.btn_pdf.configure(text="Changer le PDF…" if document else "Choisir le PDF…")
         self.btn_pdf.state(["!disabled" if ligne and not self.verrouillee else "disabled"])
         self.btn_ouvrir_pdf.state(["!disabled" if self.chemin_pdf else "disabled"])
         mois = f"{NOMS_MOIS[self.mois - 1].capitalize()} : contrat" if self.mois and self.contrat in self._rangs(self.mois) else "Contrat"
         self.lbl_pdf.configure(text=f"{mois} {self.contrat + 1}, dès le {ligne['debut'] or '…'}. {document['nom'] if document else 'pas de PDF'}" if ligne else "")
-        self.apercu.montrer(self.chemin_pdf, probleme)
+        if not deja:
+            self.apercu.montrer(self.chemin_pdf, probleme)
 
     def _ouvrir_pdf(self) -> None:
         if self.chemin_pdf:

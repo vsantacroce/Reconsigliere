@@ -424,7 +424,7 @@ flowchart LR
 | [contrats](modules/contrats.md) | `src/reconsigliere/contrats.py` | 260 | chaine, vue_chaine |
 | [copies](modules/copies.md) | `src/reconsigliere/copies.py` | 110 | apprentissage, assurances, bandeau_verification, chaine, employes, importation.catalogue, onglet_documents, onglet_salaires, onglets_societe, resultats, salaires.bruts, salaires.copie, salaires.export_etapes |
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 107 | __main__, onglet_apprentissage |
-| [employes](modules/employes.md) | `src/reconsigliere/employes.py` | 502 | chaine, impot_source, onglet_bruts, onglet_employes, salaires.bruts, salaires.calcul, salaires.paiements |
+| [employes](modules/employes.md) | `src/reconsigliere/employes.py` | 513 | chaine, impot_source, onglet_bruts, onglet_employes, salaires.bruts, salaires.calcul, salaires.paiements |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 697 | __main__, apprentissage, chaine, fenetre, onglet_apprentissage, onglets_societe |
 | [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1339 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
@@ -445,7 +445,7 @@ flowchart LR
 | [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 466 | fenetre |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 90 | onglet_salaires |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 299 | fenetre |
-| [onglet_employes](modules/onglet_employes.md) | `src/reconsigliere/onglet_employes.py` | 631 | fenetre |
+| [onglet_employes](modules/onglet_employes.md) | `src/reconsigliere/onglet_employes.py` | 641 | fenetre |
 | [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 116 | bandeau_verification, onglet_banques, onglet_bruts, onglet_employes, onglet_impot_source, onglet_salaires |
 | [onglet_impot_source](modules/onglet_impot_source.md) | `src/reconsigliere/onglet_impot_source.py` | 295 | onglet_salaires |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 462 | fenetre |

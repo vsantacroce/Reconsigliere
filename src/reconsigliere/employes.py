@@ -225,12 +225,23 @@ def _vigueur(contrats: list[dict], choisis: list[str | None], annee: int) -> lis
         jours = [(c, j) for c in contrats if (j := _jours_du_mois(c, annee, m))]
         if choisi:
             jours = [(next(c for c in contrats if c["debut"] == choisi), sum(j for _c, j in jours) or total)]
-        semaines = [c.get("vacances") for c, _j in jours]
-        vacances = None if None in semaines else round(
-            sum(v * config.JOURS_PAR_SEMAINE * c["taux"] / 100 / 12 * j / total for v, (c, j) in zip(semaines, jours)), 2)
-        r.append({"choisi": bool(choisi), "vacances": vacances, "contrats": [
-            {**{k: c.get(k) for k in ("debut", "fin", "salaire", "taux", "vacances")}, "jours": j} for c, j in jours]} if jours else None)
+        parts = [{**{k: c.get(k) for k in ("debut", "fin", "salaire", "taux", "vacances")}, "jours": j} for c, j in jours]
+        vacances = _vacances(parts, total)
+        r.append({"choisi": bool(choisi), "vacances": None if vacances is None else round(vacances, 2), "contrats": parts} if parts else None)
     return r
+
+
+def _vacances(contrats: list[dict], jours_du_mois: int) -> float | None:
+    """Les jours de vacances d'un mois, sans arrondi. None s'il manque les semaines d'un contrat."""
+    if any(c["vacances"] is None for c in contrats):
+        return None
+    return sum(c["vacances"] * config.JOURS_PAR_SEMAINE * c["taux"] / 100 / 12 * c["jours"] / jours_du_mois for c in contrats)
+
+
+def vacances_de_l_annee(c: dict) -> float | None:
+    """Les jours de vacances de l'année, arrondis une seule fois : additionner des mois arrondis donnerait 20.04 au lieu de 20."""
+    mois = [_vacances(v["contrats"], monthrange(c["annee"], m)[1]) for m, v in enumerate(vigueur(c), 1) if v]
+    return None if not mois or None in mois else round(sum(mois), 2)
 
 
 def vigueur(c: dict) -> list[dict | None]:

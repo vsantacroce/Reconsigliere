@@ -17,7 +17,8 @@ mois. L'allocation d'un enfant est payée entière dès que l'employé a un cont
 
 Le contrat d'un mois suit les dates des contrats. Si tu en choisis un autre, il vaut aussi pour les mois suivants, d'une année à l'autre, jusqu'au prochain contrat
 ou jusqu'au départ. Il compte alors seul, pour tous les jours sous contrat du mois (le mois entier s'il n'y en a aucun). Chaque mois donne : salaire annuel, taux, début,
-fin et jours de vacances. Vacances : semaines par an du contrat × 5 jours × taux ÷ 12, au prorata des jours ; aucun chiffre si la case du contrat est vide.
+fin et jours de vacances. Vacances : semaines par an du contrat × 5 jours × taux ÷ 12, au prorata des jours ; aucun chiffre si la case du contrat est vide. Le total de l'année
+est arrondi une seule fois, pas mois par mois.
 
 Un seul fichier par employé porte toutes les années : une nouvelle année reprend donc d'elle-même ce qui court encore, il ne reste qu'à la vérifier. Un nouveau
 contrat ferme le précédent la veille.
@@ -50,7 +51,7 @@ Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/employes.py` (502 lignes)
+- **Fichier :** `src/reconsigliere/employes.py` (513 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.paiements](salaires/paiements.md)
 - **Bibliothèques externes :** aucune
@@ -71,6 +72,7 @@ Fonctions et classes publiques :
 - `retirer` : Sort l'employé de la liste ; son fichier est gardé dans « retires ». Refusé si une de ses années est vérifiée.
 - `choix_de` : {« 3 » : début du contrat choisi pour mars} : les choix faits dans l'année, sans ceux qui en découlent.
 - `lignes_de` : Ce que l'on modifie sur la page de l'année, avec les vraies dates de fin.
+- `vacances_de_l_annee` : Les jours de vacances de l'année, arrondis une seule fois : additionner des mois arrondis donnerait 20.04 au lieu de 20.
 - `vigueur` : Le contrat de chaque mois d'une page. Une page vérifiée avant la version 0.26.0 n'en a pas la liste : elle suit les dates.
 - `en_vigueur` : Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois.
 - `contenu` : La page d'un employé pour une année, ou None s'il n'a pas de contrat cette année-là. Une fin au 31 décembre

@@ -151,6 +151,25 @@ class TestOngletEmployes(unittest.TestCase):
         self.o._choisir_mois(6, 2)                                           # « Contrats 1 et 2, au jour près »
         self.assertEqual(self.salaire(6), "4'500.00")
 
+    def test_le_contrat_du_mois_reste_montre_apres_enregistrer(self):
+        self.deux_contrats()
+        self.o._voir_mois(5)
+        self.o._enregistrer()
+        self.assertEqual((self.o.mois, self.o.contrat), (5, 0))
+        self.assertIn("Mai : contrat 1", self.o.lbl_pdf.cget("text"))
+
+    def test_les_douze_mois_tiennent_dans_la_fenetre(self):
+        from reconsigliere.affichage import px
+        self.deux_contrats()
+        self.f.montrer_onglet("employes")
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.f.tk.update()
+        toile = self.o.grille_mois.master.master
+        if self.f.tk.winfo_width() < px(1440) or self.f.tk.winfo_height() < px(800):
+            self.skipTest("écran trop petit")
+        self.assertLessEqual(self.o.grille_mois.winfo_reqwidth(), toile.winfo_width())
+        self.assertLessEqual(self.o.grille_mois.winfo_reqheight(), toile.winfo_height())
+
     def test_le_choix_suit_une_date_corrigee_et_disparait_avec_son_contrat(self):
         self.deux_contrats()
         self.o._choisir_mois(4, 1)
