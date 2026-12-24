@@ -1,7 +1,7 @@
 """Onglet « Salaires » : les cinq étapes de l'année choisie, les points à vérifier, les changements lus, l'Excel de la fiduciaire.
 
 « Lire les documents » lit le classeur de paie, met la fiche à jour et garde la lecture. Tout ce qui est affiché vient de la dernière
-lecture et de la fiche.
+lecture et de la fiche, sauf une page vérifiée, qui montre sa copie.
 """
 
 from __future__ import annotations
@@ -11,13 +11,12 @@ from datetime import date, datetime
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
-from . import config, installation, onglet_etapes, salaires
-from .salaires import etapes, fiche, lectures, reconciliation
+from . import bandeau_verification, config, copies, installation, onglet_etapes, salaires
+from .salaires import copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
-PAGES = [("employes", "1. Employés"), ("payes", "2. Payé par la banque"), ("odoo", "3. Fiches Odoo"), ("calcul", "4. Calcul"),
-         ("reconciliation", "5. Réconciliation"), ("points", "À vérifier"), ("historique", "Historique"),
-         ("fiduciaire", "Excel fiduciaire")]
+ERREURS = (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert, salaires.PageVerrouillee)
+PAGES = list(copie.TITRES.items())
 PAGES_PAR_LIGNE = 4
 SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
            "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
@@ -28,6 +27,7 @@ COLONNES = [("employe", "Employé", 220), ("du", "Dû", 110), ("paye", "Payé da
 COLONNES_RESTES = [("employe", "Employé", 230), ("reporte", "Reporté", 140),
                    ("selon", "Selon ton classeur (FRAIS)", 170), ("paye", "Payé", 125),
                    ("ecart", "Écart", 95)]
+VUE_VIDE = {"message": " ", "source": "", "colonnes": [("Employé", "texte")], "colonnes_detail": [], "lignes": [], "detail": {}}
 
 
 def _chf(x) -> str:
@@ -37,7 +37,9 @@ def _chf(x) -> str:
 class OngletSalaires:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
-        self.resultat: dict | None = None
+        self.actuels: dict[str, dict] = {}    # ce que donnent les fichiers, par page
+        self.affiches: dict[str, dict] = {}   # ce que montre l'onglet : la copie d'une page vérifiée, sinon les fichiers
+        self.erreur = ""
 
         s1 = fenetre._section(parent, "Année et documents")
         ligne = ttk.Frame(s1)
@@ -58,6 +60,11 @@ class OngletSalaires:
         self.v_page = StringVar(value="reconciliation")
         barre = ttk.Frame(parent)
         barre.pack(fill="x", pady=(0, 8))
+        self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
+            relire=self._relire, valeurs=copie.valeurs, actualiser=self._afficher,
+            exporter=lambda evenement: copie.exporter(self.v_page.get(), self._annee(), evenement),
+            a_verifier_avant=lambda: copie.a_verifier_avant(self.v_page.get(), self._annee(), self.actuels),
+            cause="Les documents ont changé"))
         self.zone = ttk.Frame(parent)
         self.zone.pack(fill="both", expand=True)
         for i, (cle, titre) in enumerate(PAGES):
@@ -154,11 +161,23 @@ class OngletSalaires:
         self._afficher()
 
     def _montrer(self) -> None:
+        choisie, annee = self.v_page.get(), self._annee()
         for cle, page in self.pages.items():
-            if cle == self.v_page.get():
+            if cle == choisie:
                 page.pack(fill="both", expand=True)
             else:
                 page.pack_forget()
+        if annee is None:
+            self.bandeau.cacher()
+            return
+        contenu = self.bandeau.montrer(copie.page(choisie, annee), copie.titre(choisie, annee),
+                                       copie.a_verifier(self.actuels.get(choisie)), self.erreur) or self.actuels.get(choisie)
+        if contenu != self.affiches.get(choisie):   # vérifiée ou révoquée ailleurs depuis l'affichage
+            self._remplir(choisie, contenu)
+
+    def _relire(self) -> dict | None:
+        self.actuels = salaires.contenus(self._annee())
+        return copie.a_verifier(self.actuels[self.v_page.get()])
 
     def _lire_point(self) -> None:
         choix = self.arbre_points.selection()
@@ -166,44 +185,70 @@ class OngletSalaires:
             self.lbl_point.configure(text=" : ".join(str(v) for v in self.arbre_points.item(choix[0], "values")))
 
     def _afficher(self) -> None:
-        self._afficher_etapes()
-        self._afficher_fiduciaire()
-
-    def _afficher_etapes(self) -> None:
-        for arbre in (self.arbre_autres, self.arbre_points, self.arbre_historique):
-            arbre.delete(*arbre.get_children())
-        self.lbl_total.configure(text="")
         annee = self._annee()
-        if annee is None:
+        self.actuels, self.erreur = {}, ""
+        tenues: dict[str, dict] = {}
+        if annee is not None:
+            tenues = copie.verifiees(annee)
+            try:
+                self.actuels = salaires.contenus(annee)
+                self._dire_lecture(annee)
+            except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
+                self.actuels, self.erreur = {}, str(e)
+                self.lbl_lecture.configure(text=f"Lecture impossible des documents {annee} : {e}")
+        for cle in self.pages:
+            self._remplir(cle, tenues[cle]["contenu"] if cle in tenues else self.actuels.get(cle))
+        self._montrer()
+
+    def _dire_lecture(self, annee: int) -> None:
+        lecture = lectures.derniere(annee)
+        if lecture is None:
+            self.lbl_lecture.configure(text=AIDE)
             return
-        try:
-            lecture, fiches = lectures.derniere(annee), salaires.fiches(annee)
-            r = etapes.reconcilier(annee, lecture, fiches)
-            vues = etapes.vues(annee, lecture, fiches, r)
-            changements, change = lectures.historique(annee), lectures.classeur_change(annee)
-        except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
-            self.lbl_lecture.configure(text=f"Lecture impossible des documents {annee} : {e}")
-            return
-        for vue in vues:
-            self.etapes[vue["cle"]].afficher(vue)
-        self._afficher_autres(annee, r)
-        for p in r["points"]:
-            self.arbre_points.insert("", "end", values=[p["employe"] or "Général", p["point"]])
-        for x in changements:
+        self.lbl_lecture.configure(text=(
+            f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
+            + (" Le classeur a été modifié ou retiré depuis : clique sur « Lire les documents »."
+               if lectures.classeur_change(annee) else "")))
+
+    def _remplir(self, cle: str, contenu: dict | None) -> None:
+        """Montre le contenu d'une page, ou la vide."""
+        self.affiches[cle] = contenu
+        c = copies.relever(contenu) if contenu else {}
+        if cle in self.etapes:
+            self.etapes[cle].afficher(c.get("vue") or VUE_VIDE)
+            if cle == "reconciliation":
+                self._afficher_autres(c.get("r"))
+        elif cle == "points":
+            self._vider(self.arbre_points)
+            for p in c.get("points", []):
+                self.arbre_points.insert("", "end", values=[p["employe"] or "Général", p["point"]])
+        elif cle == "historique":
+            self._afficher_historique(c.get("changements"))
+        else:
+            self._afficher_fiduciaire(c.get("resume"), c.get("fiche_vide", False))
+
+    @staticmethod
+    def _vider(*arbres) -> None:
+        for arbre in arbres:
+            arbre.delete(*arbre.get_children())
+
+    def _afficher_historique(self, changements: list[dict] | None) -> None:
+        self._vider(self.arbre_historique)
+        for x in changements or []:
             self.arbre_historique.insert("", "end", values=[
                 x["employe"], f"{datetime.fromisoformat(x['le']):%d.%m.%Y}", x["onglet"], x["libelle"], x["mois"],
                 _chf(x["avant"]), _chf(x["apres"])])
-        self.lbl_historique.configure(text=(
+        self.lbl_historique.configure(text="" if changements is None else (
             "Valeurs changées dans le classeur de paie entre deux lectures, la plus récente d'abord." if changements else
             "Aucun changement dans le classeur de paie depuis la première lecture."))
-        if lecture is None:
-            self.lbl_lecture.configure(text=AIDE)
-        else:
-            self.lbl_lecture.configure(text=(
-                f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
-                + (" Le classeur a été modifié ou retiré depuis : clique sur « Lire les documents »." if change else "")))
 
-    def _afficher_autres(self, annee: int, r: dict) -> None:
+    def _afficher_autres(self, r: dict | None) -> None:
+        self._vider(self.arbre_autres)
+        self.lbl_total.configure(text="")
+        if r is None:
+            return
+        annee = r["annee"]
+
         def ajouter(titre: str, lignes: list[tuple]) -> None:
             if lignes:
                 self.arbre_autres.insert("", "end", values=[titre], tags=("titre",))
@@ -226,31 +271,21 @@ class OngletSalaires:
             f"Total des employés : {_chf(abs(t['general']))} CHF {etapes.etat_de(t['general'])} ({', '.join(parties)})."
             + (f" {t['incomplets']} employé(s) incomplet(s), pas compté(s)." if t["incomplets"] else "")))
 
-    def _afficher_fiduciaire(self) -> None:
-        for arbre in (self.arbre, self.arbre_restes):
-            arbre.delete(*arbre.get_children())
+    def _afficher_fiduciaire(self, r: dict | None, fiche_vide: bool) -> None:
+        self._vider(self.arbre, self.arbre_restes)
         self.cadre_restes.pack_forget()
-        self.lbl_resume.configure(text="")
-        annee = self._annee()
-        if annee is None:
+        annee = r["annee"] if r else self._annee()
+        if r is None:
+            self.lbl_resume.configure(text="" if annee is None or self.erreur else
+                                      f"Pas encore de fiche {annee} : clique sur « Lire les documents ».")
             return
-        try:
-            f = salaires.fiches(annee)
-            if f["n"] is None:
-                self.lbl_resume.configure(text=f"Pas encore de fiche {annee} : clique sur « Lire les documents ».")
-                return
-            r = reconciliation.resume(annee, f["n"], f["prec"], f["suiv"], f["prec2"])
-        except Exception as e:  # noqa: BLE001 - fiche abîmée ou ouverte : l'onglet reste utilisable
-            self.lbl_resume.configure(text=f"Lecture impossible de la fiche {annee} : {e}")
-            return
-        self.resultat = r
         t = r["total"]
         self.lbl_resume.configure(text=(
             f"Reste à régler sur {annee} : {_chf(t['ecart'])} CHF"
             + (f" · reste {annee - 2} : {_chf(sum(x['ecart'] for x in r['restes_prec2']))} CHF" if r["restes_prec2"] else "")
             + (f" · bonus {annee - 1} : {_chf(sum(x['ecart'] for x in r['bonus_prec']))} CHF" if r["bonus_prec"] else "")
             + f" · {len(r['points'])} point(s) à vérifier (feuille « Points à vérifier » de l'Excel)"
-            + (f" · classeur de paie {annee} pas encore lu" if f["n"].get("vide") else "")))
+            + (f" · classeur de paie {annee} pas encore lu" if fiche_vide else "")))
         self.cadre_synthese.configure(text=f"Synthèse {annee} (orange : écart à vérifier)")
         for c, titre in (("paye", f"Payé en {annee}"), ("reporte", f"Reporté à {annee + 1}"),
                          ("paye_suivant", f"Payé en {annee + 1}"), ("du", f"Dû {annee}")):
@@ -288,12 +323,12 @@ class OngletSalaires:
             return
         try:
             b = salaires.lire_documents(annee)
-        except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
+        except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
         self._afficher()
         if b["virements_illisibles"]:
-            texte = f" Virements non lus : {b['virements_illisibles']}"
+            texte = f" Virements non mis à jour. {b['virements_illisibles']}"
         else:
             texte = (f" {b['ajoutes']} virement(s) nouveau(x), {b['retires']} retiré(s), {b['gardees']} correction(s) gardée(s), "
                      f"{b['manuels']} ligne(s) ajoutée(s) à la main.")
@@ -307,7 +342,7 @@ class OngletSalaires:
             return
         try:
             chemin = salaires.exporter_etapes(annee)
-        except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
+        except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
         self._afficher()
@@ -333,7 +368,7 @@ class OngletSalaires:
             return
         try:
             chemin, _ = salaires.generer(annee)
-        except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
+        except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
         self.lbl_resultat.configure(text=f"{chemin.name} écrit le {date.today():%d.%m.%Y}.")

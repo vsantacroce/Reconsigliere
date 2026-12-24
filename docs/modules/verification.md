@@ -8,7 +8,9 @@ Tient l'historique de chaque page que tu certifies. Une page est un onglet pour 
 - **Révoquer** demande un motif. L'ancienne copie reste.
 - **Refuser** : un module qui veut modifier une page vérifiée reçoit un refus, noté dans le journal de la page.
 
-Il compare aussi deux copies pour dire ce qui a changé. Aujourd'hui, les onglets Impôt à la source et Banques l'utilisent (dans Banques, une page est un compte et une année).
+Il compare aussi deux copies pour dire ce qui a changé. Tous les onglets l'utilisent. Une page est
+un compte et une année dans Banques, une étape et une année dans Salaires, un type de document et une année dans Documents. Réconciliation, Brevets,
+Projets, Revenus et Apprentissage sont une seule page chacun. Année comptable garde son propre verrou ([exercices](exercices.md)).
 
 ## Ce qu'il lit
 
@@ -35,7 +37,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/verification.py` (136 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [presence](presence.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [impot_source](impot_source.md), [onglet_banques](onglet_banques.md)
+- **Utilisé par :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [corrections](corrections.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglets_societe](onglets_societe.md), [salaires.copie](salaires/copie.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

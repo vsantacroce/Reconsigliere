@@ -55,7 +55,9 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
+`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/ETAPE/2025` (`employes`, `payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
+`fiduciaire`), `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
+`brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire, motif, ou ce qui a été refusé).
 - Vérification : `contenu` (copie complète de la page) et `empreinte` (SHA-256 de cette copie).
@@ -79,6 +81,7 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 | `sorties/banques/Banque_COMPTE_AAAA.xlsx` | Feuilles `Totaux` (formules), `Liste officielle`, `Liste de travail`, `Historique` | [banques.export](modules/banques/export.md) |
 | `sorties/verifications/Banque_COMPTE_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du compte, même forme que l'export | [banques.export](modules/banques/export.md) |
 | `sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du tableau, rouverte depuis « Journal de la page » | [impot_source](modules/impot_source.md) |
+| `sorties/verifications/PAGE_verifie_DATE.xlsx` | Une copie vérifiée d'une autre page, une feuille par tableau | [copies](modules/copies.md) |
 | `sorties/salaires/Reconciliation_salaires_AAAA.xlsx` | Feuilles `Synthèse` (formules SOMME.SI.ENS), `Dû AAAA`, `Reste AAAA−2` (si les fiches AAAA−2 et AAAA−1 existent), `Reste AAAA−1` (si la fiche précédente existe), `Bonus AAAA−1` (si la fiche précédente a des bonus), `Payé en AAAA`, `Payé en AAAA+1`, `Points à vérifier` | [salaires.reconciliation](modules/salaires/reconciliation.md) |
 | `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `5 Réconciliation` (écarts et totaux en formules), `1 Employés`, `2 Payé par la banque`, `3 Fiches Odoo`, `4 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
 | `sorties/imports/index.json` | Documents déjà importés (empreinte → chemin du classeur relatif au dossier de travail) | [importation.pipeline](modules/importation/pipeline.md) |

@@ -92,12 +92,14 @@ montre, par employé et par mois, le salaire (PBI), les prestations spéciales (
 
 ## Pages vérifiées (badge)
 
-Pour l'instant dans les onglets Impôt à la source et Banques (un compte et une année) ; les autres onglets suivront.
+Dans tous les onglets. Une page est un compte et une année (Banques), une étape et une année (Salaires), un type de document et une année (Documents), une
+année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l'onglet entier (Réconciliation, Brevets, Projets, Revenus, Apprentissage).
 
 1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
 3. « Révoquer la vérification… » la rend de nouveau modifiable. Le motif est obligatoire.
-4. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
+4. Dans Salaires, l'étape 5 demande que les étapes 2, 3 et 4 soient vérifiées d'abord.
+5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 

@@ -27,6 +27,9 @@ Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fic
 Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, propose d'y passer si le dossier est encore en local
 (copie en arrière-plan par [nuage](nuage.md)), puis avertit si un autre PC a Reconsigliere ouvert ([presence](presence.md)).
 
+Réconciliation, Brevets et Année comptable portent leur badge ici. Une réconciliation vérifiée ne peut pas être relancée avant d'être révoquée.
+Après « Vérifier cette page » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste.
+
 ## Ce qu'il lit
 
 Le dossier de travail mémorisé ([installation](installation.md)), les imports via [importation.catalogue](importation/catalogue.md), l'état de la société ([societe](societe.md)) et des exercices
@@ -58,14 +61,15 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   Revenir à une taille fixe en pixels coupe le bas de la fenêtre à 125–150 %.
 - C'est le point d'entrée de l'icône Windows (via [windows.demarrer](windows/demarrer.md)) : une erreur à l'import de ce module
   empêche le programme de s'ouvrir.
+- **Badge d'Année comptable** : posé sur le verrou de l'année ([exercices](exercices.md)), il n'a pas d'historique dans `11_verifications`.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1237 lignes)
-- **Dépend de :** [__main__](__main__.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1285 lignes)
+- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

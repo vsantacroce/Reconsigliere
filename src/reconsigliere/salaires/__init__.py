@@ -11,9 +11,10 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import config
-from . import etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
+from . import copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
+from ..verification import PageVerrouillee  # noqa: F401 - réexporté pour la fenêtre
 
 
 class ClasseurAbsent(Exception):
@@ -30,6 +31,7 @@ def lire_classeur(annee: int) -> dict:
     nouvelle = {"du": lu["du"], "virements": lu["virements"], "points": []}
     nouvelle["auto"] = fiche.valeurs_auto(nouvelle)
     resultat, bilan = fiche.fusionner(fiche.lire(annee), nouvelle)
+    copie.exiger_fiche_modifiable(annee, fiches(annee), resultat)
     fiche.ecrire(annee, resultat)
     bilan.update({"classeur": chemin, "fiche": fiche.chemin_fiche(annee), "controles": lu["controles"]})
     return bilan
@@ -44,17 +46,23 @@ def lire_documents(annee: int) -> dict:
     lu = lecture_etapes.lire(chemin)
     try:
         bilan = {**lire_classeur(annee), "virements_illisibles": ""}
-    except FormatInconnu as e:
+    except (FormatInconnu, PageVerrouillee) as e:
         bilan = {"classeur": chemin, "virements_illisibles": str(e)}
     lectures.enregistrer(annee, lu, chemin, datetime.now())
     return bilan
 
 
 def exporter_etapes(annee: int) -> Path:
-    """Écrit l'Excel des cinq étapes à partir de la dernière lecture (lit le classeur s'il ne l'a jamais été)."""
-    if lectures.derniere(annee) is None:
+    """Écrit l'Excel des cinq étapes : la copie des pages vérifiées, la dernière lecture pour les autres."""
+    verifiees = copie.verifiees(annee)
+    if lectures.derniere(annee) is None and not verifiees:
         lire_documents(annee)
-    return export_etapes.ecrire(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee))
+    return export_etapes.ecrire(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee), verifiees)
+
+
+def contenus(annee: int) -> dict[str, dict]:
+    """Ce que montre chaque page de l'année, d'après la dernière lecture et la fiche."""
+    return copie.contenus(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee))
 
 
 def vues(annee: int) -> list[dict]:
@@ -79,13 +87,14 @@ def generer(annee: int) -> tuple[Path, dict]:
     if f["n"] is None:
         raise ClasseurAbsent(f"Aucune fiche ni classeur de paie {annee} : dépose ton classeur de paie "
                              f"dans {config.DOSSIER_SALAIRES}.")
+    copie.exiger_excel_fidele(annee, f)
     chemin = reconciliation.ecrire(annee, f["n"], f["prec"], f["suiv"], f["prec2"])
     return chemin, reconciliation.resume(annee, f["n"], f["prec"], f["suiv"], f["prec2"])
 
 
 def exercices_disponibles() -> list[int]:
-    """Exercices pour lesquels une fiche ou un classeur de paie existe, plus l'année qui suit la dernière fiche."""
-    annees, fiches_lues = set(), set()
+    """Exercices pour lesquels une fiche, un classeur de paie ou une page vérifiée existe, plus l'année qui suit la dernière fiche."""
+    annees, fiches_lues = copie.annees_verifiees(), set()
     if config.DOSSIER_FICHES_SALAIRES.is_dir():
         for f in config.DOSSIER_FICHES_SALAIRES.glob("fiche_salaires_*.xlsx"):
             m = re.search(r"(\d{4})", f.stem)

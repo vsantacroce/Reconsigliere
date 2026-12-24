@@ -34,14 +34,15 @@ seulement s'il n'existe pas. Annuler une règle ajoute la feuille `regles_appris
   (`STATUTS_FORCES`), après normalisation.
 - Les lignes commençant par `exemple` sont ignorées.
 - **Colonne `compte`** : chaque ligne remplie compte pour l'apprentissage ; supprimer la ligne retire son effet au lancement suivant.
+- Annuler ou rétablir une règle est refusé, et noté, si la page Apprentissage est vérifiée.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/corrections.py` (104 lignes)
-- **Dépend de :** [config](config.md), [nuage](nuage.md), [outils](outils.md)
+- **Fichier :** `src/reconsigliere/corrections.py` (107 lignes)
+- **Dépend de :** [config](config.md), [nuage](nuage.md), [outils](outils.md), [verification](verification.md)
 - **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
 - **Bibliothèques externes :** openpyxl, pandas
 

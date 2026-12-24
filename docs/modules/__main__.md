@@ -29,14 +29,15 @@ Il écrit aussi le journal des étapes : les lignes `1/5` à `5/5`.
 - **La proposition de compte** est entourée d'un `try` : une erreur dans [exercices](exercices.md) ne bloque jamais la réconciliation.
   Garder cette protection. Même chose pour l'apprentissage ([apprentissage](apprentissage.md)), appelé juste après la proposition
   de compte, dans l'étape 4/5 ; une ligne « Apprentissage : … » résume les règles appliquées.
+- **Réconciliation vérifiée** : `main` s'arrête avant de toucher aux sorties. Déplacer ce contrôle plus bas effacerait des pièces renommées déjà vérifiées.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/__main__.py` (152 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [chargement](chargement.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [importation.banc](importation/banc.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [sorties](sorties.md)
+- **Fichier :** `src/reconsigliere/__main__.py` (156 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [chargement](chargement.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [importation.banc](importation/banc.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [pdf_extraction](pdf_extraction.md), [rapprochement](rapprochement.md), [resultats](resultats.md), [sorties](sorties.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

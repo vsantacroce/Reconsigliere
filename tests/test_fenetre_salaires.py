@@ -3,6 +3,7 @@
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -16,8 +17,10 @@ try:
 except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
+import openpyxl  # noqa: E402
 import paie_fictive  # noqa: E402
-from reconsigliere import config, installation, presence  # noqa: E402
+from reconsigliere import config, installation, presence, salaires, verification  # noqa: E402
+from reconsigliere.salaires import copie, fiche  # noqa: E402
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
@@ -33,7 +36,10 @@ class TestOngletSalaires(unittest.TestCase):
         config.definir_racine(racine)
         self.boite = mock.Mock()
         self.ouvrir = mock.Mock()
-        for p in (mock.patch.object(installation, "_fichier_reglages", lambda: tmp / "reglages.json"),
+        horloge = mock.Mock(wraps=datetime)   # deux lectures dans la même seconde n'arrivent que dans un test
+        horloge.now.side_effect = (datetime(2026, 1, 1) + timedelta(minutes=n) for n in range(1000)).__next__
+        for p in (mock.patch.object(salaires, "datetime", horloge),
+                  mock.patch.object(installation, "_fichier_reglages", lambda: tmp / "reglages.json"),
                   mock.patch.object(Path, "home", return_value=tmp),
                   mock.patch.object(installation, "ouvrir", self.ouvrir),
                   mock.patch.object(presence, "nom_pc", return_value="PC1"),
@@ -140,6 +146,118 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._generer()
         self.assertTrue((config.DOSSIER_SORTIES_SALAIRES / "Reconciliation_salaires_2025.xlsx").exists())
         self.assertEqual(self.valeurs(self.o.arbre)[-1][0], "Total")
+
+    # ------------------------------------------------------------ badge « Vérifié »
+
+    def montrer(self, cle):
+        self.o.v_page.set(cle)
+        self.o._montrer()
+
+    def agir(self, cle, texte="contrôlé", oui=True):
+        """Clique sur « Vérifier… » ou « Révoquer… » de la page et répond aux questions."""
+        from reconsigliere import bandeau_verification as b
+        self.montrer(cle)
+        with mock.patch.object(b.simpledialog, "askstring", return_value=texte), mock.patch.object(b, "messagebox") as boite:
+            boite.askyesno.return_value = oui
+            self.o.bandeau._agir()
+        return boite
+
+    def relire_avec(self, **cas):
+        """Le classeur de paie change, puis « Lire les documents »."""
+        paie_fictive.creer_classeur_paie(self.chemin, verse=cas.pop("verse", None))
+        paie_fictive.ajouter_etapes(self.chemin, **cas)
+        self.o._lire()
+
+    def test_chaque_page_peut_etre_verifiee(self):
+        self.lire()
+        for cle in ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
+            self.agir(cle)
+            self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"), cle)
+            self.assertEqual(self.o.bandeau.lbl_alerte.cget("text"), "", cle)
+            f = copie.exporter(cle, 2025, verification.etat(copie.page(cle, 2025)).evenement)
+            self.assertGreater(openpyxl.load_workbook(f).worksheets[0].max_row, 3)
+
+    def test_la_reconciliation_attend_ses_trois_sources(self):
+        self.lire()
+        self.agir("payes")
+        self.agir("odoo")
+        self.montrer("reconciliation")
+        self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
+        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : 4. Calcul."))
+        self.agir("calcul")
+        self.montrer("reconciliation")
+        self.assertTrue(self.o.bandeau.btn_action.instate(["!disabled"]))
+
+    def test_une_source_revoquee_se_voit_sur_la_reconciliation(self):
+        self.lire()
+        for cle in ("payes", "odoo", "calcul", "reconciliation"):
+            self.agir(cle)
+        self.agir("odoo", "erreur")
+        self.montrer("reconciliation")
+        self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertIn("ne sont plus vérifiées : 3. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
+
+    def test_une_etape_verifiee_garde_ses_chiffres(self):
+        self.lire()
+        self.agir("calcul")
+        avant = self.valeurs(self.o.etapes["calcul"].arbre)
+        reconciliation = self.valeurs(self.o.etapes["reconciliation"].arbre)
+        self.relire_avec(net={"Durand Alice": 12.0})
+        self.montrer("calcul")
+        self.assertEqual(self.valeurs(self.o.etapes["calcul"].arbre), avant)
+        self.assertNotEqual(self.valeurs(self.o.etapes["reconciliation"].arbre), reconciliation)
+        self.assertIn("Les documents ont changé depuis la vérification", self.o.bandeau.lbl_alerte.cget("text"))
+        self.montrer("reconciliation")
+        self.assertIn("4. Calcul (son fichier a changé depuis)", self.o.bandeau.lbl_detail.cget("text"))
+        self.o._exporter_etapes()
+        ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["4 Calcul"]
+        self.assertIn("Copie de la page vérifiée", ws["A2"].value)
+        self.assertEqual(ws["D5"].value, 38200.0)
+
+    def test_les_virements_d_une_page_verifiee_ne_changent_pas(self):
+        self.lire()
+        self.agir("payes")
+        self.o._lire()
+        self.assertEqual([x["action"] for x in verification.journal(copie.page("payes", 2025))[0]], ["verification"])
+        avant = fiche.chemin_fiche(2025).read_bytes()
+        wb = openpyxl.load_workbook(self.chemin)
+        ws = wb["Bank Transactions 2025"]
+        ws.delete_rows(ws.max_row - 1)   # le dernier virement
+        wb.save(self.chemin)
+        self.o._lire()
+        self.assertEqual(fiche.chemin_fiche(2025).read_bytes(), avant)
+        self.assertIn("Révoque la vérification", self.o.lbl_lecture.cget("text"))
+        self.assertEqual(verification.journal(copie.page("payes", 2025))[0][-1]["action"], "refus")
+
+    def test_l_excel_fiduciaire_ne_contredit_pas_sa_page_verifiee(self):
+        self.lire()
+        self.agir("payes")
+        self.agir("fiduciaire")
+        self.o._generer()
+        self.boite.showerror.assert_not_called()
+        f = fiche.chemin_fiche(2025)
+        wb = openpyxl.load_workbook(f)
+        wb["du"]["B2"] = 1.0
+        wb.save(f)
+        self.o._generer()
+        self.assertIn("Révoque la vérification", self.boite.showerror.call_args.args[1])
+
+    def test_page_vide_ne_se_verifie_pas_et_annee_sans_fichier_reste(self):
+        self.lire()
+        self.agir("odoo")
+        self.o.choix.set("2026")
+        self.o._afficher()
+        self.montrer("odoo")
+        self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
+        self.chemin.unlink()
+        fiche.chemin_fiche(2025).unlink()
+        for x in (config.DOSSIER_LECTURES_SALAIRES / "2025").iterdir():
+            x.unlink()
+        self.o.choix.set("2025")
+        self.o.actualiser()
+        self.assertEqual(self.o.choix.get(), "2025")
+        self.assertTrue(self.o.etapes["odoo"].arbre.get_children())
+        self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Alignment, Font
 
-from .. import config, nuage
+from .. import config, copies, nuage
 from . import etapes
 from .fiche import FichierOuvert
 from .reconciliation import _SOUS_TITRE, CHF, _entetes, _titre, _total
@@ -34,7 +34,7 @@ def _largeurs(ws, colonnes: list) -> None:
         colonne.width = max(colonne.width if colonne.customWidth else 0, 34 if c == 1 else _LARGEURS[genre])
 
 
-def _feuille_vue(wb, vue: dict, source: str, lecture: dict | None) -> None:
+def _feuille_vue(wb, vue: dict, source: str, taux: list[dict]) -> None:
     ws = wb.create_sheet(vue["titre"].replace(".", ""))
     _titre(ws, vue["titre"], vue["message"] or f"Source : {vue['source']}. {source}")
     _entetes(ws, 4, [t for t, _g in vue["colonnes"]])
@@ -59,7 +59,7 @@ def _feuille_vue(wb, vue: dict, source: str, lecture: dict | None) -> None:
                 _ecrire_ligne(ws, r, ligne, genres)
                 r += 1
         else:
-            for t in etapes.taux_affiches(lecture):
+            for t in taux:
                 ws.cell(r, 1, t["libelle"])
                 for c, v in enumerate(t["mois"], 2):
                     ws.cell(r, c, v).number_format = "0.000%" if v is not None and abs(v) < 1 else CHF
@@ -135,20 +135,30 @@ def _feuille_reconciliation(ws, vue: dict, r_: dict, source: str) -> None:
     ws.column_dimensions["C"].width = 24
 
 
-def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict]) -> Path:
+def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict], verifiees: dict[str, dict] | None = None) -> Path:
+    """`verifiees` : {étape: vérification en cours}. Une page vérifiée est écrite d'après sa copie, comme à l'écran."""
+    tenues = {cle: copies.relever(x["contenu"]) for cle, x in (verifiees or {}).items()}
     r_ = etapes.reconcilier(annee, lecture, fiches)
-    vues = etapes.vues(annee, lecture, fiches, r_)
-    source = (f"Classeur {lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
-              if lecture else "")
+    vues = [tenues[v["cle"]]["vue"] if v["cle"] in tenues else v for v in etapes.vues(annee, lecture, fiches, r_)]
+    points = tenues["points"]["points"] if "points" in tenues else r_["points"]
+    historique = tenues["historique"]["changements"] if "historique" in tenues else historique
+    lu = (f"Classeur {lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
+          if lecture else "")
+
+    def source(cle: str) -> str:
+        return f"Copie de la page vérifiée le {verifiees[cle]['le']:%d.%m.%Y à %H:%M}." if cle in tenues else lu
+
     wb = openpyxl.Workbook()
-    _feuille_reconciliation(wb.active, vues[-1], r_, source)
+    _feuille_reconciliation(wb.active, vues[-1], tenues["reconciliation"]["r"] if "reconciliation" in tenues else r_,
+                            source("reconciliation"))
+    taux = tenues["employes"]["taux"] if "employes" in tenues else etapes.taux_affiches(lecture) if lecture else []
     for vue in vues[:-1]:
-        _feuille_vue(wb, vue, source, lecture)
+        _feuille_vue(wb, vue, source(vue["cle"]), taux)
 
     ws = wb.create_sheet("À vérifier")
-    _titre(ws, "Points à vérifier", source)
+    _titre(ws, "Points à vérifier", source("points"))
     _entetes(ws, 4, ["Employé", "Point"], [30, 120])
-    for i, p in enumerate(r_["points"], 5):
+    for i, p in enumerate(points, 5):
         ws.cell(i, 1, p["employe"] or None)
         ws.cell(i, 2, p["point"]).alignment = Alignment(wrap_text=True, vertical="top")
 

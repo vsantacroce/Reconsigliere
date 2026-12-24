@@ -24,6 +24,8 @@ Enfin, il fixe le compte final de chaque transaction : ta correction, sinon la r
 ([exercices](exercices.md)). `reporter()` inscrit une règle active dans le référentiel de l'exercice ouvert (changement daté et motivé).
   Sans année construite, `reporter()` refuse et renvoie vers l'onglet « Année comptable » de la fenêtre.
 
+`contenu()` donne la page de l'onglet Apprentissage sous une forme que tu peux vérifier.
+
 ## Ce qu'il lit
 
 - Les transactions après le rapprochement et la proposition de compte : `partenaire_trouve`, `date`, `montant`, `libelle`,
@@ -60,8 +62,8 @@ Enfin, il fixe le compte final de chaque transaction : ta correction, sinon la r
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/apprentissage.py` (474 lignes)
-- **Dépend de :** [config](config.md), [exercices](exercices.md), [nuage](nuage.md), [outils](outils.md), [rapprochement](rapprochement.md)
+- **Fichier :** `src/reconsigliere/apprentissage.py` (491 lignes)
+- **Dépend de :** [config](config.md), [copies](copies.md), [exercices](exercices.md), [nuage](nuage.md), [outils](outils.md), [rapprochement](rapprochement.md)
 - **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
 - **Bibliothèques externes :** openpyxl
 
@@ -81,4 +83,5 @@ Fonctions et classes publiques :
 - `fichier_sortie`
 - `ecrire` : sorties/apprentissage.xlsx : resume, regles, alertes, corrections. Relu par l'onglet Apprentissage.
 - `lire_sortie` : Relit sorties/apprentissage.xlsx, ou None s'il n'existe pas encore.
+- `contenu` : La page de l'onglet, sous une forme que l'on peut vérifier : {donnees, tableaux, alertes}.
 <!-- fin-auto -->

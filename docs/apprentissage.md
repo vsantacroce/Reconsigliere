@@ -78,3 +78,6 @@ différentes pour le même nom : plus rien n'est proposé. Ces valeurs ne serven
 - Le type de page que tu choisis à la main pendant un import n'est pas mémorisé : un document de même forme reposera la question.
 - Les règles de classement des pages ([importation.classement](modules/importation/classement.md)) sont fixes, dans le code.
 - Une règle apprise ne modifie jamais un référentiel d'elle-même : c'est toi qui la reportes (bouton) ; un exercice validé ne change pas.
+
+La page Apprentissage peut être vérifiée. Ses règles contrôlées sont alors gardées dans `entrees/11_verifications/apprentissage` ; le calcul continue à chaque
+réconciliation, et une différence est signalée.

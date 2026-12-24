@@ -4,6 +4,8 @@
 
 Écrit l'Excel des étapes : une feuille par étape, avec le détail de chaque employé en dessous, puis « À vérifier » et « Historique ». La réconciliation est la première feuille ; ses écarts, résultats et totaux sont des formules. L'Excel de la fiduciaire est un autre fichier ([salaires.reconciliation](reconciliation.md)).
 
+Une page vérifiée est écrite d'après sa copie, comme à l'écran, et la feuille le dit.
+
 ## Ce qu'il lit
 
 Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](lectures.md).
@@ -22,13 +24,13 @@ Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (169 lignes)
-- **Dépend de :** [config](../config.md), [nuage](../nuage.md), [salaires.etapes](etapes.md), [salaires.fiche](fiche.md), [salaires.reconciliation](reconciliation.md)
+- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (179 lignes)
+- **Dépend de :** [config](../config.md), [copies](../copies.md), [nuage](../nuage.md), [salaires.etapes](etapes.md), [salaires.fiche](fiche.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
 
 - `chemin_sortie`
-- `ecrire`
+- `ecrire` : `verifiees` : {étape: vérification en cours}. Une page vérifiée est écrite d'après sa copie, comme à l'écran.
 <!-- fin-auto -->

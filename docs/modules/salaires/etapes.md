@@ -33,7 +33,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/etapes.py` (308 lignes)
 - **Dépend de :** [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
-- **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.export_etapes](export_etapes.md)
+- **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import openpyxl
 
+from .. import copies, verification
 from ..outils import nom_de_fichier_sur, normaliser
 from .classement import LIBELLES
 from .sorties import COLONNES
@@ -20,6 +21,8 @@ from .sorties import COLONNES
 # type de page → onglet du classeur
 TABLES = {"plan_comptable": "plancomptable", "grand_livre": "grandlivre", "bilan": "bilan",
           "compte_resultat": "compteresultat", "annexe": "annexe", "autre": "annexe"}
+PAGE = "documents"
+ENSEMBLE = "ensemble"
 METHODES_A_VERIFIER = {"a_verifier", "illisible"}
 
 
@@ -228,3 +231,54 @@ def arbre(lignes: list[dict]) -> list[dict]:
         niveau.append({"libelle": libelle, "groupe": False, "enfants": [], "montant": l.get("montant"),
                        "precedent": l.get("colonne_exercice_precedent"), "niveau": l.get("niveau")})
     return racines
+
+
+# ------------------------------------------------------------------ pages que l'on peut vérifier : un type et un exercice
+
+def page(type_: str, exercice: int) -> str:
+    return f"{PAGE}/{type_}/{exercice}"
+
+
+def titre(type_: str, exercice: int) -> str:
+    return f"Documents {exercice}, {_nom(type_)}"
+
+
+def _nom(type_: str) -> str:
+    return "Vue d'ensemble" if type_ == ENSEMBLE else {**LIBELLES, "autre": "Autres pages"}[type_]
+
+
+def exercices_verifies() -> set[int]:
+    return {int(p.rsplit("/", 1)[1]) for p in verification.pages(PAGE)}
+
+
+def contenu_ensemble(imports: list[Import], exercice: int | None) -> dict | None:
+    """Les documents d'un exercice : une ligne par document, ou None s'il n'y en a pas."""
+    lignes = [{"fichier": i.source, "exercice": i.exercice, "pages": i.nb_pages, "sections": i.resume_sections(), "methodes": i.methodes,
+               "etat": i.etat} for i in imports if exercice is None or i.exercice == exercice]
+    return copies.figer({"documents": lignes, "alertes": [f"{l['fichier']} est à vérifier." for l in lignes if l["etat"] != "ok"],
+                         "tableaux": [copies.tableau(_nom(ENSEMBLE), [("Fichier", "texte"), ("Pages", "texte"), ("Sections trouvées", "texte"),
+                                                                      ("État", "texte")],
+                                                     [[l["fichier"], l["pages"], l["sections"], l["etat"]] for l in lignes])]}) if lignes else None
+
+
+def contenu(imports: list[Import], type_: str, exercice: int | None) -> dict | None:
+    """La page d'un type de document : ses sources, ses contrôles et ses lignes, ou None si rien n'est importé."""
+    v = vue(imports, type_, exercice)
+    if not v["sources"]:
+        return None
+    colonnes = [c for c in COLONNES[TABLES[type_]] if c != "exercice"]
+    montants = {"debit", "credit", "montant", "colonne_exercice_precedent"}
+    return copies.figer({
+        "sources": [{c: x for c, x in s.items() if c != "import"} for s in v["sources"]], "lignes": v["lignes"], "controles": v["controles"],
+        "alertes": [f"{c['controle']} : {c['detail']}" for c in v["controles"] if c["resultat"] == "ecart"],
+        "tableaux": [copies.tableau(_nom(type_), [(c, "chf" if c in montants else "texte") for c in colonnes],
+                                    [[l.get(c) for c in colonnes] for l in v["lignes"]], None),
+                     copies.tableau("Sources", [("Fichier", "texte"), ("Pages", "texte")], [[s["fichier"], s["pages"]] for s in v["sources"]]),
+                     copies.tableau("Contrôles", [("Contrôle", "texte"), ("Résultat", "texte"), ("Détail", "texte")],
+                                    [[c["controle"], c["resultat"], c["detail"]] for c in v["controles"]], None)]})
+
+
+def exiger_import_possible(types: set[str], exercice: int, fichier: str) -> None:
+    """Refuse un document qui changerait une page vérifiée de cet exercice."""
+    for type_ in (*sorted(types), ENSEMBLE):
+        verification.exiger_modifiable(page(type_, exercice), f"Import de {fichier}", titre(type_, exercice))

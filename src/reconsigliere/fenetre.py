@@ -16,9 +16,10 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 
-from datetime import date
+from datetime import date, datetime
 
-from . import __version__, config, exercices, installation, nuage, presence, societe
+from . import (__version__, bandeau_verification, config, exercices, installation, nuage, presence, resultats, societe,
+               verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
@@ -148,21 +149,22 @@ class Fenetre:
         self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
         self.projets = onglets_societe.OngletTableau(
-            self.cadres["projets"], onglets_societe.COLONNES_PROJETS, onglets_societe.remplir_projets,
+            self.cadres["projets"], self, "projets", onglets_societe.COLONNES_PROJETS, onglets_societe.remplir_projets,
             boutons=[("Modifier les projets (Excel)", self._ouvrir_classeur_societe)])
         self.revenus = onglets_societe.OngletTableau(
-            self.cadres["revenus"], onglets_societe.COLONNES_REVENUS, onglets_societe.remplir_revenus,
+            self.cadres["revenus"], self, "revenus", onglets_societe.COLONNES_REVENUS, onglets_societe.remplir_revenus,
             boutons=[("Modifier les revenus (Excel)", self._ouvrir_classeur_societe)])
         self.plan = onglets_societe.OngletTableau(
-            self.cadres["plan"], onglets_societe.COLONNES_REFERENTIEL["PlanComptable"],
+            self.cadres["plan"], self, "plan", onglets_societe.COLONNES_REFERENTIEL["PlanComptable"],
             lambda annee: onglets_societe.lignes_referentiel(annee, "PlanComptable"), avec_annee=True,
             boutons=[("Voir les listes de l'année (Excel)", self._voir_referentiel)])
         self.partenaires = onglets_societe.OngletTableau(
-            self.cadres["partenaires"], onglets_societe.COLONNES_REFERENTIEL["Partenaires"],
+            self.cadres["partenaires"], self, "partenaires", onglets_societe.COLONNES_REFERENTIEL["Partenaires"],
             lambda annee: onglets_societe.lignes_referentiel(annee, "Partenaires"), avec_annee=True,
             boutons=[("Voir les listes de l'année (Excel)", self._voir_referentiel)])
         self._construire_exercices(self._page_defilante(self.cadres["annee"]))
         self.actualisations = {
+            "reconciliation": self._actualiser_resultats,
             "documents": lambda: self.documents.actualiser(),
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
@@ -176,6 +178,8 @@ class Fenetre:
             "annee": self._actualiser_exercices,
         }
         principal_reco = self._page_defilante(onglet_reco)
+        self.bandeau_reco = bandeau_verification.Bandeau(principal_reco, self, bandeau_verification.page_tableaux(
+            lambda: resultats.PAGE, lambda: resultats.TITRE, resultats.lire, self._actualiser_resultats))
 
         # 1. Dossier de travail
         s1 = self._section(principal_reco, "1. Dossier de travail")
@@ -294,15 +298,11 @@ class Fenetre:
         return interieur
 
     def _construire_societe(self, parent) -> None:
+        self.bandeau_brevets = bandeau_verification.Bandeau(parent, self, bandeau_verification.page_tableaux(
+            lambda: "brevets", lambda: "Brevets", onglets_societe.contenu_brevets, self._actualiser_societe, "Les brevets ont changé"))
         haut = self._section(parent, "Brevets en chiffres")
         self.tuiles: dict[str, ttk.Label] = {}
-        intitules = [
-            ("familles", "Familles de brevets actives"),
-            ("depots", "Dépôts actifs"),
-            ("capitalisable", "Coûts brevets capitalisables (CHF)"),
-            ("charge", "Coûts brevets en charge (CHF)"),
-        ]
-        for i, (cle, texte) in enumerate(intitules):
+        for i, (cle, texte) in enumerate(onglets_societe.TUILES_BREVETS):
             cadre = ttk.Frame(haut, padding=(0, 0, 18, 6))
             cadre.grid(row=i // 2, column=i % 2, sticky="w")
             valeur = ttk.Label(cadre, text="—", style="Titre.TLabel")
@@ -342,6 +342,14 @@ class Fenetre:
             b.pack(side="left", padx=(0, 6))
 
     def _construire_exercices(self, parent) -> None:
+        verrou = ttk.Frame(parent)
+        verrou.pack(fill="x", pady=(0, 8))
+        self.badge_exercice = tk.Label(verrou)
+        self.badge_exercice.pack(side="left")
+        self.btn_verrou = ttk.Button(verrou, text="", command=self._basculer_verrou)
+        self.btn_verrou.pack(side="left", padx=(12, 0))
+        self.btn_journal_exercice = ttk.Button(verrou, text="Journal de la page", command=self._journal_exercice)
+        self.btn_journal_exercice.pack(side="left", padx=(8, 0))
         haut = self._section(parent, "Année")
         ligne = ttk.Frame(haut)
         ligne.pack(fill="x")
@@ -402,6 +410,7 @@ class Fenetre:
             self.v_exercice.set(str(courant) if courant else "")
         self.arbre_changements.delete(*self.arbre_changements.get_children())
         annee = self._annee()
+        self._montrer_verrou(annee)
         if annee is None:
             self.lbl_statut_exercice.configure(text="Aucune année pour l'instant.")
             self.lbl_compteurs_exercice.configure(
@@ -431,6 +440,31 @@ class Fenetre:
                 c.get("champ", "") or "", "" if c.get("avant") is None else c.get("avant"),
                 "" if c.get("apres") is None else c.get("apres"), c.get("motif", "")))
 
+    def _montrer_verrou(self, annee: int | None) -> None:
+        """Le même badge que sur les autres pages, posé sur le verrou de l'année."""
+        etat = exercices.lire_etat(annee) if annee else {}
+        verifiee = etat.get("statut") == exercices.VALIDE
+        if verifiee and exercices.verifier(annee):
+            texte, couleur = "MODIFIÉE DEPUIS LA VÉRIFICATION", bandeau_verification.ROUGE
+        elif verifiee:
+            le = datetime.fromisoformat(etat["valide_le"])
+            texte, couleur = f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", bandeau_verification.VERT
+        else:
+            texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
+        bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
+        self.btn_verrou.configure(text="Révoquer la vérification…" if verifiee else "Vérifier cette page…")
+        for b in (self.btn_verrou, self.btn_journal_exercice):
+            b.state(["!disabled" if annee else "disabled"])
+
+    def _basculer_verrou(self) -> None:
+        self._rouvrir_exercice() if exercices.est_valide(self._annee()) else self._valider_exercice()
+
+    def _journal_exercice(self) -> bandeau_verification.JournalSimple:
+        annee = self._annee()
+        lignes = [(datetime.fromisoformat(x["le"]), str(x["action"]).capitalize(), str(x.get("motif") or ""))
+                  for x in reversed(exercices.lire_etat(annee).get("historique", []))]
+        return bandeau_verification.JournalSimple(self.tk, f"Année comptable {annee}", lignes)
+
     def _construire_exercice(self) -> None:
         if self.dossier is None:
             return
@@ -459,6 +493,9 @@ class Fenetre:
             ecraser = True
         try:
             compteurs = exercices.construire(annee, ecraser_changements=ecraser)
+        except exercices.ExerciceVerrouille as e:
+            messagebox.showwarning(TITRE, str(e), parent=self.tk)
+            return
         except PermissionError:
             messagebox.showerror(TITRE, "Un fichier est ouvert dans Excel. Ferme-le puis réessaie.", parent=self.tk)
             return
@@ -550,10 +587,8 @@ class Fenetre:
                        f"Après validation, {annee} ne peut plus être modifié sans être rouvert avec un motif.\n"
                        f"L'exercice {annee + 1} s'ouvrira comme copie s'il n'existe pas encore.", parent=self.tk):
             return
-        suivant = exercices.valider(annee)
-        if suivant:
-            self.v_exercice.set(str(suivant))
-        self._actualiser_exercices()
+        exercices.valider(annee)
+        self._actualiser_exercices()   # l'année reste affichée, avec son badge
 
     def _rouvrir_exercice(self) -> None:
         annee = self._annee()
@@ -568,32 +603,27 @@ class Fenetre:
 
     # ------------------------------------------------------------ société
 
-    def _actualiser_societe(self) -> dict | None:
+    def _actualiser_societe(self) -> None:
         if self.dossier is None:
-            return None
+            return
+        actuel, erreur = None, ""
         try:
             societe.creer_modele_si_absent()
-            donnees = societe.synthese(societe.charger())
+            actuel = onglets_societe.contenu_brevets()
         except Exception as e:  # noqa: BLE001 - l'erreur doit apparaître dans la fenêtre
-            self.lbl_attention.configure(text=f"Lecture impossible : {e}")
-            return None
-        c = donnees["compteurs"]
-        self.tuiles["familles"].configure(text=f"{c['familles_actives']} / {c['familles']}")
-        self.tuiles["depots"].configure(text=f"{c['depots_actifs']} (+{c['entrees_annoncees']})")
-        self.tuiles["capitalisable"].configure(text=societe.format_chf(c["capitalisable"]))
-        self.tuiles["charge"].configure(text=societe.format_chf(c["charge"]))
+            erreur = str(e)
+        contenu = self.bandeau_brevets.montrer("brevets", "Brevets", actuel, erreur)
         self.arbre.delete(*self.arbre.get_children())
-        for f in donnees["familles"]:
-            self.arbre.insert("", "end", values=(
-                f["famille"], f["titre"], f["statut"], ", ".join(f["pays"]),
-                societe.format_chf(f["capitalisable"]), societe.format_chf(f["charge"])))
-        self.lbl_attention.configure(
-            text="\n".join(f"• {p}" for p in donnees["attention"]) if donnees["attention"] else "")
-        fichiers = ", ".join(donnees["fichiers"]) or "aucun"
+        for cle, etiquette in self.tuiles.items():
+            etiquette.configure(text=contenu["tuiles"][cle] if contenu else "—")
+        for ligne in contenu["tableaux"][1]["lignes"] if contenu else []:
+            self.arbre.insert("", "end", values=[*ligne[:4], *(societe.format_chf(x) for x in ligne[4:])])
+        attention = [f"• {p}" for p in contenu["alertes"]] if contenu else []
+        self.lbl_attention.configure(text="\n".join([*([f"Lecture impossible : {erreur}"] if erreur else []), *attention]))
+        fichiers = ", ".join(contenu["fichiers"]) if contenu else ""
         self.lbl_societe.configure(
-            text=f"Fichiers lus dans entrees › 06_societe : {fichiers}. Dépose-y ton classeur des brevets ; "
+            text=f"Fichiers lus dans entrees › 06_societe : {fichiers or 'aucun'}. Dépose-y ton classeur des brevets ; "
                  "tiens les projets, les revenus et le journal dans societe.xlsx.")
-        return donnees
 
     def _ouvrir_classeur_societe(self) -> None:
         if self.dossier is None:
@@ -818,6 +848,11 @@ class Fenetre:
                 TITRE, "Le dossier « Transactions bancaires » est vide.\n\n"
                        "Dépose au moins un Excel ou CSV de transactions, puis relance.", parent=self.tk)
             return
+        try:
+            verification.exiger_modifiable(resultats.PAGE, "Lancement d'une nouvelle réconciliation")
+        except verification.PageVerrouillee as e:
+            messagebox.showwarning(TITRE, str(e), parent=self.tk)
+            return
         self.en_cours = True
         self.progression.configure(value=0)
         self.lbl_etape.configure(text="Démarrage…")
@@ -850,9 +885,9 @@ class Fenetre:
                         self.progression.configure(value=int(etape.group(1)) - 1)
                         self.lbl_etape.configure(text=f"Étape {etape.group(1)} sur {NB_ETAPES} : {etape.group(2)}")
                 elif genre == "fin":
-                    self._terminer(contenu)
+                    self._terminer()
                 elif genre == "fin_import":
-                    self._terminer_import(contenu)
+                    self._terminer_import(*contenu)
                 elif genre == "fin_passage":
                     self._terminer_passage(*contenu)
                 elif genre == "choix":
@@ -870,17 +905,25 @@ class Fenetre:
             pass
         self.tk.after(100, self._lire_messages)
 
-    def _terminer(self, resultat: dict) -> None:
+    def _terminer(self) -> None:
         self.en_cours = False
         self.progression.configure(value=NB_ETAPES)
         self.lbl_etape.configure(text="Terminé.")
-        statuts = resultat.get("statuts", {})
-        total = sum(statuts.values())
-        details = " · ".join(f"{s} : {n}" for s, n in sorted(statuts.items(), key=lambda x: -x[1]))
-        self.lbl_resume.configure(
-            text=f"{total} transaction(s). {details}. PDF sans transaction : {resultat.get('orphelins', 0)}.")
         self._actualiser()
+        self._actualiser_resultats()
 
+    def _actualiser_resultats(self) -> None:
+        """Le résumé du dernier lancement, ou celui de la copie vérifiée."""
+        if self.dossier is None:
+            return
+        actuel, erreur = None, ""
+        try:
+            actuel = resultats.lire()
+        except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
+            erreur = str(e)
+        contenu = self.bandeau_reco.montrer(resultats.PAGE, resultats.TITRE, actuel, erreur)
+        self.lbl_resume.configure(text=contenu["phrase"] if contenu else f"Lecture impossible du dernier résultat : {erreur}" if erreur
+                                  else "Aucun résultat pour l'instant.")
 
     # ------------------------------------------------------------ import de documents
 
@@ -910,10 +953,11 @@ class Fenetre:
 
     def _traiter_import(self) -> None:
         from .importation import pipeline
+        refuses: list[str] = []
         try:
-            resultats = pipeline.importer_dossier(self.dossier, choisir=self._choisir_type,
-                                                  log=lambda texte: self.messages.put(("log", texte)))
-            self.messages.put(("fin_import", resultats))
+            importes = pipeline.importer_dossier(self.dossier, choisir=self._choisir_type, refuses=refuses,
+                                                 log=lambda texte: self.messages.put(("log", texte)))
+            self.messages.put(("fin_import", (importes, refuses)))
         except PermissionError as e:
             self.messages.put(("erreur", "Un fichier est ouvert dans un autre programme, probablement Excel.\n"
                                          f"Ferme-le puis relance.\n\nDétail : {e.filename or e}"))
@@ -959,21 +1003,25 @@ class Fenetre:
                 self.actualisations[cle]()
                 return
 
-    def _terminer_import(self, resultats: list[dict]) -> None:
+    def _terminer_import(self, importes: list[dict], refuses: list[str]) -> None:
         self.en_cours = False
         self.progression.stop()
         self.progression.configure(mode="determinate", value=NB_ETAPES)
         self.lbl_etape.configure(text="Import terminé.")
-        if not resultats:
+        if refuses and not importes:
+            texte = "Aucun document importé."
+        elif not importes:
             texte = "Aucun nouveau document : ceux du dossier ont déjà été importés."
         else:
-            alertes = sum(1 for r in resultats for c in r["controles"] if c["resultat"] != "ok")
-            ia_pages = sum(r["appels_ia"] for r in resultats)
-            texte = (f"{len(resultats)} document(s) importé(s). Pages envoyées à l'IA : {ia_pages}. "
+            alertes = sum(1 for r in importes for c in r["controles"] if c["resultat"] != "ok")
+            ia_pages = sum(r["appels_ia"] for r in importes)
+            texte = (f"{len(importes)} document(s) importé(s). Pages envoyées à l'IA : {ia_pages}. "
                      f"Points à vérifier : {alertes}. Le détail est dans l'onglet Documents.")
-        self.lbl_resume.configure(text=texte)
         self._actualiser()
         self.documents.actualiser()
+        if refuses:
+            texte += f" {len(refuses)} refusé(s) : la page est vérifiée."
+            messagebox.showwarning(TITRE, "Pas importé, car une page vérifiée changerait :\n\n" + "\n\n".join(refuses[:5]), parent=self.tk)
         self.documents.lbl_etat.configure(text=texte)
 
     def _reglages_ia(self) -> None:

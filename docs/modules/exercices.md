@@ -33,14 +33,16 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 - **Format des imports** : convenu avec [importation.sorties](importation/sorties.md). Les deux doivent changer ensemble (voir [donnees.md](../donnees.md)).
 - **Exercice d'une transaction** = année civile de sa date (`exercice_pour`). Un exercice décalé demanderait de changer ce calcul.
 - La proposition de compte ne doit jamais lever d'erreur vers la réconciliation ([__main__](__main__.md) la protège).
+- **Pages vérifiées** : une modification du plan comptable ou des partenaires est refusée si la page de cette liste est vérifiée, même quand l'année est
+  ouverte. Reconstruire l'année est alors refusé aussi. Les autres listes restent modifiables.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/exercices.py` (681 lignes)
-- **Dépend de :** [nuage](nuage.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/exercices.py` (697 lignes)
+- **Dépend de :** [nuage](nuage.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** openpyxl
 

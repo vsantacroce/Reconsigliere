@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from tkinter import messagebox, ttk
 
-from . import apprentissage, config, corrections, exercices
+from . import apprentissage, bandeau_verification, config, corrections, exercices, verification
 
+TITRE = "Apprentissage"
 COLONNES_REGLES = [("partenaire", "Partenaire", 140), ("compte", "Compte", 110), ("condition", "Condition", 220),
                    ("etat", "État", 105), ("fiabilite", "Fiabilité", 170), ("compte_reference", "Référentiel", 90),
                    ("explication", "Pourquoi", 300)]
@@ -49,6 +50,8 @@ class OngletApprentissage:
             apprentissage.fichier_sortie() if fenetre.dossier else None)).pack(side="left", padx=(8, 0))
         self.lbl_etat = ttk.Label(haut, style="Doux.TLabel", text="")
         self.lbl_etat.pack(side="left", padx=(16, 0))
+        self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.page_tableaux(
+            lambda: corrections.PAGE, lambda: TITRE, apprentissage.contenu, self.actualiser, "Ce que le programme a appris a changé"))
         self.lbl_resume = ttk.Label(parent, text="", wraplength=840, justify="left", style="Chemin.TLabel")
         self.lbl_resume.pack(anchor="w", pady=(8, 2))
         self.lbl_aide = ttk.Label(parent, text=EXPLICATION.format(seuil=config.SEUIL_REGLE), style="Doux.TLabel",
@@ -119,13 +122,16 @@ class OngletApprentissage:
         self.lbl_alerte.configure(text="Clique sur une alerte pour la lire en entier.", style="Doux.TLabel")
         if self.f.dossier is None:
             return
+        actuel, erreur = None, ""
         try:
-            donnees = apprentissage.lire_sortie()
+            actuel = apprentissage.contenu()
         except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
-            self.lbl_etat.configure(text=f"Lecture impossible de sorties/apprentissage.xlsx : {e}")
-            return
+            erreur = str(e)
+        contenu = self.bandeau.montrer(corrections.PAGE, TITRE, actuel, erreur)
+        donnees = contenu["donnees"] if contenu else None
         if donnees is None:
-            self.lbl_etat.configure(text="Lance une réconciliation pour calculer ce que le programme a appris.")
+            self.lbl_etat.configure(text=f"Lecture impossible de sorties/apprentissage.xlsx : {erreur}" if erreur else
+                                    "Lance une réconciliation pour calculer ce que le programme a appris.")
             self.lbl_resume.configure(text="")
             return
         self.lbl_etat.configure(text=f"Calculé le {donnees['calcule_le']} (relance la réconciliation pour mettre à jour)")
@@ -141,7 +147,7 @@ class OngletApprentissage:
     def _choisie(self) -> tuple[str, dict] | None:
         choix = self.arbre_regles.selection()
         if not choix:
-            messagebox.showinfo("Apprentissage", "Choisis d'abord une règle dans la liste.", parent=self.f.tk)
+            messagebox.showinfo(TITRE, "Choisis d'abord une règle dans la liste.", parent=self.f.tk)
             return None
         return choix[0], self.regles[choix[0]]
 
@@ -159,8 +165,11 @@ class OngletApprentissage:
         ident, r = choisie
         try:
             corrections.annuler_regle(str(r["partenaire"]), str(r["compte"]))
+        except verification.PageVerrouillee as e:
+            messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
+            return
         except PermissionError:
-            messagebox.showerror("Apprentissage", "Ferme mes_corrections.xlsx dans Excel, puis réessaie.", parent=self.f.tk)
+            messagebox.showerror(TITRE, "Ferme mes_corrections.xlsx dans Excel, puis réessaie.", parent=self.f.tk)
             return
         self._marquer(ident, "annulée au prochain lancement")
 
@@ -171,8 +180,11 @@ class OngletApprentissage:
         ident, r = choisie
         try:
             corrections.retablir_regle(str(r["partenaire"]), str(r["compte"]))
+        except verification.PageVerrouillee as e:
+            messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
+            return
         except PermissionError:
-            messagebox.showerror("Apprentissage", "Ferme mes_corrections.xlsx dans Excel, puis réessaie.", parent=self.f.tk)
+            messagebox.showerror(TITRE, "Ferme mes_corrections.xlsx dans Excel, puis réessaie.", parent=self.f.tk)
             return
         self._marquer(ident, "rétablie au prochain lancement")
 
@@ -183,25 +195,25 @@ class OngletApprentissage:
         _ident, r = choisie
         compte = str(r["compte"])
         if r.get("etat") != apprentissage.ACTIVE or "/" in compte:
-            messagebox.showinfo("Apprentissage", "Seule une règle active à un seul compte peut être reportée dans le "
+            messagebox.showinfo(TITRE, "Seule une règle active à un seul compte peut être reportée dans le "
                                                  "référentiel. Une règle conditionnelle reste dans l'apprentissage.",
                                 parent=self.f.tk)
             return
         annee = exercices.exercice_courant()
         if annee is None:
-            messagebox.showinfo("Apprentissage", "Aucune année construite : construis-la d'abord dans l'onglet « Année comptable ».",
+            messagebox.showinfo(TITRE, "Aucune année construite : construis-la d'abord dans l'onglet « Année comptable ».",
                                 parent=self.f.tk)
             return
-        if not messagebox.askyesno("Apprentissage", f"Inscrire dans le référentiel {annee} : {r['partenaire']} → {compte} ?\n"
+        if not messagebox.askyesno(TITRE, f"Inscrire dans le référentiel {annee} : {r['partenaire']} → {compte} ?\n"
                                                     "Le changement est daté et motivé dans l'onglet Changements.",
                                    parent=self.f.tk):
             return
         try:
             apprentissage.reporter(str(r["partenaire"]), compte, int(r.get("corrections") or 0), annee)
         except (ValueError, exercices.ExerciceVerrouille, exercices.ExerciceAbsent, PermissionError) as e:
-            messagebox.showerror("Apprentissage", str(e), parent=self.f.tk)
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
-        messagebox.showinfo("Apprentissage", f"Reporté dans le référentiel {annee}.", parent=self.f.tk)
+        messagebox.showinfo(TITRE, f"Reporté dans le référentiel {annee}.", parent=self.f.tk)
 
 
 def construire(parent, fenetre) -> OngletApprentissage:

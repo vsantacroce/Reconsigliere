@@ -37,7 +37,7 @@ import openpyxl
 from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
-from . import nuage, societe
+from . import nuage, societe, verification
 
 OUVERT = "ouvert"
 VALIDE = "validé"
@@ -62,6 +62,20 @@ ACTIONS = ["ajout", "modification", "retrait"]
 
 class ExerciceVerrouille(Exception):
     """L'exercice est validé : il faut le rouvrir avec un motif avant de le modifier."""
+
+
+# Listes du référentiel qui ont leur propre page à vérifier.
+PAGES = {"PlanComptable": "plan", "Partenaires": "partenaires"}
+
+
+def _exiger_pages(annee: int, listes, demande: str) -> None:
+    """Refuse de changer une liste dont la page de l'année est vérifiée."""
+    for liste in listes:
+        if liste in PAGES:
+            try:
+                verification.exiger_modifiable(f"{PAGES[liste]}/{annee}", demande, f"{NOMS_LISTES[liste]} {annee}")
+            except verification.PageVerrouillee as e:
+                raise ExerciceVerrouille(str(e)) from e
 
 
 class ExerciceAbsent(Exception):
@@ -373,6 +387,7 @@ def construire(annee: int, ecraser_changements: bool = False) -> dict[str, int]:
         if lire(annee)["Changements"] and not ecraser_changements:
             raise ValueError(f"L'exercice {annee} contient déjà des changements : "
                              "reconstruire les effacerait.")
+    _exiger_pages(annee, LISTES, "Construction de l'année depuis les fichiers")
     listes = listes_depuis_fichiers(annee)
     listes["Changements"] = []
     _ecrire(annee, listes)
@@ -436,6 +451,7 @@ def demander_changement(annee: int, action: str, liste: str, cle: str, valeurs: 
         lignes.remove(existant)
         resume = ", ".join(f"{k} = {v}" for k, v in existant.items() if k != nom_cle and v not in (None, ""))
         nouvelles.append({**base, "champ": "", "avant": resume, "apres": ""})
+    _exiger_pages(annee, [liste], f"{action.capitalize()} demandé : {cle}")
     listes["Changements"].extend(nouvelles)
     _ecrire(annee, listes)
     return nouvelles
