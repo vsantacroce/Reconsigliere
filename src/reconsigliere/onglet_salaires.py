@@ -1,4 +1,4 @@
-"""Onglet « Salaires » : les cinq étapes de l'année choisie, les points à vérifier, les changements lus, l'Excel de la fiduciaire.
+"""Onglet « Salaires » : les pages dans l'ordre du travail, les points à vérifier, les changements lus, l'Excel de la fiduciaire.
 
 « Lire les documents » lit le classeur de paie, met la fiche à jour et garde la lecture. Tout ce qui est affiché vient de la dernière
 lecture et de la fiche, sauf une page vérifiée, qui montre sa copie.
@@ -11,13 +11,15 @@ from datetime import date, datetime
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
-from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_etapes, salaires
+from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_etapes, onglet_impot_source, salaires
 from .salaires import copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
 ERREURS = (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert, salaires.PageVerrouillee)
-ASSURANCES = "assurances"   # la seule page qui montre toutes les années ; elle a son propre badge par case
-PAGES = [(ASSURANCES, "Assurances"), *copie.TITRES.items()]
+ASSURANCES, IMPOT = "assurances", "impot_source"   # deux pages avec leurs propres années et leur propre badge
+# Ordre voulu par V : ce qui sert au salaire sur la première ligne, le calcul et la réconciliation en dessous.
+PAGES = [(cle, {ASSURANCES: "2. Assurances", IMPOT: "3. Impôt à la source"}.get(cle) or copie.TITRES[cle]) for cle in (
+    "employes", ASSURANCES, IMPOT, "odoo", "payes", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
 PAGES_PAR_LIGNE = 5
 SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
            "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
@@ -70,7 +72,7 @@ class OngletSalaires:
         self.zone.pack(fill="both", expand=True)
         for i, (cle, titre) in enumerate(PAGES):
             ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_page, style="Onglet.TRadiobutton",
-                            command=self._montrer).grid(row=i // PAGES_PAR_LIGNE, column=i % PAGES_PAR_LIGNE, sticky="nsew",
+                            command=lambda: self._montrer(True)).grid(row=i // PAGES_PAR_LIGNE, column=i % PAGES_PAR_LIGNE, sticky="nsew",
                                                         padx=(0, 4), pady=(0, 4))
             self.pages[cle] = ttk.Frame(self.zone)
         for c in range(PAGES_PAR_LIGNE):
@@ -105,6 +107,7 @@ class OngletSalaires:
                                                        ("Après", "chf")])
         self._construire_fiduciaire(self.pages["fiduciaire"], fenetre)
         self.assurances = onglet_assurances.construire(self.pages[ASSURANCES], fenetre, self._afficher)
+        self.impot_source = onglet_impot_source.construire(self.pages[IMPOT], fenetre)
         self._montrer()
 
     def _construire_fiduciaire(self, parent, fenetre) -> None:
@@ -162,16 +165,20 @@ class OngletSalaires:
             self.lbl_lecture.configure(text=AIDE)
         self._afficher()
 
-    def _montrer(self) -> None:
+    def _montrer(self, suivre_annee: bool = False) -> None:
+        """Affiche la page choisie. `suivre_annee` : Impôt à la source s'ouvre sur l'année choisie dans Salaires."""
         choisie, annee = self.v_page.get(), self._annee()
         for cle, page in self.pages.items():
             if cle == choisie:
                 page.pack(fill="both", expand=True)
             else:
                 page.pack_forget()
-        if choisie == ASSURANCES:   # toutes les années à la fois : le choix de l'année n'y sert pas et prendrait la place du PDF
+        if choisie in (ASSURANCES, IMPOT):   # le choix de l'année et les boutons du classeur de paie n'y servent pas
             self.section_annee.pack_forget()
             self.bandeau.cacher()
+            if choisie == IMPOT:
+                self.impot_source.actualiser(annee if suivre_annee else None)
+                return
             self.assurances.actualiser([int(a) for a in self.choix.cget("values")])
             return
         if not self.section_annee.winfo_manager():
@@ -358,7 +365,7 @@ class OngletSalaires:
         installation.ouvrir(chemin)
 
     def _ouvrir_source(self, cle: str) -> None:
-        """Étapes 1, 3 et 4 : le classeur de paie ; 2 : la fiche (virements et corrections) ; 5 : l'Excel des étapes."""
+        """Employés, fiches Odoo et calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
         annee = self._exige()
         if annee is None:
             return

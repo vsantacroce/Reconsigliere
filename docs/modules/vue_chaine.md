@@ -23,7 +23,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 
 - **L'image n'est jamais dessinée à la main** : un lien absent de l'image est un lien absent des contrats.
 - **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
-  gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets.
+  gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat et ses propres années.
 - Les liens qui sautent par-dessus la page du milieu ne sont pas dessinés : ils ne la concernent pas. Ils sont dans « Voir toute la chaîne ».
 
 ## Dépendances (automatique)
@@ -31,7 +31,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (275 lignes)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (277 lignes)
 - **Dépend de :** [chaine](chaine.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

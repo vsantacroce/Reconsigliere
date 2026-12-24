@@ -117,7 +117,7 @@ def problemes(): return []
 
     def test_onglet_et_etape_sans_contrat(self):
         self.ecrire("src/reconsigliere/onglets_societe.py", "ONGLETS = [('a', 'A'), ('neuf', 'Neuf')]\n")
-        self.ecrire("src/reconsigliere/salaires/copie.py", "TITRES = {'prime': 'Primes'}\n")
+        self.ecrire("src/reconsigliere/salaires/etapes.py", "TITRES = {'prime': 'Primes'}\n")
         self.signale("L'onglet « Neuf » n'a pas de contrat", "L'étape « prime » de Salaires n'a pas de contrat")
 
     def test_taux_ecrit_en_dur(self):

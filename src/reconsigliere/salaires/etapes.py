@@ -1,4 +1,4 @@
-"""Les cinq étapes de l'onglet Salaires : employés, payé par la banque, fiches Odoo, calcul, réconciliation.
+"""Les étapes calculées de l'onglet Salaires : employés, fiches Odoo, payé par la banque, calcul, réconciliation.
 
 À partir de la dernière lecture du classeur de paie et des fiches : écarts et résultat par employé, puis les vues que la fenêtre
 et l'Excel affichent telles quelles.
@@ -14,6 +14,9 @@ from .lecture_etapes import somme
 from .lecture_paie import MOIS
 
 SEUIL = config.SEUIL_EN_ORDRE
+# Clé (nom dans l'historique des vérifications, ne jamais la changer) → titre. 2 et 3 sont Assurances et Impôt à la source : onglet_salaires.
+TITRES = {"employes": "1. Employés", "odoo": "4. Fiches Odoo", "payes": "5. Payé par la banque", "calcul": "6. Calcul",
+          "reconciliation": "7. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
 A_PAYER, A_RECUPERER, EN_ORDRE, INCOMPLET = "à payer", "à récupérer", "en ordre", "incomplet"
 PAIEMENTS_NON_LUS = "paiements pas encore lus"
 
@@ -147,8 +150,8 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
             net = [d["net_du"] for d in fiches["n"]["du"] if d["employe"] == x["employe"]]
             if net and abs(sum(net) - x["calcule"]) >= SEUIL:
                 points.append({"employe": x["employe"], "point": (
-                    f"Le net dû de la fiche {annee} est {_f(sum(net))}, l'étape 4 donne {_f(x['calcule'])}. "
-                    f"Les étapes utilisent l'étape 4, l'Excel de la fiduciaire utilise la fiche. "
+                    f"Le net dû de la fiche {annee} est {_f(sum(net))}, le calcul donne {_f(x['calcule'])}. "
+                    f"Les étapes utilisent ce calcul, l'Excel de la fiduciaire utilise la fiche. "
                     f"« Lire les documents » met la fiche à jour, sauf un net que tu as corrigé toi-même.")})
     if resume:
         # Les restes et les paiements de l'année sont déjà expliqués ci-dessus, avec leur cause.
@@ -206,8 +209,8 @@ def taux_affiches(lecture: dict) -> list[dict]:
     return [t for t in lecture["valeurs"]["taux"] if not t["code"].startswith("CHARGE") and " TOT" not in t["code"]]
 
 
-def _vue(cle: str, titre: str, source: str, colonnes: list, colonnes_detail: list) -> dict:
-    return {"cle": cle, "titre": titre, "source": source, "colonnes": colonnes, "colonnes_detail": colonnes_detail,
+def _vue(cle: str, source: str, colonnes: list, colonnes_detail: list) -> dict:
+    return {"cle": cle, "titre": TITRES[cle], "source": source, "colonnes": colonnes, "colonnes_detail": colonnes_detail,
             "lignes": [], "detail": {}, "message": ""}
 
 
@@ -220,7 +223,7 @@ def _message(annee: int, lecture: dict | None, onglets: tuple) -> str:
 
 
 def _vue_employes(annee: int, lecture: dict | None) -> dict:
-    v = _vue("employes", "1. Employés", "EMPLOYES, BRUT, LPP, IS, TAUX",
+    v = _vue("employes", "EMPLOYES, BRUT, LPP, IS, TAUX",
              [("Employé", "texte"), ("Salaire mensuel brut", "chf"), ("LPP, part salariée", "chf"),
               ("Impôt à la source", "chf"), ("Remarque", "texte")], COLONNES_MOIS)
     v["message"] = _message(annee, lecture, ("BRUT",))
@@ -238,7 +241,7 @@ def _vue_employes(annee: int, lecture: dict | None) -> dict:
 
 
 def _vue_payes(annee: int, fiches: dict) -> dict:
-    v = _vue("payes", "2. Payé par la banque", "Bank Transactions, puis la fiche avec tes corrections",
+    v = _vue("payes", "Bank Transactions, puis la fiche avec tes corrections",
              [("Employé", "texte"), (f"Salaire {annee}", "chf"), ("Autres années, bonus", "chf"), ("Frais", "chf"),
               ("Prêts", "chf"), ("Total viré", "chf")],
              [("Date", "date"), ("Compte", "texte"), ("Montant", "chf"), ("Part salaire", "chf"), ("Année", "texte"),
@@ -275,10 +278,9 @@ def _source_du_calcul(annee: int, lecture: dict | None) -> str:
     return "calcul de ton classeur de paie (DEFINITIVE)" + (f". {c['raison']}" if c.get("raison") else "")
 
 
-def _vue_nets(annee: int, lecture: dict | None, cle: str, titre: str, onglet: str, code_brut: str, code_net: str,
-              employeur: bool) -> dict:
+def _vue_nets(annee: int, lecture: dict | None, cle: str, onglet: str, code_brut: str, code_net: str, employeur: bool) -> dict:
     colonnes = [("Employé", "texte"), ("Brut", "chf"), ("Retenues", "chf"), ("Net", "chf")]
-    v = _vue(cle, titre, onglet, colonnes + ([("Part employeur", "chf")] if employeur else []), COLONNES_MOIS)
+    v = _vue(cle, onglet, colonnes + ([("Part employeur", "chf")] if employeur else []), COLONNES_MOIS)
     v["message"] = _message(annee, lecture, (onglet,))
     if v["message"]:
         return v
@@ -294,7 +296,7 @@ def _vue_nets(annee: int, lecture: dict | None, cle: str, titre: str, onglet: st
 
 
 def _vue_reconciliation(annee: int, lecture: dict | None, r: dict) -> dict:
-    v = _vue("reconciliation", "5. Réconciliation", "Étapes 2, 3 et 4",
+    v = _vue("reconciliation", "Calcul, fiches Odoo et banque",
              [("Employé", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé", "chf"), ("Écart de calcul", "chf"),
               ("Écart de paiement", "chf"), ("Résultat", "chf"), ("État", "texte")],
              [("Mois", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé (onglet PAYé)", "chf"),
@@ -317,9 +319,7 @@ def _vue_reconciliation(annee: int, lecture: dict | None, r: dict) -> dict:
 def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) -> list[dict]:
     """Une vue par étape : titre, source, colonnes, lignes par employé, détail d'un employé, message si l'étape est vide."""
     r = r or reconcilier(annee, lecture, fiches)
-    calcul = _vue_nets(annee, lecture, "calcul", "4. Calcul", "DEFINITIVE", "BRUT", "NET", True)
+    calcul = _vue_nets(annee, lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True)
     calcul["source"] = _source_du_calcul(annee, lecture)
-    return [_vue_employes(annee, lecture), _vue_payes(annee, fiches),
-            _vue_nets(annee, lecture, "odoo", "3. Fiches Odoo", "ODOO", "5000", "ODOO NET", False),
-            calcul,
-            _vue_reconciliation(annee, lecture, r)]
+    return [_vue_employes(annee, lecture), _vue_nets(annee, lecture, "odoo", "ODOO", "5000", "ODOO NET", False),
+            _vue_payes(annee, fiches), calcul, _vue_reconciliation(annee, lecture, r)]

@@ -21,18 +21,18 @@ flowchart LR
   c12(["Classeur des brevets"])
   c13(["Classeur de la société"])
   c14(["Tes demandes de modification"])
-  c15["Salaires Assurances"]
-  c16["Salaires 1. Employés"]
-  c17["Salaires 2. Payé par la banque"]
-  c18["Salaires 3. Fiches Odoo"]
-  c19["Salaires 4. Calcul"]
-  c20["Salaires 5. Réconciliation"]
-  c21["Salaires À vérifier"]
-  c22["Salaires Historique"]
-  c23["Salaires Excel fiduciaire"]
-  c24["Banques"]
-  c25["Données de l'employé"]
-  c26["Impôt à la source"]
+  c15["Salaires 1. Employés"]
+  c16["Salaires 2. Assurances"]
+  c17["Salaires 3. Impôt à la source"]
+  c18["Salaires 4. Fiches Odoo"]
+  c19["Salaires 5. Payé par la banque"]
+  c20["Salaires 6. Calcul"]
+  c21["Salaires 7. Réconciliation"]
+  c22["Salaires À vérifier"]
+  c23["Salaires Historique"]
+  c24["Salaires Excel fiduciaire"]
+  c25["Banques"]
+  c26["Données de l'employé"]
   c27["Documents : vue d'ensemble"]
   c28["Documents : plan comptable"]
   c29["Documents : bilan"]
@@ -48,34 +48,34 @@ flowchart LR
   c39["Année comptable"]
   c40["Réconciliation"]
   c41["Apprentissage"]
-  c2 --> c15
   c0 --> c15
+  c2 --> c16
   c0 --> c16
-  c0 --> c17
-  c1 --> c17
+  c3 --> c17
+  c26 --> c17
   c0 --> c18
-  c15 --> c19
   c0 --> c19
-  c17 --> c20
-  c18 --> c20
-  c19 --> c20
+  c1 --> c19
+  c16 --> c20
   c0 --> c20
-  c1 --> c20
-  c17 --> c21
   c18 --> c21
   c19 --> c21
+  c20 --> c21
   c0 --> c21
   c1 --> c21
+  c19 --> c22
+  c18 --> c22
+  c20 --> c22
   c0 --> c22
-  c17 --> c23
-  c19 --> c23
-  c1 --> c23
+  c1 --> c22
   c0 --> c23
-  c5 --> c24
-  c6 --> c24
-  c4 --> c25
-  c3 --> c26
-  c25 --> c26
+  c19 --> c24
+  c20 --> c24
+  c1 --> c24
+  c0 --> c24
+  c5 --> c25
+  c6 --> c25
+  c4 --> c26
   c11 --> c27
   c11 --> c28
   c11 --> c29
@@ -115,12 +115,12 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Employés, bruts, LPP, impôt, taux → Salaires Assurances, Salaires 1. Employés, Salaires 4. Calcul, Salaires Historique
-- Virements aux employés → Salaires 2. Payé par la banque
-- Fiches de paie Odoo → Salaires 3. Fiches Odoo
-- Net définitif et charges → Salaires 4. Calcul, Salaires Excel fiduciaire
-- Notes de frais → Salaires 5. Réconciliation
-- Contrôles du classeur → Salaires 5. Réconciliation, Salaires À vérifier
+- Employés, bruts, LPP, impôt, taux → Salaires 1. Employés, Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
+- Virements aux employés → Salaires 5. Payé par la banque
+- Fiches de paie Odoo → Salaires 4. Fiches Odoo
+- Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
+- Notes de frais → Salaires 7. Réconciliation
+- Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
 
 ## Tes corrections de la fiche de salaires
 
@@ -128,8 +128,8 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Année et part de salaire d'un virement → Salaires 2. Payé par la banque
-- Net dû corrigé, bonus, points → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Année et part de salaire d'un virement → Salaires 5. Payé par la banque
+- Net dû corrigé, bonus, points → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
 ## Polices et notices des assurances
 
@@ -137,7 +137,7 @@ Vient de l'extérieur : `entrees/12_assurances`.
 
 Ce qui sort :
 
-- Taux, plafonds et montants LPP → Salaires Assurances
+- Taux, plafonds et montants LPP → Salaires 2. Assurances
 
 ## Tableau de l'impôt à la source
 
@@ -145,7 +145,7 @@ Vient de l'extérieur : `entrees/10_impot_source`.
 
 Ce qui sort :
 
-- Salaire, bonus, impôt et barème par mois → Impôt à la source
+- Salaire, bonus, impôt et barème par mois → Salaires 3. Impôt à la source
 
 ## Contrats de travail et situation de l'employé
 
@@ -238,17 +238,6 @@ Ce qui sort :
 - Compte ajouté, modifié ou retiré → Plan comptable
 - Partenaire ajouté, modifié ou retiré → Partenaires
 
-## Salaires Assurances
-
-Ce qui entre :
-
-- Taux, plafonds et montants LPP ← Polices et notices des assurances
-- Employés, bruts, LPP, impôt, taux ← Classeur de paie
-
-Ce qui sort :
-
-- Taux, plafonds et montants LPP vérifiés → Salaires 4. Calcul
-
 ## Salaires 1. Employés
 
 Ce qui entre :
@@ -259,7 +248,40 @@ Ce qui sort :
 
 - Bruts, LPP et impôt par employé → repris par aucune autre page
 
-## Salaires 2. Payé par la banque
+## Salaires 2. Assurances
+
+Ce qui entre :
+
+- Taux, plafonds et montants LPP ← Polices et notices des assurances
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+
+Ce qui sort :
+
+- Taux, plafonds et montants LPP vérifiés → Salaires 6. Calcul
+
+## Salaires 3. Impôt à la source
+
+Ce qui entre :
+
+- Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé
+- Mois soumis à l'impôt à la source ← Données de l'employé
+
+Ce qui sort :
+
+- Impôt par employé et par mois → repris par aucune autre page
+
+## Salaires 4. Fiches Odoo
+
+Ce qui entre :
+
+- Fiches de paie Odoo ← Classeur de paie
+
+Ce qui sort :
+
+- Net Odoo → Salaires 7. Réconciliation, Salaires À vérifier
+
+## Salaires 5. Payé par la banque
 
 Ce qui entre :
 
@@ -268,39 +290,29 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Payé par employé → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Payé par employé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
-## Salaires 3. Fiches Odoo
-
-Ce qui entre :
-
-- Fiches de paie Odoo ← Classeur de paie
-
-Ce qui sort :
-
-- Net Odoo → Salaires 5. Réconciliation, Salaires À vérifier
-
-## Salaires 4. Calcul
+## Salaires 6. Calcul
 
 Ce qui entre :
 
-- Taux, plafonds et montants LPP vérifiés ← Salaires Assurances
+- Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie
 - Net définitif et charges ← Classeur de paie
 
 Ce qui sort :
 
-- Net calculé → Salaires 5. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
-- Dû aux assurances et aux impôts → Salaires 5. Réconciliation
+- Net calculé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Dû aux assurances et aux impôts → Salaires 7. Réconciliation
 
-## Salaires 5. Réconciliation
+## Salaires 7. Réconciliation
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net Odoo ← Salaires 3. Fiches Odoo
-- Net calculé ← Salaires 4. Calcul
-- Dû aux assurances et aux impôts ← Salaires 4. Calcul
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
+- Dû aux assurances et aux impôts ← Salaires 6. Calcul
 - Notes de frais ← Classeur de paie
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
@@ -313,9 +325,9 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque
-- Net Odoo ← Salaires 3. Fiches Odoo
-- Net calculé ← Salaires 4. Calcul
+- Payé par employé ← Salaires 5. Payé par la banque
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Net calculé ← Salaires 6. Calcul
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 
@@ -337,8 +349,8 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 2. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net calculé ← Salaires 4. Calcul
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 - Net définitif et charges ← Classeur de paie
 
@@ -365,20 +377,8 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Salaire brut, allocations et primes dus par mois → Impôt à la source
-- Mois soumis à l'impôt à la source → Impôt à la source
-
-## Impôt à la source
-
-Ce qui entre :
-
-- Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
-- Salaire brut, allocations et primes dus par mois ← Données de l'employé
-- Mois soumis à l'impôt à la source ← Données de l'employé
-
-Ce qui sort :
-
-- Impôt par employé et par mois → repris par aucune autre page
+- Salaire brut, allocations et primes dus par mois → Salaires 3. Impôt à la source
+- Mois soumis à l'impôt à la source → Salaires 3. Impôt à la source
 
 ## Documents : vue d'ensemble
 

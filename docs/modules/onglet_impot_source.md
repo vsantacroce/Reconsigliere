@@ -1,8 +1,8 @@
-# onglet_impot_source.py : l'onglet Impôt à la source
+# onglet_impot_source.py : la page Impôt à la source de Salaires
 
 ## À quoi il sert
 
-Trois vues de l'année choisie :
+Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'année choisie :
 
 - **Contrôle** (à l'ouverture) : par employé, le salaire de chaque mois et dessous une case verte (totaux depuis janvier égaux à ceux du contrat) ou rouge.
 - **Détail**, en cliquant sur une case : mois par mois et depuis janvier, le contrat, l'impôt et l'écart ; une phrase dit à partir de quel mois les totaux sont
@@ -23,7 +23,7 @@ Rien.
 ## Ce qui casse si on le change
 
 - Le tableau affiché est celui que rend le bandeau : afficher directement le fichier montrerait un badge sur des chiffres non vérifiés.
-- L'année la plus récente est choisie à l'ouverture ; l'année choisie est gardée quand tu reviens sur l'onglet.
+- L'année la plus récente est choisie à l'ouverture ; l'année choisie est gardée quand tu reviens sur la page. Depuis Salaires, la page s'ouvre sur l'année choisie là-bas si elle a un tableau.
 - Le tableau à deux défilements vient de [onglet_etapes](onglet_etapes.md) : le changer change aussi les onglets Salaires et Banques.
 
 ## Dépendances (automatique)
@@ -31,9 +31,9 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (207 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (208 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

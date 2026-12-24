@@ -26,6 +26,8 @@ TITRES_COLONNES = {-2: "Avant", -1: "Ce qui entre", 0: "Tu es ici", 1: "Où ça 
 def page_affichee(fenetre, onglet: str) -> tuple[str, int | None]:
     """(contrat, année) de ce que montre l'onglet : l'étape de Salaires, le type de document, sinon l'onglet lui-même."""
     if onglet == "salaires":
+        if fenetre.salaires.v_page.get() == "impot_source":   # une page de Salaires avec son contrat et ses années à elle
+            return "impot_source", fenetre.impot_source._annee()
         return f"salaires/{fenetre.salaires.v_page.get()}", fenetre.salaires._annee()
     if onglet == "documents":
         return f"documents/{fenetre.documents._type()}", fenetre.documents._exercice()
@@ -38,6 +40,9 @@ def page_affichee(fenetre, onglet: str) -> tuple[str, int | None]:
 def montrer_page(fenetre, cle: str, annee: int | None) -> None:
     """Va à la page d'un contrat : son onglet, son année, son étape ou son type de document."""
     onglet = CONTRATS[cle].onglet
+    if onglet == "salaires":
+        fenetre.salaires.v_page.set(cle.split("/")[-1])
+        fenetre.salaires._montrer()
     fenetre.montrer_onglet(onglet)
     choix, afficher = {
         "salaires": lambda: (fenetre.salaires.choix, fenetre.salaires._afficher),
@@ -46,14 +51,11 @@ def montrer_page(fenetre, cle: str, annee: int | None) -> None:
         "impot_source": lambda: (fenetre.impot_source.choix, fenetre.impot_source._afficher),
         "plan": lambda: (fenetre.plan.cb_annee, fenetre.plan.actualiser),
         "partenaires": lambda: (fenetre.partenaires.cb_annee, fenetre.partenaires.actualiser),
-        "annee": lambda: (fenetre.cb_exercice, fenetre._actualiser_exercices)}.get(onglet, lambda: (None, None))()
+        "annee": lambda: (fenetre.cb_exercice, fenetre._actualiser_exercices)}.get(cle if cle == "impot_source" else onglet, lambda: (None, None))()
     if choix is not None and str(annee) in choix.cget("values"):
         choix.set(str(annee))
         afficher()
-    if onglet == "salaires":
-        fenetre.salaires.v_page.set(cle.split("/")[1])
-        fenetre.salaires._montrer()
-    elif onglet == "documents":
+    if onglet == "documents":
         fenetre.documents.montrer_type(cle.split("/")[1])
 
 

@@ -61,8 +61,8 @@ class TestSalaires(Base):
         self.assertEqual(self.statuts("salaires/payes", "salaires/calcul", "salaires/reconciliation"),
                          [chaine.A_VERIFIER, chaine.ATTEND, chaine.ATTEND])
         self.assertEqual(self.etat("salaires/reconciliation").attend,
-                         ["Salaires 2. Payé par la banque", "Salaires 3. Fiches Odoo", "Salaires 4. Calcul"])
-        self.assertEqual(self.etat("salaires/calcul").attend, ["Salaires Assurances"])
+                         ["Salaires 4. Fiches Odoo", "Salaires 5. Payé par la banque", "Salaires 6. Calcul"])
+        self.assertEqual(self.etat("salaires/calcul").attend, ["Salaires 2. Assurances"])
         assurances_fictives.verifier(2025, sauf=("laa",))
         self.assertEqual(self.etat("salaires/calcul").attend, ["Accidents (LAA) (Assurances)"])
         self.assertEqual(self.etat("salaires/assurances").detail, "6 page(s) vérifiée(s) sur 7")
@@ -83,7 +83,7 @@ class TestSalaires(Base):
         verification.revoquer(assurances.page("ac", 2025), "nouvelle notice")
         calcul, fin = self.etat("salaires/calcul"), self.etat("salaires/reconciliation")
         self.assertEqual((calcul.statut, fin.statut), (chaine.A_REVOIR, chaine.A_REVOIR))
-        self.assertIn("Salaires 4. Calcul", " ".join(fin.attend))
+        self.assertIn("Salaires 6. Calcul", " ".join(fin.attend))
         self.assertEqual(self.etat("salaires/odoo").statut, chaine.VERIFIEE)
 
     def test_fichier_change_apres_la_verification(self):
@@ -92,7 +92,7 @@ class TestSalaires(Base):
         wb["virements"].cell(4, [c.value for c in wb["virements"][1]].index("part_salaire") + 1, 1.0)
         wb.save(fiche.chemin_fiche(2025))
         self.assertEqual(self.etat("salaires/payes").detail, "ses chiffres ont changé depuis")
-        self.assertIn("Salaires 2. Payé par la banque (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
+        self.assertIn("Salaires 5. Payé par la banque (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
 
     def test_fichier_illisible(self):
         self.lire()

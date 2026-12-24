@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Donne l'ordre des douze onglets de la fenêtre (Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
+Donne l'ordre des onze onglets de la fenêtre (Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
 Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (pour Salaires : les étapes, employé par employé). Construit les onglets simples à tableau :
 
 - **Projets** et **Revenus** : les lignes des onglets Projets et Revenus de `societe.xlsx`, avec un bouton pour ouvrir le classeur.
@@ -30,7 +30,7 @@ Rien.
   Les tests vérifient l'ordre et l'absence des anciens titres (« État de la société », « Exercices », « Assistant »).
 - Les colonnes lues (`code`, `nom`, `type`, `partenaire`, `compte`, `libelle_compte`, `occurrences`, `part`) sont celles du
   référentiel écrit par [exercices](exercices.md) ; les renommer là-bas vide ces tableaux.
-- `ONGLETS_PAR_LIGNE = 6` : la barre fait deux lignes ; avec douze onglets elles sont pleines, un treizième ajoutera une ligne.
+- `ONGLETS_PAR_LIGNE = 6` : la barre fait deux lignes ; avec onze onglets il reste une place.
 - Les clés `plan`, `partenaires`, `projets`, `revenus` et `brevets` nomment aussi l'historique des vérifications : les changer fait perdre les badges.
 - Le statut d'un brevet dépend de la date du jour : une page vérifiée peut donc signaler un changement sans que le classeur ait été touché.
 
@@ -39,7 +39,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (266 lignes)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (264 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [exercices](exercices.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
