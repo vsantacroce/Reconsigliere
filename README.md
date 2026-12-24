@@ -94,9 +94,9 @@ N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme
 
 Quand les sept assurances d'une année sont vertes, Reconsigliere calcule les salaires nets avec ces taux, et la réconciliation part de ce calcul.
 
-## Impôt à la source (onglet Impôt à la source)
+## Impôt à la source (onglet Salaires, page 3)
 
-Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dans `entrees/10_impot_source/impot_source_AAAA.xlsx`, et l'onglet
+Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dans `entrees/10_impot_source/impot_source_AAAA.xlsx`, et la page
 montre, par employé et par mois, le salaire (PBI), les prestations spéciales (PNR), l'impôt (IS), le barème et les corrections (Cor).
 
 ## Pages vérifiées (badge)
@@ -107,13 +107,14 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
 3. « Révoquer la vérification… » la rend de nouveau modifiable. Le motif est obligatoire.
-4. Dans Salaires, l'étape 4 demande les assurances de l'année, et l'étape 5 demande que les étapes 2, 3 et 4 soient vérifiées d'abord.
+4. Dans Salaires, Calcul demande les assurances de l'année, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
 5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
-Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre.
+Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
+Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, avec un bouton « Voir la chaîne »
+qui montre d'où viennent ses chiffres, où ils vont et ce qui est vérifié. Une page ne peut être vérifiée que si les pages avant elle le sont.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.
 Les onglets Projets et Revenus montrent les lignes des onglets du même nom de `societe.xlsx`.

@@ -24,6 +24,7 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 - **Empreinte** : si `officiel.csv` est modifié à la main, l'onglet le dit et refuse d'y ajouter un relevé. « Refaire » rejoue les copies de `releves/` dans l'ordre et retrouve les mêmes numéros : ne renomme pas ces copies.
 - **Page vérifiée** : un relevé qui ajouterait des lignes est refusé en entier, pour tous ses comptes. Un relevé déjà connu ne change rien et passe. « Refaire » reste permis : il rétablit la liste, et la page montre sa copie.
 - Un relevé en écart de solde est ajouté, avec un avertissement visible.
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

@@ -16,7 +16,7 @@ from . import config, copies, nuage, verification
 
 ONGLET = "assurances"
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-TAUX_MAX = 10.0   # aucun taux de ces assurances n'approche 10 % : au-delà, c'est un pour mille recopié tel quel
+TAUX_MAX = 10.0   # valeur fixe : au-delà de 10 %, c'est un pour mille recopié tel quel
 PLAFOND = ("Salaire maximum assuré (CHF par an)", "PLAFOND")
 SEUIL = ("Aucune cotisation sous (CHF par an)", "SEUIL")
 

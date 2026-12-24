@@ -21,6 +21,7 @@ Rien. Il rend les lignes, les réparations faites et les alertes à [banques.off
 - **Réparation des montants** : accepter un montant non confirmé mettrait un chiffre deviné dans la liste officielle.
 - **Revolut** : seules les transactions exécutées (`COMPLETED`) sont prises. Le montant retenu est `Total amount`, frais compris, car c'est lui qui explique le solde.
 - L'ordre du fichier (récent d'abord ou ancien d'abord) est reconnu ; les lignes rendues vont toujours de la plus ancienne à la plus récente.
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
@@ -28,7 +29,7 @@ Rien. Il rend les lignes, les réparations faites et les alertes à [banques.off
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/banques/lecteurs.py` (321 lignes)
-- **Dépend de :** [nuage](../nuage.md)
+- **Dépend de :** [config](../config.md), [nuage](../nuage.md)
 - **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** openpyxl
 

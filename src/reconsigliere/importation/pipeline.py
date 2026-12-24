@@ -51,7 +51,7 @@ def _controles(tables: dict[str, list[dict]], typees, illisibles: list[int]) -> 
     if gl:
         d = round(sum(l["debit"] or 0 for l in gl), 2)
         c = round(sum(l["credit"] or 0 for l in gl), 2)
-        res.append({"controle": "Grand livre équilibré", "resultat": "ok" if abs(d - c) < 0.01 else "ecart",
+        res.append({"controle": "Grand livre équilibré", "resultat": "ok" if abs(d - c) < config.TOLERANCE_EQUILIBRE else "ecart",
                     "detail": f"débits {_chf(d)}, crédits {_chf(c)}, écart {_chf(d - c)}"})
         sans_compte = sum(1 for l in gl if not l["compte"])
         if sans_compte:
@@ -66,7 +66,7 @@ def _controles(tables: dict[str, list[dict]], typees, illisibles: list[int]) -> 
             elif re.search(r"\bpassifs?\b", n):
                 totaux["passif"] = l["montant"]
     if len(totaux) == 2:
-        ok = abs(totaux["actif"] - totaux["passif"]) < 0.01
+        ok = abs(totaux["actif"] - totaux["passif"]) < config.TOLERANCE_EQUILIBRE
         res.append({"controle": "Bilan : actifs = passifs", "resultat": "ok" if ok else "ecart",
                     "detail": f"actifs {_chf(totaux['actif'])}, passifs {_chf(totaux['passif'])}"})
     if illisibles:

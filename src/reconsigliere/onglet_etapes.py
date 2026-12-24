@@ -45,7 +45,7 @@ def colonnes(t: ttk.Treeview, definition: list, etroites: bool = False) -> None:
     extensible = next((i for i, (titre, _g) in enumerate(definition) if titre in TEXTES_LONGS), 0)
     for i, (cle, (titre, genre)) in enumerate(zip(cles, definition)):
         largeur = 205 if i == 0 and genre == "texte" else 78 if etroites and genre == "chf" else LARGEURS[genre]
-        largeur = max(largeur, 7 * len(titre) + 18)
+        largeur = max(largeur, 7 * len(titre) + 18)  # valeur fixe : largeur de colonne
         if titre in TEXTES_LONGS:
             largeur = 330
         t.heading(cle, text=titre)

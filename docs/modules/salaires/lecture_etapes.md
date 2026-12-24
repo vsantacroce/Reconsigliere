@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Lit dans ton classeur de paie tout ce qui sert aux étapes 1, 3 et 4 de l'onglet Salaires : employés, taux, bruts, LPP, impôt à la source, fiches Odoo recopiées, calcul définitif, frais et versements, mois par mois. Il ne calcule aucun salaire et ne modifie jamais le classeur. Il signale aussi :
+Lit dans ton classeur de paie tout ce qui sert aux pages Employés, Fiches Odoo et Calcul de l'onglet Salaires : employés, taux, bruts, LPP, impôt à la source, fiches Odoo recopiées, calcul définitif, frais et versements, mois par mois. Il ne calcule aucun salaire et ne modifie jamais le classeur. Il signale aussi :
 
 - un montant placé dans un emplacement sans nom d'employé ;
 - un total général du classeur différent de la somme des employés (les étapes utilisent la somme des employés) ;
@@ -22,14 +22,15 @@ Rien : le résultat est gardé par [salaires.lectures](lectures.md).
 - Les lignes sont reconnues par leur code (colonne B : `NET`, `ODOO NET`, `LPP SAL`…) et les mois par leur nom (janv, févr…). Renommer un code dans le classeur vide la ligne ; l'employé devient « incomplet ».
 - Les blocs doivent garder le titre « E1 — Nom », avec le nom écrit comme dans EMPLOYES.
 - Un classeur enregistré par un autre programme qu'Excel peut contenir des formules sans valeur : ouvre-le et enregistre-le dans Excel.
+- Les tolérances (`SEUIL_EN_ORDRE`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/lecture_etapes.py` (161 lignes)
-- **Dépend de :** [salaires.lecture_paie](lecture_paie.md)
+- **Fichier :** `src/reconsigliere/salaires/lecture_etapes.py` (162 lignes)
+- **Dépend de :** [config](../config.md), [salaires.lecture_paie](lecture_paie.md)
 - **Utilisé par :** [salaires.calcul](calcul.md), [salaires.etapes](etapes.md)
 - **Bibliothèques externes :** openpyxl
 

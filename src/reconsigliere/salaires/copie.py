@@ -5,14 +5,11 @@ Le contenu d'une page a tout ce que l'onglet montre et tout ce que l'Excel des �
 
 from __future__ import annotations
 
-from .. import assurances, copies, verification
+from .. import copies, verification
 from . import etapes, reconciliation
+from .etapes import TITRES
 
 ONGLET = "salaires"
-TITRES = {"employes": "1. Employés", "payes": "2. Payé par la banque", "odoo": "3. Fiches Odoo", "calcul": "4. Calcul",
-          "reconciliation": "5. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
-# Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont. Le calcul attend les assurances de l'année.
-SOURCES = {"reconciliation": ["payes", "odoo", "calcul"], "points": ["payes", "odoo", "calcul"], "fiduciaire": ["payes"]}
 _MOIS = [("Employé", "texte")]
 
 
@@ -71,7 +68,8 @@ def tableaux(contenu: dict) -> list[dict]:
 def _tableaux_etape(contenu: dict) -> list[dict]:
     vue = contenu["vue"]
     detail = [[employe, *ligne] for employe, lignes in vue["detail"].items() if employe for ligne in lignes]
-    trouves = [copies.tableau(vue["titre"], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
+    # Le titre du jour, pas celui de la copie : un numéro d'étape qui change n'est pas un chiffre qui change.
+    trouves = [copies.tableau(TITRES[vue["cle"]], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
                # Des virements n'ont pas de nom : la ligne entière est comparée. Ailleurs, l'employé et la rubrique nomment la ligne.
                copies.tableau("Détail", [*_MOIS, *vue["colonnes_detail"]], detail, None if vue["cle"] == "payes" else 2)]
     if contenu.get("taux"):
@@ -120,21 +118,6 @@ def verifiees(annee: int) -> dict[str, dict]:
     """{étape: vérification en cours} pour les copies intactes."""
     etats = {cle: verification.etat(page(cle, annee)) for cle in TITRES}
     return {cle: e.evenement for cle, e in etats.items() if e.verifiee and e.intacte}
-
-
-def a_verifier_avant(cle: str, annee: int, actuels: dict[str, dict]) -> list[str]:
-    """Les pages dont celle-ci est calculée et sur lesquelles on ne peut pas s'appuyer : pas vérifiées, ou changées depuis."""
-    if cle == "calcul":
-        taux = assurances.verifiees(annee)
-        return [f"{a.titre} (Assurances)" for a in assurances.ASSURANCES.values() if a.cle not in taux]
-    manquent, tenues = [], verifiees(annee) if cle in SOURCES else {}
-    for source in SOURCES.get(cle, []):
-        actuel = a_verifier(actuels.get(source))
-        if source not in tenues:
-            manquent.append(TITRES[source])
-        elif actuel is None or valeurs(actuel) != valeurs(tenues[source]["contenu"]):
-            manquent.append(f"{TITRES[source]} (son fichier a changé depuis)")
-    return manquent
 
 
 def exiger_fiche_modifiable(annee: int, fiches: dict, nouvelle: dict) -> None:

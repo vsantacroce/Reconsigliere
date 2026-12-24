@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from .. import assurances
+from .. import assurances, config
 from .lecture_etapes import somme
 
 BRUTS = ("SAL1", "SAL2", "SAL3", "AF SAL", "BONUS")
@@ -16,12 +16,14 @@ BRUTS = ("SAL1", "SAL2", "SAL3", "AF SAL", "BONUS")
 COTISATIONS = [("avs", "AVS SAL", "AVS EMP", "AVS TOT", True), ("ac", "AC SAL", "AC EMP", "AC TOT", True),
                ("laa", "AANP SAL", "AAP EMP", "LAA TOT", False), ("pgm", "LAAC SAL", "LAAC EMP", "LAAC TOT", False),
                ("fcf", "FCF SAL", "FCF EMP", "FCF TOT", True), ("af", None, "AF EMP", "AF TOT", True)]
-ECART = 0.05
+ECART = config.SEUIL_EN_ORDRE
 
 
 def arrondir(x: float) -> float:
     """Aux 5 centimes les plus proches, comme l'ARRONDI.AU.MULTIPLE du classeur."""
-    return math.copysign(math.floor(round(abs(x) / 0.05, 6) + 0.5) * 5, x) / 100 + 0.0
+    pas = config.ARRONDI_SALAIRES
+    entier = math.floor(round(abs(x) / pas, 6) + 0.5)  # valeur fixe : 0.5 arrondit au plus proche
+    return math.copysign(entier * round(pas * 100), x) / 100 + 0.0
 
 
 def _r(x: float) -> float:

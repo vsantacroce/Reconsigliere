@@ -20,6 +20,7 @@ La fiche de l'exercice. Feuille `bonus` (à remplir à la main, gardée à chaqu
 - L'identifiant d'un virement (`AAAAMMJJ-employé-montant-rang`) relie une correction à son virement : changer sa forme fait perdre les corrections déjà faites.
 - Supprimer l'onglet `auto` fait passer chaque valeur pour une correction (rien ne serait plus mis à jour par une relecture).
 - Fiche ouverte dans Excel : écriture refusée avec le message « Ferme … dans Excel ».
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

@@ -18,14 +18,13 @@ from tkinter import font as tkfont
 
 from datetime import date, datetime
 
-from . import (__version__, bandeau_verification, config, exercices, installation, nuage, presence, resultats, societe,
+from . import (__version__, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats, societe,
                verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
-from . import onglets_societe
+from . import onglets_societe, vue_chaine
 
-from . import onglet_impot_source as onglet_impot_source_module
 from . import onglet_salaires as onglet_salaires_module
 
 TITRE = "Reconsigliere"
@@ -43,9 +42,9 @@ class Fenetre:
         racine_tk.title(f"{TITRE} — réconciliation et état de la société")
         self._icone()
         self._style()
-        echelle = max(1.0, float(racine_tk.tk.call("tk", "scaling")) / (96 / 72))
-        racine_tk.minsize(min(round(820 * echelle), racine_tk.winfo_screenwidth() - 40),
-                          min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))
+        echelle = max(1.0, float(racine_tk.tk.call("tk", "scaling")) / (96 / 72))  # valeur fixe : points par pouce
+        racine_tk.minsize(min(round(820 * echelle), racine_tk.winfo_screenwidth() - 40),  # valeur fixe : taille de la fenêtre
+                          min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))  # valeur fixe : taille de la fenêtre
         racine_tk.geometry(onglets_societe.geometrie(racine_tk.winfo_screenwidth(),
                                                      racine_tk.winfo_screenheight(), echelle))
         self._construire()
@@ -88,7 +87,7 @@ class Fenetre:
         style.configure("Vert.Horizontal.TProgressbar", background="#1f8a4c", troughcolor="#e4e7ec")
         # Hauteur des lignes de tableau suivant la police : sinon les lignes se chevauchent en affichage agrandi.
         ligne = tkfont.nametofont("TkDefaultFont").metrics("linespace")
-        style.configure("Treeview", rowheight=max(20, round(ligne * 1.35)))
+        style.configure("Treeview", rowheight=max(20, round(ligne * 1.35)))  # valeur fixe : hauteur des lignes
         style.configure("Explication.TLabel", font=("Segoe UI", 11), foreground="#344054")
         # Carnet sans rangée d'onglets : la barre de boutons (deux lignes) la remplace.
         style.layout("SansOnglets.TNotebook.Tab", [])
@@ -126,9 +125,12 @@ class Fenetre:
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
             page = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))
             self.onglets.add(page, text=titre)
-            explication = ttk.Label(page, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
+            entete = ttk.Frame(page)
+            entete.pack(fill="x", pady=(0, 8))
+            ttk.Button(entete, text="Voir la chaîne", command=lambda c=cle: self.chaine.depuis(c)).pack(side="right", padx=(10, 0))
+            explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
                                     wraplength=900, justify="left")
-            explication.pack(fill="x", anchor="w", pady=(0, 8))
+            explication.pack(side="left", fill="x", expand=True, anchor="w")
             explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
             cadre = ttk.Frame(page)
             cadre.pack(fill="both", expand=True)
@@ -146,7 +148,10 @@ class Fenetre:
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
         self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
-        self.impot_source = onglet_impot_source_module.construire(self.cadres["impot_source"], self)
+        self.impot_source = self.salaires.impot_source   # une page de Salaires
+        self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par « Voir la chaîne »
+        self.onglets.add(self.page_chaine)
+        self.chaine = vue_chaine.construire(self.page_chaine, self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
         self.projets = onglets_societe.OngletTableau(
             self.cadres["projets"], self, "projets", onglets_societe.COLONNES_PROJETS, onglets_societe.remplir_projets,
@@ -169,7 +174,6 @@ class Fenetre:
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
-            "impot_source": lambda: self.impot_source.actualiser(),
             "brevets": self._actualiser_societe,
             "projets": lambda: self.projets.actualiser(),
             "revenus": lambda: self.revenus.actualiser(),
@@ -579,6 +583,10 @@ class Fenetre:
         if alerte:
             messagebox.showwarning(TITRE, alerte, parent=self.tk)
             return
+        if avant := chaine.a_verifier_avant(f"annee/{annee}"):
+            messagebox.showwarning(TITRE, f"L'année {annee} est calculée depuis d'autres pages. Vérifie d'abord : {', '.join(avant)}.",
+                                   parent=self.tk)
+            return
         n = len(exercices.lire(annee)["Changements"])
         e = exercices.ecarts(annee)
         if not messagebox.askyesno(
@@ -729,7 +737,7 @@ class Fenetre:
     # ------------------------------------------------------------ autres PC
 
     def _rafraichir_presence(self) -> None:
-        self.tk.after(presence.RAFRAICHIR_MINUTES * 60_000, self._rafraichir_presence)
+        self.tk.after(presence.RAFRAICHIR_MINUTES * 60_000, self._rafraichir_presence)  # valeur fixe : minutes en millisecondes
         self._verifier_presence()
 
     def _verifier_presence(self) -> None:
@@ -992,9 +1000,19 @@ class Fenetre:
         self.tk.wait_window(fenetre)
         return resultat["type"]
 
+    def montrer_onglet(self, cle: str) -> None:
+        self.onglets.select(self.cadres[cle].master)
+        self._onglet_change()
+
+    def montrer_chaine(self) -> None:
+        """La chaîne prend la place de la page ; l'onglet d'où l'on vient reste surligné, et un clic dessus y revient."""
+        self.onglets.select(self.page_chaine)
+
     def _onglet_change(self) -> None:
         """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position)."""
         courant = self.onglets.select()
+        if courant == str(self.page_chaine):
+            return
         self.v_onglet.set(courant)
         if self.dossier is None or not hasattr(self, "actualisations"):
             return

@@ -118,7 +118,7 @@ def resume(annee: int, fiche_n: dict, fiche_prec: dict | None, fiche_suiv: dict 
         for e in _employes(fiche_prec2):
             reste = _r(_du(fiche_prec2, e) - _somme(fiche_prec2, e, annee - 2) - _somme(fiche_prec, e, annee - 2))
             paye = _somme(fiche_n, e, annee - 2)
-            if abs(reste) >= 0.005 or paye:
+            if abs(reste) >= config.CENTIME or paye:
                 note = next((d.get("note_classeur") for d in fiche_prec["du"] if d["employe"] == e), "") or ""
                 restes2.append({"employe": e, "reste": reste, "paye": paye, "ecart": _r(reste - paye), "note": note})
     bonus = None
@@ -157,7 +157,7 @@ def points(r: dict, fiche_n: dict, fiche_suiv: dict | None) -> list[dict]:
             sens = "reste à payer" if x["ecart"] > 0 else "payé en trop"
             out.append({"employe": x["employe"],
                         "point": f"Salaire {annee - 1} : {sens} {_f(abs(x['ecart']))} après les paiements de {annee}."})
-        if _frais_lu(fiche_n) and abs((x["selon_classeur"] or 0) - x["reporte"]) >= 0.005:
+        if _frais_lu(fiche_n) and abs((x["selon_classeur"] or 0) - x["reporte"]) >= config.CENTIME:
             out.append({"employe": x["employe"], "point": (
                 f"Reste {annee - 1} : {_f(x['reporte'])} selon la fiche {annee - 1}, {_f(x['selon_classeur'] or 0)} "
                 f"selon votre classeur (onglet FRAIS). Vérifier lequel est juste.")})

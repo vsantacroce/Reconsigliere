@@ -11,8 +11,8 @@ Montre l'état de la page et les deux boutons qui vont avec :
 « Journal de la page » ouvre la liste des vérifications, révocations et modifications refusées, avec les explications. En choisissant une
 copie, tu vois ce qui a changé depuis la copie précédente et tu peux l'ouvrir en Excel. Le même bandeau sert à tous les onglets.
 
-Une page calculée depuis d'autres (Salaires, étape 5) ne peut être vérifiée que si celles-ci le sont ; le bandeau nomme celles qui manquent. Si l'une
-est révoquée plus tard, la page garde son badge et une alerte le dit. Année comptable montre le même badge sur son verrou, avec un journal simple.
+Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont ; le bandeau nomme celles qui manquent. La règle vaut pour tous les
+onglets et vient des contrats, par [chaine](chaine.md). Si l'une est révoquée plus tard, la page garde son badge et une alerte le dit. Année comptable montre le même badge sur son verrou, avec un journal simple.
 
 ## Ce qu'il lit
 
@@ -28,15 +28,15 @@ Rien directement : les vérifications passent par [verification](verification.md
   des chiffres jamais vus. La comparaison porte sur ce qui était affiché au moment du clic, même si la page se recharge pendant la question.
 - **`montrer` rend le contenu à afficher** : un onglet qui afficherait autre chose montrerait un badge sur des chiffres non vérifiés.
 - Une page qui a des points à vérifier (total faux) demande une confirmation avant d'être certifiée.
-- **La règle des pages sources** est contrôlée à l'affichage et juste avant de vérifier : une source peut être révoquée pendant la question.
+- **La règle des pages sources** vient de `chaine.a_verifier_avant` et n'est pas à redire par onglet ; elle est contrôlée à l'affichage et juste avant de vérifier : une source peut être révoquée pendant la question.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (271 lignes)
-- **Dépend de :** [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (277 lignes)
+- **Dépend de :** [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** aucune
 

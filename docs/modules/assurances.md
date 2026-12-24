@@ -33,6 +33,7 @@ Rien n'est écrit si la page est vérifiée ; l'essai est noté dans le journal 
 - **`TAUX_MAX`** (10 %) attrape un taux en pour mille recopié tel quel, par exemple 14.09 au lieu de 1.409.
 - **L'empreinte du PDF** est gardée dans la copie vérifiée : on sait toujours quel document a servi.
 - **Le nom d'un employé** dans la page LPP doit être écrit comme dans le classeur de paie, sinon sa LPP n'est pas déduite ; le calcul le signale.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 
@@ -41,7 +42,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/assurances.py` (270 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [salaires.calcul](salaires/calcul.md), [salaires.copie](salaires/copie.md)
+- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

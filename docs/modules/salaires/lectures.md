@@ -14,7 +14,7 @@ Un fichier `lecture_DATE-HEURE_EMPREINTE.json` par lecture différente dans `ent
 
 ## Ce qui casse si on le change
 
-- Tout l'onglet Salaires (étapes 1, 3, 4 et 5) s'affiche à partir de la dernière copie : changer sa forme rend les anciennes copies illisibles, et il faut relire le classeur.
+- Tout l'onglet Salaires (employés, fiches Odoo, calcul et réconciliation) s'affiche à partir de la dernière copie : changer sa forme rend les anciennes copies illisibles, et il faut relire le classeur.
 - Un fichier abîmé ou à moitié synchronisé par OneDrive est ignoré ; la copie précédente est utilisée.
 
 ## Dépendances (automatique)

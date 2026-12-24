@@ -188,7 +188,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.agir("odoo")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
-        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : 4. Calcul."))
+        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : Salaires 6. Calcul."))
         self.agir("calcul")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["!disabled"]))
@@ -211,7 +211,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.agir("odoo", "erreur")
         self.montrer("reconciliation")
         self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
-        self.assertIn("ne sont plus vérifiées : 3. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
+        self.assertIn("ne sont plus vérifiées : Salaires 4. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_une_etape_verifiee_garde_ses_chiffres(self):
         self.lire()
@@ -226,9 +226,9 @@ class TestOngletSalaires(unittest.TestCase):
         self.assertNotEqual(self.valeurs(self.o.etapes["reconciliation"].arbre), reconciliation)
         self.assertIn("Les documents ont changé depuis la vérification", self.o.bandeau.lbl_alerte.cget("text"))
         self.montrer("reconciliation")
-        self.assertIn("4. Calcul (son fichier a changé depuis)", self.o.bandeau.lbl_detail.cget("text"))
+        self.assertIn("6. Calcul (ses chiffres ont changé depuis)", self.o.bandeau.lbl_detail.cget("text"))
         self.o._exporter_etapes()
-        ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["4 Calcul"]
+        ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["6 Calcul"]
         self.assertIn("Copie de la page vérifiée", ws["A2"].value)
         self.assertEqual(ws["D5"].value, 38308.0)
 
@@ -249,8 +249,10 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_l_excel_fiduciaire_ne_contredit_pas_sa_page_verifiee(self):
         self.lire()
-        self.agir("payes")
-        self.agir("fiduciaire")
+        assurances_fictives.verifier(2025)
+        self.o._afficher()
+        for cle in ("payes", "calcul", "fiduciaire"):
+            self.agir(cle)
         self.o._generer()
         self.boite.showerror.assert_not_called()
         f = fiche.chemin_fiche(2025)

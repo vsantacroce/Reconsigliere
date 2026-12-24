@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste. L'étape 1 a aussi un bouton pour voir les taux et plafonds.
+Affiche une étape de l'onglet Salaires : la liste des employés, puis, quand tu cliques sur un employé, son détail à la même place. « ←  Tous les employés » revient à la liste. La page Employés a aussi un bouton pour voir les taux et plafonds.
 
 Son tableau à deux défilements sert aussi aux onglets [Banques](onglet_banques.md) et [Impôt à la source](onglet_impot_source.md).
 
@@ -18,6 +18,7 @@ Rien.
 
 - Les couleurs suivent l'état : orange « à payer », bleu « à récupérer », gris « incomplet ».
 - Le nombre et l'ordre des colonnes viennent de la vue, pas de ce module.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 

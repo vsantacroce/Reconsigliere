@@ -1,4 +1,4 @@
-"""Excel des cinq étapes : une feuille par étape, plus « À vérifier » et « Historique »."""
+"""Excel des étapes : une feuille par étape, plus « À vérifier » et « Historique »."""
 
 from __future__ import annotations
 
@@ -35,8 +35,9 @@ def _largeurs(ws, colonnes: list) -> None:
 
 
 def _feuille_vue(wb, vue: dict, source: str, taux: list[dict]) -> None:
-    ws = wb.create_sheet(vue["titre"].replace(".", ""))
-    _titre(ws, vue["titre"], vue["message"] or f"Source : {vue['source']}. {source}")
+    titre = etapes.TITRES[vue["cle"]]   # une page vérifiée avant un changement d'ordre garde son ancien numéro dans sa copie
+    ws = wb.create_sheet(titre.replace(".", ""))
+    _titre(ws, titre, vue["message"] or f"Source : {vue['source']}. {source}")
     _entetes(ws, 4, [t for t, _g in vue["colonnes"]])
     genres = [g for _t, g in vue["colonnes"]]
     r = 5
@@ -84,7 +85,7 @@ def _bloc(ws, r: int, titre: str, lignes: list[dict]) -> tuple[int, int]:
 
 def _feuille_reconciliation(ws, vue: dict, r_: dict, source: str) -> None:
     annee, n = r_["annee"], len(vue["colonnes"])
-    ws.title = "5 Réconciliation"
+    ws.title = etapes.TITRES["reconciliation"].replace(".", "")
     _titre(ws, f"Salaires {annee} : ce qui est à payer ou à récupérer", vue["message"] or (
         f"Écart de calcul = net calculé − net Odoo. Écart de paiement = net Odoo − payé. Résultat = net calculé − payé "
         f"(positif : à payer ; négatif : à récupérer). {source}"))

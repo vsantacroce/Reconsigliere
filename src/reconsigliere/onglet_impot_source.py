@@ -1,4 +1,4 @@
-"""Onglet « Impôt à la source » : le tableau de l'année choisie, employé par employé et mois par mois."""
+"""Page « Impôt à la source » de Salaires : le tableau de l'année choisie, employé par employé et mois par mois."""
 
 from __future__ import annotations
 
@@ -46,14 +46,15 @@ class OngletImpotSource:
         v = self.choix.get()
         return int(v) if v.isdigit() else None
 
-    def actualiser(self) -> None:
+    def actualiser(self, voulue: int | None = None) -> None:
+        """Relit les années. `voulue` : l'année à montrer si elle a un tableau, sinon celle qui était affichée reste."""
         if self.f.dossier is None:
             return
         try:
             annees = impot_source.annees()
         except OSError:
             annees = []
-        courante = self._annee()
+        courante = voulue if voulue in annees else self._annee()
         self.choix.configure(values=[str(a) for a in annees])
         self.choix.set(str(courante if courante in annees else annees[-1]) if annees else "")
         self._afficher()

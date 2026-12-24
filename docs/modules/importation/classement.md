@@ -22,6 +22,7 @@ Rien. Rend `(type ou None, score, titre fort trouvé)`. Fournit aussi `TYPES` et
 - **`TYPES`** est la liste des réponses acceptées de l'IA ([importation.ia](ia.md)) et des choix proposés dans la fenêtre.
   Ajouter un type demande un extracteur ([importation.extracteurs](extracteurs.md)) et un onglet de sortie.
 - `lignes_ecritures` et `lignes_plan` servent aussi à la passe de continuité.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 

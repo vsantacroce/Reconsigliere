@@ -131,7 +131,7 @@ def enrichir_avec_infos_bancaires(transactions: list[dict]) -> None:
     for t in transactions:
         candidates = [i for i in infos
                       if abs(i["montant"] - t["montant"]) <= config.TOLERANCE_MONTANT
-                      and abs((i["date"] - t["date"]).days) <= 3]
+                      and abs((i["date"] - t["date"]).days) <= config.TOLERANCE_JOURS_INFOS]
         if len(candidates) != 1:
             continue
         info = candidates[0]

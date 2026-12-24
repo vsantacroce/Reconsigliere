@@ -17,6 +17,7 @@ Rien.
 - **La bibliothèque `pypdfium2`** dessine les pages. Elle s'installe toute seule à l'ouverture du programme ; si elle manque ou si le PDF est abîmé, un
   message le dit, et « Ouvrir le PDF » marche toujours.
 - **La largeur** : la page est redessinée quand la fenêtre change de taille, après une courte pause pour ne pas ralentir.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 

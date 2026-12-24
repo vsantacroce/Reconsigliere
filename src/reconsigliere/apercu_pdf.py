@@ -6,7 +6,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
-ZOOMS = [1.0, 1.25, 1.5, 2.0, 3.0]
+ZOOMS = [1.0, 1.25, 1.5, 2.0, 3.0]  # valeur fixe : agrandissements proposés à l'écran
 
 
 class LecteurAbsent(Exception):

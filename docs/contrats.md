@@ -1,0 +1,526 @@
+# Les contrats et la chaîne
+
+_Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._
+
+Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Le bouton « Voir la chaîne » montre la même image, avec les badges.
+
+```mermaid
+flowchart LR
+  c0(["Classeur de paie"])
+  c1(["Tes corrections de la fiche de salaires"])
+  c2(["Polices et notices des assurances"])
+  c3(["Tableau de l'impôt à la source"])
+  c4(["Relevés de la banque"])
+  c5(["Tes corrections dictées"])
+  c6(["Transactions à réconcilier"])
+  c7(["Factures et reçus"])
+  c8(["Pièces déjà comptabilisées"])
+  c9(["Mes corrections"])
+  c10(["Documents comptables"])
+  c11(["Classeur des brevets"])
+  c12(["Classeur de la société"])
+  c13(["Tes demandes de modification"])
+  c14["Salaires 1. Employés"]
+  c15["Salaires 2. Assurances"]
+  c16["Salaires 3. Impôt à la source"]
+  c17["Salaires 4. Fiches Odoo"]
+  c18["Salaires 5. Payé par la banque"]
+  c19["Salaires 6. Calcul"]
+  c20["Salaires 7. Réconciliation"]
+  c21["Salaires À vérifier"]
+  c22["Salaires Historique"]
+  c23["Salaires Excel fiduciaire"]
+  c24["Banques"]
+  c25["Documents : vue d'ensemble"]
+  c26["Documents : plan comptable"]
+  c27["Documents : bilan"]
+  c28["Documents : compte de résultat"]
+  c29["Documents : grand livre"]
+  c30["Documents : annexe"]
+  c31["Documents : autres pages"]
+  c32["Brevets"]
+  c33["Projets"]
+  c34["Revenus"]
+  c35["Plan comptable"]
+  c36["Partenaires"]
+  c37["Année comptable"]
+  c38["Réconciliation"]
+  c39["Apprentissage"]
+  c0 --> c14
+  c2 --> c15
+  c0 --> c15
+  c3 --> c16
+  c0 --> c17
+  c0 --> c18
+  c1 --> c18
+  c15 --> c19
+  c0 --> c19
+  c17 --> c20
+  c18 --> c20
+  c19 --> c20
+  c0 --> c20
+  c1 --> c20
+  c18 --> c21
+  c17 --> c21
+  c19 --> c21
+  c0 --> c21
+  c1 --> c21
+  c0 --> c22
+  c18 --> c23
+  c19 --> c23
+  c1 --> c23
+  c0 --> c23
+  c4 --> c24
+  c5 --> c24
+  c10 --> c25
+  c10 --> c26
+  c10 --> c27
+  c10 --> c28
+  c10 --> c29
+  c10 --> c30
+  c10 --> c31
+  c11 --> c32
+  c12 --> c33
+  c12 --> c34
+  c26 --> c35
+  c29 --> c35
+  c13 --> c35
+  c29 --> c36
+  c26 --> c36
+  c13 --> c36
+  c35 --> c37
+  c36 --> c37
+  c32 --> c37
+  c33 --> c37
+  c34 --> c37
+  c6 --> c38
+  c7 --> c38
+  c8 --> c38
+  c9 --> c38
+  c35 --> c38
+  c36 --> c38
+  c38 --> c39
+  c9 --> c39
+  c35 --> c39
+  c36 --> c39
+```
+
+## Classeur de paie
+
+Vient de l'extérieur : `entrees/08_salaires`.
+
+Ce qui sort :
+
+- Employés, bruts, LPP, impôt, taux → Salaires 1. Employés, Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
+- Virements aux employés → Salaires 5. Payé par la banque
+- Fiches de paie Odoo → Salaires 4. Fiches Odoo
+- Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
+- Notes de frais → Salaires 7. Réconciliation
+- Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
+
+## Tes corrections de la fiche de salaires
+
+Vient de l'extérieur : `entrees/08_salaires`.
+
+Ce qui sort :
+
+- Année et part de salaire d'un virement → Salaires 5. Payé par la banque
+- Net dû corrigé, bonus, points → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+
+## Polices et notices des assurances
+
+Vient de l'extérieur : `entrees/12_assurances`.
+
+Ce qui sort :
+
+- Taux, plafonds et montants LPP → Salaires 2. Assurances
+
+## Tableau de l'impôt à la source
+
+Vient de l'extérieur : `entrees/10_impot_source`.
+
+Ce qui sort :
+
+- Salaire, bonus, impôt et barème par mois → Salaires 3. Impôt à la source
+
+## Relevés de la banque
+
+Vient de l'extérieur : `entrees/09_banques`.
+
+Ce qui sort :
+
+- Transactions et soldes → Banques
+
+## Tes corrections dictées
+
+Vient de l'extérieur : `entrees/09_banques`.
+
+Ce qui sort :
+
+- Partenaire, catégorie, employé, mois → Banques
+
+## Transactions à réconcilier
+
+Vient de l'extérieur : `entrees/02_transactions_a_reconcilier`, `entrees/03_infos_bancaires`.
+
+Ce qui sort :
+
+- Transactions à rapprocher → Réconciliation
+
+## Factures et reçus
+
+Vient de l'extérieur : `entrees/01_factures`.
+
+Ce qui sort :
+
+- Montant, date et partenaire des pièces → Réconciliation
+
+## Pièces déjà comptabilisées
+
+Vient de l'extérieur : `entrees/04_comptabilite`.
+
+Ce qui sort :
+
+- Pièces déjà en comptabilité → Réconciliation
+
+## Mes corrections
+
+Vient de l'extérieur : `entrees/05_mes_corrections`.
+
+Ce qui sort :
+
+- Partenaire, pièce, statut et compte corrigés → Réconciliation, Apprentissage
+- Règles annulées → Réconciliation, Apprentissage
+
+## Documents comptables
+
+Vient de l'extérieur : `entrees/07_documents`.
+
+Ce qui sort :
+
+- Pages reconnues et classées → Documents : vue d'ensemble, Documents : plan comptable, Documents : bilan, Documents : compte de résultat, Documents : grand livre, Documents : annexe, Documents : autres pages
+
+## Classeur des brevets
+
+Vient de l'extérieur : `entrees/06_societe`.
+
+Ce qui sort :
+
+- Familles, dépôts et coûts → Brevets
+
+## Classeur de la société
+
+Vient de l'extérieur : `entrees/06_societe`.
+
+Ce qui sort :
+
+- Liste des projets → Projets
+- Liste des revenus → Revenus
+
+## Tes demandes de modification
+
+Vient de l'extérieur : `entrees/06_societe`.
+
+Ce qui sort :
+
+- Compte ajouté, modifié ou retiré → Plan comptable
+- Partenaire ajouté, modifié ou retiré → Partenaires
+
+## Salaires 1. Employés
+
+Ce qui entre :
+
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+
+Ce qui sort :
+
+- Bruts, LPP et impôt par employé → repris par aucune autre page
+
+## Salaires 2. Assurances
+
+Ce qui entre :
+
+- Taux, plafonds et montants LPP ← Polices et notices des assurances
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+
+Ce qui sort :
+
+- Taux, plafonds et montants LPP vérifiés → Salaires 6. Calcul
+
+## Salaires 3. Impôt à la source
+
+Ce qui entre :
+
+- Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
+
+Ce qui sort :
+
+- Impôt par employé et par mois → repris par aucune autre page
+
+## Salaires 4. Fiches Odoo
+
+Ce qui entre :
+
+- Fiches de paie Odoo ← Classeur de paie
+
+Ce qui sort :
+
+- Net Odoo → Salaires 7. Réconciliation, Salaires À vérifier
+
+## Salaires 5. Payé par la banque
+
+Ce qui entre :
+
+- Virements aux employés ← Classeur de paie
+- Année et part de salaire d'un virement ← Tes corrections de la fiche de salaires
+
+Ce qui sort :
+
+- Payé par employé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+
+## Salaires 6. Calcul
+
+Ce qui entre :
+
+- Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+- Net définitif et charges ← Classeur de paie
+
+Ce qui sort :
+
+- Net calculé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Dû aux assurances et aux impôts → Salaires 7. Réconciliation
+
+## Salaires 7. Réconciliation
+
+Ce qui entre :
+
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
+- Dû aux assurances et aux impôts ← Salaires 6. Calcul
+- Notes de frais ← Classeur de paie
+- Contrôles du classeur ← Classeur de paie
+- Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
+
+Ce qui sort :
+
+- À payer ou à récupérer par employé → repris par aucune autre page
+
+## Salaires À vérifier
+
+Ce qui entre :
+
+- Payé par employé ← Salaires 5. Payé par la banque
+- Net Odoo ← Salaires 4. Fiches Odoo
+- Net calculé ← Salaires 6. Calcul
+- Contrôles du classeur ← Classeur de paie
+- Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
+
+Ce qui sort :
+
+- Points à vérifier → repris par aucune autre page
+
+## Salaires Historique
+
+Ce qui entre :
+
+- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+
+Ce qui sort :
+
+- Changements du classeur de paie → repris par aucune autre page
+
+## Salaires Excel fiduciaire
+
+Ce qui entre :
+
+- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 6. Calcul
+- Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
+- Net définitif et charges ← Classeur de paie
+
+Ce qui sort :
+
+- Excel pour la fiduciaire → repris par aucune autre page
+
+## Banques
+
+Ce qui entre :
+
+- Transactions et soldes ← Relevés de la banque
+- Partenaire, catégorie, employé, mois ← Tes corrections dictées
+
+Ce qui sort :
+
+- Transactions avec partenaire, catégorie, employé et mois → repris par aucune autre page
+
+## Documents : vue d'ensemble
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- État de chaque document → repris par aucune autre page
+
+## Documents : plan comptable
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Comptes du document → Plan comptable, Partenaires
+
+## Documents : bilan
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Lignes du bilan → repris par aucune autre page
+
+## Documents : compte de résultat
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Lignes du compte de résultat → repris par aucune autre page
+
+## Documents : grand livre
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Écritures par compte et par partenaire → Plan comptable, Partenaires
+
+## Documents : annexe
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Texte de l'annexe → repris par aucune autre page
+
+## Documents : autres pages
+
+Ce qui entre :
+
+- Pages reconnues et classées ← Documents comptables
+
+Ce qui sort :
+
+- Pages non comptables → repris par aucune autre page
+
+## Brevets
+
+Ce qui entre :
+
+- Familles, dépôts et coûts ← Classeur des brevets
+
+Ce qui sort :
+
+- Brevets et leurs coûts → Année comptable
+
+## Projets
+
+Ce qui entre :
+
+- Liste des projets ← Classeur de la société
+
+Ce qui sort :
+
+- Projets et montants activés → Année comptable
+
+## Revenus
+
+Ce qui entre :
+
+- Liste des revenus ← Classeur de la société
+
+Ce qui sort :
+
+- Sources de revenus → Année comptable
+
+## Plan comptable
+
+Ce qui entre :
+
+- Comptes du document ← Documents : plan comptable
+- Écritures par compte et par partenaire ← Documents : grand livre
+- Compte ajouté, modifié ou retiré ← Tes demandes de modification
+- Comptes de l'année ← Plan comptable (l'année précédente)
+
+Ce qui sort :
+
+- Comptes de l'année → Plan comptable, Année comptable, Réconciliation, Apprentissage
+
+## Partenaires
+
+Ce qui entre :
+
+- Écritures par compte et par partenaire ← Documents : grand livre
+- Comptes du document ← Documents : plan comptable
+- Partenaire ajouté, modifié ou retiré ← Tes demandes de modification
+- Compte habituel de chaque partenaire ← Partenaires (l'année précédente)
+
+Ce qui sort :
+
+- Compte habituel de chaque partenaire → Partenaires, Année comptable, Réconciliation, Apprentissage
+
+## Année comptable
+
+Ce qui entre :
+
+- Comptes de l'année ← Plan comptable
+- Compte habituel de chaque partenaire ← Partenaires
+- Brevets et leurs coûts ← Brevets
+- Projets et montants activés ← Projets
+- Sources de revenus ← Revenus
+
+Ce qui sort :
+
+- Référentiel de l'année, verrouillé → repris par aucune autre page
+
+## Réconciliation
+
+Ce qui entre :
+
+- Transactions à rapprocher ← Transactions à réconcilier
+- Montant, date et partenaire des pièces ← Factures et reçus
+- Pièces déjà en comptabilité ← Pièces déjà comptabilisées
+- Partenaire, pièce, statut et compte corrigés ← Mes corrections
+- Règles annulées ← Mes corrections
+- Comptes de l'année ← Plan comptable
+- Compte habituel de chaque partenaire ← Partenaires
+
+Ce qui sort :
+
+- Transactions liées à leur pièce, avec leur compte → Apprentissage
+
+## Apprentissage
+
+Ce qui entre :
+
+- Transactions liées à leur pièce, avec leur compte ← Réconciliation
+- Partenaire, pièce, statut et compte corrigés ← Mes corrections
+- Règles annulées ← Mes corrections
+- Comptes de l'année ← Plan comptable
+- Compte habituel de chaque partenaire ← Partenaires
+
+Ce qui sort :
+
+- Règles apprises et alertes → repris par aucune autre page

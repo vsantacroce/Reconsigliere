@@ -27,6 +27,7 @@ Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes 
 - `choisir` est fourni par la fenêtre ; en ligne de commande, une page indécise sans IA devient « autre » et figure dans « Pages à vérifier ».
 - **Une page vérifiée bloque l'import** d'un document qui la changerait. Le document reste dans le dossier et sera repris après la révocation ;
   la fenêtre montre la liste des refus.
+- Les tolérances (`TOLERANCE_EQUILIBRE`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

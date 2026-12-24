@@ -1,0 +1,182 @@
+"""Le bouton « Voir la chaîne » de chaque onglet et la vue qu'il ouvre. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import tkinter as tk
+    tk.Tk().destroy()
+    ECRAN = True
+except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
+    ECRAN = False
+
+import assurances_fictives  # noqa: E402
+import paie_fictive  # noqa: E402
+from reconsigliere import chaine, config, impot_source, installation, onglet_salaires, onglets_societe, presence, salaires  # noqa: E402
+from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
+from reconsigliere.vue_chaine import montrer_page, page_affichee  # noqa: E402
+
+
+def boutons(parent):
+    for w in parent.winfo_children():
+        if w.winfo_class() == "TButton" and w.cget("text") == "Voir la chaîne":
+            yield w
+        yield from boutons(w)
+
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestVueChaine(unittest.TestCase):
+    def setUp(self):
+        from reconsigliere import bandeau_verification, fenetre
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name).resolve()
+        self.addCleanup(config.definir_racine, config.RACINE)
+        config.definir_racine(d / "Reconsigliere")
+        installation.creer_dossiers(config.RACINE)
+        for p in (mock.patch.object(installation, "_fichier_reglages", lambda: d / "reglages.json"),
+                  mock.patch.object(Path, "home", return_value=d), mock.patch.object(presence, "nom_pc", return_value="PC1"),
+                  mock.patch.object(fenetre, "messagebox"), mock.patch.object(bandeau_verification, "messagebox")):
+            p.start()
+            self.addCleanup(p.stop)
+        installation.memoriser(config.RACINE)
+        f = config.DOSSIER_SALAIRES / "paie_2025.xlsx"
+        paie_fictive.creer_classeur_paie(f)
+        paie_fictive.ajouter_etapes(f)
+        salaires.lire_documents(2025)
+        assurances_fictives.verifier(2025)
+        self.f = fenetre.Fenetre(tk.Tk())
+        self.addCleanup(self.f._fermer)
+        self.f.tk.update()
+        self.c = self.f.chaine
+        self.f.salaires.choix.set("2025")
+        self.f.salaires._afficher()
+
+    def onglet_ouvert(self):
+        return next(cle for cle, cadre in self.f.cadres.items() if str(cadre.master) == self.f.onglets.select())
+
+    def au_milieu(self):
+        self.assertEqual(self.f.onglets.select(), str(self.f.page_chaine))
+        self.f.tk.update()
+        x0, y0, x1, y1 = self.c.boites[self.c.centre]
+        cadre = self.c.toile.coords("centre")
+        self.assertTrue(cadre[0] < x0 and cadre[1] < y0 and cadre[2] > x1 and cadre[3] > y1)
+        return self.c.centre
+
+    def test_chaque_onglet_a_son_bouton_et_se_place_au_milieu(self):
+        for cle, _titre in onglets_societe.ONGLETS:
+            self.f.montrer_onglet(cle)
+            [b] = boutons(self.f.cadres[cle].master)
+            b.invoke()
+            self.assertEqual(CONTRATS[self.au_milieu()].onglet, cle)
+            self.assertEqual(self.f.v_onglet.get(), str(self.f.cadres[cle].master))   # l'onglet d'où l'on vient reste surligné
+
+    def test_pas_d_onglet_chaine(self):
+        titres = [b.cget("text") for b in self.boutons_onglets(self.f.barre_onglets)]
+        self.assertEqual(titres, [titre for _cle, titre in onglets_societe.ONGLETS])
+        self.assertNotIn("Chaîne", titres)
+
+    def test_cliquer_sur_l_onglet_surligne_y_revient(self):
+        self.f.montrer_onglet("banques")
+        self.c.depuis("banques")
+        next(b for b in self.boutons_onglets() if b.cget("text") == "Banques").invoke()
+        self.f.tk.update()
+        self.assertEqual(self.onglet_ouvert(), "banques")
+
+    def boutons_onglets(self, w=None):
+        for x in (w or self.f.tk).winfo_children():
+            if x.winfo_class() == "TRadiobutton":
+                yield x
+            yield from self.boutons_onglets(x)
+
+    def test_chaque_etape_de_salaires(self):
+        for cle in self.f.salaires.pages:
+            self.f.montrer_onglet("salaires")
+            self.f.salaires.v_page.set(cle)
+            self.f.salaires._montrer()
+            next(boutons(self.f.cadres["salaires"].master)).invoke()
+            self.assertEqual(self.au_milieu(), cle if cle == "impot_source" else f"salaires/{cle}")
+
+    def test_pages_de_salaires_dans_l_ordre_voulu_et_contrats_au_meme_nom(self):
+        titres = [titre for _cle, titre in onglet_salaires.PAGES]
+        self.assertEqual(titres[:7], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches Odoo", "5. Payé par la banque",
+                                      "6. Calcul", "7. Réconciliation"])
+        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 5)
+        self.assertEqual([c.titre for c in CONTRATS.values() if c.onglet == "salaires"], [f"Salaires {t}" for t in titres])
+
+    def test_impot_a_la_source_suit_l_annee_de_salaires(self):
+        for annee in (2025, 2026):
+            impot_source.ecrire(annee, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": [None] * 12, "IS": [1] * 12, "Barème": [None] * 12,
+                                         "Cor": [None] * 12, "annee": {}}])
+        self.f.montrer_onglet("salaires")
+        next(b for b in self.boutons_onglets(self.f.salaires.barre) if b.cget("text") == "3. Impôt à la source").invoke()
+        self.assertEqual(self.f.impot_source.choix.get(), "2025")
+        self.assertEqual(self.f.salaires.section_annee.winfo_manager(), "")
+        montrer_page(self.f, "impot_source", 2026)
+        self.assertEqual(page_affichee(self.f, "salaires"), ("impot_source", 2026))
+
+    def test_chaque_type_de_document(self):
+        for cle in [c for c in CONTRATS if c.startswith("documents/")]:
+            self.f.montrer_onglet("documents")
+            self.f.documents.montrer_type(cle.split("/")[1])
+            self.f.chaine.depuis("documents")
+            self.assertEqual(self.au_milieu(), cle)
+
+    def test_ouvrir_chaque_page_depuis_la_chaine(self):
+        for cle, contrat in CONTRATS.items():
+            if contrat.genre != PAGE:
+                continue
+            self.c.montrer(cle)
+            self.assertTrue(self.c.btn_ouvrir.winfo_manager())
+            self.c.btn_ouvrir.invoke()
+            self.assertEqual(self.onglet_ouvert(), contrat.onglet)
+            self.c.depuis(contrat.onglet)
+            self.assertEqual(self.c.centre, cle)
+
+    def test_cliquer_centre_puis_revenir(self):
+        self.f.montrer_onglet("salaires")
+        self.f.salaires.v_page.set("calcul")
+        self.c.depuis("salaires")
+        self.c.montrer("salaires/assurances")
+        self.assertEqual(self.au_milieu(), "salaires/assurances")
+        self.c.btn_retour.invoke()
+        self.assertEqual((self.onglet_ouvert(), self.f.salaires.v_page.get()), ("salaires", "calcul"))
+
+    def test_toute_la_chaine(self):
+        self.c.depuis("banques")
+        self.c.btn_toute.invoke()
+        self.f.tk.update()
+        self.assertEqual(set(self.c.boites), set(CONTRATS))
+        x0, y0, x1, y1 = map(float, self.c.toile.cget("scrollregion").split())
+        self.assertTrue(all(b[0] >= x0 and b[1] >= y0 and b[2] <= x1 and b[3] <= y1 for b in self.c.boites.values()))
+
+    def test_contrat_et_etat(self):
+        self.f.montrer_onglet("salaires")
+        self.f.salaires.v_page.set("calcul")
+        self.c.depuis("salaires")
+        textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
+        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances (vérifié)", textes["entre"])
+        self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
+        self.assertIn("Salaires Excel fiduciaire", textes["change"])
+        self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))
+
+    def test_la_case_devient_verte_apres_la_verification(self):
+        self.f.montrer_onglet("salaires")
+        self.f.salaires.v_page.set("calcul")
+        self.f.salaires._montrer()
+        with mock.patch("reconsigliere.bandeau_verification.simpledialog") as d:
+            d.askstring.return_value = "contrôlé"
+            self.f.salaires.bandeau._agir()
+        self.c.depuis("salaires")
+        etats = {c.cle: c.etat.statut for c in self.c.vue.cases}
+        self.assertEqual((etats["salaires/calcul"], etats["ext/polices"]), (chaine.VERIFIEE, chaine.VERIFIEE))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,6 +29,7 @@ Les fiches N−1, N et N+1 ([salaires.fiche](fiche.md)).
 - La colonne « Selon votre classeur (FRAIS) » vise la colonne E de la feuille Dû N : déplacer cette colonne casse le bloc du bas.
 - Le reste N−1 est recalculé depuis la fiche N−1 : corriger la fiche N−1 change le bloc du bas de N.
 - Fichier ouvert dans Excel : écriture refusée avec « Ferme … dans Excel ».
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

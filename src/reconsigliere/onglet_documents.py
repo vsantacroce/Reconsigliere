@@ -179,6 +179,9 @@ class OngletDocuments:
         i = self.carnet.index("current")
         return ONGLETS_TYPES[i - 1] if i else catalogue.ENSEMBLE
 
+    def montrer_type(self, type_: str) -> None:
+        self.carnet.select(0 if type_ == catalogue.ENSEMBLE else ONGLETS_TYPES.index(type_) + 1)
+
     def _contenu(self, type_: str) -> dict | None:
         exercice = self._exercice()
         return catalogue.contenu_ensemble(self.imports, exercice) if type_ == catalogue.ENSEMBLE else \

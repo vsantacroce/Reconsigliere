@@ -4,7 +4,7 @@
 
 Calcule la réconciliation et prépare les cinq étapes que la fenêtre et l'Excel affichent.
 
-Le net calculé est celui de [salaires.calcul](calcul.md) si les assurances de l'année sont vérifiées, sinon celui du classeur ; l'étape 4 dit lequel est affiché.
+Le net calculé est celui de [salaires.calcul](calcul.md) si les assurances de l'année sont vérifiées, sinon celui du classeur ; la page Calcul dit lequel est affiché.
 
 - **Écart de calcul** = net calculé − net Odoo : la fiche de paie diffère du calcul.
 - **Écart de paiement** = net Odoo − payé : la banque n'a pas versé ce que dit la fiche.
@@ -23,18 +23,20 @@ Rien : il rend les résultats à [onglet_salaires](../onglet_salaires.md) et à 
 
 ## Ce qui casse si on le change
 
-- `SEUIL` (0.05) décide ce qui est « en ordre ».
+- `SEUIL` (`SEUIL_EN_ORDRE` de config, 0.05) décide ce qui est « en ordre ».
 - Un classeur rempli de zéros compte comme absent : c'est voulu, pour ne jamais afficher « en ordre » une année non remplie.
 - `ORGANISMES` dit quels codes de DEFINITIVE vont à quelle caisse.
-- Les restes et les bonus viennent de [salaires.reconciliation](reconciliation.md) : changer une règle là-bas change aussi l'étape 5.
+- Les restes et les bonus viennent de [salaires.reconciliation](reconciliation.md) : changer une règle là-bas change aussi la réconciliation.
+- `TITRES` donne le titre et le numéro de chaque page, repris par la fenêtre et l'Excel. Les clés nomment l'historique des vérifications : ne pas les changer.
+- Les tolérances (`SEUIL_EN_ORDRE`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/etapes.py` (324 lignes)
-- **Dépend de :** [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
+- **Fichier :** `src/reconsigliere/salaires/etapes.py` (325 lignes)
+- **Dépend de :** [config](../config.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** [onglet_salaires](../onglet_salaires.md), [salaires.copie](copie.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune
 

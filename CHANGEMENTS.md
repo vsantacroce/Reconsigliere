@@ -1,5 +1,16 @@
 # Changements
 
+## 0.20.0 — contrats et chaîne vérifiée
+
+- Dans chaque onglet, un bouton « Voir la chaîne » montre d'où vient chaque information, où elle va et ce qui est vérifié, avec la page affichée au milieu
+  et son contrat.
+- Dans tous les onglets, une page ne peut être vérifiée que si les pages avant elle le sont. Année comptable et l'Excel fiduciaire suivent la même règle.
+- Les tolérances écrites à plusieurs endroits sont maintenant dans un seul fichier.
+- Salaires suit l'ordre du travail : Employés, Assurances, Impôt à la source, Fiches Odoo, Payé par la banque, puis en dessous Calcul et Réconciliation.
+  Impôt à la source est maintenant une page de Salaires. Les pages déjà vérifiées le restent.
+- Contrôles automatiques : lien non déclaré, onglet sans contrat, taux écrit en dur, lien sans preuve. Ils tournent sur GitHub et quand Claude travaille.
+- Un test par lien change la source et contrôle que la page suit.
+
 ## 0.19.0 — assurances et calcul des salaires nets
 
 - Salaires a une page « Assurances » : un tableau avec les années en haut et les assurances à gauche, un bouton par case, vert quand les taux sont vérifiés.

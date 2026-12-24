@@ -41,7 +41,7 @@ def est_dans(chemin: Path, parent: Path) -> bool:
 
 # ---------------------------------------------------------------- fichiers bloqués ou absents du PC
 
-def reessayer(action, essais: int = 5, pause: float = 0.5):
+def reessayer(action, essais: int = 5, pause: float = 0.5):  # valeur fixe : pause en secondes
     """Exécute action() et recommence si Windows répond que le fichier est occupé (OneDrive l'envoie).
     Après le dernier essai, l'erreur est rendue telle quelle : le fichier est sans doute ouvert dans Excel."""
     for essai in range(essais):

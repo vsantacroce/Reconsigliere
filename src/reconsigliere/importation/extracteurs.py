@@ -10,6 +10,7 @@ import re
 
 import pandas as pd
 
+from .. import config
 from ..outils import en_date, en_montant, normaliser
 from .classement import RE_DATE, titre
 from .continuite import Section
@@ -85,7 +86,7 @@ def _montants_en_fin(ligne: str, maximum: int = 3) -> tuple[str, list[float]]:
 
 
 def _sans_zero(x: float | None) -> float | None:
-    return None if x is None or abs(x) < 0.005 else abs(x)
+    return None if x is None or abs(x) < config.CENTIME else abs(x)
 
 
 def _date_iso(texte: str) -> str:

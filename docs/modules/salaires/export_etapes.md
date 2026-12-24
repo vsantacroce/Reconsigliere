@@ -16,7 +16,7 @@ Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](
 
 ## Ce qui casse si on le change
 
-- Les formules de « 5 Réconciliation » visent les colonnes B (calculé), C (Odoo) et D (payé) : changer leur ordre casse les écarts.
+- Les formules de « 7 Réconciliation » visent les colonnes B (calculé), C (Odoo) et D (payé) : changer leur ordre casse les écarts.
 - Le total général additionne les totaux des blocs ; les employés incomplets n'y sont pas et une ligne le dit.
 
 ## Dépendances (automatique)
@@ -24,7 +24,7 @@ Les vues de [salaires.etapes](etapes.md) et l'historique de [salaires.lectures](
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (179 lignes)
+- **Fichier :** `src/reconsigliere/salaires/export_etapes.py` (180 lignes)
 - **Dépend de :** [config](../config.md), [copies](../copies.md), [nuage](../nuage.md), [salaires.etapes](etapes.md), [salaires.fiche](fiche.md), [salaires.reconciliation](reconciliation.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** openpyxl

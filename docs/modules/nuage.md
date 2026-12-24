@@ -27,6 +27,7 @@ Permet de garder les données sur le OneDrive de l'entreprise, donc de les retro
 - **Copier une année comptable fichier par fichier** : l'empreinte d'une année validée ne correspondrait plus à son référentiel.
   `entrees/06_societe/exercices/AAAA` se copie ou se met de côté en entier.
 - **La durée des essais** (`reessayer`, 2 secondes) : plus long, la fenêtre semble figée quand un classeur est ouvert dans Excel.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 
