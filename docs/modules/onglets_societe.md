@@ -11,9 +11,13 @@ Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (
 
 Calcule aussi la taille de la fenêtre : 1040 × 900 à 100 %, agrandie avec l'affichage de Windows, jamais plus grande que l'écran.
 
+Chaque onglet a son badge « Vérifié » : une page par année pour Plan comptable et Partenaires, une seule page pour Projets, Revenus et Brevets. Une page
+sans ligne ne peut pas être vérifiée. Le module prépare aussi le contenu de l'onglet Brevets.
+
 ## Ce qu'il lit
 
-`societe.xlsx` via [societe](societe.md) et le référentiel de l'année via [exercices](exercices.md). Rien d'autre.
+`societe.xlsx` et le classeur des brevets via [societe](societe.md), le référentiel de l'année via [exercices](exercices.md), et l'historique des
+pages vérifiées ([verification](verification.md)).
 
 ## Ce qu'il écrit
 
@@ -26,14 +30,16 @@ Rien.
 - Les colonnes lues (`code`, `nom`, `type`, `partenaire`, `compte`, `libelle_compte`, `occurrences`, `part`) sont celles du
   référentiel écrit par [exercices](exercices.md) ; les renommer là-bas vide ces tableaux.
 - `ONGLETS_PAR_LIGNE = 6` : la barre fait deux lignes ; avec douze onglets elles sont pleines, un treizième ajoutera une ligne.
+- Les clés `plan`, `partenaires`, `projets`, `revenus` et `brevets` nomment aussi l'historique des vérifications : les changer fait perdre les badges.
+- Le statut d'un brevet dépend de la date du jour : une page vérifiée peut donc signaler un changement sans que le classeur ait été touché.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (198 lignes)
-- **Dépend de :** [exercices](exercices.md), [societe](societe.md)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (251 lignes)
+- **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [exercices](exercices.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 
@@ -46,4 +52,5 @@ Fonctions et classes publiques :
 - `OngletTableau` : Un onglet simple : phrase d'état, choix d'année facultatif, tableau, boutons.
 - `remplir_projets`
 - `remplir_revenus`
+- `contenu_brevets` : Ce que montre l'onglet Brevets, ou None s'il n'y a aucune famille.
 <!-- fin-auto -->

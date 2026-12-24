@@ -8,6 +8,7 @@ from __future__ import annotations
 import tkinter as tk
 from tkinter import ttk
 
+from . import bandeau_verification, copies, verification
 from .importation import catalogue
 from .importation.classement import LIBELLES
 
@@ -48,7 +49,8 @@ class OngletDocuments:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
         self.imports: list[catalogue.Import] = []
-        self.vues: dict[str, dict] = {}
+        self.actuels: dict[str, dict | None] = {}    # ce que donnent les classeurs importés, par page
+        self.affiches: dict[str, dict | None] = {}   # ce que montre l'onglet : la copie d'une page vérifiée, sinon les classeurs
 
         haut = ttk.Frame(parent)
         haut.pack(fill="x")
@@ -67,6 +69,9 @@ class OngletDocuments:
                                   text="Dépose tes documents dans « Dossier à importer », puis clique sur Importer.")
         self.lbl_etat.pack(anchor="w", pady=(6, 6))
 
+        self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.page_tableaux(
+            lambda: catalogue.page(self._type(), self._exercice()), lambda: catalogue.titre(self._type(), self._exercice()),
+            self._relire, self.actualiser, "Les documents importés ont changé"))
         self.carnet = ttk.Notebook(parent)
         self.carnet.pack(fill="both", expand=True)
         self._construire_ensemble(self.carnet)
@@ -75,6 +80,7 @@ class OngletDocuments:
             cadre = ttk.Frame(self.carnet, padding=(0, 8, 0, 0))
             self.carnet.add(cadre, text=f" {TITRES[type_]} ")
             self.pages_types[type_] = self._construire_type(cadre, type_)
+        self.carnet.bind("<<NotebookTabChanged>>", lambda _e: self._montrer_badge())
 
     # ------------------------------------------------------------ vue d'ensemble
 
@@ -157,7 +163,8 @@ class OngletDocuments:
 
     def actualiser(self) -> None:
         self.imports = catalogue.charger(self.f.dossier) if self.f.dossier else []
-        annees = [TOUS] + [str(a) for a in catalogue.exercices(self.imports)]
+        connus = {*catalogue.exercices(self.imports), *(catalogue.exercices_verifies() if self.f.dossier else ())}
+        annees = [TOUS] + [str(a) for a in sorted(connus)]
         self.cb_exercice.configure(values=annees)
         if self.v_exercice.get() not in annees:
             self.v_exercice.set(TOUS)
@@ -167,29 +174,71 @@ class OngletDocuments:
         v = self.v_exercice.get()
         return None if v == TOUS else int(v)
 
+    def _type(self) -> str:
+        """La page affichée : la vue d'ensemble ou un type de document."""
+        i = self.carnet.index("current")
+        return ONGLETS_TYPES[i - 1] if i else catalogue.ENSEMBLE
+
+    def _contenu(self, type_: str) -> dict | None:
+        exercice = self._exercice()
+        return catalogue.contenu_ensemble(self.imports, exercice) if type_ == catalogue.ENSEMBLE else \
+            catalogue.contenu(self.imports, type_, exercice)
+
+    def _relire(self) -> dict | None:
+        self.imports = catalogue.charger(self.f.dossier)
+        return self._contenu(self._type())
+
+    def _montrer_badge(self) -> None:
+        exercice, type_ = self._exercice(), self._type()
+        if self.f.dossier is None or type_ not in self.actuels:
+            self.bandeau.cacher()
+        elif exercice is None:
+            self.bandeau.cacher("Choisis un exercice en haut pour vérifier cette page : une page se vérifie année par année.")
+        else:
+            contenu = self.bandeau.montrer(catalogue.page(type_, exercice), catalogue.titre(type_, exercice), self.actuels[type_])
+            if contenu != self.affiches[type_]:   # vérifiée ou révoquée ailleurs depuis l'affichage
+                self._remplir(type_, contenu)
+
     def afficher(self) -> None:
         exercice = self._exercice()
-        choisis = [i for i in self.imports if exercice is None or i.exercice == exercice]
+        for type_ in (catalogue.ENSEMBLE, *ONGLETS_TYPES):
+            self.actuels[type_] = self._contenu(type_)
+            e = verification.etat(catalogue.page(type_, exercice)) if exercice and self.f.dossier else verification.Etat()
+            self._remplir(type_, e.evenement["contenu"] if e.verifiee and e.intacte else self.actuels[type_])
+        self._montrer_badge()
+
+    def _remplir(self, type_: str, contenu: dict | None) -> None:
+        self.affiches[type_] = contenu
+        if type_ == catalogue.ENSEMBLE:
+            self._remplir_ensemble(contenu["documents"] if contenu else [])
+            return
+        page = self.pages_types[type_]
+        self._remplir_type(page, copies.relever(contenu) if contenu else {"sources": [], "lignes": [], "controles": []})
+        n = len(page["table"].get_children())
+        self.carnet.tab(ONGLETS_TYPES.index(type_) + 1, text=f" {TITRES[type_]} ({n}) " if n else f" {TITRES[type_]} ")
+
+    def _import(self, fichier: str):
+        """Le document importé qui porte ce nom, ou None s'il n'est plus là (une copie vérifiée peut lui survivre)."""
+        exercice = self._exercice()
+        return next((i for i in self.imports if i.source == fichier and exercice in (None, i.exercice)), None)
+
+    def _remplir_ensemble(self, documents: list[dict]) -> None:
         t = self.arbre_ensemble
         t.delete(*t.get_children())
         self.ensemble_items = {}
-        for imp in choisis:
-            methodes = ", ".join(f"{METHODES.get(m, m)} {n}" for m, n in imp.methodes.items())
-            etat = "✓ OK" if imp.etat == "ok" else "⚠ à vérifier"
-            item = t.insert("", "end", values=(imp.source, imp.exercice or "", imp.nb_pages, imp.resume_sections(),
-                                               methodes, etat), tags=("ecart",) if imp.etat != "ok" else ())
-            self.ensemble_items[item] = imp
-        a_verifier = sum(1 for i in choisis if i.etat != "ok")
-        self.lbl_etat.configure(text=f"{len(choisis)} document(s) importé(s)"
+        for d in documents:
+            methodes = ", ".join(f"{METHODES.get(m, m)} {n}" for m, n in d["methodes"].items())
+            ok = d["etat"] == "ok"
+            item = t.insert("", "end", values=(d["fichier"], d["exercice"] or "", d["pages"], d["sections"], methodes,
+                                               "✓ OK" if ok else "⚠ à vérifier"), tags=() if ok else ("ecart",))
+            self.ensemble_items[item] = self._import(d["fichier"])
+        a_verifier = sum(1 for d in documents if d["etat"] != "ok")
+        self.lbl_etat.configure(text=f"{len(documents)} document(s) importé(s)"
                                      + (f", {a_verifier} à vérifier." if a_verifier else ", tous OK.")
-                                if choisis else "Aucun document importé pour l'instant.")
-        for type_, page in self.pages_types.items():
-            self._remplir_type(type_, page, catalogue.vue(self.imports, type_, exercice))
-            n = len(page["table"].get_children())
-            self.carnet.tab(ONGLETS_TYPES.index(type_) + 1, text=f" {TITRES[type_]} ({n}) " if n else f" {TITRES[type_]} ")
+                                if documents else "Aucun document importé pour l'instant.")
 
-    def _remplir_type(self, type_: str, page: dict, v: dict) -> None:
-        page["sources_imports"] = [s["import"] for s in v["sources"]]
+    def _remplir_type(self, page: dict, v: dict) -> None:
+        page["sources_imports"] = [i for i in (self._import(s["fichier"]) for s in v["sources"]) if i]
         if v["sources"]:
             lignes = [f"• {s['fichier']} {s['pages']} (exercice {s['exercice']}) — reconnu par "
                       + ", ".join(f"{METHODES.get(m, m)} {n}" for m, n in s["methodes"].items())
@@ -207,11 +256,11 @@ class OngletDocuments:
         t = page["table"]
         t.delete(*t.get_children())
         page["items"] = {}
-        par_fichier = {s["fichier"]: s["import"] for s in v["sources"]}
+        fichiers = {s["fichier"]: self._import(s["fichier"]) for s in v["sources"]}
 
-        def import_de(ligne):
+        def fichier_de(ligne) -> str | None:
             source = str(ligne.get("source") or "")
-            return next((imp for nom, imp in par_fichier.items() if source.startswith(nom)), None)
+            return next((nom for nom in fichiers if source.startswith(nom)), None)
         if page["arbre"]:
             def inserer(parent, noeuds):
                 for n in noeuds:
@@ -221,13 +270,13 @@ class OngletDocuments:
                     inserer(item, n["enfants"])
             for s in v["sources"]:
                 racine = t.insert("", "end", text=f"{s['fichier']} {s['pages']}", open=True, tags=("total",))
-                page["items"][racine] = s["import"]
-                lignes = [l for l in v["lignes"] if import_de(l) is s["import"]]
+                page["items"][racine] = fichiers[s["fichier"]]
+                lignes = [l for l in v["lignes"] if fichier_de(l) == s["fichier"]]
                 inserer(racine, catalogue.arbre(lignes))
             return
         for l in v["lignes"][:5000]:
             item = t.insert("", "end", values=[_texte(l.get(c), c) for c, _, _ in page["colonnes"]])
-            page["items"][item] = import_de(l)
+            page["items"][item] = fichiers.get(fichier_de(l))
 
 
 def construire(parent, fenetre) -> OngletDocuments:

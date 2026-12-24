@@ -7,7 +7,7 @@ from datetime import date
 import openpyxl
 import pandas as pd
 
-from . import config, nuage
+from . import config, nuage, verification
 from .outils import code_compte, normaliser
 
 COLONNES_PARTENAIRES = ["mot_dans_libelle", "partenaire"]
@@ -16,6 +16,7 @@ COLONNES_TRANSACTIONS = ["id_transaction", "date", "montant", "libelle",
 # Règles apprises que tu as annulées (voir apprentissage.py) : une ligne = une règle mise de côté.
 FEUILLE_REGLES = "regles_apprises"
 COLONNES_REGLES = ["partenaire", "compte", "decision", "le"]
+PAGE = "apprentissage"   # la page de l'onglet Apprentissage, qui montre ces règles
 ANNULEE = "annulée"
 
 
@@ -86,6 +87,7 @@ def _meme_regle(ws, ligne, partenaire: str, compte: str) -> bool:
 
 def annuler_regle(partenaire: str, compte: str) -> None:
     """Met de côté une règle apprise. Lève PermissionError si le fichier est ouvert dans Excel."""
+    verification.exiger_modifiable(PAGE, f"Annuler la règle {partenaire} → {compte}", "Apprentissage")
     wb, ws = _classeur_regles()
     if not any(_meme_regle(ws, l, partenaire, compte) for l in ws.iter_rows(min_row=2, values_only=True)):
         entete = [c.value for c in ws[1]]
@@ -97,6 +99,7 @@ def annuler_regle(partenaire: str, compte: str) -> None:
 
 def retablir_regle(partenaire: str, compte: str) -> None:
     """Retire la ligne d'annulation : la règle s'applique de nouveau au prochain lancement."""
+    verification.exiger_modifiable(PAGE, f"Rétablir la règle {partenaire} → {compte}", "Apprentissage")
     wb, ws = _classeur_regles()
     for i in range(ws.max_row, 1, -1):
         if _meme_regle(ws, [c.value for c in ws[i]], partenaire, compte):

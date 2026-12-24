@@ -25,14 +25,16 @@ Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes 
 - **`index.json`** évite de réimporter : le supprimer réimporte tout (et peut rappeler l'IA). `--forcer` fait de même volontairement.
 - **Un document abîmé n'arrête pas les autres** (erreur journalisée) : garder ce comportement.
 - `choisir` est fourni par la fenêtre ; en ligne de commande, une page indécise sans IA devient « autre » et figure dans « Pages à vérifier ».
+- **Une page vérifiée bloque l'import** d'un document qui la changerait. Le document reste dans le dossier et sera repris après la révocation ;
+  la fenêtre montre la liste des refus.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/importation/pipeline.py` (179 lignes)
-- **Dépend de :** [config](../config.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.ia](ia.md), [importation.pages](pages.md), [importation.sorties](sorties.md), [nuage](../nuage.md), [outils](../outils.md)
+- **Fichier :** `src/reconsigliere/importation/pipeline.py` (186 lignes)
+- **Dépend de :** [config](../config.md), [importation.catalogue](catalogue.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.ia](ia.md), [importation.pages](pages.md), [importation.sorties](sorties.md), [nuage](../nuage.md), [outils](../outils.md), [verification](../verification.md)
 - **Utilisé par :** [__main__](../__main__.md), [fenetre](../fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -1,5 +1,16 @@
 # Changements
 
+## 0.18.0 — badge « Vérifié » dans tous les onglets
+
+- Salaires (chaque étape et année), Documents (chaque type et exercice), Plan comptable et Partenaires (chaque année), Réconciliation, Brevets,
+  Projets, Revenus et Apprentissage peuvent être vérifiés, révoqués, et ont leur journal. Chaque copie se rouvre en Excel.
+- Année comptable : le même badge, posé sur le verrou qui existait déjà. L'année vérifiée reste affichée.
+- Salaires : l'étape 5 et la page « À vérifier » demandent que les étapes 2, 3 et 4 soient vérifiées ; l'Excel fiduciaire demande l'étape 2.
+- Refusés sur une page vérifiée, avec une trace dans le journal : relancer la réconciliation, importer un document du même type et du même exercice,
+  modifier le plan comptable ou un partenaire, réécrire la fiche de salaires, annuler ou rétablir une règle.
+- Le résumé de la dernière réconciliation reste affiché après la réouverture du programme.
+- 22 tests ajoutés.
+
 ## 0.17.0 — badge « Vérifié » dans Banques
 
 - Chaque compte et année peut être vérifié : copie complète, révocation avec motif, journal, copie rouverte en Excel.

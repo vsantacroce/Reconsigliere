@@ -10,7 +10,7 @@ import tkinter as tk
 from datetime import date, datetime
 from tkinter import ttk
 
-from . import exercices, societe
+from . import bandeau_verification, copies, exercices, societe, verification
 
 # Ordre des onglets principaux : (clé, titre affiché).
 ONGLETS: list[tuple[str, str]] = [
@@ -46,6 +46,8 @@ EXPLICATIONS: dict[str, str] = {
 
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),
                     ("Statut", 110), ("Montant activé CHF", 120)]
+TUILES_BREVETS = [("familles", "Familles de brevets actives"), ("depots", "Dépôts actifs"),
+                  ("capitalisable", "Coûts brevets capitalisables (CHF)"), ("charge", "Coûts brevets en charge (CHF)")]
 COLONNES_REVENUS = [("Source", 140), ("Client", 130), ("Type", 90), ("Contrat", 90), ("Début", 85), ("Fin", 85),
                     ("Montant annuel CHF", 120), ("Compte", 65), ("Statut", 80)]
 COLONNES_REFERENTIEL = {
@@ -132,9 +134,11 @@ def geometrie(largeur_ecran: int, hauteur_ecran: int, echelle: float) -> str:
 class OngletTableau:
     """Un onglet simple : phrase d'état, choix d'année facultatif, tableau, boutons."""
 
-    def __init__(self, parent, colonnes: list[tuple[str, int]], remplir, avec_annee: bool = False,
+    def __init__(self, parent, fenetre, page: str, colonnes: list[tuple[str, int]], remplir, avec_annee: bool = False,
                  boutons: list[tuple[str, object]] | None = None) -> None:
         self.remplir = remplir  # remplir(annee | None) -> (lignes, phrase)
+        self.f, self.page, self.colonnes = fenetre, page, colonnes
+        self.titre = dict(ONGLETS)[page]
         self.v_annee = tk.StringVar()
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
@@ -148,6 +152,8 @@ class OngletTableau:
         self.lbl_etat = ttk.Label(haut, text="", style="Doux.TLabel")
         self.lbl_etat.pack(side="left")
 
+        self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.page_tableaux(
+            self._nom, self._titre, self._relire, self.actualiser))
         cadre = ttk.Frame(parent)
         cadre.pack(fill="both", expand=True)
         noms = [f"c{i}" for i in range(len(colonnes))]
@@ -166,20 +172,46 @@ class OngletTableau:
             for texte, commande in boutons:
                 ttk.Button(bas, text=texte, command=commande).pack(side="left", padx=(0, 6))
 
+    def _annee(self) -> int | None:
+        return int(self.v_annee.get()) if self.v_annee.get().isdigit() else None
+
+    def _nom(self) -> str:
+        return self.page if self.cb_annee is None else f"{self.page}/{self._annee()}"
+
+    def _titre(self) -> str:
+        return self.titre if self.cb_annee is None else f"{self.titre} {self._annee()}"
+
+    def _contenu(self) -> tuple[dict | None, str]:
+        """(contenu du jour ou None s'il n'y a pas de ligne, phrase d'état)."""
+        lignes, phrase = self.remplir(self._annee())
+        tableau = copies.tableau(self.titre, [(t, "texte") for t, _l in self.colonnes], lignes)
+        return ({"tableaux": [tableau], "phrase": phrase} if lignes else None), phrase
+
+    def _relire(self) -> dict | None:
+        return self._contenu()[0]
+
     def actualiser(self) -> None:
-        annee = None
+        if self.f.dossier is None:
+            return
         if self.cb_annee is not None:
-            annees = exercices.lister()
+            annees = sorted({*exercices.lister(), *(int(p.rsplit("/", 1)[1]) for p in verification.pages(self.page))})
             self.cb_annee.configure(values=[str(a) for a in annees])
-            choisie = int(self.v_annee.get()) if self.v_annee.get().isdigit() else None
-            if choisie not in annees:
-                choisie = exercices.exercice_courant()
-                self.v_annee.set(str(choisie) if choisie else "")
-            annee = choisie
+            if self._annee() not in annees:
+                choisie = exercices.exercice_courant() or (annees or [""])[-1]
+                self.v_annee.set(str(choisie))
+        erreur = ""
         try:
-            lignes, phrase = self.remplir(annee)
+            actuel, phrase = self._contenu()
         except Exception as e:  # noqa: BLE001 - l'erreur doit apparaître dans la fenêtre
-            lignes, phrase = [], f"Lecture impossible : {e}"
+            actuel, erreur, phrase = None, str(e), f"Lecture impossible : {e}"
+        if self.cb_annee is not None and self._annee() is None:
+            self.bandeau.cacher()
+            contenu = None
+        else:
+            contenu = self.bandeau.montrer(self._nom(), self._titre(), actuel, erreur)
+        if contenu and contenu != actuel and (actuel is None or actuel["tableaux"] != contenu["tableaux"]):
+            phrase = f"{len(contenu['tableaux'][0]['lignes'])} ligne(s) dans la copie vérifiée."
+        lignes = contenu["tableaux"][0]["lignes"] if contenu else []
         self.arbre.delete(*self.arbre.get_children())
         for ligne in lignes:
             self.arbre.insert("", "end", values=ligne)
@@ -196,3 +228,24 @@ def remplir_revenus(_annee=None) -> tuple[list[tuple], str]:
     lignes = lignes_revenus(societe.charger())
     return lignes, (f"{len(lignes)} source(s) de revenus." if lignes else
                     "Aucune source de revenus : ajoute-les dans l'onglet Revenus de societe.xlsx (bouton ci-dessous).")
+
+
+# ---------------------------------------------------------------- brevets
+
+def contenu_brevets() -> dict | None:
+    """Ce que montre l'onglet Brevets, ou None s'il n'y a aucune famille."""
+    donnees = societe.synthese(societe.charger())
+    if not donnees["familles"]:
+        return None
+    c, chf = donnees["compteurs"], societe.format_chf
+    tuiles = {"familles": f"{c['familles_actives']} / {c['familles']}", "depots": f"{c['depots_actifs']} (+{c['entrees_annoncees']})",
+              "capitalisable": chf(c["capitalisable"]), "charge": chf(c["charge"])}
+    return {
+        "tuiles": tuiles,
+        "tableaux": [copies.tableau("Brevets en chiffres", [("Chiffre", "texte"), ("Valeur", "texte")],
+                                    [[titre, tuiles[cle]] for cle, titre in TUILES_BREVETS]),
+                     copies.tableau("Brevets par famille", [(t, "texte") for t in ("Famille", "Titre", "Statut", "Pays")]
+                                    + [("Capitalisable", "chf"), ("Charge", "chf")],
+                                    [[f["famille"], f["titre"], f["statut"], ", ".join(f["pays"]), f["capitalisable"], f["charge"]]
+                                     for f in donnees["familles"]])],
+        "alertes": donnees["attention"], "fichiers": donnees["fichiers"]}

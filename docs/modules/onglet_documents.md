@@ -5,6 +5,9 @@ Construit l'onglet principal « Documents » de la fenêtre : bouton d'import, r
 une Vue d'ensemble des fichiers importés et un sous-onglet par type (Plan comptable, Bilan, Compte de résultat,
 Grand livre, Annexe, Autres pages) avec sources, contrôles et tableau.
 
+Chaque page (vue d'ensemble ou type de document) a son badge pour l'exercice choisi. Avec « Tous », une phrase demande de choisir un exercice. Une page
+vérifiée reste affichée même si le classeur importé disparaît.
+
 ## Ce qu'il lit
 Rien directement sur le disque : tout passe par `importation.catalogue.charger(dossier)`, donc par les classeurs
 de `entrees/06_societe/imports/AAAA`.
@@ -22,8 +25,8 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_documents.py` (234 lignes)
-- **Dépend de :** [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md)
+- **Fichier :** `src/reconsigliere/onglet_documents.py` (283 lignes)
+- **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

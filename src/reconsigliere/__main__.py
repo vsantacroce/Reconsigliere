@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import (apprentissage, chargement, config, corrections, exercices, installation, pdf_extraction,
-               rapprochement, sorties)
+               rapprochement, resultats, sorties, verification)
 
 
 def main(log: Callable[[str], None] = print) -> dict:
@@ -25,6 +25,7 @@ def main(log: Callable[[str], None] = print) -> dict:
     pour faire avancer la barre de progression.
     """
     installation.creer_dossiers(config.RACINE)
+    verification.exiger_modifiable(resultats.PAGE, "Lancement d'une nouvelle réconciliation", resultats.TITRE)
     corrections.creer_modele_si_absent()
     corr = corrections.charger()
 
@@ -108,7 +109,10 @@ def _ligne_de_commande(arguments: list[str] | None = None) -> None:
     if dossier:
         config.definir_racine(dossier)
     if commande == "reconcilier":
-        main()
+        try:
+            main()
+        except verification.PageVerrouillee as e:
+            raise SystemExit(str(e)) from e
         return
     if commande == "salaires":
         _salaires(args.annee, args.lire)
@@ -140,7 +144,7 @@ def _salaires(annee: int, lire: bool) -> None:
             print(f"{b['classeur'].name} lu : {b['ajoutes']} nouveau(x), {b['retires']} retiré(s), "
                   f"{b['gardees']} correction(s) gardée(s), {b['manuels']} ligne(s) à la main.")
         chemin, r = salaires.generer(annee)
-    except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert) as e:
+    except (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert, salaires.PageVerrouillee) as e:
         raise SystemExit(str(e)) from e
     t = r["total"]
     print(f"Salaires {annee} : dû {t['du']:.2f}, payé {t['paye']:.2f}, reporté {t['reporte']:.2f}, "

@@ -24,7 +24,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from . import config, exercices, nuage
+from . import config, copies, exercices, nuage
 from .outils import code_compte, normaliser
 from .rapprochement import _mots_significatifs
 
@@ -472,3 +472,20 @@ def lire_sortie() -> dict | None:
     wb.close()
     resultat["calcule_le"] = resultat["resume"].pop("calcule_le", "")
     return resultat
+
+
+def contenu() -> dict | None:
+    """La page de l'onglet, sous une forme que l'on peut vérifier : {donnees, tableaux, alertes}."""
+    donnees = lire_sortie()
+    if donnees is None:
+        return None
+
+    def tableau(titre: str, colonnes: list[str], lignes: list[dict], cle: int | None) -> dict:
+        return copies.tableau(titre, [(c, "texte") for c in colonnes], [[l.get(c) for c in colonnes] for l in lignes], cle)
+
+    return {"donnees": copies.figer(donnees),
+            "tableaux": [copies.tableau("Résumé", [("Chiffre", "texte"), ("Valeur", "texte")], list(donnees["resume"].items())),
+                         tableau("Règles apprises", COLONNES_REGLES, donnees["regles"], 3),
+                         tableau("Alertes", COLONNES_ALERTES, donnees["alertes"], None),
+                         tableau("Corrections", COLONNES_CORRECTIONS, donnees["corrections"], None)],
+            "alertes": [f"{a.get('partenaire') or 'Général'} : {a.get('message')}" for a in donnees["alertes"]]}

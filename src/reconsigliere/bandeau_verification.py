@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
-from . import installation, onglet_etapes, verification
+from . import copies, installation, onglet_etapes, verification
 
 TITRE = "Vérification"
 VERT, GRIS, ROUGE = "#1f8a4c", "#667085", "#b42318"
@@ -24,6 +24,23 @@ class Page:
     valeurs: Callable[[dict], dict]            # contenu → {libellé: valeur}, pour comparer deux versions
     actualiser: Callable[[], None]             # réafficher l'onglet
     exporter: Callable[[dict], Path]           # écrire en Excel la copie d'une vérification
+    a_verifier_avant: Callable[[], list[str]] = list   # les pages dont celle-ci est calculée et qui ne sont pas vérifiées
+    cause: str = "Le fichier d'origine a changé"       # pourquoi la page peut différer de sa copie
+
+
+def poser_badge(etiquette: tk.Label, texte: str, couleur: str) -> None:
+    etiquette.configure(text=texte, background=couleur, font=("Segoe UI", 11, "bold"), foreground="#ffffff", padx=12, pady=5)
+
+
+def _dire_avant(pages: list[str]) -> str:
+    return f"Cette page est calculée depuis d'autres. Vérifie d'abord : {', '.join(pages)}." if pages else ""
+
+
+def page_tableaux(nom: Callable[[], str], titre: Callable[[], str], relire: Callable[[], dict | None], actualiser: Callable[[], None],
+                  cause: str = Page.cause) -> Page:
+    """Une page dont le contenu a ses tableaux sous « tableaux » (voir copies) : comparaison et Excel sont les mêmes pour toutes."""
+    return Page(relire=relire, valeurs=lambda c: copies.valeurs(c["tableaux"]), actualiser=actualiser, cause=cause,
+                exporter=lambda evenement: copies.exporter(nom(), titre(), evenement["contenu"]["tableaux"], evenement))
 
 
 class Bandeau:
@@ -34,10 +51,11 @@ class Bandeau:
         self.etat = verification.Etat()
         self.place = ttk.Frame(parent)          # garde la place du bandeau quand il est caché
         self.place.pack(fill="x")
+        self.lbl_absent = ttk.Label(self.place, style="Doux.TLabel", text="")
         self.cadre = ttk.Frame(self.place)
         ligne = ttk.Frame(self.cadre)
         ligne.pack(fill="x")
-        self.badge = tk.Label(ligne, text="", font=("Segoe UI", 11, "bold"), foreground="#ffffff", padx=12, pady=5)
+        self.badge = tk.Label(ligne)
         self.badge.pack(side="left")
         self.btn_action = ttk.Button(ligne, text="", command=self._agir)
         self.btn_action.pack(side="left", padx=(12, 0))
@@ -45,9 +63,15 @@ class Bandeau:
         self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=960, justify="left")
         self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=960, justify="left")
 
-    def cacher(self) -> None:
+    def cacher(self, raison: str = "") -> None:
+        """Pas de page à vérifier ici. `raison` le dit, quand un choix suffit pour en avoir une."""
         self.cadre.pack_forget()
-        self.place.configure(height=1)
+        self.lbl_absent.configure(text=raison)
+        if raison:
+            self.lbl_absent.pack(anchor="w", pady=(0, 8))
+        else:
+            self.lbl_absent.pack_forget()
+            self.place.configure(height=1)
 
     def montrer(self, nom: str, titre: str, actuel: dict | None, erreur: str = "") -> dict | None:
         """Met le badge à jour et rend le contenu à afficher : la copie vérifiée, sinon le contenu actuel."""
@@ -56,27 +80,32 @@ class Bandeau:
         certifiee = e.verifiee and e.intacte
         self.affiche = e.evenement["contenu"] if certifiee else actuel
         detail, alerte = "", ""
+        avant = self.p.a_verifier_avant() if self.affiche is not None else []
         if certifiee:
             texte, couleur = f"✔ VÉRIFIÉ le {e.evenement['le']:%d.%m.%Y à %H:%M}", VERT
             detail = f"Commentaire : {e.evenement['explication']}" if e.evenement["explication"] else ""
             alerte = self._ecart(actuel, erreur)
+            if avant:
+                alerte = " ".join(filter(None, [alerte, f"Cette page est calculée depuis des pages qui ne sont plus vérifiées : {', '.join(avant)}."]))
         elif e.verifiee:
             texte, couleur = "COPIE VÉRIFIÉE MODIFIÉE", ROUGE
             alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "
                       "Révoque la vérification, contrôle la page, puis vérifie-la de nouveau.")
         else:
             texte, couleur = "À VÉRIFIER", GRIS
+            detail = _dire_avant(avant)
         if e.illisibles:
             alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
                                                     "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))
-        self.badge.configure(text=texte, background=couleur)
+        poser_badge(self.badge, texte, couleur)
         self.btn_action.configure(text="Révoquer la vérification…" if e.verifiee else "Vérifier cette page…")
-        self.btn_action.state(["!disabled" if e.verifiee or (self.affiche is not None and not e.illisibles) else "disabled"])
+        self.btn_action.state(["!disabled" if e.verifiee or (self.affiche is not None and not e.illisibles and not avant) else "disabled"])
         for etiquette, contenu in ((self.lbl_detail, detail), (self.lbl_alerte, alerte)):
             etiquette.configure(text=contenu)
             etiquette.pack_forget()
             if contenu:
                 etiquette.pack(anchor="w", pady=(4, 0))
+        self.lbl_absent.pack_forget()
         self.cadre.pack(fill="x", pady=(0, 8))
         return self.affiche
 
@@ -86,12 +115,12 @@ class Bandeau:
         if erreur:
             return f"Le fichier d'origine ne peut pas être lu : {erreur}{fin}"
         if actuel is None:
-            return f"Le fichier d'origine n'est plus là.{fin}"
+            return f"Le fichier d'origine n'est plus là ou ne contient plus rien.{fin}"
         ecarts = verification.differences(self.p.valeurs(self.affiche), self.p.valeurs(actuel))
         if not ecarts:
             return ""
         libelle, avant, apres = ecarts[0]
-        return (f"Le fichier d'origine a changé depuis la vérification : {len(ecarts)} valeur(s) différente(s), par exemple "
+        return (f"{self.p.cause} depuis la vérification : {len(ecarts)} valeur(s) différente(s), par exemple "
                 f"{libelle} : {onglet_etapes.lisible(avant) or 'vide'} → {onglet_etapes.lisible(apres) or 'vide'}.{fin}")
 
     # ------------------------------------------------------------ boutons
@@ -124,6 +153,9 @@ class Bandeau:
             messagebox.showwarning(TITRE, "Le fichier d'origine vient de changer : la page n'a pas été vérifiée. "
                                           "Contrôle les nouveaux chiffres, puis recommence.", parent=self.f.tk)
             return
+        if avant := self.p.a_verifier_avant():
+            messagebox.showwarning(TITRE, f"La page n'a pas été vérifiée. {_dire_avant(avant)}", parent=self.f.tk)
+            return
         verification.verifier(self.nom, actuel, commentaire)
 
     def _revoquer(self) -> None:
@@ -138,6 +170,30 @@ class Bandeau:
 
     def _journal(self) -> "Journal":
         return Journal(self)
+
+
+def _tableau(parent, hauteur: int, definition: list) -> ttk.Treeview:
+    t = onglet_etapes.tableau(parent, hauteur)
+    t.configure(columns=[str(i) for i in range(len(definition))])
+    for i, (titre, largeur) in enumerate(definition):
+        t.heading(str(i), text=titre)
+        t.column(str(i), width=largeur, minwidth=80, anchor="w", stretch=titre in ("Explication", "Valeur"))
+    return t
+
+
+class JournalSimple:
+    """Le journal d'une page qui a son propre verrou (Année comptable) : [(quand, action, explication)]."""
+
+    def __init__(self, parent, titre: str, lignes: list[tuple]) -> None:
+        self.fenetre = tk.Toplevel(parent)
+        self.fenetre.title(f"Journal : {titre}")
+        self.fenetre.geometry("820x420")
+        corps = ttk.Frame(self.fenetre, padding=12)
+        corps.pack(fill="both", expand=True)
+        ttk.Button(corps, text="Fermer", command=self.fenetre.destroy).pack(side="bottom", anchor="e", pady=(8, 0))
+        self.arbre = _tableau(corps, 12, [("Quand", 140), ("Action", 260), ("Explication", 380)])
+        for le, action, explication in lignes:
+            self.arbre.insert("", "end", values=[f"{le:%d.%m.%Y %H:%M}", action, explication])
 
 
 class Journal:
@@ -161,10 +217,10 @@ class Journal:
         self.btn_copie.pack(side="left")
         ttk.Button(bas, text="Fermer", command=self.fenetre.destroy).pack(side="right")
 
-        self.arbre = self._tableau(corps, 7, [("Quand", 140), ("Action", 160), ("PC", 150), ("Explication", 440)])
+        self.arbre = _tableau(corps, 7, [("Quand", 140), ("Action", 160), ("PC", 150), ("Explication", 440)])
         self.lbl = ttk.Label(corps, text="", wraplength=900, justify="left")
         self.lbl.pack(anchor="w", pady=(8, 4))
-        self.changements = self._tableau(corps, 8, [("Valeur", 460), ("Avant", 210), ("Après", 210)])
+        self.changements = _tableau(corps, 8, [("Valeur", 460), ("Avant", 210), ("Après", 210)])
         for i, x in enumerate(self.evenements):
             self.arbre.insert("", "end", iid=str(i), tags=(x["action"],), values=[
                 f"{x['le']:%d.%m.%Y %H:%M}", ACTIONS[x["action"]], x["pc"], x["explication"]])
@@ -177,15 +233,6 @@ class Journal:
             self._choisir()
         else:
             self.lbl.configure(text="Cette page n'a encore jamais été vérifiée.")
-
-    @staticmethod
-    def _tableau(parent, hauteur: int, definition: list) -> ttk.Treeview:
-        t = onglet_etapes.tableau(parent, hauteur)
-        t.configure(columns=[str(i) for i in range(len(definition))])
-        for i, (titre, largeur) in enumerate(definition):
-            t.heading(str(i), text=titre)
-            t.column(str(i), width=largeur, minwidth=80, anchor="w", stretch=titre in ("Explication", "Valeur"))
-        return t
 
     def _choisi(self) -> int | None:
         choix = self.arbre.selection()

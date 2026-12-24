@@ -12,6 +12,9 @@ réconciliation :
 - le tableau **Alertes** ; un clic affiche le message en entier ;
 - les boutons **Annuler la règle**, **Rétablir la règle**, **Reporter dans l'exercice ouvert**, **Mes corrections**, **Détail (Excel)**.
 
+La page a son badge « Vérifié ». Vérifiée, elle garde les règles contrôlées ; une nouvelle réconciliation recalcule quand même l'apprentissage, et une alerte
+dit que les règles ont changé. Annuler et rétablir une règle sont refusés tant que la page n'est pas révoquée.
+
 ## Ce qu'il lit
 
 `sorties/apprentissage.xlsx` (via `apprentissage.lire_sortie`). Si le fichier n'existe pas encore, l'onglet invite à lancer une réconciliation.
@@ -36,8 +39,8 @@ réconciliation :
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (208 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md)
+- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (220 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

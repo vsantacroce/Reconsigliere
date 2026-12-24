@@ -10,9 +10,9 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
 
-from .. import config, nuage
+from .. import config, nuage, verification
 from ..outils import normaliser
-from . import classement, continuite, extracteurs, ia, sorties
+from . import catalogue, classement, continuite, extracteurs, ia, sorties
 from .pages import EXTENSIONS, Ocr, Page, lire_pages
 
 _AUTO = object()
@@ -134,6 +134,7 @@ def importer(chemin: Path, racine: Path | None = None, cle=_AUTO, modele_id: str
             "tokens_entree": tokens["entree"], "tokens_sortie": tokens["sortie"]}
     tables["meta"] = [{"cle": k, "valeur": v} for k, v in meta.items()]
 
+    catalogue.exiger_import_possible({t for _, t, _ in typees}, exercice, chemin.name)
     xlsx = sorties.ecrire_excel(tables, racine, exercice, chemin.stem)
     page_html = sorties.ecrire_html(tables, meta, racine, chemin.stem)
     for s in sections:
@@ -153,8 +154,9 @@ def _index(racine: Path) -> Path:
     return Path(racine) / "sorties" / "imports" / "index.json"
 
 
-def importer_dossier(racine: Path | None = None, forcer: bool = False, **options) -> list[dict]:
-    """Importe chaque document de entrees/07_documents qui ne l'a pas encore été (même contenu)."""
+def importer_dossier(racine: Path | None = None, forcer: bool = False, refuses: list[str] | None = None, **options) -> list[dict]:
+    """Importe chaque document de entrees/07_documents qui ne l'a pas encore été (même contenu).
+    `refuses` reçoit les documents qui auraient changé une page vérifiée."""
     racine = Path(racine or config.RACINE)
     dossier = racine / "entrees" / "07_documents"
     try:
@@ -169,6 +171,11 @@ def importer_dossier(racine: Path | None = None, forcer: bool = False, **options
             continue
         try:
             res = importer(chemin, racine, **options)
+        except verification.PageVerrouillee as erreur:
+            options.get("log", print)(f"    ! {chemin.name} : {erreur}")
+            if refuses is not None:
+                refuses.append(f"{chemin.name} : {erreur}")
+            continue
         except Exception as erreur:  # un document abîmé n'arrête pas les autres
             options.get("log", print)(f"    ! {chemin.name} : {erreur}")
             continue
