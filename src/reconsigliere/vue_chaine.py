@@ -139,14 +139,22 @@ class VueChaine:
 
     def depuis(self, onglet: str) -> None:
         """Le bouton « Voir la chaîne » d'un onglet : la page affichée se place au milieu."""
-        self.origine = page_affichee(self.f, onglet)
-        cle, annee = self.origine
+        origine = page_affichee(self.f, onglet)
+        self.aller((origine, *origine))
+
+    def lieu(self) -> tuple:
+        """Ce que montre la vue, pour y revenir : (page de départ, page au milieu, année)."""
+        return self.origine, self.centre, self._annee()
+
+    def aller(self, lieu: tuple) -> None:
+        self.origine, self.centre, annee = lieu
         if annee:
             self.v_annee.set(str(annee))
-        self.centre = cle
+        depart = CONTRATS[self.origine[0]]
+        self.f.v_onglet.set(str(self.f.cadres[depart.onglet].master))
         self.f.montrer_chaine()
-        self.btn_retour.configure(text=f"←  Revenir à {CONTRATS[cle].titre}")
-        self.montrer(cle)
+        self.btn_retour.configure(text=f"←  Revenir à {depart.titre}")
+        self.montrer(self.centre)
 
     def montrer(self, cle: str | None) -> None:
         self.centre = cle

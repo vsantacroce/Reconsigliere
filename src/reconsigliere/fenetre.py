@@ -23,7 +23,7 @@ from . import (__version__, affichage, bandeau_verification, chaine, config, exe
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
-from . import onglets_societe, vue_chaine
+from . import navigation, onglets_societe, vue_chaine
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -48,7 +48,9 @@ class Fenetre:
                           min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))  # valeur fixe : taille de la fenêtre
         racine_tk.geometry(onglets_societe.geometrie(racine_tk.winfo_screenwidth(),
                                                      racine_tk.winfo_screenheight(), echelle))
+        self.actualise = ""   # l'onglet actualisé en dernier
         self._construire()
+        self.navigation = navigation.Navigation(self)   # boutons latéraux de la souris
 
         memorise = installation.dossier_memorise()
         if memorise and memorise.is_dir():
@@ -140,7 +142,7 @@ class Fenetre:
                 row=ligne, column=colonne, sticky="nsew", padx=(0, 4), pady=(0, 4))
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
             barre.columnconfigure(c, weight=1, uniform="onglets")
-        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: self._onglet_change())
+        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: self._onglet_change(deja_fait=self.actualise))
 
         onglet_reco = self.cadres["reconciliation"]
         self.documents = onglet_documents_module.construire(self.cadres["documents"], self)
@@ -806,6 +808,7 @@ class Fenetre:
         config.definir_racine(cible)
         installation.memoriser(cible)
         self._actualiser()
+        self.navigation.vider()
 
     # ------------------------------------------------------------ état de l'interface
 
@@ -1017,18 +1020,22 @@ class Fenetre:
 
     def montrer_chaine(self) -> None:
         """La chaîne prend la place de la page ; l'onglet d'où l'on vient reste surligné, et un clic dessus y revient."""
+        self.actualise = ""
         self.onglets.select(self.page_chaine)
 
-    def _onglet_change(self) -> None:
-        """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position)."""
+    def _onglet_change(self, deja_fait: str = "") -> None:
+        """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position).
+
+        `deja_fait` : tkinter annonce le changement après coup ; un onglet déjà actualisé ne l'est pas deux fois, sinon le détail ouvert se refermerait."""
         courant = self.onglets.select()
-        if courant == str(self.page_chaine):
+        if courant in (str(self.page_chaine), deja_fait):
             return
         self.v_onglet.set(courant)
         if self.dossier is None or not hasattr(self, "actualisations"):
             return
         for cle, cadre in self.cadres.items():
             if str(cadre.master) == courant and cle in self.actualisations:
+                self.actualise = courant
                 self.actualisations[cle]()
                 return
 

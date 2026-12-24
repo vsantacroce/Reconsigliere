@@ -38,6 +38,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
 - **Sorties sans destination** : Banques et Impôt à la source (page de Salaires) ne sont repris par aucune autre page à ce jour. La chaîne le montre en orange.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
+- **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
 
 ## Dépendances (automatique)
 

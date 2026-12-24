@@ -165,9 +165,33 @@ class OngletAssurances:
         self.page_detail.pack(fill="both", expand=True)
         self._charger()
 
+    def lieu(self) -> tuple:
+        """Ce que montre la page, pour y revenir avec la souris : (assurance, année), ou vide pour le tableau."""
+        return (self.cle, self.annee) if self.cle else ()
+
+    def laisser(self, lieu: tuple) -> bool:
+        """Avant d'aller à `lieu` : demande s'il faut quitter des cases pas enregistrées. Faux : V veut rester."""
+        if lieu == self.lieu():
+            return True
+        if not self._quitter():
+            return False
+        self.saisie = self.enregistre
+        return True
+
+    def aller(self, lieu: tuple) -> None:
+        if lieu == self.lieu():
+            return
+        if self.cle:
+            self.fermer()
+        if lieu:
+            self.ouvrir(*lieu)
+
+    def _quitter(self) -> bool:
+        return not self._modifie() or messagebox.askyesno(
+            TITRE, "Ce qui est dans les cases n'est pas enregistré. Quitter quand même la page ?", parent=self.f.tk)
+
     def fermer(self) -> None:
-        if self._modifie() and not messagebox.askyesno(
-                TITRE, "Ce qui est dans les cases n'est pas enregistré. Quitter quand même la page ?", parent=self.f.tk):
+        if not self._quitter():
             return
         self.cle, self.saisie, self.enregistre = "", [], []
         self.page_detail.pack_forget()

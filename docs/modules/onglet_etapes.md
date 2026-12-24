@@ -21,13 +21,14 @@ Rien.
 - Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 - Le quadrillage et les tailles viennent de [tableaux](tableaux.md) : `colonnes` lui donne chaque nouveau tableau.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
+- **Retour à la souris** : `employe` dit quel détail est ouvert ; [onglet_salaires](onglet_salaires.md) le rouvre au retour.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_etapes.py` (113 lignes)
+- **Fichier :** `src/reconsigliere/onglet_etapes.py` (116 lignes)
 - **Dépend de :** [affichage](affichage.md), [tableaux](tableaux.md)
 - **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

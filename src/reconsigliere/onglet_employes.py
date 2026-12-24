@@ -215,6 +215,30 @@ class OngletEmployes:
         return not self._modifie() or messagebox.askyesno(
             TITRE, "Ce qui est dans les cases n'est pas enregistré. Quitter quand même la page ?", parent=self.f.tk)
 
+    def lieu(self) -> tuple:
+        """Ce que montre l'onglet, pour y revenir avec la souris : (année, employé ouvert)."""
+        return self.annee, self.employe
+
+    def laisser(self, lieu: tuple) -> bool:
+        """Avant d'aller à `lieu` : demande s'il faut quitter des cases pas enregistrées. Faux : V veut rester."""
+        if lieu == self.lieu():
+            return True
+        if not self._quitter():
+            return False
+        self.saisie = self.enregistre
+        return True
+
+    def aller(self, lieu: tuple) -> None:
+        annee, employe = lieu
+        if employe and employe not in employes.liste():   # retiré depuis
+            return
+        if employe:
+            self.ouvrir(employe, annee)
+            return
+        self.annee = annee
+        self.choix.set(str(annee))
+        self.fermer() if self.employe else self._afficher_liste()
+
     def ouvrir(self, employe: str, annee: int | None = None) -> None:
         if not self._quitter():
             return

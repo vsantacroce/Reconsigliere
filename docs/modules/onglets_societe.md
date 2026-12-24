@@ -34,13 +34,14 @@ Rien.
 - Les clés `plan`, `partenaires`, `projets`, `revenus` et `brevets` nomment aussi l'historique des vérifications : les changer fait perdre les badges.
 - Le statut d'un brevet dépend de la date du jour : une page vérifiée peut donc signaler un changement sans que le classeur ait été touché.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
+- **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). Pour ces onglets, l'endroit est l'année.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (266 lignes)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (275 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [exercices](exercices.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

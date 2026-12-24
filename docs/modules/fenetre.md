@@ -67,14 +67,16 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   empêche le programme de s'ouvrir.
 - **Badge d'Année comptable** : posé sur le verrou de l'année ([exercices](exercices.md)), il n'a pas d'historique dans `11_verifications`.
 - **Taille du texte** : l'échelle vient d'[affichage](affichage.md). Au démarrage, si elle ne correspond pas à l'écran, le programme se rouvre une fois.
+- **Boutons latéraux de la souris** : [navigation](navigation.md) retient les endroits visités ; choisir un autre dossier de travail les oublie.
+- **`actualise`** : tkinter annonce un changement d'onglet après coup. Un onglet déjà actualisé ne l'est pas une deuxième fois, sinon le détail rouvert par un retour se refermerait.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1308 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1315 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

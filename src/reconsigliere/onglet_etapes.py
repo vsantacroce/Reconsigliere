@@ -62,6 +62,7 @@ class VueEtape:
 
     def __init__(self, parent, ouvrir_source, texte_source: str = "Ouvrir le document source") -> None:
         self.vue: dict | None = None
+        self.employe = ""   # celui dont le détail est ouvert
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Button(haut, text=texte_source, command=ouvrir_source).pack(side="right")
@@ -94,6 +95,7 @@ class VueEtape:
         self.montrer_liste()
 
     def montrer_liste(self) -> None:
+        self.employe = ""
         self.arbre.selection_set(())
         self.page_detail.pack_forget()
         self.page_liste.pack(fill="both", expand=True)
@@ -105,6 +107,7 @@ class VueEtape:
 
     def montrer_detail(self, employe: str) -> None:
         self.arbre_detail.delete(*self.arbre_detail.get_children())
+        self.employe = employe
         self.lbl_detail.configure(text=employe)
         genres = [g for _t, g in self.vue["colonnes_detail"]]
         for ligne in self.vue["detail"].get(employe, []):

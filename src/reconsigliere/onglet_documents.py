@@ -181,6 +181,17 @@ class OngletDocuments:
         i = self.carnet.index("current")
         return ONGLETS_TYPES[i - 1] if i else catalogue.ENSEMBLE
 
+    def lieu(self) -> tuple:
+        """Ce que montre l'onglet, pour y revenir avec la souris : (type de document, exercice)."""
+        return self._type(), self._exercice()
+
+    def aller(self, lieu: tuple) -> None:
+        type_, exercice = lieu
+        if exercice != self._exercice():
+            self.v_exercice.set(str(exercice or TOUS))
+            self.actualiser()
+        self.montrer_type(type_)
+
     def montrer_type(self, type_: str) -> None:
         self.carnet.select(0 if type_ == catalogue.ENSEMBLE else ONGLETS_TYPES.index(type_) + 1)
 

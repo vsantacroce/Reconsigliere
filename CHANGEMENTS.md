@@ -1,5 +1,11 @@
 # Changements
 
+## 0.25.0 — revenir en arrière avec la souris
+
+- Le bouton latéral « précédent » de la souris revient à l'endroit d'avant, comme dans un navigateur : onglet, page de Salaires, année, employé, assurance, compte de
+  banque, type de document, « Voir la chaîne ». Le bouton « suivant » avance.
+- Si des cases ne sont pas enregistrées, le programme demande avant de quitter la page.
+
 ## 0.23.0 — tableaux lisibles et à ta taille
 
 - Impôt à la source : le quadrillage est revenu, avec l'impôt de chaque mois et son total sous le salaire, et le total de tous les employés en bas. Les mois après le

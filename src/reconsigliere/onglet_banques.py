@@ -148,6 +148,20 @@ class OngletBanques:
         v = self.choix_annee.get()
         return int(v) if v.isdigit() else None
 
+    def lieu(self) -> tuple:
+        """Ce que montre l'onglet, pour y revenir avec la souris : (compte, année, page du compte)."""
+        return self._compte(), self._annee(), self.v_page.get() if self._compte() else ""
+
+    def aller(self, lieu: tuple) -> None:
+        compte, annee, page = lieu
+        if page and page != self.v_page.get():
+            self.v_page.set(page)
+            self._montrer_page()
+        if (compte, annee) != (self._compte(), self._annee()):
+            self.choix_compte.set(compte or TOUS)
+            self.choix_annee.set(str(annee or ""))
+            self._changer()
+
     def _ouvrir_compte(self) -> None:
         choix = self.arbre_comptes.selection()
         if choix:

@@ -101,6 +101,22 @@ class OngletImpotSource:
         v = self.choix.get()
         return int(v) if v.isdigit() else None
 
+    def lieu(self) -> tuple:
+        """Ce que montre la page, pour y revenir avec la souris : (année, vue, employé dont le détail est ouvert)."""
+        return self._annee(), self.vue, self.employe if self.vue == DETAIL else ""
+
+    def aller(self, lieu: tuple) -> None:
+        annee, vue, employe = lieu
+        if annee != self._annee() and str(annee) in self.choix.cget("values"):
+            self.choix.set(str(annee))
+            self._afficher()
+        if self.tableau is None or vue != DETAIL:
+            self._montrer(vue if self.tableau else CONTROLE)
+        elif any(x["employe"] == employe for x in self.tableau.get("controle", [])):
+            self.ouvrir_detail(employe)
+        else:
+            self._montrer(CONTROLE)
+
     def actualiser(self, voulue: int | None = None) -> None:
         """Relit les années. `voulue` : l'année à montrer si elle a un tableau, sinon celle qui était affichée reste."""
         if self.f.dossier is None:
