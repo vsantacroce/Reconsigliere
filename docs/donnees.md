@@ -29,6 +29,9 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/11_verifications/PAGE/*.json` | Historique d'une page vérifiée, un fichier par événement (forme ci-dessous) | [verification](modules/verification.md) seulement | [verification](modules/verification.md) |
 | `entrees/12_assurances/AAAA/ASSURANCE.json` | Les taux d'une assurance et d'une année (forme ci-dessous). `ASSURANCE` : `avs`, `ac`, `fcf` (PC Familles), `af`, `laa`, `pgm`, `lpp` | [assurances](modules/assurances.md) (fenêtre), Claude si la page n'est pas vérifiée | [assurances](modules/assurances.md) |
 | `entrees/12_assurances/documents/*.pdf` | Les PDF des caisses, nommés par leur empreinte. Jamais remplacés | [assurances](modules/assurances.md), Claude | [assurances](modules/assurances.md), [apercu_pdf](modules/apercu_pdf.md) |
+| `entrees/13_employes/EMPLOYE.json` | Toutes les années d'un employé (forme ci-dessous). `EMPLOYE` : son nom sans accent, avec des tirets | [employes](modules/employes.md) (fenêtre), Claude si aucune année n'est vérifiée | [employes](modules/employes.md) |
+| `entrees/13_employes/documents/*.pdf` | Les contrats signés, nommés par leur empreinte. Jamais remplacés | [employes](modules/employes.md), Claude | [employes](modules/employes.md), [apercu_pdf](modules/apercu_pdf.md) |
+| `entrees/13_employes/retires/*.json` | Les employés retirés de la liste | [employes](modules/employes.md) | — |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 
@@ -74,10 +77,28 @@ correction est un nouveau fichier.
   cotisation en dessous) sont en CHF par an. LPP : `"Nom|SAL"` et `"Nom|EMP"`, en CHF par mois.
 - `fichier` : les douze premiers caractères de l'empreinte SHA-256 du PDF.
 
+### Forme des données d'un employé
+
+```json
+{
+ "nom": "Employé A",
+ "contrats": [{"debut": "2025-03-16", "fin": null, "salaire": 60000.0, "taux": 80.0,
+               "document": {"nom": "contrat.pdf", "fichier": "0123456789ab.pdf", "empreinte": "0123456789ab…"}}],
+ "impot": [{"debut": "2025-03-16", "fin": null, "raison": null}],
+ "etat_civil": [{"debut": "2025-03-16", "etat": "célibataire"}],
+ "enfants": [{"nom": "Enfant", "naissance": "2024-05-01", "allocation": 100.0, "debut": "2025-03-16", "fin": null}],
+ "primes": [{"mois": "2025-11", "montant": 1000.0, "motif": "prime de fin d'année"}]
+}
+```
+
+- Toutes les années sont dans le même fichier. Une année verte dans la fenêtre ne doit plus changer : une correction s'ajoute avec une nouvelle ligne.
+- `salaire` : CHF par an pour un taux de 100 %. `taux` : taux d'activité en pour cent. `allocation` et `montant` : CHF, par mois et une seule fois.
+- `fin` : dernier jour compris, `null` si ça court encore. `document` : `null` sans PDF.
+
 ### Forme d'un événement de vérification
 
 `PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/ETAPE/2025` (`employes`, `payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
-`fiduciaire`), `assurances/ASSURANCE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
+`fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire, motif, ou ce qui a été refusé).

@@ -62,6 +62,7 @@ _LISTE = [
          "Net dû corrigé, bonus, points"),
     _ext("polices", "Polices et notices des assurances", ("entrees/12_assurances",), "Taux, plafonds et montants LPP"),
     _ext("impot", "Tableau de l'impôt à la source", ("entrees/10_impot_source",), "Salaire, bonus, impôt et barème par mois"),
+    _ext("contrats", "Contrats de travail et situation de l'employé", ("entrees/13_employes",), "Contrat, impôt à la source, famille et primes"),
     _ext("releves", "Relevés de la banque", ("entrees/09_banques",), "Transactions et soldes"),
     _ext("dictees", "Tes corrections dictées", ("entrees/09_banques",), "Partenaire, catégorie, employé, mois"),
     _ext("transactions", "Transactions à réconcilier", ("entrees/02_transactions_a_reconcilier", "entrees/03_infos_bancaires"),
@@ -80,7 +81,9 @@ _LISTE = [
             (Entree("ext/polices", "Taux, plafonds et montants LPP"), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
             groupe="salaires", onglet="salaires", page="assurances/{detail}/{annee}", dossiers=("entrees/12_assurances",)),
     Contrat("impot_source", "Salaires 3. Impôt à la source", ("Impôt par employé et par mois",),
-            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),), groupe="impot_source", onglet="salaires",
+            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),
+             Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True),
+             Entree("employes", "Mois soumis à l'impôt à la source", obligatoire=True)), groupe="impot_source", onglet="salaires",
             page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
     _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
     _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("ext/paie", "Virements aux employés"),
@@ -103,6 +106,9 @@ _LISTE = [
     Contrat("banques", "Banques", ("Transactions avec partenaire, catégorie, employé et mois",),
             (Entree("ext/releves", "Transactions et soldes"), Entree("ext/dictees", "Partenaire, catégorie, employé, mois")),
             groupe="banques", onglet="banques", page="banques/{detail}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
+    Contrat("employes", "Données de l'employé", ("Salaire brut, allocations et primes dus par mois", "Mois soumis à l'impôt à la source"),
+            (Entree("ext/contrats", "Contrat, impôt à la source, famille et primes"),), groupe="employes", onglet="employes",
+            page="employes/{detail}/{annee}", dossiers=("entrees/13_employes",)),
     # ------------------------------------------------------------ documents
     _document("ensemble", "vue d'ensemble", "État de chaque document"),
     _document("plan_comptable", "plan comptable", "Comptes du document"),
@@ -146,14 +152,15 @@ CONTRATS: dict[str, Contrat] = {c.cle: c for c in _LISTE}
 SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les assemble
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
-    **dict.fromkeys(("__main__", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation", "nuage",
+    **dict.fromkeys(("__main__", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation", "nuage",
                      "onglet_etapes", "outils", "presence", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),
     **dict.fromkeys(("importation", "onglet_documents"), "documents"),
+    **dict.fromkeys(("employes", "onglet_employes"), "employes"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
-    **dict.fromkeys(("apercu_pdf", "assurances", "onglet_assurances", "onglet_salaires", "salaires"), "salaires"),
+    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_salaires", "salaires"), "salaires"),
     **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
 }
 # Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.

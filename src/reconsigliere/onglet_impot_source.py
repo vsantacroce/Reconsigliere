@@ -1,36 +1,71 @@
-"""Page « Impôt à la source » de Salaires : le tableau de l'année choisie, employé par employé et mois par mois."""
+"""Page « Impôt à la source » de Salaires : une case verte ou rouge par employé et par mois, le détail d'un employé, et le tableau complet."""
 
 from __future__ import annotations
 
+import tkinter as tk
 from tkinter import ttk
 
 from . import bandeau_verification, config, impot_source, onglet_etapes
+from .bandeau_verification import ROUGE, VERT
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
         "entrees › 10_impot_source.")
 LEGENDE = ("PBI : salaire, allocations pour enfants comprises. PNR : prestations spéciales, comme les bonus. IS : impôt à la "
            "source. Cor : corrections.")
+COULEURS = {impot_source.VERT: (VERT, "✔"), impot_source.ROUGE: (ROUGE, "✘"), impot_source.VIDE: ("#c3c7ce", "")}
+CONTROLE, DETAIL, COMPLET = "controle", "detail", "complet"
+COLONNES_DETAIL = [("Mois", "texte"), ("Contrat, le mois", "chf"), ("Impôt, le mois", "chf"), ("Contrat, depuis janvier", "chf"),
+                   ("Impôt, depuis janvier", "chf"), ("Écart des totaux", "chf")]
 
 
 class OngletImpotSource:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
+        self.tableau: dict | None = None           # ce que la page montre : la copie vérifiée, sinon le contenu actuel
+        self.cases: dict[tuple[str, int], tk.Label] = {}
+        self.vue, self.employe = CONTROLE, ""      # employe : celui dont le détail est ouvert
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Label(haut, text="Année").pack(side="left")
         self.choix = ttk.Combobox(haut, state="readonly", width=7)
         self.choix.pack(side="left", padx=(6, 12))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self._afficher())
-        ttk.Button(haut, text="Ouvrir le tableau (Excel)", command=self._ouvrir_tableau).pack(side="left")
+        self.btn_vue = ttk.Button(haut, text="", command=lambda: self._montrer(COMPLET if self.vue == CONTROLE else CONTROLE))
+        self.btn_vue.pack(side="left")
+        ttk.Button(haut, text="Ouvrir le tableau (Excel)", command=self._ouvrir_tableau).pack(side="left", padx=(8, 0))
         ttk.Button(haut, text="Ouvrir le dossier",
                    command=lambda: fenetre._ouvrir(config.DOSSIER_IMPOT_SOURCE if fenetre.dossier else None)
                    ).pack(side="left", padx=(8, 0))
         self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
-            relire=lambda: impot_source.lire(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
-            exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement)))
-        ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=960, justify="left").pack(anchor="w")
+            relire=lambda: impot_source.contenu(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
+            exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement),
+            cause="Le tableau ou les données des employés ont changé"))
         self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=960, justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
+        zone = ttk.Frame(parent)
+        zone.pack(fill="both", expand=True)
+        self.pages = {v: ttk.Frame(zone) for v in (CONTROLE, DETAIL, COMPLET)}
+        self.grille = ttk.Frame(fenetre._page_defilante(self.pages[CONTROLE]))
+        self.grille.pack(anchor="nw", fill="x")
+        self._construire_detail(self.pages[DETAIL])
+        self._construire_complet(self.pages[COMPLET])
+        self._montrer(CONTROLE)
+
+    def _construire_detail(self, parent) -> None:
+        ligne = ttk.Frame(parent)
+        ligne.pack(fill="x")
+        self.lbl_detail = ttk.Label(ligne, style="Chemin.TLabel", text="")
+        self.lbl_detail.pack(side="left")
+        self.btn_employe = ttk.Button(ligne, text="Ouvrir les données de l'employé", command=self._ouvrir_employe)
+        self.btn_employe.pack(side="left", padx=(12, 0))
+        self.lbl_difference = ttk.Label(parent, text="", wraplength=960, justify="left")
+        self.lbl_difference.pack(anchor="w", pady=(4, 8))
+        self.arbre_detail = onglet_etapes.tableau(parent, 14)
+        onglet_etapes.colonnes(self.arbre_detail, COLONNES_DETAIL)
+        self.arbre_detail.tag_configure(impot_source.ROUGE, foreground=ROUGE)
+
+    def _construire_complet(self, parent) -> None:
+        ttk.Label(parent, style="Doux.TLabel", text=LEGENDE, wraplength=960, justify="left").pack(anchor="w", pady=(0, 6))
         self.arbre = onglet_etapes.tableau(parent, 20)
         onglet_etapes.colonnes(self.arbre, [("Employé", "texte"), ("", "texte"), *[(m, "chf") for m in impot_source.MOIS],
                                             ("Année", "chf")], etroites=True)
@@ -41,6 +76,13 @@ class OngletImpotSource:
         self.arbre.tag_configure(impot_source.BAREME, foreground="#667085")
         self.arbre.tag_configure("IS", font=("Segoe UI", 9, "bold"))
         self.arbre.tag_configure(impot_source.TOTAL, background="#dbeafe", font=("Segoe UI", 9, "bold"))
+
+    def _montrer(self, vue: str) -> None:
+        self.vue = vue
+        for cadre in self.pages.values():
+            cadre.pack_forget()
+        self.pages[vue].pack(fill="both", expand=True)
+        self.btn_vue.configure(text="Voir le tableau complet" if vue == CONTROLE else "←  Tous les employés")
 
     def _annee(self) -> int | None:
         v = self.choix.get()
@@ -61,20 +103,25 @@ class OngletImpotSource:
 
     def _afficher(self) -> None:
         self.arbre.delete(*self.arbre.get_children())
+        for w in self.grille.winfo_children():
+            w.destroy()
+        self.cases, self.tableau = {}, None
         annee = self._annee()
         if annee is None:
             self.bandeau.cacher()
             self.lbl_message.configure(text=AIDE)
+            self._montrer(CONTROLE)
             return
         actuel, erreur = None, ""
         try:
-            actuel = impot_source.lire(annee)
-        except (impot_source.FormatInconnu, impot_source.FichierOuvert, OSError) as e:
+            actuel = impot_source.contenu(annee)
+        except (impot_source.FormatInconnu, impot_source.FichierOuvert, impot_source.employes.FormatInconnu, OSError) as e:
             erreur = str(e)
         # Page vérifiée : la copie gardée par la vérification, jamais le fichier de l'année.
-        tableau = self.bandeau.montrer(impot_source.page(annee), f"Impôt à la source {annee}", actuel, erreur)
+        tableau = self.tableau = self.bandeau.montrer(impot_source.page(annee), f"Impôt à la source {annee}", actuel, erreur)
         if tableau is None:
             self.lbl_message.configure(text=f"Lecture impossible du tableau {annee} : {erreur}" if erreur else AIDE)
+            self._montrer(CONTROLE)
             return
         for x in impot_source.lignes(tableau):
             self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],
@@ -82,6 +129,75 @@ class OngletImpotSource:
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
                                                   *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else [])]))
+        self._afficher_controle(tableau)
+        if self.vue == DETAIL:
+            ligne = next((x for x in tableau.get("controle", []) if x["employe"] == self.employe), None)
+            self.ouvrir_detail(ligne["employe"]) if ligne else self._montrer(CONTROLE)
+
+    # ------------------------------------------------------------ une case par mois
+
+    def _afficher_controle(self, tableau: dict) -> None:
+        if "controle" not in tableau:   # copie vérifiée avant que les contrats existent
+            ttk.Label(self.grille, text="Cette page a été vérifiée avant la comparaison avec les contrats. "
+                                        "Révoque la vérification pour comparer.").grid(row=0, column=0)
+            return
+        for m, nom in enumerate(impot_source.MOIS):
+            self.grille.columnconfigure(m + 2, weight=1, uniform="mois")
+            ttk.Label(self.grille, text=nom, style="Doux.TLabel").grid(row=0, column=m + 2)
+        jusqu_a = impot_source.dernier_mois(tableau)
+        for i, x in enumerate(tableau["controle"]):
+            r = 1 + 3 * i  # valeur fixe : trois lignes par employé
+            ttk.Label(self.grille, text=x["nom"], style="Chemin.TLabel", wraplength=170, justify="left").grid(row=r, column=0, rowspan=2, sticky="w")
+            ttk.Label(self.grille, text="Salaire", style="Doux.TLabel").grid(row=r, column=1, sticky="w", padx=(8, 8))
+            ttk.Label(self.grille, text="Contrôle", style="Doux.TLabel").grid(row=r + 1, column=1, sticky="w", padx=(8, 8))
+            for m, etat in enumerate(impot_source.etats(x, jusqu_a)):
+                montant = x["impot"][m] + x["impot_primes"][m]
+                ttk.Label(self.grille, text=onglet_etapes.lisible(montant) if montant else "", font=("Segoe UI", 9)).grid(row=r, column=m + 2, padx=2)
+                couleur, signe = COULEURS[etat]
+                case = tk.Label(self.grille, text=signe, background=couleur, foreground="#ffffff", font=("Segoe UI", 9, "bold"), cursor="hand2")
+                case.grid(row=r + 1, column=m + 2, sticky="ew", padx=2)
+                case.bind("<Button-1>", lambda _e, cle=x["employe"]: self.ouvrir_detail(cle))
+                self.cases[x["employe"], m + 1] = case
+            ttk.Frame(self.grille, height=14).grid(row=r + 2, column=0)
+
+    # ------------------------------------------------------------ le détail d'un employé
+
+    def ouvrir_detail(self, employe: str) -> None:
+        self.employe = employe
+        x = next(x for x in self.tableau["controle"] if x["employe"] == employe)
+        jusqu_a = impot_source.dernier_mois(self.tableau)
+        etats = impot_source.etats(x, jusqu_a)
+        self.btn_employe.state(["!disabled" if x["connu"] else "disabled"])
+        self.lbl_detail.configure(text=f"{x['nom']}, {self.tableau['annee']}")
+        depuis = impot_source.debut_ecart(etats, jusqu_a)
+        if depuis:
+            texte = f"Les totaux sont différents à partir de {depuis}."
+        elif impot_source.ROUGE in etats:
+            texte = f"Les totaux sont différents en {impot_source.MOIS_ENTIERS[etats.index(impot_source.ROUGE)]}, puis de nouveau égaux."
+        else:
+            texte = "Les totaux depuis janvier sont égaux chaque mois." if impot_source.VERT in etats else "Rien à comparer."
+        if not x["connu"]:
+            texte += " Cette personne n'a pas de contrat cette année-là dans l'onglet Données de l'employé."
+        elif not x["dans_tableau"]:
+            texte += " Selon ses données, elle est soumise à l'impôt à la source, mais elle n'est pas dans le tableau."
+        self.lbl_difference.configure(text=texte, foreground=ROUGE if impot_source.ROUGE in etats else "")
+        self.arbre_detail.delete(*self.arbre_detail.get_children())
+        for titre, du, impot in impot_source.COMPARES:
+            if not any(x[du]) and not any(x[impot]):
+                continue
+            self.arbre_detail.insert("", "end", values=[titre], tags=("titre",))
+            totaux = zip(impot_source.cumuls(x, du), impot_source.cumuls(x, impot))
+            for m, (contrat, tableau) in enumerate(totaux):
+                if m >= jusqu_a:
+                    break
+                ecart = round(tableau - contrat, 2)
+                valeurs = [impot_source.MOIS[m], *(onglet_etapes.lisible(v) for v in (x[du][m], x[impot][m], contrat, tableau, ecart))]
+                self.arbre_detail.insert("", "end", values=valeurs, tags=(impot_source.ROUGE,) if ecart else ())
+        self._montrer(DETAIL)
+
+    def _ouvrir_employe(self) -> None:
+        self.f.montrer_onglet("employes")
+        self.f.employes.ouvrir(self.employe, self._annee())
 
     def _ouvrir_tableau(self) -> None:
         annee = self._annee()

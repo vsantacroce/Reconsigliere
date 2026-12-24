@@ -2,9 +2,15 @@
 
 ## À quoi il sert
 
-Troisième page de l'onglet [Salaires](onglet_salaires.md). Montre le tableau de l'année choisie : cinq lignes par employé (PBI, PNR, IS, barème, Cor), une colonne par mois et le total de l'année,
-puis le total de tous les employés en bas. Au-dessus : le total de l'impôt de l'année et les totaux à vérifier. Deux boutons ouvrent le
-fichier Excel de l'année et son dossier. Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus du tableau.
+Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'année choisie :
+
+- **Contrôle** (à l'ouverture) : par employé, le salaire de chaque mois et dessous une case verte (totaux depuis janvier égaux à ceux du contrat) ou rouge.
+- **Détail**, en cliquant sur une case : mois par mois et depuis janvier, le contrat, l'impôt et l'écart ; une phrase dit à partir de quel mois les totaux sont
+  différents. Un bouton ouvre les données de l'employé.
+- **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année et de tous les employés.
+
+Au-dessus : le total de l'impôt de l'année, les totaux à vérifier et le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)). Deux boutons ouvrent le fichier
+Excel de l'année et son dossier.
 
 ## Ce qu'il lit
 
@@ -25,7 +31,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (92 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (208 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

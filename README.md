@@ -94,14 +94,25 @@ N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme
 
 Quand les sept assurances d'une année sont vertes, Reconsigliere calcule les salaires nets avec ces taux, et la réconciliation part de ce calcul.
 
+## Données de l'employé (onglet Données de l'employé)
+
+1. Choisis l'année. Chaque employé a douze carrés : gris s'il n'était pas dans la société, vert s'il a travaillé tout ce qui était prévu, orange quand quelque chose a changé.
+2. Le **+** à côté d'un employé ajoute un contrat ou une modification dans l'année choisie. Un clic sur son nom ouvre sa page.
+3. Contrôle les cases avec le PDF du contrat, à droite, clique sur « Enregistrer », puis sur « Vérifier cette page… ».
+
+Une nouvelle année reprend les informations de la précédente : il reste à la vérifier.
+
 ## Impôt à la source (onglet Salaires, page 3)
 
 Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dans `entrees/10_impot_source/impot_source_AAAA.xlsx`, et la page
 montre, par employé et par mois, le salaire (PBI), les prestations spéciales (PNR), l'impôt (IS), le barème et les corrections (Cor).
 
+Sous le salaire de chaque mois, une case compare les totaux depuis janvier avec les données de l'employé : verte s'ils sont égaux, rouge sinon. Un clic montre
+le détail et le mois où l'écart commence. La page ne peut être vérifiée que si les employés le sont et si les totaux sont égaux.
+
 ## Pages vérifiées (badge)
 
-Dans tous les onglets. Une page est un compte et une année (Banques), une étape et une année (Salaires), une assurance et une année (Assurances), un type de document et une année (Documents), une
+Dans tous les onglets. Une page est un compte et une année (Banques), une étape et une année (Salaires), une assurance et une année (Assurances), un employé et une année (Données de l'employé), un type de document et une année (Documents), une
 année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l'onglet entier (Réconciliation, Brevets, Projets, Revenus, Apprentissage).
 
 1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
@@ -112,7 +123,7 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
-Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Salaires, Brevets, Projets, Revenus, Plan comptable,
+Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Données de l'employé, Salaires, Brevets, Projets, Revenus, Plan comptable,
 Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, avec un bouton « Voir la chaîne »
 qui montre d'où viennent ses chiffres, où ils vont et ce qui est vérifié. Une page ne peut être vérifiée que si les pages avant elle le sont.
 

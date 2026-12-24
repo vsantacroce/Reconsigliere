@@ -20,7 +20,7 @@ from test_societe import classeur_brevets  # noqa: E402
 class TestOrdreDesOnglets(unittest.TestCase):
     def test_chaque_element_est_un_onglet_direct(self):
         titres = [titre for _cle, titre in onglets_societe.ONGLETS]
-        self.assertEqual(titres, ["Réconciliation", "Banques", "Documents", "Salaires",
+        self.assertEqual(titres, ["Réconciliation", "Banques", "Documents", "Données de l'employé", "Salaires",
                                   "Brevets", "Projets",
                                   "Revenus", "Plan comptable", "Partenaires", "Année comptable", "Apprentissage"])
 

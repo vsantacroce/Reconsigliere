@@ -47,6 +47,7 @@ def montrer_page(fenetre, cle: str, annee: int | None) -> None:
     choix, afficher = {
         "salaires": lambda: (fenetre.salaires.choix, fenetre.salaires._afficher),
         "documents": lambda: (fenetre.documents.cb_exercice, fenetre.documents.afficher),
+        "employes": lambda: (fenetre.employes.choix, fenetre.employes._afficher),
         "impot_source": lambda: (fenetre.impot_source.choix, fenetre.impot_source._afficher),
         "plan": lambda: (fenetre.plan.cb_annee, fenetre.plan.actualiser),
         "partenaires": lambda: (fenetre.partenaires.cb_annee, fenetre.partenaires.actualiser),

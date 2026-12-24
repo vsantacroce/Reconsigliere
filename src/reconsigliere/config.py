@@ -13,7 +13,7 @@ def definir_racine(racine) -> None:
     global DOSSIER_SORTIES, DOSSIER_PDF_RENOMMES, DOSSIER_A_COMPTABILISER
     global DOSSIER_SALAIRES, DOSSIER_FICHES_SALAIRES, DOSSIER_LECTURES_SALAIRES, DOSSIER_SORTIES_SALAIRES
     global DOSSIER_BANQUES, DOSSIER_SORTIES_BANQUES, DOSSIER_IMPOT_SOURCE
-    global DOSSIER_VERIFICATIONS, DOSSIER_SORTIES_VERIFICATIONS, DOSSIER_ASSURANCES
+    global DOSSIER_VERIFICATIONS, DOSSIER_SORTIES_VERIFICATIONS, DOSSIER_ASSURANCES, DOSSIER_EMPLOYES
     RACINE = Path(racine).resolve()
     DOSSIER_FACTURES = RACINE / "entrees" / "01_factures"
     DOSSIER_TRANSACTIONS = RACINE / "entrees" / "02_transactions_a_reconcilier"
@@ -33,6 +33,7 @@ def definir_racine(racine) -> None:
     DOSSIER_IMPOT_SOURCE = RACINE / "entrees" / "10_impot_source"
     DOSSIER_VERIFICATIONS = RACINE / "entrees" / "11_verifications"
     DOSSIER_ASSURANCES = RACINE / "entrees" / "12_assurances"
+    DOSSIER_EMPLOYES = RACINE / "entrees" / "13_employes"
     DOSSIER_SORTIES_VERIFICATIONS = DOSSIER_SORTIES / "verifications"
 
 
@@ -58,7 +59,7 @@ SEUIL_A_CONFIRMER = 40        # score à partir duquel le lien est proposé
 # Tolérances des contrôles, en CHF. Tout le programme les lit ici.
 CENTIME = 0.005               # moins d'un demi-centime : deux montants sont égaux
 SEUIL_EN_ORDRE = 0.05         # salaires : en dessous, un écart est « en ordre » (voir docs/decisions.md, D32)
-ARRONDI_SALAIRES = 0.05       # salaires : chaque cotisation est arrondie aux 5 centimes, comme dans le classeur de paie
+ARRONDI_SALAIRES = 0.05       # salaires : chaque cotisation et chaque salaire dû est arrondi aux 5 centimes, comme dans le classeur de paie
 TOLERANCE_EQUILIBRE = 0.01    # documents : écart accepté entre débit et crédit, ou entre actif et passif
 
 # Apprentissage : nombre de corrections identiques de compte pour un partenaire avant que le programme

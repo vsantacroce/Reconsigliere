@@ -31,7 +31,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (276 lignes)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (277 lignes)
 - **Dépend de :** [chaine](chaine.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

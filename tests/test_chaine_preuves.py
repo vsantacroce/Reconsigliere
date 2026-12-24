@@ -22,8 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
+from employes_fictifs import ajouter, contrat, verifier  # noqa: E402
 from pdf_fictif import ecrire_pdf  # noqa: E402
-from reconsigliere import (__main__, assurances, chaine, config, corrections, exercices, impot_source, installation, resultats,  # noqa: E402
+from reconsigliere import (__main__, assurances, chaine, config, corrections, employes, exercices, impot_source, installation, resultats,  # noqa: E402
                            salaires, societe, verification)
 from reconsigliere.banques import journal, officiel  # noqa: E402
 from reconsigliere.importation import pipeline  # noqa: E402
@@ -221,6 +222,21 @@ class TestBanquesEtImpot(Preuves):
         tableau(400)
         with self.change():
             tableau(500)
+
+    @preuve("ext/contrats", "employes")
+    def test_contrat_de_travail(self):
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01"), verifie=False)
+        with self.change():
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+
+    @preuve("employes", "impot_source")
+    def test_salaire_du_contrat(self):
+        self.test_tableau_de_l_impot()
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01"))
+        with self.change():
+            verification.revoquer(employes.page(cle, 2025), "augmentation")
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+            verifier(cle, 2025)
 
 
 class TestDocuments(Preuves):

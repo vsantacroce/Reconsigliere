@@ -3,12 +3,14 @@
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 from unittest import mock
 
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     import tkinter as tk
@@ -17,7 +19,8 @@ try:
 except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
-from reconsigliere import config, impot_source, installation, presence, verification  # noqa: E402
+from employes_fictifs import ajouter, contrat  # noqa: E402
+from reconsigliere import config, employes, impot_source, installation, presence, verification  # noqa: E402
 if ECRAN:
     from reconsigliere import bandeau_verification as bandeau  # noqa: E402
 
@@ -28,6 +31,12 @@ EMPLOYES = [
     {"nom": "Employé B", "PBI": [V] * 8 + [3000] * 3 + [0], "PNR": [V] * 12, "IS": [V] * 8 + [50, 50, 50, 0],
      "Barème": [V] * 8 + ["B1N"] * 3 + [V], "Cor": [V] * 12, "annee": {"PBI": 9000, "PNR": 0, "IS": 150, "Cor": 0}},
 ]
+
+
+def employes_du_tableau():
+    """Les contrats qui donnent exactement les salaires et la prime d'EMPLOYES en 2026."""
+    ajouter("Employé A", 2026, contrat("2026-01-01"), primes=[("2026-11", 1000.5)])
+    ajouter("Employe B", 2026, contrat("2026-09-01", 36000, fin="2026-11-30"))   # sans accent : c'est la même personne
 
 
 class Dossier(unittest.TestCase):
@@ -140,6 +149,66 @@ class TestPageVerifiee(Dossier):
                          [("Employé A, IS, janv.", 400.10, 500.10)])
 
 
+class TestControle(Dossier):
+    def setUp(self):
+        super().setUp()
+        impot_source.ecrire(2026, EMPLOYES)
+
+    def etats(self, employe=0, jour=date(2027, 1, 5)):
+        c = impot_source.contenu(2026)
+        return "".join({"vert": "V", "rouge": "R", "": "-"}[x] for x in impot_source.etats(c["controle"][employe], impot_source.dernier_mois(c, jour)))
+
+    def ecarts(self):
+        return impot_source.ecarts(impot_source.contenu(2026), date(2027, 1, 5))
+
+    def test_tout_est_egal(self):
+        employes_du_tableau()
+        self.assertEqual((self.etats(0), self.etats(1), self.ecarts()), ("V" * 12, "-" * 8 + "VVVV", []))
+
+    def test_les_totaux_divergent_a_partir_d_un_mois(self):
+        employes_du_tableau()
+        self.modifier("H2", 4000)   # juin
+        self.assertEqual(self.etats(), "VVVVV" + "R" * 7)
+        self.assertEqual(self.ecarts(), ["l'écart avec le contrat (Employé A, depuis juin)"])
+
+    def test_un_mois_corrige_le_mois_suivant_ne_bloque_pas(self):
+        employes_du_tableau()
+        self.modifier("H2", 4000)
+        self.modifier("I2", 6000)
+        self.assertEqual((self.etats(), self.ecarts()), ("VVVVVR" + "V" * 6, []))
+
+    def test_une_prime_rangee_dans_le_salaire_est_un_ecart(self):
+        employes_du_tableau()
+        self.modifier("M2", 6000.5)
+        self.modifier("M3", None)
+        self.assertEqual(self.etats(), "V" * 10 + "RR")
+
+    def test_seuls_les_mois_soumis_comptent(self):
+        ajouter("Employé A", 2026, contrat("2026-01-01"), impot=[("2026-01-01", "2026-06-15")], primes=[("2026-11", 1000.5)])
+        self.assertEqual(self.etats(), "V" * 6 + "R" * 6)
+
+    def test_personne_sans_contrat_ou_absente_du_tableau(self):
+        self.assertEqual(self.etats(), "R" * 12)
+        ajouter("Employé C", 2026, contrat("2026-01-01"))
+        ajouter("Employé D", 2026, contrat("2026-01-01"), impot=())
+        c = impot_source.contenu(2026)
+        self.assertEqual([x["nom"] for x in c["controle"]], ["Employé A", "Employé B", "Employé C"])
+        self.assertFalse(c["controle"][2]["dans_tableau"])
+        self.assertEqual(self.etats(2), "R" * 12)
+
+    def test_annee_en_cours_s_arrete_au_dernier_mois_du_tableau(self):
+        employes_du_tableau()
+        for lettre in "GHIJKLMN":   # mai à décembre
+            for ligne in (2, 3, 7):
+                self.modifier(f"{lettre}{ligne}", None)
+        self.assertEqual(self.etats(jour=date(2026, 12, 24)), "VVVV" + "-" * 8)
+        self.assertEqual(self.etats(jour=date(2027, 1, 5)), "VVVV" + "R" * 8)
+
+    def test_copie_d_avant_la_comparaison(self):
+        ancienne = impot_source.lire(2026)
+        self.assertNotIn("Employé A, Primes selon le contrat, nov.", impot_source.valeurs(ancienne))
+
+
 @unittest.skipUnless(ECRAN, "pas d'écran")
 class TestOnglet(Dossier):
     def setUp(self):
@@ -158,6 +227,32 @@ class TestOnglet(Dossier):
         self.f = fenetre.Fenetre(tk.Tk())
         self.addCleanup(self.f._fermer)
         self.o = self.f.impot_source
+
+    def test_cases_et_detail(self):
+        self._preparer()
+        self.modifier("H2", 4000)
+        self.o.actualiser()
+        self.assertEqual([self.o.cases["employe-a", m].cget("text") for m in (5, 6, 12)], ["✔", "✘", "✘"])
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.assertIn("Employé A, depuis juin", self.o.bandeau.lbl_detail.cget("text"))
+        self.o.ouvrir_detail("employe-a")
+        self.assertIn("à partir de juin", self.o.lbl_difference.cget("text"))
+        juin = self.o.arbre_detail.item(self.o.arbre_detail.get_children()[6], "values")
+        self.assertEqual(juin, ("juin", "5'000.00", "4'000.00", "30'000.00", "29'000.00", "-1'000.00"))
+        self.o.btn_employe.invoke()
+        self.assertEqual((self.f.employes.employe, self.f.employes.annee), ("employe-a", 2026))
+        self.modifier("H2", 5000)
+        self.o.actualiser()
+        self.assertIn("égaux chaque mois", self.o.lbl_difference.cget("text"))   # le détail reste ouvert et suit
+        self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
+
+    def test_un_employe_pas_verifie_bloque_l_impot(self):
+        self._preparer()
+        self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
+        verification.revoquer(employes.page("employe-b", 2026), "à revoir")
+        self.o.actualiser()
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.assertIn("Employe B (Données de l'employé)", self.o.bandeau.lbl_detail.cget("text"))
 
     def test_vide(self):
         self.o.actualiser()
@@ -192,6 +287,7 @@ class TestOnglet(Dossier):
 
     def _preparer(self):
         impot_source.ecrire(2026, EMPLOYES)
+        employes_du_tableau()
         self.o.actualiser()
 
     def _case(self, ligne, colonne):
@@ -263,7 +359,7 @@ class TestOnglet(Dossier):
         self._preparer()
         self._verifier()
         verification.revoquer("impot_source/2026", "décembre corrigé")
-        self.modifier("C2", 9999)
+        self.modifier("C4", 999.9)
         self.o.actualiser()
         self._verifier("deuxième contrôle")
         j = self.o.bandeau._journal()
@@ -272,7 +368,7 @@ class TestOnglet(Dossier):
         self.assertEqual([x[1] for x in lignes], ["Vérifiée", "Révoquée", "Vérifiée"])
         self.assertEqual(lignes[1][3], "décembre corrigé")
         self.assertEqual([j.changements.item(i, "values") for i in j.changements.get_children()],
-                         [("Employé A, PBI, janv.", "5'000.00", "9'999.00")])
+                         [("Employé A, IS, janv.", "400.10", "999.90")])
         j._ouvrir_copie()
         self.assertEqual(self.ouvrir.call_args[0][0].parent.name, "verifications")
 
