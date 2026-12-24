@@ -63,7 +63,6 @@ class OngletSalaires:
         self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
             relire=self._relire, valeurs=copie.valeurs, actualiser=self._afficher,
             exporter=lambda evenement: copie.exporter(self.v_page.get(), self._annee(), evenement),
-            a_verifier_avant=lambda: copie.a_verifier_avant(self.v_page.get(), self._annee(), self.actuels),
             cause="Les documents ont changé"))
         self.zone = ttk.Frame(parent)
         self.zone.pack(fill="both", expand=True)

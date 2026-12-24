@@ -20,7 +20,7 @@ BAREME = "Barème"
 RUBRIQUES = ["PBI", "PNR", "IS", BAREME, "Cor"]
 ENTETES = ["Employé", "Rubrique", *MOIS, "Année"]
 TOTAL = "Total"
-TOLERANCE = 0.005
+TOLERANCE = config.CENTIME
 ONGLET = "impot_source"
 
 

@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from .. import config
 from . import reconciliation
 from .lecture_etapes import somme
 from .lecture_paie import MOIS
 
-SEUIL = 0.05
+SEUIL = config.SEUIL_EN_ORDRE
 A_PAYER, A_RECUPERER, EN_ORDRE, INCOMPLET = "à payer", "à récupérer", "en ordre", "incomplet"
 PAIEMENTS_NON_LUS = "paiements pas encore lus"
 

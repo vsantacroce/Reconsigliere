@@ -1,0 +1,241 @@
+"""Les contrats : pour chaque onglet et sous-onglet, ce qui entre, d'où ça vient, et ce qui sort.
+
+C'est la seule liste des liens du programme. L'onglet Chaîne, le badge « Vérifié » et docs/contrats.md partent d'elle, et
+outils/contrats.py compare le code à elle. Bibliothèque standard seulement : le contrôle tourne sans rien installer.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+from functools import cache
+
+EXTERIEUR, PAGE = "exterieur", "page"
+
+
+@dataclass(frozen=True)
+class Entree:
+    de: str                          # clé du contrat qui donne l'information
+    quoi: str                        # une des sorties annoncées par ce contrat
+    annees: tuple[int, ...] = (0,)   # années utilisées : 0 = l'année de la page, −1 = la précédente, 1 = la suivante
+    obligatoire: bool = False        # vrai : sans contenu, la source bloque quand même la vérification
+
+
+@dataclass(frozen=True)
+class Contrat:
+    cle: str
+    titre: str
+    sorties: tuple[str, ...]
+    entrees: tuple[Entree, ...] = ()
+    genre: str = PAGE
+    groupe: str = ""                   # la partie du programme qui produit la page (voir MODULES)
+    onglet: str = ""                   # l'onglet de la fenêtre qui la montre
+    page: str = ""                     # son nom dans l'historique des vérifications
+    dossiers: tuple[str, ...] = ()     # où sont les fichiers, sous entrees/ ou sorties/
+
+
+def _ext(cle: str, titre: str, dossiers: tuple[str, ...], *sorties: str) -> Contrat:
+    return Contrat(f"ext/{cle}", titre, sorties, genre=EXTERIEUR, dossiers=dossiers)
+
+
+def _salaires(cle: str, titre: str, sorties: tuple[str, ...], *entrees: Entree) -> Contrat:
+    return Contrat(f"salaires/{cle}", f"Salaires {titre}", sorties, entrees, groupe="salaires", onglet="salaires",
+                   page=f"salaires/{cle}/{{annee}}", dossiers=("entrees/08_salaires", "sorties/salaires"))
+
+
+def _document(cle: str, titre: str, *sorties: str) -> Contrat:
+    return Contrat(f"documents/{cle}", f"Documents : {titre}", sorties, (Entree("ext/documents", "Pages reconnues et classées"),),
+                   groupe="documents", onglet="documents", page=f"documents/{cle}/{{annee}}",
+                   dossiers=("entrees/06_societe", "sorties/imports"))
+
+
+def _societe(cle: str, titre: str, sorties: tuple[str, ...], *entrees: Entree, annuelle: bool = False, dossiers=()) -> Contrat:
+    return Contrat(cle, titre, sorties, entrees, groupe="societe", onglet=cle, page=f"{cle}/{{annee}}" if annuelle else cle,
+                   dossiers=("entrees/06_societe", *dossiers))
+
+
+_LISTE = [
+    # ------------------------------------------------------------ ce qui vient de l'extérieur
+    _ext("paie", "Classeur de paie", ("entrees/08_salaires",), "Employés, bruts, LPP, impôt, taux", "Virements aux employés",
+         "Fiches de paie Odoo", "Net définitif et charges", "Notes de frais", "Contrôles du classeur"),
+    _ext("fiche", "Tes corrections de la fiche de salaires", ("entrees/08_salaires",), "Année et part de salaire d'un virement",
+         "Net dû corrigé, bonus, points"),
+    _ext("impot", "Tableau de l'impôt à la source", ("entrees/10_impot_source",), "Salaire, bonus, impôt et barème par mois"),
+    _ext("releves", "Relevés de la banque", ("entrees/09_banques",), "Transactions et soldes"),
+    _ext("dictees", "Tes corrections dictées", ("entrees/09_banques",), "Partenaire, catégorie, employé, mois"),
+    _ext("transactions", "Transactions à réconcilier", ("entrees/02_transactions_a_reconcilier", "entrees/03_infos_bancaires"),
+         "Transactions à rapprocher"),
+    _ext("factures", "Factures et reçus", ("entrees/01_factures",), "Montant, date et partenaire des pièces"),
+    _ext("comptabilisees", "Pièces déjà comptabilisées", ("entrees/04_comptabilite",), "Pièces déjà en comptabilité"),
+    _ext("corrections", "Mes corrections", ("entrees/05_mes_corrections",), "Partenaire, pièce, statut et compte corrigés", "Règles annulées"),
+    _ext("documents", "Documents comptables", ("entrees/07_documents",), "Pages reconnues et classées"),
+    _ext("brevets", "Classeur des brevets", ("entrees/06_societe",), "Familles, dépôts et coûts"),
+    _ext("societe", "Classeur de la société", ("entrees/06_societe",), "Liste des projets", "Liste des revenus"),
+    _ext("demandes", "Tes demandes de modification", ("entrees/06_societe",), "Compte ajouté, modifié ou retiré",
+         "Partenaire ajouté, modifié ou retiré"),
+    # ------------------------------------------------------------ salaires
+    _salaires("employes", "1. Employés", ("Bruts, LPP et impôt par employé",), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
+    _salaires("payes", "2. Payé par la banque", ("Payé par employé",), Entree("ext/paie", "Virements aux employés"),
+              Entree("ext/fiche", "Année et part de salaire d'un virement")),
+    _salaires("odoo", "3. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
+    _salaires("calcul", "4. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"), Entree("ext/paie", "Net définitif et charges")),
+    _salaires("reconciliation", "5. Réconciliation", ("À payer ou à récupérer par employé",),
+              Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True), Entree("salaires/odoo", "Net Odoo", obligatoire=True),
+              Entree("salaires/calcul", "Net calculé", obligatoire=True), Entree("salaires/calcul", "Dû aux assurances et aux impôts"),
+              Entree("ext/paie", "Notes de frais"), Entree("ext/paie", "Contrôles du classeur"), Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0))),
+    _salaires("points", "À vérifier", ("Points à vérifier",), Entree("salaires/payes", "Payé par employé", obligatoire=True),
+              Entree("salaires/odoo", "Net Odoo", obligatoire=True), Entree("salaires/calcul", "Net calculé", obligatoire=True),
+              Entree("ext/paie", "Contrôles du classeur"), Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0))),
+    _salaires("historique", "Historique", ("Changements du classeur de paie",), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
+    _salaires("fiduciaire", "Excel fiduciaire", ("Excel pour la fiduciaire",),
+              Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True),
+              Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0)), Entree("ext/paie", "Net définitif et charges")),
+    # ------------------------------------------------------------ banque et impôt
+    Contrat("banques", "Banques", ("Transactions avec partenaire, catégorie, employé et mois",),
+            (Entree("ext/releves", "Transactions et soldes"), Entree("ext/dictees", "Partenaire, catégorie, employé, mois")),
+            groupe="banques", onglet="banques", page="banques/{compte}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
+    Contrat("impot_source", "Impôt à la source", ("Impôt par employé et par mois",),
+            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),), groupe="impot_source", onglet="impot_source",
+            page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
+    # ------------------------------------------------------------ documents
+    _document("ensemble", "vue d'ensemble", "État de chaque document"),
+    _document("plan_comptable", "plan comptable", "Comptes du document"),
+    _document("bilan", "bilan", "Lignes du bilan"),
+    _document("compte_resultat", "compte de résultat", "Lignes du compte de résultat"),
+    _document("grand_livre", "grand livre", "Écritures par compte et par partenaire"),
+    _document("annexe", "annexe", "Texte de l'annexe"),
+    _document("autre", "autres pages", "Pages non comptables"),
+    # ------------------------------------------------------------ société
+    _societe("brevets", "Brevets", ("Brevets et leurs coûts",), Entree("ext/brevets", "Familles, dépôts et coûts"),
+             dossiers=("sorties",)),
+    _societe("projets", "Projets", ("Projets et montants activés",), Entree("ext/societe", "Liste des projets")),
+    _societe("revenus", "Revenus", ("Sources de revenus",), Entree("ext/societe", "Liste des revenus")),
+    _societe("plan", "Plan comptable", ("Comptes de l'année",), Entree("documents/plan_comptable", "Comptes du document"),
+             Entree("documents/grand_livre", "Écritures par compte et par partenaire"),
+             Entree("ext/demandes", "Compte ajouté, modifié ou retiré"), Entree("plan", "Comptes de l'année", (-1,)), annuelle=True),
+    _societe("partenaires", "Partenaires", ("Compte habituel de chaque partenaire",),
+             Entree("documents/grand_livre", "Écritures par compte et par partenaire"), Entree("documents/plan_comptable", "Comptes du document"),
+             Entree("ext/demandes", "Partenaire ajouté, modifié ou retiré"),
+             Entree("partenaires", "Compte habituel de chaque partenaire", (-1,)), annuelle=True),
+    _societe("annee", "Année comptable", ("Référentiel de l'année, verrouillé",), Entree("plan", "Comptes de l'année"),
+             Entree("partenaires", "Compte habituel de chaque partenaire"), Entree("brevets", "Brevets et leurs coûts"),
+             Entree("projets", "Projets et montants activés"), Entree("revenus", "Sources de revenus"), annuelle=True),
+    # ------------------------------------------------------------ réconciliation
+    Contrat("reconciliation", "Réconciliation", ("Transactions liées à leur pièce, avec leur compte",),
+            (Entree("ext/transactions", "Transactions à rapprocher"), Entree("ext/factures", "Montant, date et partenaire des pièces"),
+             Entree("ext/comptabilisees", "Pièces déjà en comptabilité"),
+             Entree("ext/corrections", "Partenaire, pièce, statut et compte corrigés"), Entree("ext/corrections", "Règles annulées"),
+             Entree("plan", "Comptes de l'année"), Entree("partenaires", "Compte habituel de chaque partenaire")),
+            groupe="reconciliation", onglet="reconciliation", page="reconciliation", dossiers=("sorties", "sorties/pdf_renommes", "sorties/a_comptabiliser")),
+    Contrat("apprentissage", "Apprentissage", ("Règles apprises et alertes",),
+            (Entree("reconciliation", "Transactions liées à leur pièce, avec leur compte"),
+             Entree("ext/corrections", "Partenaire, pièce, statut et compte corrigés"), Entree("ext/corrections", "Règles annulées"),
+             Entree("plan", "Comptes de l'année"), Entree("partenaires", "Compte habituel de chaque partenaire")),
+            groupe="apprentissage", onglet="apprentissage", page="apprentissage", dossiers=("sorties", "entrees/05_mes_corrections")),
+]
+CONTRATS: dict[str, Contrat] = {c.cle: c for c in _LISTE}
+
+# ---------------------------------------------------------------- le code qui remplit ces contrats
+
+SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les assemble
+# Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
+MODULES = {
+    **dict.fromkeys(("__main__", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation", "nuage",
+                     "onglet_chaine", "onglet_etapes", "outils", "presence", "verification"), SOCLE),
+    **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
+    **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
+    **dict.fromkeys(("banques", "onglet_banques"), "banques"),
+    **dict.fromkeys(("importation", "onglet_documents"), "documents"),
+    **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
+    **dict.fromkeys(("salaires", "onglet_salaires"), "salaires"),
+    **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
+}
+# Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.
+OUTILS_PARTAGES = {
+    ("banques.export", "salaires.fiche"): "message « fichier ouvert dans Excel »",
+    ("onglet_banques", "salaires.fiche"): "message « fichier ouvert dans Excel »",
+    ("banques.export", "salaires.reconciliation"): "mise en forme des feuilles Excel",
+    ("importation.pages", "pdf_extraction"): "lecture du texte des images",
+}
+SANS_CONTRAT = ("chaine",)   # onglets qui montrent les contrats et ne produisent aucun chiffre
+DOSSIERS_COMMUNS = {"entrees/11_verifications", "sorties/verifications"}
+
+
+# ---------------------------------------------------------------- questions posées aux contrats
+
+@cache
+def avant(cle: str) -> tuple[str, ...]:
+    """Les sources directes, sans la page elle-même (une année peut partir de l'année précédente)."""
+    return tuple(dict.fromkeys(e.de for e in CONTRATS[cle].entrees if e.de != cle))
+
+
+@cache
+def apres(cle: str) -> tuple[str, ...]:
+    """Les pages qui utilisent directement celle-ci."""
+    return tuple(c for c in CONTRATS if cle in avant(c))
+
+
+def consequences(cle: str) -> list[str]:
+    """Toutes les pages qui changent si celle-ci change, de proche en proche."""
+    vues, reste = [], list(apres(cle))
+    while reste:
+        c = reste.pop(0)
+        if c not in vues:
+            vues.append(c)
+            reste += apres(c)
+    return vues
+
+
+def utilisee_par(cle: str, sortie: str) -> list[str]:
+    """Les pages qui reprennent cette sortie. Vide : elle s'arrête ici."""
+    return [c.cle for c in CONTRATS.values() if any((e.de, e.quoi) == (cle, sortie) for e in c.entrees)]
+
+
+@cache
+def niveau(cle: str) -> int:
+    """Le rang dans la chaîne : 0 pour l'extérieur, sinon un de plus que la source la plus avancée."""
+    return max((niveau(s) + 1 for s in avant(cle)), default=0)
+
+
+def liens(pages_seulement: bool = False) -> list[tuple[str, str]]:
+    """[(source, page qui l'utilise)], sans doublon."""
+    return [(s, c) for c in CONTRATS for s in avant(c) if not pages_seulement or CONTRATS[s].genre == PAGE]
+
+
+def partie(module: str) -> str | None:
+    """La partie du programme d'un module : « salaires.fiche » → « salaires »."""
+    return MODULES.get(module) or MODULES.get(module.split(".")[0])
+
+
+def problemes(contrats: Iterable[Contrat] | None = None) -> list[str]:
+    """Ce qui rend la liste incohérente : source inconnue, information que la source n'annonce pas, page sans source, boucle."""
+    connus = {c.cle: c for c in (CONTRATS.values() if contrats is None else contrats)}
+    trouves = []
+    for c in connus.values():
+        if not c.sorties:
+            trouves.append(f"{c.titre} : aucune sortie annoncée")
+        if c.genre == PAGE and not c.entrees:
+            trouves.append(f"{c.titre} : aucune entrée annoncée")
+        for e in c.entrees:
+            if e.de not in connus:
+                trouves.append(f"{c.titre} : la source « {e.de} » n'a pas de contrat")
+            elif e.quoi not in connus[e.de].sorties:
+                trouves.append(f"{c.titre} : « {e.quoi} » n'est pas annoncé par {connus[e.de].titre}")
+            if e.de == c.cle and any(a >= 0 for a in e.annees):
+                trouves.append(f"{c.titre} : la page dépend d'elle-même la même année")
+    if trouves:
+        return trouves
+    faits: set[str] = set()
+
+    def suivre(cle: str, chemin: tuple[str, ...]) -> None:
+        if cle in chemin:
+            trouves.append("Boucle : " + " → ".join(connus[x].titre for x in (*chemin[chemin.index(cle):], cle)))
+        elif cle not in faits:
+            for e in connus[cle].entrees:
+                if e.de != cle and not trouves:
+                    suivre(e.de, (*chemin, cle))
+            faits.add(cle)
+
+    for cle in connus:
+        suivre(cle, ())
+    return trouves

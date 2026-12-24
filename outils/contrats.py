@@ -1,0 +1,240 @@
+"""Contrats de Reconsigliere : compare le code aux contrats de src/reconsigliere/contrats.py et dessine docs/contrats.md.
+
+    python outils/contrats.py              régénère docs/contrats.md
+    python outils/contrats.py --verifier   échoue si le code et les contrats ne disent pas la même chose
+    python outils/contrats.py --hook       la même vérification, après une modification faite par Claude (code 2 si problème)
+
+Ce qui est signalé : une partie du programme qui en lit une autre, ou un dossier, sans que son contrat le dise ; un onglet, une étape
+ou un module sans contrat ; une valeur écrite en dur ; un lien sans preuve (tests/test_chaine_preuves.py).
+Bibliothèque standard seulement : le contrôle tourne sans installer les dépendances du programme.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docs  # noqa: E402
+
+PAGE_DOCS = Path("docs/contrats.md")
+PREUVES = Path("tests/test_chaine_preuves.py")
+JUSTIFICATION = "# valeur fixe :"
+SURVEILLES = ("src/reconsigliere/", "tests/test_chaine_preuves.py", "outils/contrats.py", "docs/contrats.md")
+_NEUTRES = {0, 1, 2, 12, 100}   # zéro, un, moitié, mois de l'année, pour cent
+_DOSSIER = re.compile(r"(?:entrees/)?(\d\d_[a-z_]+)(?:/.*)?")
+
+
+def _charger(racine: Path, nom: str):
+    spec = importlib.util.spec_from_file_location(f"controle_{nom}", racine / docs.PAQUET / f"{nom}.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+# ---------------------------------------------------------------- ce que fait le code
+
+def _dossiers_de_config(config) -> dict[str, str]:
+    """{« DOSSIER_SALAIRES » : « entrees/08_salaires »}, deux niveaux au plus."""
+    trouves = {}
+    for nom, valeur in vars(config).items():
+        if nom.startswith(("DOSSIER_", "FICHIER_")) and isinstance(valeur, Path) and valeur != config.RACINE:
+            trouves[nom] = "/".join(valeur.relative_to(config.RACINE).parts[:2])
+    return trouves
+
+
+def _dossiers_utilises(arbre: ast.AST, connus: dict[str, str]) -> set[str]:
+    trouves = set()
+    for n in ast.walk(arbre):
+        if isinstance(n, ast.Attribute) and n.attr in connus:
+            trouves.add(connus[n.attr])
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and (m := _DOSSIER.fullmatch(n.value)):
+            trouves.add(f"entrees/{m.group(1)}")
+    return trouves
+
+
+def _nombre(n: ast.AST) -> bool:
+    return isinstance(n, ast.Constant) and type(n.value) in (int, float)
+
+
+def valeurs_en_dur(texte: str) -> list[tuple[int, object]]:
+    """[(ligne, valeur)] : nombres à virgule, et nombres qui multiplient ou divisent, sans justification sur la ligne."""
+    lignes, trouvees = texte.splitlines(), set()
+    for n in ast.walk(ast.parse(texte)):
+        candidats = [n] if _nombre(n) and type(n.value) is float else []
+        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Mult, ast.Div)):
+            textes = any(isinstance(x, (ast.List, ast.Tuple, ast.JoinedStr)) or isinstance(x, ast.Constant) and isinstance(x.value, str)
+                         for x in (n.left, n.right))   # [None] * 3 répète, ce n'est pas un calcul
+            candidats += [] if textes else [x for x in (n.left, n.right) if _nombre(x)]
+        trouvees |= {(x.lineno, x.value) for x in candidats if x.value not in _NEUTRES and JUSTIFICATION not in lignes[x.lineno - 1]}
+    return sorted(trouvees, key=str)
+
+
+# ---------------------------------------------------------------- contrôles
+
+def _controler_modules(racine: Path, c, connus: dict[str, str]) -> list[str]:
+    problemes = []
+    pages = [x for x in c.CONTRATS.values() if x.genre == c.PAGE]
+    permis = {(c.CONTRATS[s].groupe, c.CONTRATS[p].groupe) for s, p in c.liens(True)}
+    declares = {}   # partie → dossiers de ses pages et de leurs sources
+    for p in pages:
+        declares.setdefault(p.groupe, set()).update(p.dossiers, *(c.CONTRATS[s].dossiers for s in c.avant(p.cle)))
+    tous = set().union(*declares.values(), c.DOSSIERS_COMMUNS)
+    for nom, m in docs.modules(racine).items():
+        if not m.source.is_relative_to(racine / docs.PAQUET):
+            continue
+        rel, texte = m.source.relative_to(racine).as_posix(), m.source.read_text(encoding="utf-8")
+        partie = c.partie(nom)
+        if partie is None:
+            problemes.append(f"{rel} : module sans contrat, ajoute-le à MODULES")
+            continue
+        for autre in sorted(m.imports):
+            source = c.partie(autre)
+            if source in (None, c.SOCLE, partie) or partie == c.SOCLE or (nom, autre) in c.OUTILS_PARTAGES:
+                continue
+            if (source, partie) not in permis:
+                problemes.append(f"{rel} utilise {autre}, mais aucun contrat de « {partie} » n'a d'entrée venant de « {source} »")
+        for d in sorted(_dossiers_utilises(ast.parse(texte), connus) - (tous if partie == c.SOCLE else declares.get(partie, set())
+                                                                        | c.DOSSIERS_COMMUNS)):
+            if d != "sorties" or partie != c.SOCLE:
+                problemes.append(f"{rel} utilise le dossier {d}, absent des contrats de « {partie} »")
+        if nom != "config":
+            problemes += [f"{rel}:{ligne} : valeur {v} écrite en dur ; mets-la dans config.py ou dans un onglet, "
+                          f"ou justifie-la sur la ligne par « {JUSTIFICATION} raison »" for ligne, v in valeurs_en_dur(texte)]
+    return problemes
+
+
+def _affectation(racine: Path, fichier: str, nom: str):
+    f = racine / docs.PAQUET / fichier
+    for n in ast.parse(f.read_text(encoding="utf-8")).body if f.exists() else []:
+        cible = n.targets[0] if isinstance(n, ast.Assign) else n.target if isinstance(n, ast.AnnAssign) else None
+        if isinstance(cible, ast.Name) and cible.id == nom:
+            return n.value
+    return None
+
+
+def _controler_onglets(racine: Path, c) -> list[str]:
+    """Chaque onglet de la fenêtre et chaque étape de Salaires a son contrat."""
+    problemes = []
+    onglets = _affectation(racine, "onglets_societe.py", "ONGLETS")
+    avec = {x.onglet for x in c.CONTRATS.values()}
+    for cle, titre in ast.literal_eval(onglets) if onglets else []:
+        if cle not in avec and cle not in getattr(c, "SANS_CONTRAT", ()):
+            problemes.append(f"L'onglet « {titre} » n'a pas de contrat")
+    etapes = _affectation(racine, "salaires/copie.py", "TITRES")
+    for cle in ast.literal_eval(etapes) if etapes else {}:
+        if f"salaires/{cle}" not in c.CONTRATS:
+            problemes.append(f"L'étape « {cle} » de Salaires n'a pas de contrat")
+    return problemes
+
+
+def preuves(racine: Path) -> set[tuple[str, str]]:
+    """Les liens dont une preuve est écrite : @preuve("source", "page")."""
+    f = racine / PREUVES
+    trouvees = set()
+    for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))) if f.exists() else []:
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "preuve":
+            source, *pages = [a.value for a in n.args if isinstance(a, ast.Constant)]
+            trouvees |= {(source, p) for p in pages}
+    return trouvees
+
+
+def _controler_preuves(racine: Path, c) -> list[str]:
+    ecrites, liens = preuves(racine), set(c.liens())
+    return ([f"Lien sans preuve : {c.CONTRATS[s].titre} → {c.CONTRATS[p].titre} (ajoute @preuve(\"{s}\", \"{p}\") dans {PREUVES.as_posix()})"
+             for s, p in sorted(liens - ecrites)]
+            + [f"Preuve d'un lien qui n'est dans aucun contrat : {s} → {p}" for s, p in sorted(ecrites - liens)])
+
+
+def verifier(racine: Path) -> list[str]:
+    racine = Path(racine)
+    c = _charger(racine, "contrats")
+    problemes = c.problemes()
+    if problemes:   # le reste suppose une liste cohérente
+        return problemes
+    problemes = _controler_modules(racine, c, _dossiers_de_config(_charger(racine, "config")))
+    problemes += _controler_onglets(racine, c) + _controler_preuves(racine, c)
+    f = racine / PAGE_DOCS
+    if not f.exists() or f.read_text(encoding="utf-8").replace("\r\n", "\n") != page(c):
+        problemes.append(f"{PAGE_DOCS.as_posix()} pas à jour (lance python outils/contrats.py)")
+    return problemes
+
+
+# ---------------------------------------------------------------- docs/contrats.md
+
+def _annees(e) -> str:
+    noms = {-2: "deux ans avant", -1: "l'année précédente", 0: "la même année", 1: "l'année suivante"}
+    return "" if e.annees == (0,) else " (" + ", ".join(noms[a] for a in e.annees) + ")"
+
+
+def page(c) -> str:
+    ids = {cle: f"c{i}" for i, cle in enumerate(c.CONTRATS)}
+    lignes = ["# Les contrats et la chaîne", "",
+              "_Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._", "",
+              "Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. L'onglet Chaîne montre la même image, avec "
+              "les badges.", "", "```mermaid", "flowchart LR"]
+    lignes += [f'  {ids[x.cle]}{"([" if x.genre == c.EXTERIEUR else "["}"{x.titre}"{"])" if x.genre == c.EXTERIEUR else "]"}'
+               for x in c.CONTRATS.values()]
+    lignes += [f"  {ids[s]} --> {ids[p]}" for s, p in c.liens()] + ["```", ""]
+    for x in c.CONTRATS.values():
+        lignes += [f"## {x.titre}", ""]
+        if x.genre == c.EXTERIEUR:
+            lignes.append("Vient de l'extérieur : " + ", ".join(f"`{d}`" for d in x.dossiers) + ".")
+        else:
+            lignes.append("Ce qui entre :")
+            lignes += ["", *(f"- {e.quoi} ← {c.CONTRATS[e.de].titre}{_annees(e)}" for e in x.entrees)]
+        lignes += ["", "Ce qui sort :", ""]
+        for s in x.sorties:
+            vers = [c.CONTRATS[p].titre for p in c.utilisee_par(x.cle, s)]
+            lignes.append(f"- {s} → {', '.join(vers) if vers else 'repris par aucune autre page'}")
+        lignes.append("")
+    return "\n".join(lignes)
+
+
+def _hook(racine: Path) -> int:
+    """Appelé par Claude Code après chaque modification, et avant de finir. Lit la demande sur l'entrée standard."""
+    try:
+        demande = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        demande = {}
+    if demande.get("stop_hook_active"):   # déjà renvoyé une fois au travail : ne pas tourner sans fin
+        return 0
+    fichier = str((demande.get("tool_input") or {}).get("file_path") or "").replace("\\", "/")
+    if fichier and not any(s in fichier for s in SURVEILLES):
+        return 0
+    try:
+        problemes = verifier(racine)
+    except SyntaxError as e:
+        problemes = [f"{e.filename or 'Python'} ligne {e.lineno} : {e.msg}"]
+    if not problemes:
+        return 0
+    print("Les contrats ne correspondent plus au code (skill « contrats ») :\n- " + "\n- ".join(problemes), file=sys.stderr)
+    return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="python outils/contrats.py", description=__doc__.splitlines()[0])
+    p.add_argument("--racine", type=Path, default=Path(__file__).resolve().parents[1])
+    p.add_argument("--verifier", action="store_true", help="vérifie sans rien écrire")
+    p.add_argument("--hook", action="store_true", help="vérifie après une modification faite par Claude")
+    args = p.parse_args(argv)
+    if args.hook:
+        return _hook(args.racine)
+    if args.verifier:
+        problemes = verifier(args.racine)
+        print("\n".join(problemes) or "Le code et les contrats disent la même chose.")
+        return 1 if problemes else 0
+    c = _charger(args.racine, "contrats")
+    (args.racine / PAGE_DOCS).write_text(page(c), encoding="utf-8", newline="\n")
+    print(f"mis à jour : {PAGE_DOCS.as_posix()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

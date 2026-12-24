@@ -16,7 +16,7 @@ from .classement import TYPES
 MODELES = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5"}
 MODELE_DEFAUT = "haiku"
 # Prix en dollars par million de tokens (entrée, sortie), tarif public de l'API Anthropic.
-PRIX = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}
+PRIX = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00)}  # valeur fixe : prix de l'IA par million de jetons
 # Réflexion coupée : inutile pour répondre par un mot, et elle coûterait des tokens de sortie.
 REFLEXION = {"claude-haiku-5-5": {"type": "disabled"}, "claude-sonnet-5-5": {"type": "between_tools"}}
 EXTRAIT_MAX = 2000
@@ -66,7 +66,7 @@ def requete(texte: str, modele_id: str, contexte: str = "") -> dict:
 def envoyeur_sdk(cle: str) -> Envoyer:
     import anthropic  # importé seulement si l'IA est utilisée
 
-    client = anthropic.Anthropic(api_key=cle, timeout=60.0, max_retries=2)
+    client = anthropic.Anthropic(api_key=cle, timeout=60.0, max_retries=2)  # valeur fixe : délai d'attente
 
     def envoyer(req: dict) -> dict:
         rep = client.messages.create(**req)
@@ -105,4 +105,4 @@ def classer_par_ia(texte: str, cle: str, modele_id: str, contexte: str = "",
 
 def cout_usd(modele_id: str, entree: int, sortie: int) -> float:
     pe, ps = PRIX.get(modele_id, (0.0, 0.0))
-    return (entree * pe + sortie * ps) / 1_000_000
+    return (entree * pe + sortie * ps) / 1_000_000  # valeur fixe : prix donné par million

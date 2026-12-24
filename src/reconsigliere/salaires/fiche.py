@@ -73,7 +73,7 @@ def valeurs_auto(f: dict) -> dict:
 def _egal(a, b) -> bool:
     if isinstance(a, (int, float)) or isinstance(b, (int, float)):
         try:
-            return abs(float(a or 0) - float(b or 0)) < 0.005
+            return abs(float(a or 0) - float(b or 0)) < config.CENTIME
         except (TypeError, ValueError):
             return False
     return (a or "") == (b or "")

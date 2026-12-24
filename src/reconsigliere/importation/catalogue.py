@@ -13,7 +13,7 @@ from pathlib import Path
 
 import openpyxl
 
-from .. import copies, verification
+from .. import config, copies, verification
 from ..outils import nom_de_fichier_sur, normaliser
 from .classement import LIBELLES
 from .sorties import COLONNES
@@ -155,7 +155,7 @@ def _controles(type_: str, lignes: list[dict], imports: list[Import]) -> list[di
     if type_ == "grand_livre" and lignes:
         d = round(sum(l["debit"] or 0 for l in lignes), 2)
         c = round(sum(l["credit"] or 0 for l in lignes), 2)
-        res.append({"controle": "Grand livre équilibré", "resultat": "ok" if abs(d - c) < 0.01 else "ecart",
+        res.append({"controle": "Grand livre équilibré", "resultat": "ok" if abs(d - c) < config.TOLERANCE_EQUILIBRE else "ecart",
                     "detail": f"débits {_chf(d)}, crédits {_chf(c)}, écart {_chf(d - c)}"})
         sans = sum(1 for l in lignes if not l.get("compte"))
         if sans:

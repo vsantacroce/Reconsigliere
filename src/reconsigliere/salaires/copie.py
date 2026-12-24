@@ -11,8 +11,6 @@ from . import etapes, reconciliation
 ONGLET = "salaires"
 TITRES = {"employes": "1. Employés", "payes": "2. Payé par la banque", "odoo": "3. Fiches Odoo", "calcul": "4. Calcul",
           "reconciliation": "5. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
-# Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont.
-SOURCES = {"reconciliation": ["payes", "odoo", "calcul"], "points": ["payes", "odoo", "calcul"], "fiduciaire": ["payes"]}
 _MOIS = [("Employé", "texte")]
 
 
@@ -120,18 +118,6 @@ def verifiees(annee: int) -> dict[str, dict]:
     """{étape: vérification en cours} pour les copies intactes."""
     etats = {cle: verification.etat(page(cle, annee)) for cle in TITRES}
     return {cle: e.evenement for cle, e in etats.items() if e.verifiee and e.intacte}
-
-
-def a_verifier_avant(cle: str, annee: int, actuels: dict[str, dict]) -> list[str]:
-    """Les pages dont celle-ci est calculée et sur lesquelles on ne peut pas s'appuyer : pas vérifiées, ou changées depuis."""
-    manquent, tenues = [], verifiees(annee) if cle in SOURCES else {}
-    for source in SOURCES.get(cle, []):
-        actuel = a_verifier(actuels.get(source))
-        if source not in tenues:
-            manquent.append(TITRES[source])
-        elif actuel is None or valeurs(actuel) != valeurs(tenues[source]["contenu"]):
-            manquent.append(f"{TITRES[source]} (son fichier a changé depuis)")
-    return manquent
 
 
 def exiger_fiche_modifiable(annee: int, fiches: dict, nouvelle: dict) -> None:

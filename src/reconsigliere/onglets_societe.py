@@ -26,8 +26,9 @@ ONGLETS: list[tuple[str, str]] = [
     ("partenaires", "Partenaires"),
     ("annee", "Année comptable"),
     ("apprentissage", "Apprentissage"),
+    ("chaine", "Chaîne"),
 ]
-ONGLETS_PAR_LIGNE = 6
+ONGLETS_PAR_LIGNE = 7
 
 EXPLICATIONS: dict[str, str] = {
     "reconciliation": "Rapprocher tes transactions bancaires de tes factures et de ta comptabilité.",
@@ -42,6 +43,7 @@ EXPLICATIONS: dict[str, str] = {
     "partenaires": "Chaque fournisseur ou client et le compte où il est rangé d'habitude, pour l'année choisie.",
     "annee": "Construire l'année depuis tes fichiers, demander une modification, puis la valider et la verrouiller.",
     "apprentissage": "Ce que le programme a appris de tes corrections de compte, et ses alertes.",
+    "chaine": "D'où vient chaque information, où elle va et ce qui est vérifié. Clique sur une case pour la placer au milieu.",
 }
 
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),
@@ -124,12 +126,26 @@ def lignes_referentiel(annee: int | None, liste: str) -> tuple[list[tuple], str]
 
 def geometrie(largeur_ecran: int, hauteur_ecran: int, echelle: float) -> str:
     """Taille de la fenêtre en pixels : 1040 × 900 à 100 %, agrandie avec l'affichage de Windows, bornée à l'écran."""
-    largeur = min(round(1040 * echelle), largeur_ecran - 40)
-    hauteur = min(round(900 * echelle), hauteur_ecran - 80)
+    largeur = min(round(1040 * echelle), largeur_ecran - 40)  # valeur fixe : taille de la fenêtre
+    hauteur = min(round(900 * echelle), hauteur_ecran - 80)  # valeur fixe : taille de la fenêtre
     return f"{largeur}x{hauteur}"
 
 
 # ---------------------------------------------------------------- onglet tableau
+
+def _page(titre: str, colonnes: list[tuple[str, int]], lignes: list, phrase: str) -> dict | None:
+    """La page sous la forme que l'on vérifie, ou None s'il n'y a pas de ligne."""
+    return {"tableaux": [copies.tableau(titre, [(t, "texte") for t, _l in colonnes], lignes)], "phrase": phrase} if lignes else None
+
+
+def contenu_liste(cle: str, annee: int | None) -> dict | None:
+    """Le contenu du jour de Projets, Revenus, Plan comptable ou Partenaires, comme le montre son onglet."""
+    listes = {"plan": "PlanComptable", "partenaires": "Partenaires"}
+    if cle in listes:
+        colonnes, (lignes, phrase) = COLONNES_REFERENTIEL[listes[cle]], lignes_referentiel(annee, listes[cle])
+    else:
+        colonnes, (lignes, phrase) = {"projets": (COLONNES_PROJETS, remplir_projets()), "revenus": (COLONNES_REVENUS, remplir_revenus())}[cle]
+    return _page(dict(ONGLETS)[cle], colonnes, lignes, phrase)
 
 class OngletTableau:
     """Un onglet simple : phrase d'état, choix d'année facultatif, tableau, boutons."""
@@ -184,8 +200,7 @@ class OngletTableau:
     def _contenu(self) -> tuple[dict | None, str]:
         """(contenu du jour ou None s'il n'y a pas de ligne, phrase d'état)."""
         lignes, phrase = self.remplir(self._annee())
-        tableau = copies.tableau(self.titre, [(t, "texte") for t, _l in self.colonnes], lignes)
-        return ({"tableaux": [tableau], "phrase": phrase} if lignes else None), phrase
+        return _page(self.titre, self.colonnes, lignes, phrase), phrase
 
     def _relire(self) -> dict | None:
         return self._contenu()[0]

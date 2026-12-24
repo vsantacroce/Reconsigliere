@@ -43,8 +43,8 @@ RE_DATE = re.compile(r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b
 RE_MONTANT = re.compile(r"-?\d{1,3}(?:['’ ]\d{3})*[.,]\d{2}\b")
 RE_LIGNE_PLAN = re.compile(r"^\s*\d{3,8}\s+[^\d\s][^\d]{2,}$")
 
-SEUIL = 3.0
-ECART = 1.5
+SEUIL = 3.0  # valeur fixe : score de classement
+ECART = 1.5  # valeur fixe : score de classement
 LIGNES_TITRE = 4
 
 
@@ -76,10 +76,10 @@ def _score_tableau(colonnes: list[str]) -> dict[str, float]:
     a = lambda *mots: any(any(c == m or c.startswith(m + " ") for c in cols) for m in mots)  # noqa: E731
     scores = {}
     if a("date") and a("debit", "credit", "montant", "solde"):
-        scores["grand_livre"] = 6.0
+        scores["grand_livre"] = 6.0  # valeur fixe : score de classement
     elif a("code", "numero", "no", "compte", "account") and a("nom", "libelle", "intitule", "name", "description") \
             and not a("debit", "credit", "montant", "solde", "date"):
-        scores["plan_comptable"] = 6.0
+        scores["plan_comptable"] = 6.0  # valeur fixe : score de classement
     return scores
 
 
@@ -95,9 +95,9 @@ def classer(page: Page) -> tuple[str | None, float, bool]:
     n = normaliser(page.texte)
     for type_, mots in INDICES.items():
         scores[type_] += sum(1.0 for m in mots if m in n)
-    scores["grand_livre"] += min(4.0, lignes_ecritures(page.texte) / 2)
+    scores["grand_livre"] += min(4.0, lignes_ecritures(page.texte) / 2)  # valeur fixe : score de classement
     if lignes_plan(page.texte) >= 3 and lignes_ecritures(page.texte) == 0:
-        scores["plan_comptable"] += 3.0
+        scores["plan_comptable"] += 3.0  # valeur fixe : score de classement
     ordre = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     (meilleur, s1), (_, s2) = ordre[0], ordre[1]
     if t:

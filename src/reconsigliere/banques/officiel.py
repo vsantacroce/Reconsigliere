@@ -293,7 +293,7 @@ def lire(compte: str, annee: int) -> dict:
     initial = round(premier["solde"] - premier["montant"], 2) if lignes and soldes[0] is not None else None
     alertes = [a for i in etat.get("imports", []) for a in i["alertes"]]
     avant, _ = _charger(compte, annee - 1)
-    if avant and initial is not None and avant[-1]["solde"] is not None and abs(avant[-1]["solde"] - initial) >= 0.005:
+    if avant and initial is not None and avant[-1]["solde"] is not None and abs(avant[-1]["solde"] - initial) >= config.CENTIME:
         alertes.append(f"Le solde initial {chf(initial)} n'est pas le solde final {annee - 1} : {chf(avant[-1]['solde'])}.")
     if lignes and None in soldes:
         alertes.append("Certaines lignes n'ont pas de solde : la liste ne peut pas être contrôlée entièrement.")

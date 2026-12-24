@@ -16,7 +16,7 @@ import openpyxl
 from .. import config
 from . import fiche
 
-TOLERANCE = 0.005
+TOLERANCE = config.CENTIME
 MOIS = ["janv", "févr", "mars", "avr", "mai", "juin", "juil", "août", "sept", "oct", "nov", "déc"]
 
 

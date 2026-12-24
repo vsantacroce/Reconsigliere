@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from tkinter import messagebox, simpledialog, ttk
 
-from . import copies, installation, onglet_etapes, verification
+from . import chaine, copies, installation, onglet_etapes, verification
 
 TITRE = "Vérification"
 VERT, GRIS, ROUGE = "#1f8a4c", "#667085", "#b42318"
@@ -24,7 +24,6 @@ class Page:
     valeurs: Callable[[dict], dict]            # contenu → {libellé: valeur}, pour comparer deux versions
     actualiser: Callable[[], None]             # réafficher l'onglet
     exporter: Callable[[dict], Path]           # écrire en Excel la copie d'une vérification
-    a_verifier_avant: Callable[[], list[str]] = list   # les pages dont celle-ci est calculée et qui ne sont pas vérifiées
     cause: str = "Le fichier d'origine a changé"       # pourquoi la page peut différer de sa copie
 
 
@@ -80,7 +79,7 @@ class Bandeau:
         certifiee = e.verifiee and e.intacte
         self.affiche = e.evenement["contenu"] if certifiee else actuel
         detail, alerte = "", ""
-        avant = self.p.a_verifier_avant() if self.affiche is not None else []
+        avant = self._avant() if self.affiche is not None else []
         if certifiee:
             texte, couleur = f"✔ VÉRIFIÉ le {e.evenement['le']:%d.%m.%Y à %H:%M}", VERT
             detail = f"Commentaire : {e.evenement['explication']}" if e.evenement["explication"] else ""
@@ -108,6 +107,13 @@ class Bandeau:
         self.lbl_absent.pack_forget()
         self.cadre.pack(fill="x", pady=(0, 8))
         return self.affiche
+
+    def _avant(self) -> list[str]:
+        """Les pages à vérifier avant celle-ci, d'après les contrats."""
+        try:
+            return chaine.a_verifier_avant(self.nom)
+        except Exception as e:  # noqa: BLE001 - une source illisible bloque la vérification, pas l'onglet
+            return [f"une page avant celle-ci, illisible ({e})"]
 
     def _ecart(self, actuel: dict | None, erreur: str) -> str:
         """Ce qui sépare la copie vérifiée du fichier d'origine."""
@@ -153,7 +159,7 @@ class Bandeau:
             messagebox.showwarning(TITRE, "Le fichier d'origine vient de changer : la page n'a pas été vérifiée. "
                                           "Contrôle les nouveaux chiffres, puis recommence.", parent=self.f.tk)
             return
-        if avant := self.p.a_verifier_avant():
+        if avant := self._avant():
             messagebox.showwarning(TITRE, f"La page n'a pas été vérifiée. {_dire_avant(avant)}", parent=self.f.tk)
             return
         verification.verifier(self.nom, actuel, commentaire)

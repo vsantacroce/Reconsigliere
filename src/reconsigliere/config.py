@@ -50,8 +50,14 @@ LANGUES_OCR = "fra+deu+eng"
 # Tolérances du rapprochement
 TOLERANCE_MONTANT = 0.01      # écart de montant accepté
 TOLERANCE_JOURS = 15          # écart de date accepté entre facture et paiement
+TOLERANCE_JOURS_INFOS = 3     # écart de date accepté entre une transaction et le relevé détaillé
 SEUIL_SUR = 60                # score à partir duquel le lien est considéré comme sûr
 SEUIL_A_CONFIRMER = 40        # score à partir duquel le lien est proposé
+
+# Tolérances des contrôles, en CHF. Tout le programme les lit ici.
+CENTIME = 0.005               # moins d'un demi-centime : deux montants sont égaux
+SEUIL_EN_ORDRE = 0.05         # salaires : en dessous, un écart est « en ordre » (voir docs/decisions.md, D32)
+TOLERANCE_EQUILIBRE = 0.01    # documents : écart accepté entre débit et crédit, ou entre actif et passif
 
 # Apprentissage : nombre de corrections identiques de compte pour un partenaire avant que le programme
 # applique seul ce compte aux transactions suivantes (voir docs/apprentissage.md).

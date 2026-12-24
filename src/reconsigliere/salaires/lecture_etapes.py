@@ -10,10 +10,11 @@ from pathlib import Path
 
 import openpyxl
 
+from .. import config
 from .lecture_paie import MOIS, FormatInconnu, _colonnes_mois, _employes, _onglet, _texte
 
 ONGLETS = ["BRUT", "LPP", "IS", "ODOO", "DEFINITIVE", "FRAIS", "PAYé"]
-TOLERANCE_TOTAL = 0.05
+TOLERANCE_TOTAL = config.SEUIL_EN_ORDRE
 _BLOC = re.compile(r"^E\d+\s+—\s+(.+)$")
 
 # Totaux généraux du classeur à comparer à la somme des employés : (onglet, début du libellé ou code) → codes additionnés

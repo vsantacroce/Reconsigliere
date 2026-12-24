@@ -12,13 +12,13 @@ from pathlib import Path
 
 import openpyxl
 
-from .. import nuage
+from .. import config, nuage
 
 MOIS_EXCEL = {"janv": 1, "fevr": 2, "mars": 3, "avr": 4, "mai": 5, "juin": 6, "juil": 7, "aout": 8, "sept": 9,
               "oct": 10, "nov": 11, "dec": 12}
 BANQUES = {"BCV": "BCV", "ZKB": "ZKB", "REV": "REV", "REVOLUT": "REV"}
 DEVISES = ("CHF", "EUR", "USD", "GBP")
-CENTIME = 0.005
+CENTIME = config.CENTIME
 
 
 class FormatInconnu(Exception):
