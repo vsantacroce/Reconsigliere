@@ -1,8 +1,10 @@
 """Tests des relevés de banque, de la liste de travail et de son historique. Toutes les données sont fictives."""
 
+import shutil
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -10,12 +12,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import releves_fictifs as rf  # noqa: E402
 
-from reconsigliere import config, installation  # noqa: E402
+from reconsigliere import config, installation, verification  # noqa: E402
 import json  # noqa: E402
 
 import openpyxl  # noqa: E402
 
-from reconsigliere.banques import depot, export, journal, lecteurs, officiel, regles, reprise, travail  # noqa: E402
+from reconsigliere.banques import copie, depot, journal, lecteurs, officiel, regles, reprise, travail  # noqa: E402
 
 
 class Base(unittest.TestCase):
@@ -430,7 +432,7 @@ class TestExport(Base):
     def test_quatre_feuilles(self):
         self.importer_zkb()
         journal.ecrire("ZKB-CHF", 2025, [ch("4.1", "categorie", "Salaires"), ch("3", "note", "=1+1")], "V", "ma demande")
-        f = export.ecrire("ZKB-CHF", 2025)
+        f = copie.exporter("ZKB-CHF", 2025)
         self.assertEqual(f, config.DOSSIER_SORTIES_BANQUES / "Banque_ZKB-CHF_2025.xlsx")
         wb = openpyxl.load_workbook(f)
         self.assertEqual(wb.sheetnames, ["Totaux", "Liste officielle", "Liste de travail", "Historique"])
@@ -440,6 +442,80 @@ class TestExport(Base):
         self.assertIn("Salaires", textes)
         notes = [c for r in wb["Liste de travail"].iter_rows() for c in r if c.value == "=1+1"]
         self.assertEqual(notes[0].data_type, "s")
+
+
+class TestPageVerifiee(Base):
+    PAGE = "banques/ZKB-CHF/2025"
+
+    def setUp(self):
+        super().setUp()
+        self.importer_zkb()
+        journal.ecrire("ZKB-CHF", 2025, [ch("3", "categorie", "Ventes")], "V", "c'est une vente")
+        verification.verifier(self.PAGE, copie.relire("ZKB-CHF", 2025))
+
+    def deposer(self, quand, valeur="Dons", ancienne="Ventes"):
+        """Un lot écrit directement dans le dossier, comme le fait Claude quand V dicte une correction."""
+        d = officiel.dossier("ZKB-CHF", 2025) / "journal"
+        (d / f"dicte_{valeur}.json").write_text(json.dumps({"le": quand.isoformat(), "auteur": "V", "demande": "corrige", "changements": [
+            ch("3", "categorie", valeur, ancienne)]}), encoding="utf-8")
+
+    def categorie(self):
+        return next(l["categorie"] for l in travail.construire("ZKB-CHF", 2025)["lignes"] if l["numero"] == "3")
+
+    def test_copie_relue_a_l_identique(self):
+        relue = verification.etat(self.PAGE).evenement["contenu"]
+        self.assertEqual(verification.differences(copie.valeurs(relue), copie.valeurs(copie.relire("ZKB-CHF", 2025))), [])
+        self.assertEqual(copie.vue(relue)["historique"][0]["le"].tzinfo is not None, True)
+
+    def test_correction_dictee_refusee_meme_apres_revocation(self):
+        self.deposer(datetime.now().astimezone())
+        self.assertEqual(self.categorie(), "Ventes")
+        verification.revoquer(self.PAGE, "à corriger")
+        self.assertEqual(self.categorie(), "Ventes")
+        h = travail.construire("ZKB-CHF", 2025)["historique"][-1]
+        self.assertEqual((h["resultat"], h["raison"]), ("refusé", travail.PENDANT_VERIFICATION))
+        self.deposer(datetime.now().astimezone(), "Loyers")
+        self.assertEqual(self.categorie(), "Loyers")
+
+    def test_correction_anterieure_arrivee_en_retard_ne_change_pas_la_copie(self):
+        self.deposer(verification.etat(self.PAGE).evenement["le"] - timedelta(microseconds=1))
+        self.assertEqual(self.categorie(), "Dons")   # la liste du jour change, et la page le signale
+        affichee, le = copie.affichee("ZKB-CHF", 2025)
+        self.assertIsNotNone(le)
+        self.assertEqual(copie.valeurs(affichee)["N° 3, Catégorie"], "Ventes")
+
+    def test_annulation_et_regles_refusees(self):
+        h = travail.construire("ZKB-CHF", 2025)["historique"][0]
+        with self.assertRaises(verification.PageVerrouillee):
+            travail.annuler("ZKB-CHF", 2025, h["lot"], h["rang"])
+        self.assertEqual(regles.proposer("ZKB-CHF", 2025), 0)
+        self.assertEqual(self.categorie(), "Ventes")
+
+    def test_releve_connu_accepte_nouveau_refuse(self):
+        avant = (officiel.dossier("ZKB-CHF", 2025) / "officiel.csv").read_bytes()
+        self.assertEqual(self.importer_zkb()[0]["ajoutees"], 0)
+        messages = depot.ajouter([rf.excel(self.recus / "ZKB CHF.xlsx", [("2025-12-31", "Frais", None, -3.9, 4470)])], lambda _n: None)
+        self.assertIn("ZKB-CHF 2025 : Cette page est vérifiée", messages[0])
+        self.assertEqual((officiel.dossier("ZKB-CHF", 2025) / "officiel.csv").read_bytes(), avant)
+        self.assertEqual(verification.journal(self.PAGE)[0][-1]["action"], "refus")
+
+    def test_page_visible_sans_sa_liste(self):
+        shutil.rmtree(officiel.dossier("ZKB-CHF", 2025))
+        self.assertEqual(copie.comptes(), {"ZKB-CHF": [2025]})
+        f = next((config.DOSSIER_VERIFICATIONS / self.PAGE).glob("*.json"))
+        texte = f.read_text(encoding="utf-8")
+        f.write_text(texte.replace("Ventes", "Dons"), encoding="utf-8")   # copie retouchée : plus rien de sûr à montrer
+        self.assertEqual(copie.comptes(), {})
+        f.write_text(texte, encoding="utf-8")
+        verification.revoquer(self.PAGE, "compte retiré")
+        self.assertEqual(copie.comptes(), {})
+
+    def test_excel_de_la_copie(self):
+        evenement = verification.etat(self.PAGE).evenement
+        f = copie.exporter_copie("ZKB-CHF", 2025, evenement)
+        self.assertEqual(f.parent, config.DOSSIER_SORTIES_VERIFICATIONS)
+        for chemin in (f, copie.exporter("ZKB-CHF", 2025)):
+            self.assertIn("Copie de la page vérifiée le", openpyxl.load_workbook(chemin)["Totaux"]["A2"].value)
 
 
 class TestFiltre(Base):

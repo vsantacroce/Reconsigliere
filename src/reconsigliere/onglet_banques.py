@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
-from . import config, onglet_etapes
-from .banques import depot, export, journal, officiel, travail
+from . import bandeau_verification, config, onglet_etapes, verification
+from .banques import copie, depot, journal, officiel, travail
 from .banques.lecteurs import chf, jour
 from .salaires.fiche import FichierOuvert
 
@@ -22,7 +22,7 @@ MESSAGE_VIDE = ("Clique sur « Ajouter un relevé » et choisis les fichiers de 
                 "avec Date, Libellé, Partenaire, Montant et Solde. Tu peux en choisir plusieurs à la fois.")
 
 COLONNES_COMPTES = [("Compte", 110, "w"), ("Solde initial", 115, "e"), ("Entrées", 115, "e"), ("Sorties", 115, "e"),
-                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 105, "e"), ("Proposées", 95, "e")]
+                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 105, "e"), ("Proposées", 95, "e"), ("Page", 170, "w")]
 COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
                     ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
                     ("Note", 180, "w")]
@@ -47,7 +47,7 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
 class OngletBanques:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
-        self.vue: dict | None = None
+        self.vue: dict | None = None         # ce qui est affiché : la copie vérifiée, sinon la liste du jour
         self.lots_connus: set[str] = set()   # lots déjà là quand le compte a été ouvert : les suivants sont surlignés
         self.signature: tuple = ()
 
@@ -88,6 +88,9 @@ class OngletBanques:
         self._surveiller()
 
     def _construire_compte(self, parent) -> None:
+        self.bandeau = bandeau_verification.Bandeau(parent, self.f, bandeau_verification.Page(
+            relire=lambda: copie.relire(self._compte(), self._annee()), valeurs=copie.valeurs, actualiser=self._recharger,
+            exporter=lambda evenement: copie.exporter_copie(self._compte(), self._annee(), evenement)))
         barre = ttk.Frame(parent)
         barre.pack(fill="x", pady=(0, 6))
         self.v_page = StringVar(value="travail")
@@ -181,7 +184,7 @@ class OngletBanques:
         self._recharger()
 
     def _relire_choix(self) -> dict[str, list[int]]:
-        comptes = officiel.comptes()
+        comptes = copie.comptes()
         annees = sorted({a for l in comptes.values() for a in l}, reverse=True)
         self.choix_compte.configure(values=[TOUS, *comptes])
         if self._compte() not in comptes:
@@ -206,8 +209,7 @@ class OngletBanques:
         self.lbl_alerte.pack_forget()
         try:
             if self._compte():
-                self.vue = travail.construire(self._compte(), self._annee())
-                self._afficher_compte()
+                self._afficher_compte(copie.relire(self._compte(), self._annee()))
             else:
                 self.vue = None
                 self._afficher_tous(comptes)
@@ -236,30 +238,43 @@ class OngletBanques:
         for compte, annees in comptes.items():
             if self._annee() not in annees:
                 continue
-            vue = travail.construire(compte, self._annee())
+            vue, le = copie.affichee(compte, self._annee())
             off, n = vue["officiel"], vue["comptage"]
             controle = self._controle(off)
             self.arbre_comptes.insert("", "end", iid=compte, tags=() if controle == "juste" else (travail.A_COMPLETER,), values=[
                 compte, chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
-                sum(not l["parent"] for l in off["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE]])
+                sum(not l["parent"] for l in vue["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE],
+                f"✔ vérifiée le {le:%d.%m.%Y}" if le else "à vérifier"])
 
-    def _afficher_compte(self) -> None:
+    def _afficher_compte(self, actuel: dict | None) -> None:
+        self.vue = copie.vue(self.bandeau.montrer(officiel.page(self._compte(), self._annee()),
+                                                  f"Banque {self._compte()} {self._annee()}", actuel))
+        verrouillee, refusees = self.bandeau.etat.verrouillee, 0
+        if actuel is not None:
+            # L'historique est toujours celui du jour : une correction refusée depuis la vérification doit se voir.
+            self.vue["historique"] = [{**h, "annulable": h["annulable"] and not verrouillee} for h in copie.vue(actuel)["historique"]]
+        if self.bandeau.etat.verifiee:
+            refusees = sum(h["raison"] == travail.PENDANT_VERIFICATION and h["le"] >= self.bandeau.etat.evenement["le"]
+                           for h in self.vue["historique"])
         off, n = self.vue["officiel"], self.vue["comptage"]
         self.lbl_totaux.configure(text=(
             f"Solde initial {chf(off['solde_initial'])}  |  Entrées {chf(off['entrees'])}  |  Sorties {chf(off['sorties'])}  |  "
             f"Solde final {chf(off['solde_final'])} {off['devise']}  |  Contrôle : {self._controle(off)}"))
         self.lbl_message.configure(text=(
             f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
-            f"Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici."))
+            + ("Page verrouillée : révoque la vérification avant de corriger." if verrouillee else
+               "Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici.")))
         alertes = []
-        if not off["intact"]:
+        if refusees:
+            alertes.append(f"{refusees} correction(s) refusée(s) depuis la vérification : voir la page « Historique ».")
+        if actuel is not None and not actuel["officiel"]["intact"]:
             alertes.append("La liste officielle ne correspond plus à celle que Reconsigliere a écrite. Si OneDrive est en train de "
                            "synchroniser, attends la fin ; sinon, refais-la depuis les relevés gardés.")
             self.btn_refaire.pack(anchor="w", pady=(6, 0))
         alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
                     for r in off["ruptures"]]
-        if self.vue["illisibles"]:
-            alertes.append(f"{len(self.vue['illisibles'])} correction(s) pas encore lisible(s), sans doute en cours de synchronisation.")
+        if actuel is not None and actuel["illisibles"]:
+            alertes.append(f"{len(actuel['illisibles'])} correction(s) pas encore lisible(s), sans doute en cours de synchronisation.")
         self._alerter(alertes + off["alertes"])
         self._remplir_listes()
         self._remplir_historique()
@@ -348,7 +363,8 @@ class OngletBanques:
         else:
             racine = f"{self._compte() or '*'}/{self._annee()}"
             fichiers = [*config.DOSSIER_BANQUES.glob(f"{racine}/journal/*.json"), *config.DOSSIER_BANQUES.glob(f"{racine}/officiel.csv"),
-                        *config.DOSSIER_BANQUES.glob(f"{racine}/etat.json")]
+                        *config.DOSSIER_BANQUES.glob(f"{racine}/etat.json"),
+                        *config.DOSSIER_VERIFICATIONS.glob(f"{copie.ONGLET}/{racine}/*.json")]
         vus = []
         for f in fichiers:
             try:
@@ -398,7 +414,7 @@ class OngletBanques:
 
     def _exporter(self) -> None:
         try:
-            chemin = export.ecrire(self._compte(), self._annee())
+            chemin = copie.exporter(self._compte(), self._annee())
         except (FichierOuvert, OSError) as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
@@ -419,7 +435,7 @@ class OngletBanques:
             return
         try:
             travail.annuler(self._compte(), self._annee(), h["lot"], h["rang"])
-        except (travail.AnnulationImpossible, OSError) as e:
+        except (travail.AnnulationImpossible, verification.PageVerrouillee, OSError) as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
         self._recharger()
 

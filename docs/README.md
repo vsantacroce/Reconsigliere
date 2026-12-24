@@ -29,7 +29,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
 6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
-7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Pour l'instant : Impôt à la source.
+7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Pour l'instant : Impôt à la source et Banques.
 
 ## Le flux des fichiers
 
@@ -120,6 +120,8 @@ flowchart LR
   FIS --> OUT7["onglet Impôt à la source"]
   OUT7 -- "Vérifier cette page" --> VER
   VER -- "copie vérifiée" --> OUT7
+  OUT6 -- "Vérifier cette page" --> VER
+  VER -- "copie vérifiée" --> OUT6
 
   F08 --> LP
   LP --> FI

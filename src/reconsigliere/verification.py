@@ -81,6 +81,18 @@ def etat(page: str) -> Etat:
     return Etat(en_cours, en_cours is None or est_intacte(en_cours), [n for n in illisibles if f"_{REFUS}_" not in n])
 
 
+def periodes(page: str) -> list[tuple[datetime, datetime | None]]:
+    """[(vérifiée le, révoquée le ou None)] : ce qui est daté dans une de ces périodes est arrivé sur une page verrouillée."""
+    trouvees: list[tuple[datetime, datetime | None]] = []
+    for x in journal(page)[0]:
+        ouverte = bool(trouvees) and trouvees[-1][1] is None
+        if x["action"] == VERIFICATION and not ouverte:
+            trouvees.append((x["le"], None))
+        elif x["action"] == REVOCATION and ouverte:
+            trouvees[-1] = (trouvees[-1][0], x["le"])
+    return trouvees
+
+
 def pages(onglet: str) -> list[str]:
     """Les pages d'un onglet qui ont un historique."""
     racine = config.DOSSIER_VERIFICATIONS
@@ -95,12 +107,12 @@ def _raison(e: Etat) -> str:
             "Réessaie dans un instant.")
 
 
-def exiger_modifiable(page: str, demande: str) -> None:
-    """À appeler avant toute écriture. Le refus est noté dans le journal de la page."""
+def exiger_modifiable(page: str, demande: str, titre: str = "") -> None:
+    """À appeler avant toute écriture. Le refus est noté dans le journal de la page. `titre` : la page, si le message ne suffit pas à la dire."""
     e = etat(page)
     if e.verrouillee:
         _noter(page, REFUS, demande)
-        raise PageVerrouillee(_raison(e))
+        raise PageVerrouillee(f"{titre} : {_raison(e)}" if titre else _raison(e))
 
 
 def verifier(page: str, contenu, commentaire: str = "") -> None:

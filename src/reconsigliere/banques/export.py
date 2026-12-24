@@ -49,9 +49,10 @@ def _feuille(wb, titre: str, forme_date: str, colonnes: list, lignes: list[list]
     ws.auto_filter.ref = ws.dimensions
 
 
-def _totaux(ws, vue: dict) -> None:
+def _totaux(ws, vue: dict, mention: str) -> None:
     off = vue["officiel"]
-    _titre(ws, f"{off['compte']} {off['annee']}", f"Montants en {off['devise']}. Écrit par Reconsigliere le {datetime.now():%d.%m.%Y à %H:%M}.")
+    _titre(ws, f"{off['compte']} {off['annee']}", f"Montants en {off['devise']}. Écrit par Reconsigliere le {datetime.now():%d.%m.%Y à %H:%M}."
+           + (f" {mention}" if mention else ""))
     somme = "SUMIFS('Liste officielle'!I:I,'Liste officielle'!B:B,\"principale\",'Liste officielle'!I:I,\"{}0\")"
     lignes = [("Solde initial", off["solde_initial"]), ("Entrées", "=" + somme.format(">")), ("Sorties", "=" + somme.format("<")),
               ("Solde final calculé", "=B4+B5+B6"), ("Solde final de la banque", off["solde_final"]), ("Écart", "=ROUND(B8-B7,2)")]
@@ -76,11 +77,11 @@ def _totaux(ws, vue: dict) -> None:
     ws.column_dimensions["A"].width, ws.column_dimensions["B"].width = 46, 18
 
 
-def ecrire(compte: str, annee: int) -> Path:
-    vue = travail.construire(compte, annee)
+def ecrire(compte: str, annee: int, vue: dict, cible: Path | None = None, mention: str = "") -> Path:
+    """`vue` : la liste de travail à écrire, celle du jour ou une copie vérifiée. `mention` : ajoutée en haut de la feuille Totaux."""
     wb = openpyxl.Workbook()
     wb.active.title = "Totaux"
-    _totaux(wb.active, vue)
+    _totaux(wb.active, vue, mention)
     _feuille(wb, "Liste officielle", "DD.MM.YYYY", OFFICIELLE,
              [[l["numero"], "détail" if l["parent"] else "principale", _date(l["date"]), _date(l["date_valeur"]), l["libelle"],
                l["contrepartie"], l["iban"], l["reference"], l["montant"], l["solde"], l["id_banque"], l["source"]]
@@ -93,7 +94,7 @@ def ecrire(compte: str, annee: int) -> Path:
              [[h["le"].replace(tzinfo=None), h["numero"], travail.CHAMPS.get(h["champ"], h["champ"]), h["ancienne"], h["nouvelle"], h["etat"],
                AUTEURS.get(h["auteur"], h["auteur"]), h["motif"], h["demande"], h["resultat"], h["raison"]]
               for h in vue["historique"]])
-    f = chemin_sortie(compte, annee)
+    f = cible or chemin_sortie(compte, annee)
     f.parent.mkdir(parents=True, exist_ok=True)
     try:
         nuage.reessayer(lambda: wb.save(f))

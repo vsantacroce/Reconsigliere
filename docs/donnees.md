@@ -55,13 +55,15 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
+`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire, motif, ou ce qui a été refusé).
 - Vérification : `contenu` (copie complète de la page) et `empreinte` (SHA-256 de cette copie).
 
 Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : seule V vérifie ou révoque, dans la fenêtre. Avant de déposer un
-nouveau tableau, Claude lit ce dossier ; si la dernière vérification n'a pas été révoquée, il ne dépose rien et le dit à V.
+nouveau tableau ou une correction, Claude lit ce dossier ; si la dernière vérification n'a pas été révoquée, il ne dépose rien et le dit à V.
+
+Une correction de Banques déposée quand même pendant que la page est vérifiée est refusée. Elle le reste après la révocation : il faut la redonner.
 
 ## Sorties
 
@@ -75,6 +77,7 @@ nouveau tableau, Claude lit ce dossier ; si la dernière vérification n'a pas �
 | `sorties/societe.html` | Tableau de bord de la société (gabarit `modele_societe.html`) | [societe](modules/societe.md) |
 | `sorties/imports/<document>.html` | Relecture d'un document importé | [importation.sorties](modules/importation/sorties.md) |
 | `sorties/banques/Banque_COMPTE_AAAA.xlsx` | Feuilles `Totaux` (formules), `Liste officielle`, `Liste de travail`, `Historique` | [banques.export](modules/banques/export.md) |
+| `sorties/verifications/Banque_COMPTE_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du compte, même forme que l'export | [banques.export](modules/banques/export.md) |
 | `sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du tableau, rouverte depuis « Journal de la page » | [impot_source](modules/impot_source.md) |
 | `sorties/salaires/Reconciliation_salaires_AAAA.xlsx` | Feuilles `Synthèse` (formules SOMME.SI.ENS), `Dû AAAA`, `Reste AAAA−2` (si les fiches AAAA−2 et AAAA−1 existent), `Reste AAAA−1` (si la fiche précédente existe), `Bonus AAAA−1` (si la fiche précédente a des bonus), `Payé en AAAA`, `Payé en AAAA+1`, `Points à vérifier` | [salaires.reconciliation](modules/salaires/reconciliation.md) |
 | `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `5 Réconciliation` (écarts et totaux en formules), `1 Employés`, `2 Payé par la banque`, `3 Fiches Odoo`, `4 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |

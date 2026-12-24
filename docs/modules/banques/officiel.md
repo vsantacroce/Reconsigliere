@@ -22,6 +22,7 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 - **Reconnaissance d'une ligne** (`_meme`) : par la référence de la banque, sinon par le montant et le solde, à un jour près. La rendre plus stricte crée des doublons quand le même relevé arrive en CSV puis en Excel.
 - **Totaux** : ils ne comptent que les lignes principales. Ajouter les détails compterait deux fois les paiements groupés.
 - **Empreinte** : si `officiel.csv` est modifié à la main, l'onglet le dit et refuse d'y ajouter un relevé. « Refaire » rejoue les copies de `releves/` dans l'ordre et retrouve les mêmes numéros : ne renomme pas ces copies.
+- **Page vérifiée** : un relevé qui ajouterait des lignes est refusé en entier, pour tous ses comptes. Un relevé déjà connu ne change rien et passe. « Refaire » reste permis : il rétablit la liste, et la page montre sa copie.
 - Un relevé en écart de solde est ajouté, avec un avertissement visible.
 
 ## Dépendances (automatique)
@@ -29,9 +30,9 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/officiel.py` (297 lignes)
-- **Dépend de :** [banques.lecteurs](lecteurs.md), [config](../config.md), [nuage](../nuage.md)
-- **Utilisé par :** [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
+- **Fichier :** `src/reconsigliere/banques/officiel.py` (307 lignes)
+- **Dépend de :** [banques.lecteurs](lecteurs.md), [config](../config.md), [nuage](../nuage.md), [verification](../verification.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -40,6 +41,7 @@ Fonctions et classes publiques :
 - `RelevesDifferents` : Le relevé contredit la liste officielle : rien n'a été importé.
 - `ListeModifiee` : officiel.csv n'est plus celui que le programme a écrit.
 - `dossier`
+- `page` : Le nom de la page dans l'historique des vérifications.
 - `comptes` : {compte: années} pour lesquels une liste officielle existe.
 - `a_plat`
 - `ruptures` : Les lignes principales dont le solde ne découle pas de la ligne précédente.

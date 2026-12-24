@@ -15,6 +15,7 @@ Rien lui-même : il appelle [banques.officiel](officiel.md), [banques.reprise](r
 ## Ce qui casse si on le change
 
 - **Ordre** : une liste annotée traitée avant son relevé ne trouverait aucune ligne.
+- Un relevé qui ajouterait des lignes à une page vérifiée est refusé, avec la page en cause.
 - Un fichier refusé n'arrête pas les autres ; sa raison est dans le message.
 
 ## Dépendances (automatique)
@@ -22,8 +23,8 @@ Rien lui-même : il appelle [banques.officiel](officiel.md), [banques.reprise](r
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/depot.py` (73 lignes)
-- **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md)
+- **Fichier :** `src/reconsigliere/banques/depot.py` (74 lignes)
+- **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [verification](../verification.md)
 - **Utilisé par :** [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 

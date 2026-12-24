@@ -6,6 +6,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from .. import verification
 from . import journal, lecteurs, officiel, travail
 from .lecteurs import chf, jour, normaliser
 
@@ -132,6 +133,8 @@ def reprendre(chemin: Path) -> dict:
         bilan["valeurs"] += len(changements)
         if changements:
             lots.append((compte, annee, sorted(changements, key=lambda c: [int(p) for p in c["numero"].split(".")])))
+    for compte, annee, _changements in lots:   # tout ou rien : aucun compte n'est écrit si l'un d'eux est vérifié
+        verification.exiger_modifiable(officiel.page(compte, annee), f"Reprise de la liste annotée {Path(chemin).name}", f"{compte} {annee}")
     for compte, annee, changements in lots:
         journal.ecrire(compte, annee, changements, "reprise", f"Reprise de la liste annotée {Path(chemin).name}")
     for x in lues:

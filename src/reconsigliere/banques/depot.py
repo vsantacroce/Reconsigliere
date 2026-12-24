@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .. import verification
 from . import officiel, regles, reprise
 from .lecteurs import FormatInconnu
 
@@ -62,7 +63,7 @@ def ajouter(fichiers: list, demander_compte) -> list[str]:
             message, comptes = _annotee(chemin) if annotee else _releve(chemin, demander_compte)
             messages.append(message)
             touches |= comptes
-        except (FormatInconnu, officiel.CompteInconnu, officiel.ListeModifiee) as e:
+        except (FormatInconnu, officiel.CompteInconnu, officiel.ListeModifiee, verification.PageVerrouillee) as e:
             messages.append(f"{chemin.name} : pas ajouté. {e}")
         except officiel.RelevesDifferents as e:
             messages.append(f"{chemin.name} : rien n'a été ajouté, ce relevé contredit la liste officielle.\n{e}")

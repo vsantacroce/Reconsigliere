@@ -8,7 +8,7 @@ Tient l'historique de chaque page que tu certifies. Une page est un onglet pour 
 - **Révoquer** demande un motif. L'ancienne copie reste.
 - **Refuser** : un module qui veut modifier une page vérifiée reçoit un refus, noté dans le journal de la page.
 
-Il compare aussi deux copies pour dire ce qui a changé. Aujourd'hui, seul l'onglet Impôt à la source l'utilise.
+Il compare aussi deux copies pour dire ce qui a changé. Aujourd'hui, les onglets Impôt à la source et Banques l'utilisent (dans Banques, une page est un compte et une année).
 
 ## Ce qu'il lit
 
@@ -24,6 +24,7 @@ Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucu
 - **L'état** vient de la dernière vérification ou révocation. Un fichier encore illisible (OneDrive n'a pas fini) bloque les modifications :
   il pourrait contenir une vérification faite sur un autre PC.
 - **La forme de la copie** : une copie ancienne doit rester affichable. Si un onglet change de forme, il doit encore savoir lire ses anciennes copies.
+- **Les périodes** pendant lesquelles une page était vérifiée servent à refuser les corrections de Banques déposées à ce moment-là.
 - **L'empreinte** montre qu'une copie a été retouchée à la main. Changer son calcul ferait paraître fausses toutes les copies existantes.
 - Le programme ne peut pas empêcher de modifier un fichier Excel ailleurs : la page garde alors sa copie et affiche une alerte.
 
@@ -32,9 +33,9 @@ Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucu
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/verification.py` (124 lignes)
+- **Fichier :** `src/reconsigliere/verification.py` (136 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [presence](presence.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [impot_source](impot_source.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [impot_source](impot_source.md), [onglet_banques](onglet_banques.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -44,8 +45,9 @@ Fonctions et classes publiques :
 - `journal` : (événements du plus ancien au plus récent, fichiers pas encore lisibles).
 - `est_intacte`
 - `etat`
+- `periodes` : [(vérifiée le, révoquée le ou None)] : ce qui est daté dans une de ces périodes est arrivé sur une page verrouillée.
 - `pages` : Les pages d'un onglet qui ont un historique.
-- `exiger_modifiable` : À appeler avant toute écriture. Le refus est noté dans le journal de la page.
+- `exiger_modifiable` : À appeler avant toute écriture. Le refus est noté dans le journal de la page. `titre` : la page, si le message ne suffit pas à la dire.
 - `verifier` : Fige la page. `contenu` : ce que la personne a sous les yeux, sous une forme que JSON sait garder.
 - `revoquer`
 - `differences` : [(libellé, avant, après)] pour deux pages mises à plat.

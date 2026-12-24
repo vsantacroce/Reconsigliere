@@ -92,7 +92,7 @@ montre, par employé et par mois, le salaire (PBI), les prestations spéciales (
 
 ## Pages vérifiées (badge)
 
-Pour l'instant dans l'onglet Impôt à la source ; les autres onglets suivront.
+Pour l'instant dans les onglets Impôt à la source et Banques (un compte et une année) ; les autres onglets suivront.
 
 1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.

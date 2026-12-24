@@ -7,8 +7,9 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from .. import verification
 from ..nuage import ecrire_fichier
-from .officiel import dossier
+from .officiel import dossier, page
 
 AUTEURS = {"V": "Toi", "Claude": "Claude", "regle": "Règle", "reprise": "Liste annotée"}
 
@@ -22,7 +23,9 @@ def _moment(texte) -> datetime:
 
 
 def ecrire(compte: str, annee: int, changements: list[dict], auteur: str, demande: str) -> Path:
-    """Dépose un lot. Chaque changement : numero, champ, ancienne, nouvelle, etat, motif."""
+    """Dépose un lot. Chaque changement : numero, champ, ancienne, nouvelle, etat, motif.
+    Refusé si la page est vérifiée."""
+    verification.exiger_modifiable(page(compte, annee), demande or "Correction", f"{compte} {annee}")
     maintenant, code = datetime.now().astimezone(), uuid.uuid4().hex[:8]
     f = dossier(compte, annee) / "journal" / f"{maintenant:%Y%m%d-%H%M%S}_{code}.json"
     lot = {"lot": f.stem, "le": maintenant.isoformat(), "auteur": auteur, "demande": demande, "changements": changements}

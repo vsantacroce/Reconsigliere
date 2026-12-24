@@ -11,7 +11,7 @@ import shutil
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from .. import config, nuage
+from .. import config, nuage, verification
 from ..nuage import ecrire_fichier
 from . import lecteurs
 from .lecteurs import chf, groupe_juste, jour, suit
@@ -35,6 +35,11 @@ class ListeModifiee(Exception):
 
 def dossier(compte: str, annee: int) -> Path:
     return config.DOSSIER_BANQUES / compte / str(annee)
+
+
+def page(compte: str, annee: int) -> str:
+    """Le nom de la page dans l'historique des vérifications."""
+    return f"banques/{compte}/{annee}"
 
 
 def comptes() -> dict[str, list[int]]:
@@ -214,7 +219,7 @@ def _compte_final(releve: lecteurs.Releve, compte: str | None) -> str:
 
 def importer(chemin: Path, compte: str | None = None) -> list[dict]:
     """Ajoute un relevé. Rend un bilan par compte et par année : ajoutees, connues, alertes, reparations.
-    Si une seule ligne contredit une liste officielle, rien n'est écrit, pour aucun compte."""
+    Si une seule ligne contredit une liste officielle, ou si une page à compléter est vérifiée, rien n'est écrit, pour aucun compte."""
     chemin = Path(chemin)
     contenu = nuage.reessayer(chemin.read_bytes)
     marque, maintenant = _empreinte(contenu), datetime.now()
@@ -234,6 +239,10 @@ def importer(chemin: Path, compte: str | None = None) -> list[dict]:
     if differences:
         suite = f"\n… et {len(differences) - 8} autres différences." if len(differences) > 8 else ""
         raise RelevesDifferents("\n".join(differences[:8]) + suite)
+
+    for nom, annee, _releve, _anciennes, nouvelles, _connues in prevus:
+        if nouvelles:
+            verification.exiger_modifiable(page(nom, annee), f"Ajout du relevé {chemin.name}", f"{nom} {annee}")
 
     bilans = []
     for nom, annee, releve, anciennes, nouvelles, connues in prevus:
@@ -255,7 +264,8 @@ def _import(releve: lecteurs.Releve, nom: str, copie: str, marque: str, le: date
 
 
 def refaire(compte: str, annee: int) -> None:
-    """Récrit la liste officielle en rejouant les relevés gardés, dans l'ordre où ils ont été ajoutés : mêmes numéros."""
+    """Récrit la liste officielle en rejouant les relevés gardés, dans l'ordre où ils ont été ajoutés : mêmes numéros.
+    Permis sur une page vérifiée : c'est une réparation, et la page montre sa copie."""
     copies = sorted(f for f in (dossier(compte, annee) / "releves").glob("*") if not f.name.startswith("~$"))
     if not copies:
         raise ListeModifiee(f"{compte} {annee} : aucun relevé gardé, la liste officielle ne peut pas être refaite.")

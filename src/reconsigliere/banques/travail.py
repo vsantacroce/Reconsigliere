@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from .. import verification
 from . import journal, officiel
 from .lecteurs import lire_montant, normaliser
 
 CHAMPS = {"partenaire": "Partenaire", "categorie": "Catégorie", "sous_categorie": "Sous-catégorie",
           "employe": "Employé", "periode": "Mois concerné", "note": "Note"}
 VALIDE, PROPOSE, A_COMPLETER = "validé", "proposé", "à compléter"
+PENDANT_VERIFICATION = "La page était vérifiée : révoque la vérification, puis demande de nouveau cette correction."
 
 
 class AnnulationImpossible(Exception):
@@ -52,16 +54,21 @@ def _lire_changement(brut) -> dict:
             "annule": annule if isinstance(annule, list) else None}
 
 
-def _rejouer(lots: list[dict], lignes: dict) -> tuple[dict, list[dict]]:
-    """({(numero, champ): (valeur, état)}, historique)."""
+def _verifiee_alors(quand, periodes: list[tuple]) -> bool:
+    return any(debut <= quand and (fin is None or quand < fin) for debut, fin in periodes)
+
+
+def _rejouer(lots: list[dict], lignes: dict, periodes: list[tuple]) -> tuple[dict, list[dict]]:
+    """({(numero, champ): (valeur, état)}, historique). Un lot déposé pendant que la page était vérifiée est refusé, même après révocation."""
     valeurs: dict[tuple, tuple] = {}
     derniers: dict[tuple, dict] = {}
     historique = []
     for lot in lots:
+        verrou = PENDANT_VERIFICATION if _verifiee_alors(lot["le"], periodes) else None
         for rang, brut in enumerate(lot["changements"]):
             x = _lire_changement(brut)
             cle = (x["numero"], x["champ"])
-            raison = _raison_du_refus(x, lignes, valeurs, derniers)
+            raison = verrou or _raison_du_refus(x, lignes, valeurs, derniers)
             h = {**x, "lot": lot["lot"], "rang": rang, "le": lot["le"], "auteur": lot["auteur"], "demande": lot["demande"],
                  "resultat": "refusé" if raison else "appliqué", "raison": raison or "", "annulable": False,
                  "etat_avant": valeurs.get(cle, ("", ""))[1]}
@@ -88,7 +95,7 @@ def construire(compte: str, annee: int) -> dict:
     off = officiel.lire(compte, annee)
     lots, illisibles = journal.lire(compte, annee)
     par_numero = {l["numero"]: l for l in off["lignes"]}
-    valeurs, historique = _rejouer(lots, par_numero)
+    valeurs, historique = _rejouer(lots, par_numero, verification.periodes(officiel.page(compte, annee)))
     lignes, categories, comptage = [], {}, {VALIDE: 0, PROPOSE: 0, A_COMPLETER: 0}
     for o in off["lignes"]:
         l = {**o, "etats": {}}

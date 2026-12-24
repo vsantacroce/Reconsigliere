@@ -1,8 +1,10 @@
 """Tests de l'onglet Banques (données fictives). Ignorés sans écran ; sous Linux : xvfb-run python -m unittest …"""
 
+import json
 import sys
 import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
@@ -17,8 +19,8 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
 import releves_fictifs as rf  # noqa: E402
-from reconsigliere import config, installation, presence  # noqa: E402
-from reconsigliere.banques import journal, officiel, travail  # noqa: E402
+from reconsigliere import config, installation, presence, verification  # noqa: E402
+from reconsigliere.banques import copie, journal, officiel, travail  # noqa: E402
 
 
 def ch(numero, champ, nouvelle, ancienne=""):
@@ -28,7 +30,7 @@ def ch(numero, champ, nouvelle, ancienne=""):
 @unittest.skipUnless(ECRAN, "pas d'écran")
 class TestOngletBanques(unittest.TestCase):
     def setUp(self):
-        from reconsigliere import fenetre, onglet_banques
+        from reconsigliere import bandeau_verification, fenetre, onglet_banques
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
         self.dossier = Path(self._tmp.name).resolve()
@@ -36,13 +38,16 @@ class TestOngletBanques(unittest.TestCase):
         racine = self.dossier / "Reconsigliere"
         installation.creer_dossiers(racine)
         config.definir_racine(racine)
-        self.boite, self.fichiers, self.ouvrir = mock.Mock(), mock.Mock(), mock.Mock()
+        self.boite, self.fichiers, self.ouvrir, self.question = mock.Mock(), mock.Mock(), mock.Mock(), mock.Mock()
+        self.question.askstring.return_value = "contrôlé"
         for p in (mock.patch.object(installation, "_fichier_reglages", lambda: self.dossier / "reglages.json"),
                   mock.patch.object(Path, "home", return_value=self.dossier),
                   mock.patch.object(installation, "ouvrir", self.ouvrir),
                   mock.patch.object(presence, "nom_pc", return_value="PC1"),
                   mock.patch.object(fenetre, "messagebox", mock.Mock()),
                   mock.patch.object(onglet_banques, "messagebox", self.boite),
+                  mock.patch.object(bandeau_verification, "messagebox", self.boite),
+                  mock.patch.object(bandeau_verification, "simpledialog", self.question),
                   mock.patch.object(onglet_banques, "filedialog", self.fichiers)):
             p.start()
             self.addCleanup(p.stop)
@@ -117,6 +122,59 @@ class TestOngletBanques(unittest.TestCase):
         self.assertTrue(self.o.btn_refaire.winfo_manager())
         self.o._refaire()
         self.assertFalse(self.o.btn_refaire.winfo_manager())
+
+    # -------------------------------------------------------- badge
+
+    def test_page_verifiee_montre_sa_copie_et_les_refus(self):
+        self.ouvrir_zkb()
+        self.o.bandeau._agir()
+        self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
+        self.assertIn("verrouillée", self.o.lbl_message.cget("text"))
+        d = officiel.dossier("ZKB-CHF", 2025) / "journal"
+        d.mkdir(exist_ok=True)
+        (d / "dicte.json").write_text(json.dumps({"le": datetime.now().astimezone().isoformat(), "auteur": "V", "demande": "",
+                                                  "changements": [ch("3", "categorie", "Ventes")]}), encoding="utf-8")
+        self.o._verifier()
+        self.assertNotIn("Ventes", self.o.arbre_travail.item("3", "values"))
+        self.assertIn("1 correction(s) refusée(s)", self.o.lbl_alerte.cget("text"))
+        self.assertEqual(self.valeurs(self.o.arbre_historique)[0][7], "refusé")
+
+    def test_points_a_verifier_demandent_confirmation(self):
+        self.ouvrir_zkb()
+        self.boite.askyesno.return_value = False
+        self.o.bandeau._agir()
+        self.assertIn("à compléter", self.boite.askyesno.call_args[0][1])
+        self.assertFalse(verification.etat("banques/ZKB-CHF/2025").verifiee)
+
+    def test_correction_arrivee_pendant_la_question(self):
+        """La liste se recharge derrière la boîte de dialogue : la page n'est pas certifiée avec des chiffres jamais contrôlés."""
+        self.ouvrir_zkb()
+
+        def repondre(*_a, **_k):
+            journal.ecrire("ZKB-CHF", 2025, [ch("3", "categorie", "Ventes")], "V", "")
+            self.o._verifier()
+            return "contrôlé"
+        self.question.askstring.side_effect = repondre
+        self.o.bandeau._agir()
+        self.assertFalse(verification.etat("banques/ZKB-CHF/2025").verifiee)
+        self.boite.showwarning.assert_called_once()
+
+    def test_verifiee_sur_un_autre_pc(self):
+        self.ouvrir_zkb()
+        verification.verifier("banques/ZKB-CHF/2025", copie.relire("ZKB-CHF", 2025))
+        self.o._verifier()
+        self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.assertEqual([l[-1][:10] for l in self.valeurs(self.o.arbre_comptes)], ["à vérifier", "✔ vérifiée"])
+
+    def test_liste_disparue_apres_verification(self):
+        self.ouvrir_zkb()
+        self.o.bandeau._agir()
+        (officiel.dossier("ZKB-CHF", 2025) / "officiel.csv").unlink()
+        self.o._verifier()
+        self.assertEqual(len(self.o.arbre_officiel.get_children()), 8)
+        self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_exporter(self):
         self.ouvrir_zkb()
