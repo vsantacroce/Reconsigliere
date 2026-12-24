@@ -6,17 +6,20 @@ Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : s
 
 La fenêtre ne sert pas à saisir : tu dictes tes corrections à Claude. Elle relit le dossier toutes les 3 secondes et surligne en jaune ce qui vient d'arriver. La seule action possible sur une correction est « Annuler ce changement ».
 
+Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus des listes. Une page vérifiée montre sa copie ; « Tous les comptes » dit quelles pages sont vérifiées.
+
 ## Ce qu'il lit
 
-Les listes via [banques.travail](banques/travail.md) et [banques.officiel](banques/officiel.md).
+Les listes via [banques.copie](banques/copie.md), [banques.travail](banques/travail.md) et [banques.officiel](banques/officiel.md).
 
 ## Ce qu'il écrit
 
-Rien lui-même : les boutons appellent [banques.depot](banques/depot.md), [banques.export](banques/export.md), `officiel.refaire` et `travail.annuler`.
+Rien lui-même : les boutons appellent [banques.depot](banques/depot.md), [banques.copie](banques/copie.md), `officiel.refaire` et `travail.annuler`.
 
 ## Ce qui casse si on le change
 
 - **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre.
+- **Historique** : sur une page vérifiée, les listes viennent de la copie mais l'historique est celui du jour, pour que tu voies les corrections refusées.
 - **Surlignage** : il dure jusqu'au changement de compte ou d'année.
 - La ligne choisie et la position dans le tableau sont gardées quand une correction arrive.
 
@@ -25,8 +28,8 @@ Rien lui-même : les boutons appellent [banques.depot](banques/depot.md), [banqu
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (428 lignes)
-- **Dépend de :** [banques.depot](banques/depot.md), [banques.export](banques/export.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.travail](banques/travail.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (444 lignes)
+- **Dépend de :** [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.travail](banques/travail.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -106,7 +106,8 @@ class Bandeau:
         self.p.actualiser()
 
     def _verifier(self) -> None:
-        alertes = self.affiche.get("alertes") or []
+        vu = self.affiche   # la page peut se réafficher derrière la question : seul ce qui était à l'écran au clic compte
+        alertes = vu.get("alertes") or []
         if alertes and not messagebox.askyesno(TITRE, f"Cette page a {len(alertes)} point(s) à vérifier :\n\n" + "\n".join(alertes[:5])
                                                + "\n\nLa marquer quand même comme vérifiée ?", parent=self.f.tk):
             return
@@ -119,7 +120,7 @@ class Bandeau:
         except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé entre-temps : chaque onglet a ses erreurs
             messagebox.showwarning(TITRE, f"La page n'a pas été vérifiée : {e}", parent=self.f.tk)
             return
-        if actuel != self.affiche:
+        if actuel != vu:
             messagebox.showwarning(TITRE, "Le fichier d'origine vient de changer : la page n'a pas été vérifiée. "
                                           "Contrôle les nouveaux chiffres, puis recommence.", parent=self.f.tk)
             return

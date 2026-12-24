@@ -15,6 +15,7 @@ Un lot de propositions dans le journal du compte, d'auteur « Règle ».
 ## Ce qui casse si on le change
 
 - **Unanimité** : si le même nom a reçu deux valeurs différentes, rien n'est proposé. Retirer cette condition remplirait la liste de propositions fausses.
+- Rien n'est proposé sur une page vérifiée.
 - Une ligne déjà corrigée ou dont la proposition a été annulée n'est pas proposée de nouveau.
 - Les chiffres du nom sont ignorés, car un numéro de facture change à chaque paiement.
 
@@ -23,8 +24,8 @@ Un lot de propositions dans le journal du compte, d'auteur « Règle ».
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/regles.py` (54 lignes)
-- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.travail](travail.md)
+- **Fichier :** `src/reconsigliere/banques/regles.py` (57 lignes)
+- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.travail](travail.md), [verification](../verification.md)
 - **Utilisé par :** [banques.depot](depot.md)
 - **Bibliothèques externes :** aucune
 

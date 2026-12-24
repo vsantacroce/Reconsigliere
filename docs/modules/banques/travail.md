@@ -20,6 +20,7 @@ Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui 
 - **Ancienne valeur** : un changement dont l'ancienne valeur n'est plus la bonne est refusé. Sans ce contrôle, une correction tardive effacerait une correction plus récente.
 - **Proposé et validé** : une proposition ne remplace jamais une valeur validée.
 - **Paiement groupé** : les corrections portent sur les détails, et les totaux par catégorie comptent les détails à la place du total. Si la somme des détails est fausse, c'est l'inverse.
+- **Page vérifiée** : une correction datée pendant que la page était vérifiée est refusée, et le reste après une révocation. Sans cela, révoquer appliquerait d'un coup des corrections que tu n'as pas revues.
 - **À compléter** : une ligne sans catégorie, ou sans partenaire ni nom donné par la banque.
 
 ## Dépendances (automatique)
@@ -27,9 +28,9 @@ Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/travail.py` (133 lignes)
-- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md)
-- **Utilisé par :** [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
+- **Fichier :** `src/reconsigliere/banques/travail.py` (140 lignes)
+- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [verification](../verification.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

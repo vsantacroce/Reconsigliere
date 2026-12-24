@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from .. import verification
 from . import journal, officiel, travail
 from .lecteurs import normaliser
 
@@ -31,7 +32,9 @@ def _connues() -> dict[tuple[str, str], set[str]]:
 
 def proposer(compte: str, annee: int) -> int:
     """Dépose un lot de propositions pour les champs jamais touchés. Rend leur nombre.
-    Rien n'est proposé si le même nom a reçu deux valeurs différentes."""
+    Rien n'est proposé si le même nom a reçu deux valeurs différentes, ni sur une page vérifiée."""
+    if verification.etat(officiel.page(compte, annee)).verrouillee:
+        return 0
     vue, connues = travail.construire(compte, annee), _connues()
     touches = {(h["numero"], h["champ"]) for h in vue["historique"] if h["resultat"] == "appliqué"}
     changements = []

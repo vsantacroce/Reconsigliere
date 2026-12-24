@@ -1,5 +1,14 @@
 # Changements
 
+## 0.17.0 — badge « Vérifié » dans Banques
+
+- Chaque compte et année peut être vérifié : copie complète, révocation avec motif, journal, copie rouverte en Excel.
+- Sur une page vérifiée, un relevé qui ajoute des lignes, une liste annotée, une annulation et une correction dictée sont refusés. Les
+  corrections refusées se voient dans l'historique ; après une révocation, il faut les redonner.
+- « Tous les comptes » montre quelles pages sont vérifiées. « Exporter en Excel » dit si la page est vérifiée.
+- Une page qui change pendant que la question est affichée n'est pas vérifiée.
+- 12 tests ajoutés.
+
 ## 0.16.0 — badge « Vérifié »
 
 - Onglet Impôt à la source : « Vérifier cette page » met un badge vert et garde une copie complète de la page, avec un commentaire facultatif.
