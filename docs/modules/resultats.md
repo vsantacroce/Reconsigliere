@@ -25,7 +25,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/resultats.py` (54 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md)
-- **Utilisé par :** [__main__](__main__.md), [fenetre](fenetre.md)
+- **Utilisé par :** [__main__](__main__.md), [chaine](chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

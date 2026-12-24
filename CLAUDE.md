@@ -6,6 +6,18 @@
 - Pour une nouvelle fonctionnalité ou une planification : skills superpowers (brainstorming, writing-plans,
   test-driven-development), conception proposée avant de coder.
 
+## Contrats et chaîne vérifiée (obligatoire à chaque modification du code)
+
+V doit savoir d'où vient chaque information, où elle va, et qu'en bout de chaîne tout est vérifié. Utiliser le skill `contrats`
+(`.claude/skills/contrats/SKILL.md`) avant de coder.
+
+1. Chaque onglet et sous-onglet a son contrat dans `src/reconsigliere/contrats.py` : ce qui entre (de quelle page ou de quel document extérieur)
+   et ce qui sort. Une modification met son contrat à jour ; l'onglet Chaîne et le bouton « Voir la chaîne » suivent, car ils en sont dessinés.
+2. Aucun taux, seuil ou plafond écrit en dur : il vient d'une page vérifiée ou de `config.py`.
+3. Chaque lien a sa preuve dans `tests/test_chaine_preuves.py` : changer la source change la page.
+4. Chaque page a son badge « Vérifié », et ne peut être vérifiée que si les pages avant elle le sont.
+5. Vérifier : `python outils/contrats.py` puis `python outils/contrats.py --verifier`. Le hook de `.claude/settings.json` et GitHub le lancent aussi.
+
 ## Documentation vivante (obligatoire à chaque modification du code)
 
 La documentation du programme est dans `docs/` (voir `docs/README.md`). Dans la même modification que le code :

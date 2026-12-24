@@ -156,6 +156,15 @@ class TestPages(unittest.TestCase):
     def test_annee_comptable_montre_le_meme_badge(self):
         self.annee()._actualiser_exercices()
         self.assertEqual(self.f.badge_exercice.cget("text"), "À VÉRIFIER")
+        self.f.plan.actualiser()
+        self.f.partenaires.actualiser()
+        self.f.btn_verrou.invoke()                                      # une année attend les pages dont elle est faite
+        self.assertFalse(exercices.est_valide(2024))
+        self.assertIn("Vérifie d'abord : Plan comptable, Partenaires, Brevets", self.boite.showwarning.call_args.args[1])
+        self.f._actualiser_societe()
+        for bandeau, page in ((self.f.plan.bandeau, "plan/2024"), (self.f.partenaires.bandeau, "partenaires/2024"),
+                              (self.f.bandeau_brevets, "brevets")):
+            self.verifier(bandeau, page)
         self.f.btn_verrou.invoke()
         self.assertTrue(exercices.est_valide(2024))
         self.assertIn("✔ VÉRIFIÉ", self.f.badge_exercice.cget("text"))   # l'année vérifiée reste à l'écran

@@ -26,6 +26,7 @@ calculé sur `date | montant | libellé normalisé`.
 - **Débit / crédit** : un débit devient un montant négatif, un crédit un montant positif. Inverser casse le rapprochement avec la comptabilité.
 - **Doublons** : deux transactions avec la même date, le même montant et le même libellé n'en font qu'une (défaut connu).
 - **Enrichissement** : la fenêtre de 3 jours et l'exigence d'une seule candidate sont écrites dans le code, pas dans config.
+- Les tolérances (`TOLERANCE_JOURS_INFOS`) viennent de [config](config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

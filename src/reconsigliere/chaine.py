@@ -67,6 +67,12 @@ def _lire_salaires(annee: int) -> dict[str, dict | None]:
     return {f"salaires/{cle}": copie.valeurs(c) if copie.a_verifier(c) else None for cle, c in salaires.contenus(annee).items()}
 
 
+def _lire_assurances(annee: int) -> dict[str, dict | None]:
+    from . import assurances
+    lus = {cle: assurances.a_verifier(assurances.lire(cle, annee)) for cle in assurances.ASSURANCES}
+    return {assurances.page(cle, annee): assurances.valeurs(c) if c else None for cle, c in lus.items()}
+
+
 def _lire_documents(annee: int) -> dict[str, dict | None]:
     from .importation import catalogue
     imports = catalogue.charger(config.RACINE)
@@ -91,13 +97,16 @@ def _lire_societe(cle: str, annee: int | None) -> dict | None:
     return _tableaux(onglets_societe.contenu_brevets() if cle == "brevets" else onglets_societe.contenu_liste(cle, annee))
 
 
-def _pages(cle: str, annee: int | None) -> dict[str, dict | None]:
-    """{nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}. Banques a une page par compte."""
+def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
+    """{nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}. Banques a une page par compte, Assurances une par assurance."""
     c, r = CONTRATS[cle], config.RACINE / "entrees"
     if "{annee}" in c.page and annee is None:
         return {}
-    if c.groupe == "salaires":
-        contenu = _relire("salaires", annee, [r / "08_salaires"], lambda: _lire_salaires(annee))[cle]
+    if cle == "salaires/assurances":
+        return _relire(cle, annee, [config.DOSSIER_ASSURANCES], lambda: _lire_assurances(annee))
+    if c.groupe == "salaires":   # le calcul utilise les taux vérifiés : une vérification d'assurance le change aussi
+        dossiers = [r / "08_salaires", config.DOSSIER_ASSURANCES, config.DOSSIER_VERIFICATIONS / "assurances"]
+        contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":
         contenu = _relire("documents", annee, [r / "06_societe" / "imports"], lambda: _lire_documents(annee))[cle]
     elif cle == "banques":
@@ -143,6 +152,7 @@ class Chaine:
     def __init__(self) -> None:
         self._etats: dict[tuple[str, int | None], Etat] = {}
         self._avant: dict[tuple[str, int | None], list[str]] = {}
+        self._details: dict[tuple[str, int | None], dict[str, Etat]] = {}   # {titre : état} de chaque page d'une case
 
     def a_verifier_avant(self, cle: str, annee: int | None) -> list[str]:
         """Les pages, avant celle-ci, sur lesquelles on ne peut pas s'appuyer."""
@@ -153,11 +163,12 @@ class Chaine:
                 if source.genre == EXTERIEUR:
                     continue
                 for a in _annees_utilisees(cle, annee, e.annees) if "{annee}" in source.page else [None]:
-                    etat = self.etat(e.de, a)
-                    if etat.statut == VERIFIEE or etat.statut == VIDE and not (e.obligatoire and a == annee):
-                        continue
-                    nom = source.titre + (f" {a}" if a is not None and a != annee else "")
-                    manquent.append(f"{nom} ({etat.detail})" if etat.statut == A_REVOIR else nom)
+                    self.etat(e.de, a)
+                    for titre, etat in self._details[e.de, a if "{annee}" in source.page else None].items():
+                        if etat.statut == VERIFIEE or etat.statut == VIDE and not (e.obligatoire and a == annee):
+                            continue
+                        nom = titre + (f" {a}" if a is not None and a != annee else "")
+                        manquent.append(f"{nom} ({etat.detail})" if etat.statut == A_REVOIR else nom)
             self._avant[cle, annee] = list(dict.fromkeys(manquent))
         return self._avant[cle, annee]
 
@@ -165,7 +176,9 @@ class Chaine:
         if "{annee}" not in CONTRATS[cle].page and CONTRATS[cle].genre != EXTERIEUR:
             annee = None
         if (cle, annee) not in self._etats:
-            self._etats[cle, annee] = self._exterieur(cle, annee) if CONTRATS[cle].genre == EXTERIEUR else self._page(cle, annee)
+            etat = self._exterieur(cle, annee) if CONTRATS[cle].genre == EXTERIEUR else self._page(cle, annee)
+            self._etats[cle, annee] = etat
+            self._details.setdefault((cle, annee), {CONTRATS[cle].titre: etat})
         return self._etats[cle, annee]
 
     def _exterieur(self, cle: str, annee: int | None) -> Etat:
@@ -179,15 +192,19 @@ class Chaine:
         if cle in ("plan", "partenaires") and self._annee_validee(annee):
             return Etat(VERIFIEE, "avec l'année comptable")
         try:
-            etats = [self._une(cle, annee, nom, valeurs) for nom, valeurs in _pages(cle, annee).items()]
+            lues = {nom: self._une(cle, annee, nom, valeurs) for nom, valeurs in pages_du_jour(cle, annee).items()}
         except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la chaîne reste lisible et le dit
             return Etat(A_REVOIR, f"lecture impossible : {e}")
-        etats = [e for e in etats if e.statut != VIDE]
-        if len(etats) < 2:
-            return etats[0] if etats else Etat(VIDE)
+        if "{detail}" not in CONTRATS[cle].page:
+            return next(iter(lues.values()), Etat(VIDE))
+        etats = list(lues.values())
+        if all(e.statut == VIDE for e in etats):
+            return Etat(VIDE)
         verts = sum(e.statut == VERIFIEE for e in etats)
+        if verts:   # une partie est faite : nommer celles qui restent
+            self._details[cle, annee] = {_titre_detail(nom): e for nom, e in lues.items()}
         statut = VERIFIEE if verts == len(etats) else A_REVOIR if any(e.statut == A_REVOIR for e in etats) else A_VERIFIER
-        return Etat(statut, f"{verts} compte(s) vérifié(s) sur {len(etats)}")
+        return Etat(statut, f"{verts} page(s) vérifiée(s) sur {len(etats)}")
 
     def _une(self, cle: str, annee: int | None, nom: str, valeurs: dict | None) -> Etat:
         e = verification.etat(nom)
@@ -202,9 +219,9 @@ class Chaine:
             return Etat(A_REVOIR, "sa copie vérifiée a été modifiée")
         if valeurs is None:
             return Etat(A_REVOIR, "son fichier n'est plus là")
-        if _valeurs_verifiees(cle, e.evenement["contenu"]) != valeurs:
-            return Etat(A_REVOIR, "son fichier a changé depuis")
         attend = self.a_verifier_avant(cle, annee)
+        if _valeurs_verifiees(cle, e.evenement["contenu"]) != valeurs:
+            return Etat(A_REVOIR, "ses chiffres ont changé depuis", attend)
         return Etat(A_REVOIR, "une page avant elle n'est plus vérifiée", attend) if attend else Etat(VERIFIEE)
 
     @staticmethod
@@ -222,7 +239,19 @@ class Chaine:
         return Etat(ATTEND, attend=attend) if attend else Etat(A_VERIFIER)
 
 
+def _titre_detail(nom: str) -> str:
+    """« assurances/laa/2025 » → « Accidents (LAA) (Assurances) » ; « banques/COMPTE/2025 » → « Banques COMPTE »."""
+    onglet, detail, _annee = nom.split("/")
+    if onglet == "assurances":
+        from . import assurances
+        return f"{assurances.ASSURANCES[detail].titre} (Assurances)"
+    return f"{CONTRATS[onglet].titre} {detail}"
+
+
 def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
+    if cle == "salaires/assurances":
+        from . import assurances
+        return assurances.valeurs(contenu)
     if cle.startswith("salaires/"):
         from .salaires import copie
         return copie.valeurs(contenu)
@@ -238,7 +267,7 @@ def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
 def contrat_de(page: str) -> tuple[str, int | None]:
     """« salaires/calcul/2025 » → (« salaires/calcul », 2025)."""
     for c in CONTRATS.values():
-        motif = re.escape(c.page).replace(r"\{annee\}", r"(?P<annee>\d{4})").replace(r"\{compte\}", "[^/]+")
+        motif = re.escape(c.page).replace(r"\{annee\}", r"(?P<annee>\d{4})").replace(r"\{detail\}", "[^/]+")
         if c.page and (m := re.fullmatch(motif, page)):
             return c.cle, int(m["annee"]) if "annee" in m.groupdict() else None
     raise KeyError(f"La page « {page} » n'a pas de contrat.")
@@ -251,7 +280,7 @@ def a_verifier_avant(page: str) -> list[str]:
 
 # ---------------------------------------------------------------- l'image
 
-def _ranger(colonnes: dict[int, list[str]], liens: list[tuple[str, str]], centre: str | None = None) -> dict[str, float]:
+def _ranger(colonnes: dict[int, list[str]], liens: list[tuple[str, str]]) -> dict[str, float]:
     """La hauteur de chaque case : près de ses voisines, pour que les traits se croisent peu. Les colonnes sont centrées."""
     ordre = {c: list(cles) for c, cles in colonnes.items()}
     lignes: dict[str, float] = {}
@@ -288,7 +317,9 @@ def vue(cle: str, annee: int | None) -> Vue:
             if suivantes:
                 colonnes[sens * saut] = suivantes
                 vues |= set(suivantes)
-    return _composer(dict(sorted(colonnes.items())), annee)
+    v = _composer(dict(sorted(colonnes.items())), annee)
+    place = {c.cle: c.colonne for c in v.cases}   # un lien qui saute par-dessus la page du milieu ne la concerne pas
+    return Vue(v.cases, [(s, p) for s, p in v.liens if place[s] >= 0 or place[p] <= 0])
 
 
 def vue_complete(annee: int | None) -> Vue:

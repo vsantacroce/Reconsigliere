@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Douze onglets principaux,
+L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Treize onglets principaux,
 un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titres et phrases d'explication dans
 [onglets_societe](onglets_societe.md)) :
 
@@ -22,12 +22,15 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 - **Apprentissage** : construit par [onglet_apprentissage](onglet_apprentissage.md) ; règles apprises de tes corrections, alertes,
   annuler, rétablir, reporter dans l'année ouverte.
 
+- **Chaîne** : construit par [onglet_chaine](onglet_chaine.md). Tous les autres onglets ont en haut un bouton « Voir la chaîne » qui l'ouvre sur la page affichée.
+
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
 Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, propose d'y passer si le dossier est encore en local
 (copie en arrière-plan par [nuage](nuage.md)), puis avertit si un autre PC a Reconsigliere ouvert ([presence](presence.md)).
 
 Réconciliation, Brevets et Année comptable portent leur badge ici. Une réconciliation vérifiée ne peut pas être relancée avant d'être révoquée.
+Une année comptable ne peut être vérifiée que si son plan comptable, ses partenaires, ses brevets, ses projets et ses revenus le sont.
 Après « Vérifier cette page » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste.
 
 ## Ce qu'il lit
@@ -53,8 +56,9 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   haut du fichier ralentit l'ouverture.
 - **Choix manuel du type de page** (`_demander_type`) : appelé par le pipeline quand ni les règles ni l'IA ne savent classer une page.
 - **Onglets repérés par leur clé** : `self.cadres` (clé → cadre) et `self.actualisations` (clé → actualisation). Un nouvel onglet
-  s'ajoute dans `ONGLETS` et `EXPLICATIONS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires.
-- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car onze onglets ne tiennent pas
+  s'ajoute dans `ONGLETS` et `EXPLICATIONS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires,
+  et reçoit son contrat dans [contrats](contrats.md).
+- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car treize onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
   Brevets et Année comptable sont dans un cadre qui défile (`_page_defilante`) ; la hauteur des lignes de tableau suit la police.
@@ -68,8 +72,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1285 lignes)
-- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1300 lignes)
+- **Dépend de :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_chaine](onglet_chaine.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

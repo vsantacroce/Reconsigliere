@@ -9,7 +9,8 @@ from . import chaine
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
 CLE = "chaine"
-LARGEUR, HAUTEUR, ENTRE_COLONNES, ENTRE_LIGNES, MARGE = 218, 52, 62, 16, 24
+# largeur et hauteur d'une case, espace entre les colonnes et entre les lignes, marge, taille du texte
+AUTOUR, ENSEMBLE = (218, 52, 62, 16, 24, 10), (196, 34, 44, 6, 12, 9)
 BLEU, TRAIT, ENCRE = "#1d4ed8", "#98a2b3", "#1d2939"
 # état → (fond, bord, texte)
 COULEURS = {
@@ -83,8 +84,9 @@ class OngletChaine:
             tk.Frame(legende, width=14, height=14, background=fond, highlightthickness=2, highlightbackground=bord).pack(side="left")
             ttk.Label(legende, text=texte, style="Doux.TLabel").pack(side="left", padx=(4, 14))
 
-        self.contrat = self._construire_contrat(parent)
-        cadre = ttk.Frame(parent)
+        self.bas = ttk.Frame(parent)
+        self.contrat = self._construire_contrat(self.bas)
+        self.cadre = cadre = ttk.Frame(parent)
         cadre.pack(fill="both", expand=True)
         self.toile = tk.Canvas(cadre, background="#f7f8fa", highlightthickness=1, highlightbackground="#d0d5dd")
         vy = ttk.Scrollbar(cadre, orient="vertical", command=self.toile.yview)
@@ -98,10 +100,8 @@ class OngletChaine:
         self.toile.bind("<MouseWheel>", lambda e: self.toile.yview_scroll(-1 if e.delta > 0 else 1, "units"))
         self.toile.bind("<Configure>", lambda _e: self._tracer())
 
-    def _construire_contrat(self, parent) -> dict[str, tk.Text]:
-        """Le contrat de la page choisie, en bas : trois colonnes qui défilent si le texte est long."""
-        bas = ttk.Frame(parent)
-        bas.pack(side="bottom", fill="x", pady=(8, 0))
+    def _construire_contrat(self, bas) -> dict[str, tk.Text]:
+        """Le contrat de la page du milieu, en bas : trois colonnes qui défilent si le texte est long."""
         ligne = ttk.Frame(bas)
         ligne.pack(fill="x")
         self.lbl_contrat = ttk.Label(ligne, style="Chemin.TLabel", text="")
@@ -137,14 +137,18 @@ class OngletChaine:
         self.centre = cle
         self.f.montrer_onglet(CLE)
         self.btn_retour.configure(text=f"Revenir à {CONTRATS[cle].titre}")
-        self.btn_retour.pack(side="right", padx=(0, 8), before=self.btn_toute)
+        self.btn_retour.pack(side="right", padx=(8, 0), before=self.btn_toute)
         self.montrer(cle)
 
     def montrer(self, cle: str | None) -> None:
         self.centre = cle
         self.actualiser()
+        self.f.tk.update_idletasks()   # la place laissée par le contrat est connue : la page du milieu est mise à mi-hauteur
+        self._tracer()
+        milieu = (self.boites[cle][1] + self.boites[cle][3]) / 2 if cle in self.boites else 0
+        total = float(self.toile.cget("scrollregion").split()[3]) if self.boites else 1
         self.toile.xview_moveto(0)
-        self.toile.yview_moveto(0)
+        self.toile.yview_moveto(max(0, milieu - self.toile.winfo_height() / 2) / total)
 
     def actualiser(self) -> None:
         if self.f.dossier is None:
@@ -161,8 +165,12 @@ class OngletChaine:
         titre = f"Chaîne vue depuis : {CONTRATS[self.centre].titre}" if self.centre else "Toute la chaîne"
         self.lbl_titre.configure(text=f"{titre}{f', {annee}' if annee else ''}")
         self.btn_toute.state(["!disabled" if self.centre else "disabled"])
+        if self.centre:
+            self.bas.pack(side="bottom", fill="x", pady=(8, 0), before=self.cadre)
+            self._decrire(self.centre)
+        else:   # toute la place pour l'image
+            self.bas.pack_forget()
         self._tracer()
-        self._decrire(self.centre or "reconciliation")
 
     # ------------------------------------------------------------ l'image
 
@@ -173,8 +181,9 @@ class OngletChaine:
         if not cases:
             return
         echelle = max(1.0, float(t.tk.call("tk", "scaling")) / (96 / 72))  # valeur fixe : points par pouce
-        larg, haut = round(LARGEUR * echelle), round(HAUTEUR * echelle)
-        pas_x, pas_y, marge = larg + round(ENTRE_COLONNES * echelle), haut + round(ENTRE_LIGNES * echelle), round(MARGE * echelle)
+        *mesures, police = AUTOUR if self.centre else ENSEMBLE
+        larg, haut, entre_colonnes, entre_lignes, marge = (round(m * echelle) for m in mesures)
+        pas_x, pas_y = larg + entre_colonnes, haut + entre_lignes
         colonnes = sorted({c.colonne for c in cases})
         entete = marge if self.centre else 0
         etendue = marge * 2 + (len(colonnes) - 1) * pas_x + larg
@@ -191,9 +200,9 @@ class OngletChaine:
         for p, sources in arrivees.items():
             sources.sort(key=lambda s: self.boites[s][1])
             for i, s in enumerate(sources):
-                self._lier(s, p, (i + 1) * haut // (len(sources) + 1), pas_x - larg)
+                self._lier(s, p, (i + 1) * haut // (len(sources) + 1), entre_colonnes)
         for c in cases:
-            self._case(c, larg)
+            self._case(c, larg, police)
         x0, y0, x1, y1 = t.bbox("all")
         t.configure(scrollregion=(min(0, x0 - marge), 0, max(x1 + marge, t.winfo_width()), max(y1 + marge, t.winfo_height())))
 
@@ -206,7 +215,7 @@ class OngletChaine:
         self.toile.create_line(*points, smooth=True, arrow="last", fill=BLEU if touche else TRAIT, width=2 if touche else 1.0,
                                tags=("lien", f"{source}>{page}"))
 
-    def _case(self, c: chaine.Case, larg: int) -> None:
+    def _case(self, c: chaine.Case, larg: int, police: int) -> None:
         x0, y0, x1, y1 = self.boites[c.cle]
         fond, bord, encre = COULEURS[c.etat.statut]
         if CONTRATS[c.cle].genre == EXTERIEUR and c.etat.statut == chaine.VERIFIEE:
@@ -215,7 +224,7 @@ class OngletChaine:
         if c.cle == self.centre:
             self.toile.create_rectangle(x0 - 7, y0 - 7, x1 + 7, y1 + 7, outline=BLEU, width=4, tags=("centre",))
         self.toile.create_rectangle(x0, y0, x1, y1, fill=fond, outline=bord, width=2, tags=tags)
-        self.toile.create_text(x0 + 10, (y0 + y1) // 2, anchor="w", width=larg - 16, fill=encre, font=("Segoe UI", 10, "bold"),
+        self.toile.create_text(x0 + 10, (y0 + y1) // 2, anchor="w", width=larg - 16, fill=encre, font=("Segoe UI", police, "bold"),
                                text=f"{'✔ ' if c.etat.statut == chaine.VERIFIEE else ''}{c.titre}", tags=tags)
         self.toile.tag_bind(c.cle, "<Button-1>", lambda _e, cle=c.cle: self.montrer(cle))
 

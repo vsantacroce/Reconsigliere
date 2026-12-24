@@ -2,8 +2,8 @@
 
 ## À quoi il sert
 
-Donne l'ordre des douze onglets de la fenêtre (Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (pour Salaires : les étapes, employé par employé). Construit les onglets simples à tableau :
+Donne l'ordre des treize onglets de la fenêtre (Réconciliation, Banques, Documents, Salaires, Impôt à la source, Brevets, Projets, Revenus, Plan comptable,
+Partenaires, Année comptable, Apprentissage, Chaîne) et la phrase qui explique chacun (pour Salaires : les étapes, employé par employé). Construit les onglets simples à tableau :
 
 - **Projets** et **Revenus** : les lignes des onglets Projets et Revenus de `societe.xlsx`, avec un bouton pour ouvrir le classeur.
 - **Plan comptable** et **Partenaires** : la liste de l'année choisie dans le référentiel de l'année (compte habituel de chaque
@@ -12,7 +12,8 @@ Partenaires, Année comptable, Apprentissage) et la phrase qui explique chacun (
 Calcule aussi la taille de la fenêtre : 1040 × 900 à 100 %, agrandie avec l'affichage de Windows, jamais plus grande que l'écran.
 
 Chaque onglet a son badge « Vérifié » : une page par année pour Plan comptable et Partenaires, une seule page pour Projets, Revenus et Brevets. Une page
-sans ligne ne peut pas être vérifiée. Le module prépare aussi le contenu de l'onglet Brevets.
+sans ligne ne peut pas être vérifiée. Le module prépare aussi le contenu de l'onglet Brevets, et celui des quatre listes pour
+[chaine](chaine.md) (`contenu_liste`).
 
 ## Ce qu'il lit
 
@@ -29,7 +30,7 @@ Rien.
   Les tests vérifient l'ordre et l'absence des anciens titres (« État de la société », « Exercices », « Assistant »).
 - Les colonnes lues (`code`, `nom`, `type`, `partenaire`, `compte`, `libelle_compte`, `occurrences`, `part`) sont celles du
   référentiel écrit par [exercices](exercices.md) ; les renommer là-bas vide ces tableaux.
-- `ONGLETS_PAR_LIGNE = 6` : la barre fait deux lignes ; avec douze onglets elles sont pleines, un treizième ajoutera une ligne.
+- `ONGLETS_PAR_LIGNE = 7` : la barre fait deux lignes ; il reste une place, un quinzième onglet ajoutera une ligne.
 - Les clés `plan`, `partenaires`, `projets`, `revenus` et `brevets` nomment aussi l'historique des vérifications : les changer fait perdre les badges.
 - Le statut d'un brevet dépend de la date du jour : une page vérifiée peut donc signaler un changement sans que le classeur ait été touché.
 
@@ -38,9 +39,9 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglets_societe.py` (251 lignes)
+- **Fichier :** `src/reconsigliere/onglets_societe.py` (266 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [exercices](exercices.md), [societe](societe.md), [verification](verification.md)
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Utilisé par :** [chaine](chaine.md), [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -49,6 +50,7 @@ Fonctions et classes publiques :
 - `lignes_revenus`
 - `lignes_referentiel` : Lignes d'une liste (PlanComptable ou Partenaires) du référentiel de l'année, et une phrase d'état.
 - `geometrie` : Taille de la fenêtre en pixels : 1040 × 900 à 100 %, agrandie avec l'affichage de Windows, bornée à l'écran.
+- `contenu_liste` : Le contenu du jour de Projets, Revenus, Plan comptable ou Partenaires, comme le montre son onglet.
 - `OngletTableau` : Un onglet simple : phrase d'état, choix d'année facultatif, tableau, boutons.
 - `remplir_projets`
 - `remplir_revenus`

@@ -19,13 +19,14 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
 - `fenetre.py` appelle `construire(parent, fenetre)` et s'attend à `fenetre.btn_importer` créé ici, ainsi qu'à
   `actualiser()` et `lbl_etat` sur l'objet renvoyé.
 - Il utilise `fenetre._importer`, `fenetre._reglages_ia`, `fenetre._ouvrir` et `fenetre.dossier`.
+- `montrer_type` ouvre le sous-onglet d'un type : l'onglet Chaîne s'en sert pour revenir à la bonne page.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_documents.py` (283 lignes)
+- **Fichier :** `src/reconsigliere/onglet_documents.py` (286 lignes)
 - **Dépend de :** [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

@@ -18,6 +18,7 @@ Rien.
 
 - Les couleurs suivent l'état : orange « à payer », bleu « à récupérer », gris « incomplet ».
 - Le nombre et l'ordre des colonnes viennent de la vue, pas de ce module.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 

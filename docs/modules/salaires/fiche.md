@@ -20,6 +20,7 @@ La fiche de l'exercice. Feuille `bonus` (à remplir à la main, gardée à chaqu
 - L'identifiant d'un virement (`AAAAMMJJ-employé-montant-rang`) relie une correction à son virement : changer sa forme fait perdre les corrections déjà faites.
 - Supprimer l'onglet `auto` fait passer chaque valeur pour une correction (rien ne serait plus mis à jour par une relecture).
 - Fiche ouverte dans Excel : écriture refusée avec le message « Ferme … dans Excel ».
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
@@ -28,7 +29,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/fiche.py` (213 lignes)
 - **Dépend de :** [config](../config.md), [nuage](../nuage.md)
-- **Utilisé par :** [banques.export](../banques/export.md), [onglet_banques](../onglet_banques.md), [onglet_salaires](../onglet_salaires.md), [salaires.export_etapes](export_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
+- **Utilisé par :** [banques.export](../banques/export.md), [onglet_assurances](../onglet_assurances.md), [onglet_banques](../onglet_banques.md), [onglet_salaires](../onglet_salaires.md), [salaires.export_etapes](export_etapes.md), [salaires.lecture_paie](lecture_paie.md), [salaires.reconciliation](reconciliation.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

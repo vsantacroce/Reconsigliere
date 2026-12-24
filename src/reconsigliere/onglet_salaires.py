@@ -11,13 +11,14 @@ from datetime import date, datetime
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
-from . import bandeau_verification, config, copies, installation, onglet_etapes, salaires
+from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_etapes, salaires
 from .salaires import copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
 ERREURS = (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert, salaires.PageVerrouillee)
-PAGES = list(copie.TITRES.items())
-PAGES_PAR_LIGNE = 4
+ASSURANCES = "assurances"   # la seule page qui montre toutes les années ; elle a son propre badge par case
+PAGES = [(ASSURANCES, "Assurances"), *copie.TITRES.items()]
+PAGES_PAR_LIGNE = 5
 SOURCES = {"employes": "Ouvrir le classeur de paie", "payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
            "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
@@ -58,7 +59,8 @@ class OngletSalaires:
 
         self.pages: dict[str, ttk.Frame] = {}
         self.v_page = StringVar(value="reconciliation")
-        barre = ttk.Frame(parent)
+        self.section_annee, self.barre = s1, ttk.Frame(parent)
+        barre = self.barre
         barre.pack(fill="x", pady=(0, 8))
         self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
             relire=self._relire, valeurs=copie.valeurs, actualiser=self._afficher,
@@ -74,7 +76,7 @@ class OngletSalaires:
         for c in range(PAGES_PAR_LIGNE):
             barre.columnconfigure(c, weight=1, uniform="etapes")
 
-        parents = {cle: self.pages[cle] for cle, _t in PAGES[:4]}
+        parents = {cle: self.pages[cle] for cle in ("employes", "payes", "odoo", "calcul")}
         parents["reconciliation"] = fenetre._page_defilante(self.pages["reconciliation"])
         self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=880, justify="left")
         self.lbl_total.pack(anchor="w", pady=(0, 6))
@@ -102,6 +104,7 @@ class OngletSalaires:
                                                        ("Rubrique", "texte"), ("Mois", "date"), ("Avant", "chf"),
                                                        ("Après", "chf")])
         self._construire_fiduciaire(self.pages["fiduciaire"], fenetre)
+        self.assurances = onglet_assurances.construire(self.pages[ASSURANCES], fenetre, self._afficher)
         self._montrer()
 
     def _construire_fiduciaire(self, parent, fenetre) -> None:
@@ -166,6 +169,13 @@ class OngletSalaires:
                 page.pack(fill="both", expand=True)
             else:
                 page.pack_forget()
+        if choisie == ASSURANCES:   # toutes les années à la fois : le choix de l'année n'y sert pas et prendrait la place du PDF
+            self.section_annee.pack_forget()
+            self.bandeau.cacher()
+            self.assurances.actualiser([int(a) for a in self.choix.cget("values")])
+            return
+        if not self.section_annee.winfo_manager():
+            self.section_annee.pack(fill="x", pady=(0, 10), before=self.barre)
         if annee is None:
             self.bandeau.cacher()
             return
@@ -195,7 +205,7 @@ class OngletSalaires:
             except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
                 self.actuels, self.erreur = {}, str(e)
                 self.lbl_lecture.configure(text=f"Lecture impossible des documents {annee} : {e}")
-        for cle in self.pages:
+        for cle in copie.TITRES:
             self._remplir(cle, tenues[cle]["contenu"] if cle in tenues else self.actuels.get(cle))
         self._montrer()
 

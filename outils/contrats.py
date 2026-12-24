@@ -3,6 +3,7 @@
     python outils/contrats.py              régénère docs/contrats.md
     python outils/contrats.py --verifier   échoue si le code et les contrats ne disent pas la même chose
     python outils/contrats.py --hook       la même vérification, après une modification faite par Claude (code 2 si problème)
+    python outils/contrats.py --garde      avant une écriture faite par Claude : refuse le dossier des vérifications de V
 
 Ce qui est signalé : une partie du programme qui en lit une autre, ou un dossier, sans que son contrat le dise ; un onglet, une étape
 ou un module sans contrat ; une valeur écrite en dur ; un lien sans preuve (tests/test_chaine_preuves.py).
@@ -27,6 +28,9 @@ PREUVES = Path("tests/test_chaine_preuves.py")
 JUSTIFICATION = "# valeur fixe :"
 SURVEILLES = ("src/reconsigliere/", "tests/test_chaine_preuves.py", "outils/contrats.py", "docs/contrats.md")
 _NEUTRES = {0, 1, 2, 12, 100}   # zéro, un, moitié, mois de l'année, pour cent
+VERIFICATIONS = "11_verifications"
+_CLES_CHEMIN = {"file_path", "notebook_path", "path", "devicePath"}
+_ECRITURE = re.compile(rf"(?:>|\b(?:cp|mv|rm|tee|touch|mkdir|rsync|Copy-Item|Move-Item|Remove-Item|Set-Content|Out-File)\b)[^\n;|&]*{VERIFICATIONS}")
 _DOSSIER = re.compile(r"(?:entrees/)?(\d\d_[a-z_]+)(?:/.*)?")
 
 
@@ -100,13 +104,14 @@ def _controler_modules(racine: Path, c, connus: dict[str, str]) -> list[str]:
                 continue
             if (source, partie) not in permis:
                 problemes.append(f"{rel} utilise {autre}, mais aucun contrat de « {partie} » n'a d'entrée venant de « {source} »")
+        if nom == "config":   # il nomme les dossiers et les tolérances, sans rien lire
+            continue
         for d in sorted(_dossiers_utilises(ast.parse(texte), connus) - (tous if partie == c.SOCLE else declares.get(partie, set())
                                                                         | c.DOSSIERS_COMMUNS)):
             if d != "sorties" or partie != c.SOCLE:
                 problemes.append(f"{rel} utilise le dossier {d}, absent des contrats de « {partie} »")
-        if nom != "config":
-            problemes += [f"{rel}:{ligne} : valeur {v} écrite en dur ; mets-la dans config.py ou dans un onglet, "
-                          f"ou justifie-la sur la ligne par « {JUSTIFICATION} raison »" for ligne, v in valeurs_en_dur(texte)]
+        problemes += [f"{rel}:{ligne} : valeur {v} écrite en dur ; mets-la dans config.py ou dans un onglet, "
+                      f"ou justifie-la sur la ligne par « {JUSTIFICATION} raison »" for ligne, v in valeurs_en_dur(texte)]
     return problemes
 
 
@@ -218,12 +223,38 @@ def _hook(racine: Path) -> int:
     return 2
 
 
+def _chemins(x) -> list[str]:
+    """Les chemins où un outil veut écrire, à tous les niveaux de sa demande. Le texte écrit dans un fichier n'en fait pas partie."""
+    if isinstance(x, list):
+        return [c for v in x for c in _chemins(v)]
+    if isinstance(x, dict):
+        return [c for k, v in x.items() for c in ([v] if isinstance(v, str) and k in _CLES_CHEMIN else _chemins(v))]
+    return []
+
+
+def _garde() -> int:
+    """Appelé par Claude Code avant d'écrire : seule V vérifie ou révoque une page, dans la fenêtre."""
+    try:
+        demande = json.loads(sys.stdin.read() or "{}").get("tool_input") or {}
+    except ValueError:
+        return 0
+    commande = demande.get("command")
+    if any(VERIFICATIONS in c for c in _chemins(demande)) or isinstance(commande, str) and _ECRITURE.search(commande):
+        print(f"Refusé : entrees/{VERIFICATIONS} contient les vérifications de V. Seule V vérifie ou révoque une page, dans la fenêtre.",
+              file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python outils/contrats.py", description=__doc__.splitlines()[0])
     p.add_argument("--racine", type=Path, default=Path(__file__).resolve().parents[1])
     p.add_argument("--verifier", action="store_true", help="vérifie sans rien écrire")
     p.add_argument("--hook", action="store_true", help="vérifie après une modification faite par Claude")
+    p.add_argument("--garde", action="store_true", help="refuse une écriture dans les vérifications de V")
     args = p.parse_args(argv)
+    if args.garde:
+        return _garde()
     if args.hook:
         return _hook(args.racine)
     if args.verifier:

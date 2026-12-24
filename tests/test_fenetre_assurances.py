@@ -1,0 +1,241 @@
+"""Tests de Salaires › Assurances (données fictives). Ignorés sans écran ; sous Linux : xvfb-run python -m unittest …"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import tkinter as tk
+    tk.Tk().destroy()
+    ECRAN = True
+except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
+    ECRAN = False
+
+import assurances_fictives  # noqa: E402
+import paie_fictive  # noqa: E402
+import pdf_fictif  # noqa: E402
+from reconsigliere import apercu_pdf, assurances, config, installation, presence, verification  # noqa: E402
+
+try:
+    import pypdfium2  # noqa: F401
+    LECTEUR = True
+except ImportError:
+    LECTEUR = False
+
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestOngletAssurances(unittest.TestCase):
+    def setUp(self):
+        from reconsigliere import bandeau_verification, fenetre, onglet_assurances, onglet_salaires
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        self.tmp = Path(dossier.name).resolve()
+        self.addCleanup(config.definir_racine, config.RACINE)
+        racine = self.tmp / "Reconsigliere"
+        installation.creer_dossiers(racine)
+        config.definir_racine(racine)
+        self.boite, self.demande, self.fichiers = mock.Mock(), mock.Mock(), mock.Mock()
+        self.badge_boite, self.badge_demande = mock.Mock(), mock.Mock()
+        for p in (mock.patch.object(installation, "_fichier_reglages", lambda: self.tmp / "reglages.json"),
+                  mock.patch.object(Path, "home", return_value=self.tmp),
+                  mock.patch.object(installation, "ouvrir", mock.Mock()),
+                  mock.patch.object(presence, "nom_pc", return_value="PC1"),
+                  mock.patch.object(fenetre, "messagebox", mock.Mock()),
+                  mock.patch.object(onglet_salaires, "messagebox", mock.Mock()),
+                  mock.patch.object(onglet_assurances, "messagebox", self.boite),
+                  mock.patch.object(onglet_assurances, "simpledialog", self.demande),
+                  mock.patch.object(onglet_assurances, "filedialog", self.fichiers),
+                  mock.patch.object(bandeau_verification, "messagebox", self.badge_boite),
+                  mock.patch.object(bandeau_verification, "simpledialog", self.badge_demande)):
+            p.start()
+            self.addCleanup(p.stop)
+        self.badge_demande.askstring.return_value = ""
+        installation.memoriser(racine)
+        self.tk = tk.Tk()
+        self.f = fenetre.Fenetre(self.tk)
+        self.addCleanup(self.f._fermer)
+        self.s = self.f.salaires
+        self.o = self.s.assurances
+        self.s.v_page.set("assurances")
+        self.s._montrer()
+
+    def remplir(self, cle="ac", annee=2025):
+        self.o.ouvrir(cle, annee)
+        for code, v in assurances_fictives.TAUX[cle].items():
+            self.o.vars[code].set(str(v))
+
+    def case(self, cle="ac", annee=2025):
+        return self.o.boutons[(cle, annee)].cget("text")
+
+    def test_le_tableau_croise_a_une_case_par_assurance_et_par_annee(self):
+        assurances_fictives.verifier(2025, sauf=("laa",))
+        self.o.actualiser([2024, 2025])
+        self.assertEqual({c for c, a in self.o.boutons if a == 2025}, set(assurances.ASSURANCES))
+        self.assertEqual((self.case("avs"), self.case("laa"), self.case("avs", 2024)), ("✔ Vérifié", "À vérifier", "À remplir"))
+        self.assertEqual(self.o.boutons[("avs", 2025)].cget("background"), "#1f8a4c")
+        self.assertEqual(self.s.bandeau.cadre.winfo_manager(), "")   # le badge des étapes n'a pas de sens ici
+
+    def test_enregistrer_puis_verifier_rend_le_bouton_vert(self):
+        self.remplir()
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.o._enregistrer()
+        self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
+        self.badge_boite.askyesno.return_value = True    # aucun PDF : point signalé, V vérifie quand même
+        self.o.bandeau.btn_action.invoke()
+        self.assertTrue(verification.etat(assurances.page("ac", 2025)).verifiee)
+        self.assertIn("disabled", self.o.entrees["AC SAL"].state())
+        self.assertIn("disabled", self.o.btn_enregistrer.state())
+        self.o.fermer()
+        self.assertEqual(self.case(), "✔ Vérifié")
+
+    def test_revoquer_rend_les_cases_modifiables(self):
+        assurances_fictives.verifier(2025)
+        self.o.ouvrir("ac", 2025)
+        self.badge_demande.askstring.return_value = "taux corrigé"
+        self.o.bandeau.btn_action.invoke()
+        self.assertNotIn("disabled", self.o.entrees["AC SAL"].state())
+        self.o.fermer()
+        self.assertEqual(self.case(), "À vérifier")
+
+    def test_une_case_vide_empeche_de_verifier(self):
+        self.remplir()
+        self.o.vars["AC EMP"].set("")
+        self.o._enregistrer()
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.assertIn("AC, employeur", self.o.lbl_etat.cget("text"))
+        self.assertIsNone(assurances.lire("ac", 2025)["periodes"][0]["valeurs"]["AC EMP"])
+
+    def test_un_taux_modifie_mais_pas_enregistre_ne_peut_pas_etre_verifie(self):
+        self.remplir()
+        self.o._enregistrer()
+        self.o.vars["AC SAL"].set("2")
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.o.bandeau._verifier()     # même si l'écran change pendant la question
+        self.assertFalse(verification.etat(assurances.page("ac", 2025)).verifiee)
+        self.assertEqual(self.o.vars["AC SAL"].get(), "2")
+
+    def test_une_actualisation_ne_perd_pas_la_saisie(self):
+        self.remplir()
+        self.s._afficher()
+        self.assertEqual(self.o.vars["AC SAL"].get(), "1.1")
+
+    def test_quitter_sans_enregistrer_demande_confirmation(self):
+        self.remplir()
+        self.boite.askyesno.return_value = False
+        self.o.fermer()
+        self.assertEqual(self.o.cle, "ac")
+        self.boite.askyesno.return_value = True
+        self.o.fermer()
+        self.assertEqual((self.o.cle, assurances.lire("ac", 2025)), ("", None))
+
+    def test_un_taux_en_pour_mille_est_refuse_sans_perdre_la_saisie(self):
+        self.remplir("laa")
+        self.o.vars["AANP SAL"].set("14.09")
+        self.assertFalse(self.o._enregistrer())
+        self.assertIn("pour mille", self.boite.showerror.call_args.args[1])
+        self.assertEqual(self.o.vars["AANP SAL"].get(), "14.09")
+
+    def test_un_taux_change_en_cours_d_annee(self):
+        self.remplir("laa")
+        self.demande.askinteger.return_value = 3
+        self.o._ajouter_serie()
+        self.assertEqual(self.o.choix_serie.get(), "mars")
+        self.o.vars["AANP SAL"].set("1.4")
+        self.o._enregistrer()
+        contenu = assurances.lire("laa", 2025)
+        self.assertEqual([(p["des"], p["valeurs"]["AANP SAL"]) for p in contenu["periodes"]], [(1, 1.5), (3, 1.4)])
+        self.o._retirer_serie()
+        self.assertEqual(len(self.o.saisie), 1)
+        self.assertIn("disabled", self.o.btn_retirer.state())   # la série de janvier reste
+
+    def test_les_totaux_sont_recalcules(self):
+        self.remplir("avs")
+        self.assertEqual([e.cget("text") for e, _c in self.o.totaux[-3:]], ["5.30", "5.30", "10.60"])
+        self.o.vars["AI SAL"].set("")
+        self.assertEqual(self.o.totaux[-3][0].cget("text"), "")
+
+    def test_la_premiere_ouverture_reprend_le_classeur_de_paie(self):
+        chemin = config.DOSSIER_SALAIRES / "paie.xlsx"
+        paie_fictive.creer_classeur_paie(chemin)
+        paie_fictive.ajouter_etapes(chemin)
+        self.s.actualiser()
+        self.s.choix.set("2025")
+        self.s._lire()
+        self.o.ouvrir("lpp", 2025)
+        self.assertIn("classeur de paie", self.o.lbl_etat.cget("text"))
+        self.assertIsNone(assurances.lire("lpp", 2025))      # rien n'est enregistré sans V
+        self.assertTrue(all(self.o.saisie[0]["textes"].values()))
+
+    def test_ajouter_et_retirer_un_employe_lpp(self):
+        self.o.ouvrir("lpp", 2025)
+        self.demande.askstring.return_value = "Durand Alice"
+        self.o._ajouter_employe()
+        self.assertEqual(set(self.o.vars), set(assurances.codes_lpp("Durand Alice")))
+        self.o._retirer_employe("Durand Alice")
+        self.assertFalse(self.o.vars)
+
+    @unittest.skipUnless(LECTEUR, "pypdfium2 absent")
+    def test_le_pdf_est_garde_et_affiche(self):
+        source = pdf_fictif.ecrire_pdf(self.tmp / "notice.pdf", [["Notice"], ["Suite"]])
+        self.fichiers.askopenfilename.return_value = str(source)
+        self.remplir()
+        self.o._choisir_pdf()
+        source.unlink()
+        self.assertEqual(self.o.apercu.lbl_page.cget("text"), "Page 1 sur 2")
+        self.o.apercu.btn_apres.invoke()
+        self.assertEqual(self.o.apercu.lbl_page.cget("text"), "Page 2 sur 2")
+        self.assertIsNotNone(self.o.apercu.image)
+        self.assertEqual(self.o.vars["AC SAL"].get(), "1.1")   # choisir un PDF ne perd pas la saisie
+        self.assertIn("AVS / AI / APG", self.boite.showinfo.call_args.args[1])
+
+    def test_le_choix_du_pdf_est_bloque_sur_une_page_verifiee(self):
+        assurances_fictives.verifier(2025)
+        self.o.ouvrir("ac", 2025)
+        self.assertIn("disabled", self.o.btn_pdf.state())
+
+    def test_un_pdf_efface_est_signale(self):
+        assurances.garder_pdf("ac", 2025, pdf_fictif.ecrire_pdf(self.tmp / "notice.pdf", [["Notice"]]))
+        for f in (config.DOSSIER_ASSURANCES / "documents").glob("*.pdf"):
+            f.unlink()
+        self.o.ouvrir("ac", 2025)
+        self.assertIn("n'est plus dans le dossier", self.o.apercu.message)
+        self.assertIn("disabled", self.o.btn_ouvrir_pdf.state())
+
+    def test_sans_lecteur_de_pdf_la_page_reste_utilisable(self):
+        assurances.garder_pdf("ac", 2025, pdf_fictif.ecrire_pdf(self.tmp / "notice.pdf", [["Notice"]]))
+        with mock.patch.dict(sys.modules, {"pypdfium2": None}):
+            self.remplir()
+            texte = self.o.apercu.toile.itemcget(self.o.apercu.toile.find_all()[0], "text")
+        self.assertIn("pas encore installé", texte)
+        self.assertNotIn("disabled", self.o.btn_ouvrir_pdf.state())
+        self.assertTrue(self.o._enregistrer())
+
+    def test_un_fichier_illisible_n_est_pas_remplace(self):
+        assurances_fictives.verifier(2025, sauf=("ac",))
+        assurances.chemin("ac", 2025).write_text("{", encoding="utf-8")
+        self.o.ouvrir("ac", 2025)
+        self.assertIn("illisible", self.o.lbl_etat.cget("text"))
+        self.assertIn("disabled", self.o.btn_enregistrer.state())
+
+
+@unittest.skipUnless(LECTEUR, "pypdfium2 absent")
+class TestDessin(unittest.TestCase):
+    def test_la_page_est_dessinee_a_la_largeur_demandee(self):
+        with tempfile.TemporaryDirectory() as d:
+            ppm, pages = apercu_pdf.dessiner(pdf_fictif.ecrire_pdf(Path(d) / "a.pdf", [["Texte"], ["b"], ["c"]]), 0, 501)
+        entete, dimensions, reste = ppm[:2], ppm.split(b" ")[1:3], ppm.split(b"\n", 1)[1]
+        self.assertEqual((entete, pages), (b"P6", 3))
+        largeur, hauteur = map(int, dimensions)
+        self.assertAlmostEqual(largeur, 501, delta=1)
+        self.assertEqual(len(reste), largeur * hauteur * 3)
+        self.assertLess(min(reste), 128)          # le texte est noir, le fond blanc
+        self.assertEqual(reste[:3], b"\xff\xff\xff")
+
+
+if __name__ == "__main__":
+    unittest.main()

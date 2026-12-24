@@ -1,5 +1,24 @@
 # Changements
 
+## 0.20.0 — contrats et chaîne vérifiée
+
+- Nouvel onglet « Chaîne » : d'où vient chaque information, où elle va et ce qui est vérifié, avec le contrat de chaque page.
+- Dans chaque onglet, un bouton « Voir la chaîne » ouvre cette image avec la page affichée au milieu.
+- Dans tous les onglets, une page ne peut être vérifiée que si les pages avant elle le sont. Année comptable et l'Excel fiduciaire suivent la même règle.
+- Les tolérances écrites à plusieurs endroits sont maintenant dans un seul fichier.
+- Contrôles automatiques : lien non déclaré, onglet sans contrat, taux écrit en dur, lien sans preuve. Ils tournent sur GitHub et quand Claude travaille.
+- Un test par lien change la source et contrôle que la page suit.
+
+## 0.19.0 — assurances et calcul des salaires nets
+
+- Salaires a une page « Assurances » : un tableau avec les années en haut et les assurances à gauche, un bouton par case, vert quand les taux sont vérifiés.
+- Un clic ouvre les taux, modifiables, et le PDF de la caisse, gardé dans le programme et affiché à droite. Un taux peut changer en cours d'année.
+- Quand les sept assurances d'une année sont vérifiées, le programme calcule les salaires nets avec ces taux ; la réconciliation, les organismes et la
+  fiche partent de ce calcul. Avant, le calcul du classeur reste affiché.
+- L'étape « 4. Calcul » ne peut être vérifiée que si les sept assurances le sont.
+- Nouveau dossier `entrees/12_assurances`, nouvelle bibliothèque `pypdfium2` (installée à l'ouverture).
+- 50 tests ajoutés.
+
 ## 0.18.0 — badge « Vérifié » dans tous les onglets
 
 - Salaires (chaque étape et année), Documents (chaque type et exercice), Plan comptable et Partenaires (chaque année), Réconciliation, Brevets,

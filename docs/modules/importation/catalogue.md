@@ -19,6 +19,7 @@ Rien.
 - Les noms d'onglets et de colonnes viennent de `importation/sorties.py` (`COLONNES`) : les changer là change ce qui est lu ici.
 - `onglet_documents.py` utilise `Import` (source, exercice, nb_pages, methodes, etat, chemin_source, html,
   resume_sections), `charger`, `exercices`, `vue` et `arbre`.
+- Les tolérances (`TOLERANCE_EQUILIBRE`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
@@ -26,8 +27,8 @@ Rien.
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/importation/catalogue.py` (284 lignes)
-- **Dépend de :** [copies](../copies.md), [importation.classement](classement.md), [importation.sorties](sorties.md), [outils](../outils.md), [verification](../verification.md)
-- **Utilisé par :** [importation.pipeline](pipeline.md), [onglet_documents](../onglet_documents.md)
+- **Dépend de :** [config](../config.md), [copies](../copies.md), [importation.classement](classement.md), [importation.sorties](sorties.md), [outils](../outils.md), [verification](../verification.md)
+- **Utilisé par :** [chaine](../chaine.md), [importation.pipeline](pipeline.md), [onglet_documents](../onglet_documents.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

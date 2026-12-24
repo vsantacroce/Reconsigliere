@@ -21,6 +21,7 @@ Rien sur le disque. Envoie l'extrait à l'API Anthropic (bibliothèque `anthropi
 - **`MODELES` et `PRIX`** : identifiants et tarifs à tenir à jour ; un identifiant retiré par Anthropic fait échouer les appels
   (la page passe alors au choix manuel, sans planter).
 - **`interpreter`** n'accepte qu'une réponse de `TYPES` : une réponse hors liste compte comme un échec.
+- Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
 
 ## Dépendances (automatique)
 

@@ -10,13 +10,14 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 |---|---|
 | Voir le programme d'un coup d'œil | ce fichier, schéma ci-dessous |
 | Savoir ce que fait un module et ce qui casse si on le change | [modules/](modules/) (une page par module) |
+| Savoir d'où vient chaque information et où elle va | [contrats.md](contrats.md) (générée), ou l'onglet Chaîne |
 | Voir qui utilise qui | [carte.md](carte.md) (générée depuis le code) |
 | Savoir quel fichier est lu ou écrit, et ses colonnes | [donnees.md](donnees.md) |
 | Savoir où le programme apprend de mes corrections | [apprentissage.md](apprentissage.md) |
 | Savoir pourquoi un choix a été fait | [decisions.md](decisions.md) |
 | Voir ce qui a changé de version en version | [CHANGEMENTS.md](../CHANGEMENTS.md) |
 
-## Les sept parties du programme
+## Les huit parties du programme
 
 1. **Réconciliation** : relie chaque transaction bancaire à sa pièce (facture, reçu) et dit si elle est déjà en comptabilité.
 2. **Import de documents** : lit un bilan, un compte de résultat, un grand livre, un plan comptable ou une annexe (PDF, photo, Excel)
@@ -25,11 +26,12 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
    le jour (brevets, projets, revenus, journal) et un référentiel par année, validé puis verrouillé, qui sert à proposer un compte
    pour chaque transaction.
 4. **Salaires** : par exercice et par employé, le net dû, payé dans l'année, reporté et payé l'année suivante ;
-   un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve.
+   un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve. Les taux des assurances, avec leur PDF, servent au calcul une fois vérifiés.
 5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
    catégories et historique des corrections dictées à Claude.
 6. **Impôt à la source** : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème).
 7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Dans tous les onglets.
+8. **Chaîne** : le contrat de chaque page (ce qui entre, ce qui sort), l'image de la chaîne et la règle qui demande de vérifier les pages dans l'ordre.
 
 ## Le flux des fichiers
 
@@ -50,6 +52,7 @@ flowchart LR
     BJO["09_banques/COMPTE/AAAA/journal<br/>corrections"]
     FIS["10_impot_source<br/>impot_source_AAAA.xlsx"]
     VER["11_verifications<br/>copies vérifiées, journal"]
+    ASS["12_assurances<br/>taux et PDF par année"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -72,6 +75,7 @@ flowchart LR
     RS["salaires.reconciliation"]
     LE["salaires.lecture_etapes<br/>et lectures"]
     ET["salaires.etapes"]
+    CAL["salaires.calcul"]
   end
 
   subgraph banq["Banques"]
@@ -132,7 +136,11 @@ flowchart LR
   RS --> OUT4["sorties/salaires/<br/>Reconciliation_salaires_AAAA.xlsx"]
   F08 --> LE
   LE --> LEC
-  LEC --> ET
+  LEC --> CAL
+  ASS -- "Vérifier" --> VER
+  VER -- "taux vérifiés" --> CAL
+  CAL --> ET
+  CAL -- "net dû" --> FI
   FIC --> ET
   RS -- "restes, bonus" --> ET
   ET --> OUT5["onglet Salaires,<br/>sorties/salaires/Etapes_salaires_AAAA.xlsx"]
@@ -168,5 +176,15 @@ python outils/docs.py --depuis main     # échoue si un module a changé depuis 
 Sur GitHub, le contrôle « Documentation » lance les deux vérifications à chaque envoi et à chaque pull request :
 une modification d'un module sans mise à jour de sa page ne peut pas passer au vert.
 La même règle est écrite dans [CLAUDE.md](../CLAUDE.md) pour toute session de Claude qui travaille sur le dépôt.
+
+Les contrats ont le même genre de contrôle :
+
+```bash
+python outils/contrats.py               # régénère contrats.md
+python outils/contrats.py --verifier    # échoue si le code et les contrats ne disent pas la même chose
+```
+
+Il est lancé par GitHub, et par Claude Code après chaque modification et avant de finir (`.claude/settings.json`). Le mode d'emploi pour Claude est dans
+`.claude/skills/contrats/SKILL.md`.
 
 Quand un choix important est fait (un seuil, un format de fichier, une règle comptable), il s'ajoute à [decisions.md](decisions.md).

@@ -30,6 +30,7 @@ Rien : il rend les lignes à [salaires.fiche](fiche.md) (via `salaires.lire_clas
 - Renommer un onglet ou un titre de colonne dans le classeur de paie : lecture refusée avec « onglet … introuvable » ou « colonne … introuvable ».
 - Les règles 3 à 5 s'appuient sur l'onglet PAYé : un virement mixte non détaillé dans PAYé est compté entièrement comme salaire, et le contrôle « Versé selon PAYE » le signale.
 - Chaque ligne de PAYé ne sert qu'une fois (tolérance 0.01).
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 

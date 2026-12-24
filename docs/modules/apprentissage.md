@@ -64,7 +64,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/apprentissage.py` (491 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [exercices](exercices.md), [nuage](nuage.md), [outils](outils.md), [rapprochement](rapprochement.md)
-- **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
+- **Utilisé par :** [__main__](__main__.md), [chaine](chaine.md), [onglet_apprentissage](onglet_apprentissage.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

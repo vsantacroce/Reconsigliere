@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import config
-from . import copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
+from . import calcul, copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
 from ..verification import PageVerrouillee  # noqa: F401 - réexporté pour la fenêtre
@@ -21,13 +21,23 @@ class ClasseurAbsent(Exception):
     """Ni classeur de paie ni fiche pour l'exercice demandé."""
 
 
-def lire_classeur(annee: int) -> dict:
-    """Lit le classeur de paie de l'exercice et met la fiche à jour. Rend le bilan de la fusion."""
+def lecture_calculee(annee: int) -> dict | None:
+    """La dernière lecture, avec le calcul refait si les assurances de l'année sont vérifiées."""
+    return calcul.appliquer(annee, lectures.derniere(annee))
+
+
+def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
+    """Lit le classeur de paie de l'exercice et met la fiche à jour. Rend le bilan de la fusion.
+    Le net dû est celui du calcul fait avec les taux vérifiés, sinon celui du classeur."""
     chemin = lecture_paie.trouver_classeur(annee)
     if chemin is None:
         raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans {config.DOSSIER_SALAIRES} "
                              f"(l'exercice est lu dans la cellule B1 de l'onglet ANNEE).")
     lu = lecture_paie.lire(chemin)
+    nets = calcul.nets(calcul.appliquer(annee, {"valeurs": lu_etapes or lecture_etapes.lire(chemin)}))
+    for d in lu["du"]:
+        if d["employe"] in nets:
+            d.update(net_du=nets[d["employe"]], source=f"Calcul avec les taux d'assurances {annee} vérifiés")
     nouvelle = {"du": lu["du"], "virements": lu["virements"], "points": []}
     nouvelle["auto"] = fiche.valeurs_auto(nouvelle)
     resultat, bilan = fiche.fusionner(fiche.lire(annee), nouvelle)
@@ -45,7 +55,7 @@ def lire_documents(annee: int) -> dict:
                              f"(l'exercice est lu dans la cellule B1 de l'onglet ANNEE).")
     lu = lecture_etapes.lire(chemin)
     try:
-        bilan = {**lire_classeur(annee), "virements_illisibles": ""}
+        bilan = {**lire_classeur(annee, lu), "virements_illisibles": ""}
     except (FormatInconnu, PageVerrouillee) as e:
         bilan = {"classeur": chemin, "virements_illisibles": str(e)}
     lectures.enregistrer(annee, lu, chemin, datetime.now())
@@ -57,17 +67,17 @@ def exporter_etapes(annee: int) -> Path:
     verifiees = copie.verifiees(annee)
     if lectures.derniere(annee) is None and not verifiees:
         lire_documents(annee)
-    return export_etapes.ecrire(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee), verifiees)
+    return export_etapes.ecrire(annee, lecture_calculee(annee), fiches(annee), lectures.historique(annee), verifiees)
 
 
 def contenus(annee: int) -> dict[str, dict]:
     """Ce que montre chaque page de l'année, d'après la dernière lecture et la fiche."""
-    return copie.contenus(annee, lectures.derniere(annee), fiches(annee), lectures.historique(annee))
+    return copie.contenus(annee, lecture_calculee(annee), fiches(annee), lectures.historique(annee))
 
 
 def vues(annee: int) -> list[dict]:
     """Les cinq étapes de l'année, prêtes à afficher."""
-    return etapes.vues(annee, lectures.derniere(annee), fiches(annee))
+    return etapes.vues(annee, lecture_calculee(annee), fiches(annee))
 
 
 def fiches(annee: int) -> dict:

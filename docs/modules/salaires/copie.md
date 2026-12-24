@@ -3,12 +3,9 @@
 ## À quoi il sert
 
 Fait de chaque page de l'onglet Salaires (une étape et une année) une page que tu peux vérifier : son contenu complet, la comparaison
-avec les documents du jour et l'Excel d'une copie. Il tient aussi la règle des pages calculées :
+avec les documents du jour et l'Excel d'une copie.
 
-- **5. Réconciliation** et **À vérifier** demandent que 2. Payé par la banque, 3. Fiches Odoo et 4. Calcul soient vérifiés ;
-- **Excel fiduciaire** demande que 2. Payé par la banque soit vérifié.
-
-Une source vérifiée dont le document a changé depuis ne compte pas : les chiffres calculés ne viendraient plus de la copie vérifiée.
+Ce qu'il faut vérifier avant chaque étape n'est plus ici : c'est dans les contrats ([contrats](../contrats.md)), pour tous les onglets.
 
 ## Ce qu'il lit
 
@@ -31,9 +28,9 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/copie.py` (150 lignes)
+- **Fichier :** `src/reconsigliere/salaires/copie.py` (136 lignes)
 - **Dépend de :** [copies](../copies.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
-- **Utilisé par :** [onglet_salaires](../onglet_salaires.md)
+- **Utilisé par :** [chaine](../chaine.md), [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -47,7 +44,6 @@ Fonctions et classes publiques :
 - `valeurs`
 - `exporter`
 - `verifiees` : {étape: vérification en cours} pour les copies intactes.
-- `a_verifier_avant` : Les pages dont celle-ci est calculée et sur lesquelles on ne peut pas s'appuyer : pas vérifiées, ou changées depuis.
 - `exiger_fiche_modifiable` : Refuse de réécrire la fiche quand cela changerait une page vérifiée. Relire un classeur inchangé reste possible.
 - `exiger_excel_fidele` : L'Excel de la fiduciaire ne peut pas dire autre chose que la page vérifiée.
 <!-- fin-auto -->

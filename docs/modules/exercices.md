@@ -43,7 +43,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/exercices.py` (697 lignes)
 - **Dépend de :** [nuage](nuage.md), [societe](societe.md), [verification](verification.md)
-- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
+- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [chaine](chaine.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

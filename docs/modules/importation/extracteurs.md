@@ -27,14 +27,15 @@ Rien sur le disque. Rend un dictionnaire de listes par onglet (`CLES`).
 - **Partenaire dans un PDF** : séparé du libellé seulement sur « Partenaire - libellé ». Le deviner autrement fausserait les comptes
   habituels des partenaires.
 - **`MOTS_IGNORES`** : les lignes « report », « total », « solde » ne sont pas des écritures ; en retirer un double des montants.
+- Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/importation/extracteurs.py` (302 lignes)
-- **Dépend de :** [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.pages](pages.md), [outils](../outils.md)
+- **Fichier :** `src/reconsigliere/importation/extracteurs.py` (303 lignes)
+- **Dépend de :** [config](../config.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.pages](pages.md), [outils](../outils.md)
 - **Utilisé par :** [importation.pipeline](pipeline.md)
 - **Bibliothèques externes :** pandas
 

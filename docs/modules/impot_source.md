@@ -35,6 +35,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **`valeurs`** nomme chaque case (employé, rubrique, mois) : c'est ce que montrent les alertes et le journal de la page.
 - **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
 - `ecrire` remplace le fichier entier : relire l'année avant d'ajouter un mois.
+- Les tolérances (`CENTIME`) viennent de [config](config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
 ## Dépendances (automatique)
 
@@ -43,7 +44,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/impot_source.py` (172 lignes)
 - **Dépend de :** [config](config.md), [verification](verification.md)
-- **Utilisé par :** [onglet_impot_source](onglet_impot_source.md)
+- **Utilisé par :** [chaine](chaine.md), [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
