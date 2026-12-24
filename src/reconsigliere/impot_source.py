@@ -158,7 +158,7 @@ def lire(annee: int) -> dict | None:
 
 # ------------------------------------------------------------ comparaison avec les contrats
 
-VERT, ROUGE, VIDE = "vert", "rouge", ""
+EGAL, ECART, VIDE = "égal", "écart", ""
 COMPARES = (("Salaire et allocations", "du", "impot"), ("Primes", "du_primes", "impot_primes"))   # contrat, puis tableau (PBI, puis PNR)
 
 
@@ -200,17 +200,19 @@ def cumuls(ligne: dict, champ: str) -> list[float]:
 
 
 def etats(ligne: dict, jusqu_a: int) -> list[str]:
-    """Une case par mois : verte si les totaux depuis janvier sont égaux, rouge sinon, vide s'il n'y a encore rien ou plus de tableau."""
+    """Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a encore rien ou plus de tableau.
+
+    « Égal » ne veut pas dire vérifié : le vert est décidé par la page, avec le badge de l'employé."""
     paires = [(cumuls(ligne, du), cumuls(ligne, impot)) for _titre, du, impot in COMPARES]
     return [VIDE if m >= jusqu_a or not any(d[m] or i[m] for d, i in paires)
-            else VERT if all(abs(d[m] - i[m]) < config.CENTIME for d, i in paires) else ROUGE for m in range(12)]
+            else EGAL if all(abs(d[m] - i[m]) < config.CENTIME for d, i in paires) else ECART for m in range(12)]
 
 
 def debut_ecart(cases: list[str], jusqu_a: int) -> str:
     """Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux."""
-    if not jusqu_a or cases[jusqu_a - 1] != ROUGE:
+    if not jusqu_a or cases[jusqu_a - 1] != ECART:
         return ""
-    return MOIS_ENTIERS[max((m for m in range(jusqu_a) if cases[m] != ROUGE), default=-1) + 1]
+    return MOIS_ENTIERS[max((m for m in range(jusqu_a) if cases[m] != ECART), default=-1) + 1]
 
 
 def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:

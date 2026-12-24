@@ -48,7 +48,7 @@ flowchart LR
   c39["Année comptable"]
   c40["Réconciliation"]
   c41["Apprentissage"]
-  c0 --> c15
+  c26 --> c15
   c2 --> c16
   c0 --> c16
   c3 --> c17
@@ -115,7 +115,7 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Employés, bruts, LPP, impôt, taux → Salaires 1. Employés, Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
+- Employés, bruts, LPP, impôt, taux → Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
 - Virements aux employés → Salaires 5. Payé par la banque
 - Fiches de paie Odoo → Salaires 4. Fiches Odoo
 - Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
@@ -242,11 +242,11 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Employés, bruts, LPP, impôt, taux ← Classeur de paie
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé
 
 Ce qui sort :
 
-- Bruts, LPP et impôt par employé → repris par aucune autre page
+- Salaires bruts, allocations et primes par mois → repris par aucune autre page
 
 ## Salaires 2. Assurances
 
@@ -377,7 +377,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Salaire brut, allocations et primes dus par mois → Salaires 3. Impôt à la source
+- Salaire brut, allocations et primes dus par mois → Salaires 1. Employés, Salaires 3. Impôt à la source
 - Mois soumis à l'impôt à la source → Salaires 3. Impôt à la source
 
 ## Documents : vue d'ensemble

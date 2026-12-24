@@ -62,7 +62,6 @@ class VueEtape:
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Button(haut, text=texte_source, command=ouvrir_source).pack(side="right")
-        self.btn_taux = ttk.Button(haut, text="Voir les taux et plafonds", command=lambda: self.montrer_detail(""))
         self.lbl_message = ttk.Label(haut, style="Doux.TLabel", text="", justify="left", wraplength=px(560))
         self.lbl_message.pack(side="left", fill="x", expand=True, anchor="w")
 
@@ -89,10 +88,6 @@ class VueEtape:
             self.arbre.insert("", "end", iid=str(i), values=[lisible(v, g) for v, g in zip(x["valeurs"], genres)],
                               tags=(x["etat"],) if x["etat"] else ())
         self.arbre.configure(height=max(3, min(len(vue["lignes"]), 12)))
-        if vue["detail"].get(""):
-            self.btn_taux.pack(side="right", padx=(0, 6))
-        else:
-            self.btn_taux.pack_forget()
         self.montrer_liste()
 
     def montrer_liste(self) -> None:
@@ -106,9 +101,8 @@ class VueEtape:
             self.montrer_detail(self.vue["lignes"][int(choix[0])]["valeurs"][0])
 
     def montrer_detail(self, employe: str) -> None:
-        """Détail d'un employé, ou les taux et plafonds si `employe` est vide."""
         self.arbre_detail.delete(*self.arbre_detail.get_children())
-        self.lbl_detail.configure(text=employe or "Taux et plafonds")
+        self.lbl_detail.configure(text=employe)
         genres = [g for _t, g in self.vue["colonnes_detail"]]
         for ligne in self.vue["detail"].get(employe, []):
             self.arbre_detail.insert("", "end", values=[lisible(v, g) for v, g in zip(ligne, genres)])

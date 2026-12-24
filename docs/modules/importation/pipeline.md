@@ -21,6 +21,7 @@ Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes 
 
 ## Ce qui casse si on le change
 
+- Dans le journal, un contrôle automatique juste a un point, pas une coche : la coche est réservée à ce que tu as vérifié.
 - **Exercice d'une écriture de grand livre** = année de sa date (exercice civil), pas l'exercice du document.
 - **`index.json`** évite de réimporter : le supprimer réimporte tout (et peut rappeler l'IA). `--forcer` fait de même volontairement.
 - **Un document abîmé n'arrête pas les autres** (erreur journalisée) : garder ce comportement.

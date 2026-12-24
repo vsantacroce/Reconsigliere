@@ -76,7 +76,8 @@ _LISTE = [
     _ext("demandes", "Tes demandes de modification", ("entrees/06_societe",), "Compte ajouté, modifié ou retiré",
          "Partenaire ajouté, modifié ou retiré"),
     # ------------------------------------------------------------ salaires
-    _salaires("employes", "1. Employés", ("Bruts, LPP et impôt par employé",), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
+    _salaires("employes", "1. Employés", ("Salaires bruts, allocations et primes par mois",),
+              Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True)),
     Contrat("salaires/assurances", "Salaires 2. Assurances", ("Taux, plafonds et montants LPP vérifiés",),
             (Entree("ext/polices", "Taux, plafonds et montants LPP"), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
             groupe="salaires", onglet="salaires", page="assurances/{detail}/{annee}", dossiers=("entrees/12_assurances",)),
@@ -152,7 +153,7 @@ CONTRATS: dict[str, Contrat] = {c.cle: c for c in _LISTE}
 SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les assemble
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
-    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "fenetre", "installation",
+    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "chaine", "config", "contrats", "copies", "encart_chaine", "fenetre", "installation",
                      "nuage", "onglet_etapes", "outils", "presence", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
@@ -160,7 +161,7 @@ MODULES = {
     **dict.fromkeys(("importation", "onglet_documents"), "documents"),
     **dict.fromkeys(("employes", "onglet_employes"), "employes"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
-    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_salaires", "salaires"), "salaires"),
+    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_salaires", "salaires"), "salaires"),
     **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
 }
 # Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.

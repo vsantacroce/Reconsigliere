@@ -11,13 +11,23 @@ Tout le reste part de cette liste : l'image de « Voir la chaîne » ([vue_chain
 Le contrôle `outils/contrats.py` compare le code à cette liste. Il signale une page qui en lit une autre sans le dire, un dossier non annoncé, un
 onglet sans contrat, un taux écrit dans le code et un lien sans preuve.
 
+**Un contrat ne change qu'avec ton accord.** `docs/accords_contrats.json` garde les contrats que tu as acceptés, avec la date et tes mots. Si une source, une sortie, une
+année utilisée, un dossier ou un nom dans l'historique est différent, le contrôle échoue sur GitHub et nomme le contrat. `--changements` donne la liste en français.
+
+Ce que ce contrôle ne peut pas garantir :
+
+- Il ne sait pas qui a écrit l'accord. Un Claude qui noterait un accord que tu n'as pas donné passerait : la date et les mots restent dans le fichier, pour que tu puisses le voir.
+- GitHub signale l'échec, mais la fusion reste possible tant que le dépôt n'a pas de règle qui la bloque.
+- Un calcul modifié sans changer ses sources ni ses sorties n'est pas un changement de contrat. Ce sont les essais qui le surveillent.
+- Un titre ou un ordre de pages modifié n'est pas signalé.
+
 ## Ce qu'il lit
 
 Rien.
 
 ## Ce qu'il écrit
 
-Rien. `python outils/contrats.py` en tire [contrats.md](../contrats.md).
+Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md).
 
 ## Ce qui casse si on le change
 
@@ -34,9 +44,9 @@ Rien. `python outils/contrats.py` en tire [contrats.md](../contrats.md).
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (254 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (255 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [encart_chaine](encart_chaine.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

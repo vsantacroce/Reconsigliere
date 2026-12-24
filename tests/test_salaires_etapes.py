@@ -278,10 +278,10 @@ class TestVues(AvecLecture):
     def vues(self):
         return {v["cle"]: v for v in etapes.vues(2025, lectures.derniere(2025), salaires.fiches(2025))}
 
-    def test_les_cinq_etapes_dans_l_ordre(self):
+    def test_les_etapes_dans_l_ordre(self):
         self.lire()
         self.assertEqual([v["titre"] for v in etapes.vues(2025, lectures.derniere(2025), salaires.fiches(2025))],
-                         ["1. Employés", "4. Fiches Odoo", "5. Payé par la banque", "6. Calcul", "7. Réconciliation"])
+                         ["4. Fiches Odoo", "5. Payé par la banque", "6. Calcul", "7. Réconciliation"])
 
     def test_un_numero_d_etape_change_sans_que_les_chiffres_changent(self):
         """Une page vérifiée quand « Calcul » portait le numéro 4 ne doit pas signaler de changement."""
@@ -299,12 +299,6 @@ class TestVues(AvecLecture):
             for lignes in v["detail"].values():
                 for x in lignes:
                     self.assertEqual(len(x), len(v["colonnes_detail"]), v["titre"])
-
-    def test_employes_salaire_et_retenues_du_dernier_mois_travaille(self):
-        self.lire()
-        v = self.vues()["employes"]
-        self.assertEqual(v["lignes"][0]["valeurs"], ["Durand Alice", 11000.0, 300.0, 273.4, "Année complète"])
-        self.assertIn("AVS — salariée", [x[0] for x in v["detail"][""]])
 
     def test_detail_odoo_par_mois_avec_total(self):
         self.lire()

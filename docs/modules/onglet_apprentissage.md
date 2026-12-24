@@ -29,6 +29,7 @@ dit que les règles ont changé. Annuler et rétablir une règle sont refusés t
 
 ## Ce qui casse si on le change
 
+- Une règle active est en bleu : le vert est réservé aux pages vérifiées.
 - Les noms de colonnes lus dans `sorties/apprentissage.xlsx` doivent suivre ceux écrits par [apprentissage](apprentissage.md).
 - Si `mes_corrections.xlsx` est ouvert dans Excel, l'écriture échoue : l'onglet affiche « Ferme mes_corrections.xlsx dans Excel ».
 - L'onglet est actualisé par `_onglet_change` de [fenetre](fenetre.md), repéré par son widget.

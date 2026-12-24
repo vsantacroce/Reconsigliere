@@ -142,7 +142,7 @@ def importer(chemin: Path, racine: Path | None = None, cle=_AUTO, modele_id: str
     if appels:
         log(f"    IA : {appels} page(s), {tokens['entree']} tokens en entrée, {tokens['sortie']} en sortie")
     for c in tables["controles"]:
-        log(f"    {'✓' if c['resultat'] == 'ok' else '!'} {c['controle']} : {c['detail']}")
+        log(f"    {'•' if c['resultat'] == 'ok' else '!'} {c['controle']} : {c['detail']}")
     log(f"    → {xlsx}")
     return {"exercice": exercice, "excel": xlsx, "html": page_html, "sections": sections,
             "controles": tables["controles"], "appels_ia": appels, "tokens": tokens, "empreinte": meta["empreinte"]}

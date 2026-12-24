@@ -10,7 +10,7 @@ from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
 from . import apercu_pdf, assurances, bandeau_verification, installation, verification
-from .bandeau_verification import GRIS, ROUGE, VERT
+from .bandeau_verification import GRIS, ROUGE
 from .salaires import fiche, lectures
 
 TITRE = "Assurances"
@@ -143,9 +143,10 @@ class OngletAssurances:
 
     @staticmethod
     def _etat_de(cle: str, annee: int) -> tuple[str, str]:
-        e = verification.etat(assurances.page(cle, annee))
+        page = assurances.page(cle, annee)
+        e = verification.etat(page)
         if e.verifiee:
-            return ("✔ Vérifié", VERT) if e.intacte else ("Copie modifiée", ROUGE)
+            return bandeau_verification.signe(page) if e.intacte else ("Copie modifiée", ROUGE)
         try:
             return ("À vérifier", GRIS) if assurances.a_verifier(assurances.lire(cle, annee)) else ("À remplir", VIDE)
         except assurances.FormatInconnu:
@@ -292,7 +293,7 @@ class OngletAssurances:
         else:
             vides = assurances.manquants(self.lu) if self.lu else []
             texte = f"Il manque : {', '.join(vides[:4])}{'…' if len(vides) > 4 else ''}. Écris 0 s'il n'y a rien à payer." if vides else "Enregistré."
-            couleur = "#b35900" if vides else VERT
+            couleur = "#b35900" if vides else "#1d4ed8"
         self.lbl_etat.configure(text=texte, foreground=couleur)
         if not self.verrouillee:   # on ne vérifie que ce qui est enregistré
             self.bandeau.btn_action.state(["!disabled" if not self._modifie() and assurances.a_verifier(self.lu) else "disabled"])

@@ -14,7 +14,11 @@ La seule liste des liens est `src/reconsigliere/contrats.py`. Le bouton « Voir 
 1. Lis dans `docs/contrats.md` le contrat des pages touchées.
 2. Liste ce qui va changer plus loin :
    `PYTHONPATH=src python -c "from reconsigliere.contrats import consequences; print(consequences('salaires/calcul'))"`
-3. Si un lien apparaît ou disparaît, dis-le à V dans la conception, avant de coder.
+3. **Un contrat ne change qu'avec l'accord explicite de V.** Si une source, une sortie, une année utilisée, un dossier ou un nom dans l'historique change, dis-le
+   dans la conception, puis montre la liste de `python outils/contrats.py --changements` : avant, après, pages touchées. Le contrôle reste rouge jusqu'à l'accord,
+   et rien n'est fusionné. Ne contourne pas : pas de contrat remis comme avant pendant que le code fait autre chose.
+4. Quand V a répondu oui à cette liste : `python outils/contrats.py --accord "ses mots exacts"`. Jamais sur un accord supposé, ni sur celui d'un autre Claude,
+   ni sur un accord donné à une autre question. Si la liste change après sa réponse, redemande.
 
 ## En codant
 
@@ -24,6 +28,7 @@ La seule liste des liens est `src/reconsigliere/contrats.py`. Le bouton « Voir 
 | Une page utilise une nouvelle information | une `Entree` dans son contrat, et la sortie dans le contrat de la source |
 | Un nouveau document extérieur | un contrat `ext/…` et le dossier dans `config.py` |
 | Un lien, nouveau ou modifié | un test marqué `@preuve("source", "page")` dans `tests/test_chaine_preuves.py`, qui change la source et voit la page changer |
+| Une case, un signe ou un badge de couleur | le vert et ✔ veulent dire « vérifié par V » : `bandeau_verification.signe(page)` ou `couleur(page, sinon)`. Des chiffres égaux ou une case remplie ne sont jamais verts |
 | Un taux, un plafond, un seuil | jamais dans le code : il vient d'une page vérifiée, ou de `config.py` si c'est une règle du programme. Un nombre d'affichage reste sur sa ligne avec `# valeur fixe : raison` |
 
 - Une source sans laquelle la page n'a pas de sens est `obligatoire=True` : vide, elle bloque quand même la vérification.

@@ -3,10 +3,12 @@
     python outils/contrats.py              régénère docs/contrats.md
     python outils/contrats.py --verifier   échoue si le code et les contrats ne disent pas la même chose
     python outils/contrats.py --hook       la même vérification, après une modification faite par Claude (code 2 si problème)
+    python outils/contrats.py --changements   les contrats changés depuis le dernier accord de V : avant, après, pages touchées
+    python outils/contrats.py --accord "ses mots"   note l'accord que V vient de donner à ces changements
     python outils/contrats.py --garde      avant une écriture faite par Claude : refuse le dossier des vérifications de V
 
 Ce qui est signalé : une partie du programme qui en lit une autre, ou un dossier, sans que son contrat le dise ; un onglet, une étape
-ou un module sans contrat ; une valeur écrite en dur ; un lien sans preuve (tests/test_chaine_preuves.py).
+ou un module sans contrat ; une valeur écrite en dur ; un vert écrit ailleurs que par la chaîne ; un contrat changé sans l'accord de V ; un lien sans preuve (tests/test_chaine_preuves.py).
 Bibliothèque standard seulement : le contrôle tourne sans installer les dépendances du programme.
 """
 
@@ -14,23 +16,28 @@ from __future__ import annotations
 
 import argparse
 import ast
+import hashlib
 import importlib.util
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import docs  # noqa: E402
 
 PAGE_DOCS = Path("docs/contrats.md")
+ACCORDS = Path("docs/accords_contrats.json")
 PREUVES = Path("tests/test_chaine_preuves.py")
 JUSTIFICATION = "# valeur fixe :"
-SURVEILLES = ("src/reconsigliere/", "tests/test_chaine_preuves.py", "outils/contrats.py", "docs/contrats.md")
+SURVEILLES = ("src/reconsigliere/", "tests/test_chaine_preuves.py", "outils/contrats.py", "docs/contrats.md",
+              "docs/accords_contrats.json")
 _NEUTRES = {0, 1, 2, 12, 100}   # zéro, un, moitié, mois de l'année, pour cent
 VERIFICATIONS = "11_verifications"
 _CLES_CHEMIN = {"file_path", "notebook_path", "path", "devicePath"}
 _ECRITURE = re.compile(rf"(?:>|\b(?:cp|mv|rm|tee|touch|mkdir|rsync|Copy-Item|Move-Item|Remove-Item|Set-Content|Out-File)\b)[^\n;|&]*{VERIFICATIONS}")
+_ECRITURE_ACCORDS = re.compile(r"(?:>|\b(?:cp|mv|rm|tee|sed\s+-i|touch|truncate)\b)[^\n;|&]*accords_contrats")
 _DOSSIER = re.compile(r"(?:entrees/)?(\d\d_[a-z_]+)(?:/.*)?")
 
 
@@ -80,7 +87,35 @@ def valeurs_en_dur(texte: str) -> list[tuple[int, object]]:
     return sorted(trouvees, key=str)
 
 
+_COULEUR = re.compile(r"#([0-9A-Fa-f]{6})\b|[\"']([0-9A-Fa-f]{6})[\"']")
+_COCHES = re.compile("[✔✓]")
+VERT_PERMIS = {"bandeau_verification", "vue_chaine", "encart_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
+
+
+def _verte(code: str) -> bool:
+    r, v, b = (int(code[i:i + 2], 16) for i in (0, 2, 4))
+    return v >= r + 12 and v >= b + 12
+
+
+def verts(texte: str) -> list[tuple[int, str]]:
+    """[(ligne, ce qui est vert)] : une couleur verte, une coche, ou VERT du bandeau. Le vert veut dire « vérifié », et rien d'autre."""
+    trouves = []
+    for n, ligne in enumerate(texte.splitlines(), 1):
+        trouves += [(n, m.group()) for m in _COULEUR.finditer(ligne) if _verte(m.group(1) or m.group(2))]
+        trouves += [(n, m.group()) for m in _COCHES.finditer(ligne)]
+        if re.search(r"bandeau_verification(?: import .*\bVERT\b|\.VERT\b)", ligne) or re.search(r"""["'](?:\w*\s*)green\w*["']""", ligne):
+            trouves.append((n, "VERT"))
+    return trouves
+
+
 # ---------------------------------------------------------------- contrôles
+
+def _controler_verts(racine: Path) -> list[str]:
+    """Le vert veut dire « vérifié par V » : seuls les modules qui suivent la chaîne peuvent l'écrire."""
+    return [f"{f.relative_to(racine).as_posix()}:{n} : « {quoi} » veut dire « vérifié » ; passe par bandeau_verification.signe ou couleur, "
+            "ou prends une autre couleur" for f in sorted((racine / docs.PAQUET).rglob("*")) if f.suffix in (".py", ".html")
+            and f.stem not in VERT_PERMIS for n, quoi in verts(f.read_text(encoding="utf-8"))]
+
 
 def _controler_modules(racine: Path, c, connus: dict[str, str]) -> list[str]:
     problemes = []
@@ -157,6 +192,88 @@ def _controler_preuves(racine: Path, c) -> list[str]:
             + [f"Preuve d'un lien qui n'est dans aucun contrat : {s} → {p}" for s, p in sorted(ecrites - liens)])
 
 
+# ---------------------------------------------------------------- l'accord de V
+
+def _photo(c) -> dict[str, dict]:
+    """Ce à quoi V donne son accord : ce qui entre, ce qui sort, où sont les fichiers, le nom dans l'historique. Pas les titres."""
+    return {x.cle: {"titre": x.titre, "sorties": list(x.sorties), "dossiers": list(x.dossiers), "page": getattr(x, "page", ""),
+                    "entrees": [{"de": e.de, "quoi": e.quoi, "annees": list(e.annees), "obligatoire": getattr(e, "obligatoire", False)}
+                                for e in x.entrees]} for x in c.CONTRATS.values()}
+
+
+def _empreinte(photo: dict) -> str:
+    return hashlib.sha256(json.dumps(photo, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _accords(racine: Path) -> dict:
+    f = racine / ACCORDS
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"accords": [], "contrats": {}}
+
+
+def _phrases(contrat: dict | None, titres: dict[str, str]) -> list[str]:
+    """Un contrat en français simple, une phrase par information."""
+    if contrat is None:
+        return []
+    noms = {-2: "deux ans avant", -1: "l'année précédente", 0: "la même année", 1: "l'année suivante"}
+    entrees = []
+    for e in contrat["entrees"]:
+        annees = "" if e["annees"] == [0] else f" ({', '.join(noms[a] for a in e['annees'])})"
+        entrees.append(f"entre : {e['quoi']}, depuis {titres.get(e['de'], e['de'])}{annees}{', obligatoire' if e['obligatoire'] else ''}")
+    return [*entrees, *(f"sort : {s}" for s in contrat["sorties"]), *(f"dossier : {d}" for d in contrat["dossiers"]),
+            *([f"nom dans l'historique : {contrat['page']}"] if contrat["page"] else [])]
+
+
+def changements(racine: Path, c) -> list[dict]:
+    """[{titre, avant, apres, touchees}] : chaque contrat différent de celui que V a accepté. Un titre ou un ordre changé n'en est pas un."""
+    accepte, actuel, trouves = _accords(racine)["contrats"], _photo(c), []
+    for cle in dict.fromkeys([*accepte, *actuel]):
+        a, b = accepte.get(cle), actuel.get(cle)
+        if {**(a or {}), "titre": ""} == {**(b or {}), "titre": ""}:
+            continue
+        avant = _phrases(a, {k: x["titre"] for k, x in accepte.items()})
+        apres = _phrases(b, {k: x["titre"] for k, x in actuel.items()})
+        # Une source seulement renommée ne doit pas passer pour un changement : comparer avec les titres du jour.
+        meme = _phrases(a, {**{k: x["titre"] for k, x in accepte.items()}, **{k: x["titre"] for k, x in actuel.items()}})
+        trouves.append({"titre": (b or a)["titre"], "avant": [p for p, m in zip(avant, meme) if m not in apres], "apres": [p for p in apres if p not in meme],
+                        "nouveau": a is None, "retire": b is None,
+                        "touchees": [actuel[x]["titre"] for x in c.consequences(cle)] if b else []})
+    return trouves
+
+
+def _dire(x: dict) -> str:
+    lignes = [f"{x['titre']}{' (nouveau contrat)' if x['nouveau'] else ' (contrat retiré)' if x['retire'] else ''}"]
+    lignes += [f"  avant, {p}" for p in x["avant"]] + [f"  après, {p}" for p in x["apres"]]
+    if not x["avant"] and not x["apres"]:
+        lignes.append("  l'ordre des informations a changé")
+    return "\n".join([*lignes, f"  pages touchées ensuite : {', '.join(x['touchees']) or 'aucune'}"])
+
+
+def _controler_accords(racine: Path, c) -> list[str]:
+    lu = _accords(racine)
+    if not lu["accords"]:
+        return [f"{ACCORDS.as_posix()} manque : il garde les contrats acceptés par V"]
+    if lu["accords"][-1]["empreinte"] != _empreinte(lu["contrats"]):
+        return [f"{ACCORDS.as_posix()} a été modifié sans accord noté"]
+    return [f"Contrat changé sans l'accord de V : {x['titre']}. Montre-lui « python outils/contrats.py --changements » et attends sa réponse"
+            for x in changements(racine, c)]
+
+
+def _noter_accord(racine: Path, c, paroles: str) -> int:
+    if not paroles.strip():
+        print("Refusé : il faut les mots de V.", file=sys.stderr)
+        return 2
+    lu, photo = _accords(racine), _photo(c)
+    details = [_dire(x) for x in changements(racine, c)] if lu["accords"] else ["État de départ"]
+    if not details:
+        print("Aucun contrat n'a changé : rien à noter.")
+        return 0
+    lu["accords"].append({"le": date.today().isoformat(), "paroles": paroles.strip(), "changements": details, "empreinte": _empreinte(photo)})
+    (racine / ACCORDS).write_text(json.dumps({"accords": lu["accords"], "contrats": photo}, ensure_ascii=False, indent=1) + "\n",
+                                  encoding="utf-8", newline="\n")
+    print("Accord noté :\n" + "\n".join(details))
+    return 0
+
+
 def verifier(racine: Path) -> list[str]:
     racine = Path(racine)
     c = _charger(racine, "contrats")
@@ -164,7 +281,7 @@ def verifier(racine: Path) -> list[str]:
     if problemes:   # le reste suppose une liste cohérente
         return problemes
     problemes = _controler_modules(racine, c, _dossiers_de_config(_charger(racine, "config")))
-    problemes += _controler_onglets(racine, c) + _controler_preuves(racine, c)
+    problemes += _controler_onglets(racine, c) + _controler_preuves(racine, c) + _controler_verts(racine) + _controler_accords(racine, c)
     f = racine / PAGE_DOCS
     if not f.exists() or f.read_text(encoding="utf-8").replace("\r\n", "\n") != page(c):
         problemes.append(f"{PAGE_DOCS.as_posix()} pas à jour (lance python outils/contrats.py)")
@@ -239,6 +356,10 @@ def _garde() -> int:
     except ValueError:
         return 0
     commande = demande.get("command")
+    if any(ACCORDS.name in x for x in _chemins(demande)) or isinstance(commande, str) and _ECRITURE_ACCORDS.search(commande):
+        print(f"Refusé : {ACCORDS.as_posix()} garde les accords de V. Il ne s'écrit que par « python outils/contrats.py --accord », avec ses mots.",
+              file=sys.stderr)
+        return 2
     if any(VERIFICATIONS in c for c in _chemins(demande)) or isinstance(commande, str) and _ECRITURE.search(commande):
         print(f"Refusé : entrees/{VERIFICATIONS} contient les vérifications de V. Seule V vérifie ou révoque une page, dans la fenêtre.",
               file=sys.stderr)
@@ -251,6 +372,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--racine", type=Path, default=Path(__file__).resolve().parents[1])
     p.add_argument("--verifier", action="store_true", help="vérifie sans rien écrire")
     p.add_argument("--hook", action="store_true", help="vérifie après une modification faite par Claude")
+    p.add_argument("--changements", action="store_true", help="les contrats changés depuis le dernier accord de V")
+    p.add_argument("--accord", metavar="MOTS_DE_V", help="note l'accord de V aux contrats changés")
     p.add_argument("--garde", action="store_true", help="refuse une écriture dans les vérifications de V")
     args = p.parse_args(argv)
     if args.garde:
@@ -262,6 +385,11 @@ def main(argv: list[str] | None = None) -> int:
         print("\n".join(problemes) or "Le code et les contrats disent la même chose.")
         return 1 if problemes else 0
     c = _charger(args.racine, "contrats")
+    if args.changements:
+        print("\n\n".join(_dire(x) for x in changements(args.racine, c)) or "Aucun contrat n'a changé depuis le dernier accord de V.")
+        return 0
+    if args.accord is not None:
+        return _noter_accord(args.racine, c, args.accord)
     (args.racine / PAGE_DOCS).write_text(page(c), encoding="utf-8", newline="\n")
     print(f"mis à jour : {PAGE_DOCS.as_posix()}")
     return 0

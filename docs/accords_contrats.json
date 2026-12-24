@@ -1,0 +1,1091 @@
+{
+ "accords": [
+  {
+   "le": "2026-12-24",
+   "paroles": "État en service le 24.12.2026 (demandes 20 et 21, « met en service »). V a accepté la mise en service, pas chaque contrat un par un.",
+   "changements": [
+    "État de départ"
+   ],
+   "empreinte": "a4b10c815284cc18ab49cc89bc0870cfa60fcf4b3556c3a8bea8682a8e8af0bb"
+  },
+  {
+   "le": "2026-12-24",
+   "paroles": "Oui, accepter et mettre en service (option choisie par V sur la carte « Acceptes-tu ce changement de contrat et la mise en service de la version 0.22.0 ? »)",
+   "changements": [
+    "Salaires 1. Employés\n  avant, entre : Employés, bruts, LPP, impôt, taux, depuis Classeur de paie\n  avant, sort : Bruts, LPP et impôt par employé\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  après, sort : Salaires bruts, allocations et primes par mois\n  pages touchées ensuite : aucune"
+   ],
+   "empreinte": "ef512e2527b816a4d3aa1aea42f0a5edac5716768c57894cb0bee3853aa248d0"
+  }
+ ],
+ "contrats": {
+  "ext/paie": {
+   "titre": "Classeur de paie",
+   "sorties": [
+    "Employés, bruts, LPP, impôt, taux",
+    "Virements aux employés",
+    "Fiches de paie Odoo",
+    "Net définitif et charges",
+    "Notes de frais",
+    "Contrôles du classeur"
+   ],
+   "dossiers": [
+    "entrees/08_salaires"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/fiche": {
+   "titre": "Tes corrections de la fiche de salaires",
+   "sorties": [
+    "Année et part de salaire d'un virement",
+    "Net dû corrigé, bonus, points"
+   ],
+   "dossiers": [
+    "entrees/08_salaires"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/polices": {
+   "titre": "Polices et notices des assurances",
+   "sorties": [
+    "Taux, plafonds et montants LPP"
+   ],
+   "dossiers": [
+    "entrees/12_assurances"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/impot": {
+   "titre": "Tableau de l'impôt à la source",
+   "sorties": [
+    "Salaire, bonus, impôt et barème par mois"
+   ],
+   "dossiers": [
+    "entrees/10_impot_source"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/contrats": {
+   "titre": "Contrats de travail et situation de l'employé",
+   "sorties": [
+    "Contrat, impôt à la source, famille et primes"
+   ],
+   "dossiers": [
+    "entrees/13_employes"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/releves": {
+   "titre": "Relevés de la banque",
+   "sorties": [
+    "Transactions et soldes"
+   ],
+   "dossiers": [
+    "entrees/09_banques"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/dictees": {
+   "titre": "Tes corrections dictées",
+   "sorties": [
+    "Partenaire, catégorie, employé, mois"
+   ],
+   "dossiers": [
+    "entrees/09_banques"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/transactions": {
+   "titre": "Transactions à réconcilier",
+   "sorties": [
+    "Transactions à rapprocher"
+   ],
+   "dossiers": [
+    "entrees/02_transactions_a_reconcilier",
+    "entrees/03_infos_bancaires"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/factures": {
+   "titre": "Factures et reçus",
+   "sorties": [
+    "Montant, date et partenaire des pièces"
+   ],
+   "dossiers": [
+    "entrees/01_factures"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/comptabilisees": {
+   "titre": "Pièces déjà comptabilisées",
+   "sorties": [
+    "Pièces déjà en comptabilité"
+   ],
+   "dossiers": [
+    "entrees/04_comptabilite"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/corrections": {
+   "titre": "Mes corrections",
+   "sorties": [
+    "Partenaire, pièce, statut et compte corrigés",
+    "Règles annulées"
+   ],
+   "dossiers": [
+    "entrees/05_mes_corrections"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/documents": {
+   "titre": "Documents comptables",
+   "sorties": [
+    "Pages reconnues et classées"
+   ],
+   "dossiers": [
+    "entrees/07_documents"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/brevets": {
+   "titre": "Classeur des brevets",
+   "sorties": [
+    "Familles, dépôts et coûts"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/societe": {
+   "titre": "Classeur de la société",
+   "sorties": [
+    "Liste des projets",
+    "Liste des revenus"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/demandes": {
+   "titre": "Tes demandes de modification",
+   "sorties": [
+    "Compte ajouté, modifié ou retiré",
+    "Partenaire ajouté, modifié ou retiré"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "salaires/employes": {
+   "titre": "Salaires 1. Employés",
+   "sorties": [
+    "Salaires bruts, allocations et primes par mois"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/employes/{annee}",
+   "entrees": [
+    {
+     "de": "employes",
+     "quoi": "Salaire brut, allocations et primes dus par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    }
+   ]
+  },
+  "salaires/assurances": {
+   "titre": "Salaires 2. Assurances",
+   "sorties": [
+    "Taux, plafonds et montants LPP vérifiés"
+   ],
+   "dossiers": [
+    "entrees/12_assurances"
+   ],
+   "page": "assurances/{detail}/{annee}",
+   "entrees": [
+    {
+     "de": "ext/polices",
+     "quoi": "Taux, plafonds et montants LPP",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Employés, bruts, LPP, impôt, taux",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "impot_source": {
+   "titre": "Salaires 3. Impôt à la source",
+   "sorties": [
+    "Impôt par employé et par mois"
+   ],
+   "dossiers": [
+    "entrees/10_impot_source"
+   ],
+   "page": "impot_source/{annee}",
+   "entrees": [
+    {
+     "de": "ext/impot",
+     "quoi": "Salaire, bonus, impôt et barème par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "employes",
+     "quoi": "Salaire brut, allocations et primes dus par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "employes",
+     "quoi": "Mois soumis à l'impôt à la source",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    }
+   ]
+  },
+  "salaires/odoo": {
+   "titre": "Salaires 4. Fiches Odoo",
+   "sorties": [
+    "Net Odoo"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/odoo/{annee}",
+   "entrees": [
+    {
+     "de": "ext/paie",
+     "quoi": "Fiches de paie Odoo",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/payes": {
+   "titre": "Salaires 5. Payé par la banque",
+   "sorties": [
+    "Payé par employé"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/payes/{annee}",
+   "entrees": [
+    {
+     "de": "ext/paie",
+     "quoi": "Virements aux employés",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/fiche",
+     "quoi": "Année et part de salaire d'un virement",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/calcul": {
+   "titre": "Salaires 6. Calcul",
+   "sorties": [
+    "Net calculé",
+    "Dû aux assurances et aux impôts"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/calcul/{annee}",
+   "entrees": [
+    {
+     "de": "salaires/assurances",
+     "quoi": "Taux, plafonds et montants LPP vérifiés",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Employés, bruts, LPP, impôt, taux",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Net définitif et charges",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/reconciliation": {
+   "titre": "Salaires 7. Réconciliation",
+   "sorties": [
+    "À payer ou à récupérer par employé"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/reconciliation/{annee}",
+   "entrees": [
+    {
+     "de": "salaires/odoo",
+     "quoi": "Net Odoo",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/payes",
+     "quoi": "Payé par employé",
+     "annees": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/calcul",
+     "quoi": "Net calculé",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/calcul",
+     "quoi": "Dû aux assurances et aux impôts",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Notes de frais",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Contrôles du classeur",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/fiche",
+     "quoi": "Net dû corrigé, bonus, points",
+     "annees": [
+      -2,
+      -1,
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/points": {
+   "titre": "Salaires À vérifier",
+   "sorties": [
+    "Points à vérifier"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/points/{annee}",
+   "entrees": [
+    {
+     "de": "salaires/payes",
+     "quoi": "Payé par employé",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/odoo",
+     "quoi": "Net Odoo",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/calcul",
+     "quoi": "Net calculé",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Contrôles du classeur",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/fiche",
+     "quoi": "Net dû corrigé, bonus, points",
+     "annees": [
+      -2,
+      -1,
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/historique": {
+   "titre": "Salaires Historique",
+   "sorties": [
+    "Changements du classeur de paie"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/historique/{annee}",
+   "entrees": [
+    {
+     "de": "ext/paie",
+     "quoi": "Employés, bruts, LPP, impôt, taux",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "salaires/fiduciaire": {
+   "titre": "Salaires Excel fiduciaire",
+   "sorties": [
+    "Excel pour la fiduciaire"
+   ],
+   "dossiers": [
+    "entrees/08_salaires",
+    "sorties/salaires"
+   ],
+   "page": "salaires/fiduciaire/{annee}",
+   "entrees": [
+    {
+     "de": "salaires/payes",
+     "quoi": "Payé par employé",
+     "annees": [
+      -2,
+      -1,
+      0,
+      1
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "salaires/calcul",
+     "quoi": "Net calculé",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "ext/fiche",
+     "quoi": "Net dû corrigé, bonus, points",
+     "annees": [
+      -2,
+      -1,
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Net définitif et charges",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "banques": {
+   "titre": "Banques",
+   "sorties": [
+    "Transactions avec partenaire, catégorie, employé et mois"
+   ],
+   "dossiers": [
+    "entrees/09_banques",
+    "sorties/banques"
+   ],
+   "page": "banques/{detail}/{annee}",
+   "entrees": [
+    {
+     "de": "ext/releves",
+     "quoi": "Transactions et soldes",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/dictees",
+     "quoi": "Partenaire, catégorie, employé, mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "employes": {
+   "titre": "Données de l'employé",
+   "sorties": [
+    "Salaire brut, allocations et primes dus par mois",
+    "Mois soumis à l'impôt à la source"
+   ],
+   "dossiers": [
+    "entrees/13_employes"
+   ],
+   "page": "employes/{detail}/{annee}",
+   "entrees": [
+    {
+     "de": "ext/contrats",
+     "quoi": "Contrat, impôt à la source, famille et primes",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/ensemble": {
+   "titre": "Documents : vue d'ensemble",
+   "sorties": [
+    "État de chaque document"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/ensemble/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/plan_comptable": {
+   "titre": "Documents : plan comptable",
+   "sorties": [
+    "Comptes du document"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/plan_comptable/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/bilan": {
+   "titre": "Documents : bilan",
+   "sorties": [
+    "Lignes du bilan"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/bilan/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/compte_resultat": {
+   "titre": "Documents : compte de résultat",
+   "sorties": [
+    "Lignes du compte de résultat"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/compte_resultat/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/grand_livre": {
+   "titre": "Documents : grand livre",
+   "sorties": [
+    "Écritures par compte et par partenaire"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/grand_livre/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/annexe": {
+   "titre": "Documents : annexe",
+   "sorties": [
+    "Texte de l'annexe"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/annexe/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "documents/autre": {
+   "titre": "Documents : autres pages",
+   "sorties": [
+    "Pages non comptables"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties/imports"
+   ],
+   "page": "documents/autre/{annee}",
+   "entrees": [
+    {
+     "de": "ext/documents",
+     "quoi": "Pages reconnues et classées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "brevets": {
+   "titre": "Brevets",
+   "sorties": [
+    "Brevets et leurs coûts"
+   ],
+   "dossiers": [
+    "entrees/06_societe",
+    "sorties"
+   ],
+   "page": "brevets",
+   "entrees": [
+    {
+     "de": "ext/brevets",
+     "quoi": "Familles, dépôts et coûts",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "projets": {
+   "titre": "Projets",
+   "sorties": [
+    "Projets et montants activés"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "projets",
+   "entrees": [
+    {
+     "de": "ext/societe",
+     "quoi": "Liste des projets",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "revenus": {
+   "titre": "Revenus",
+   "sorties": [
+    "Sources de revenus"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "revenus",
+   "entrees": [
+    {
+     "de": "ext/societe",
+     "quoi": "Liste des revenus",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "plan": {
+   "titre": "Plan comptable",
+   "sorties": [
+    "Comptes de l'année"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "plan/{annee}",
+   "entrees": [
+    {
+     "de": "documents/plan_comptable",
+     "quoi": "Comptes du document",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "documents/grand_livre",
+     "quoi": "Écritures par compte et par partenaire",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/demandes",
+     "quoi": "Compte ajouté, modifié ou retiré",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "plan",
+     "quoi": "Comptes de l'année",
+     "annees": [
+      -1
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "partenaires": {
+   "titre": "Partenaires",
+   "sorties": [
+    "Compte habituel de chaque partenaire"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "partenaires/{annee}",
+   "entrees": [
+    {
+     "de": "documents/grand_livre",
+     "quoi": "Écritures par compte et par partenaire",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "documents/plan_comptable",
+     "quoi": "Comptes du document",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/demandes",
+     "quoi": "Partenaire ajouté, modifié ou retiré",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "partenaires",
+     "quoi": "Compte habituel de chaque partenaire",
+     "annees": [
+      -1
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "annee": {
+   "titre": "Année comptable",
+   "sorties": [
+    "Référentiel de l'année, verrouillé"
+   ],
+   "dossiers": [
+    "entrees/06_societe"
+   ],
+   "page": "annee/{annee}",
+   "entrees": [
+    {
+     "de": "plan",
+     "quoi": "Comptes de l'année",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "partenaires",
+     "quoi": "Compte habituel de chaque partenaire",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "brevets",
+     "quoi": "Brevets et leurs coûts",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "projets",
+     "quoi": "Projets et montants activés",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "revenus",
+     "quoi": "Sources de revenus",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "reconciliation": {
+   "titre": "Réconciliation",
+   "sorties": [
+    "Transactions liées à leur pièce, avec leur compte"
+   ],
+   "dossiers": [
+    "sorties",
+    "sorties/pdf_renommes",
+    "sorties/a_comptabiliser"
+   ],
+   "page": "reconciliation",
+   "entrees": [
+    {
+     "de": "ext/transactions",
+     "quoi": "Transactions à rapprocher",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/factures",
+     "quoi": "Montant, date et partenaire des pièces",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/comptabilisees",
+     "quoi": "Pièces déjà en comptabilité",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/corrections",
+     "quoi": "Partenaire, pièce, statut et compte corrigés",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/corrections",
+     "quoi": "Règles annulées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "plan",
+     "quoi": "Comptes de l'année",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "partenaires",
+     "quoi": "Compte habituel de chaque partenaire",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  },
+  "apprentissage": {
+   "titre": "Apprentissage",
+   "sorties": [
+    "Règles apprises et alertes"
+   ],
+   "dossiers": [
+    "sorties",
+    "entrees/05_mes_corrections"
+   ],
+   "page": "apprentissage",
+   "entrees": [
+    {
+     "de": "reconciliation",
+     "quoi": "Transactions liées à leur pièce, avec leur compte",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/corrections",
+     "quoi": "Partenaire, pièce, statut et compte corrigés",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/corrections",
+     "quoi": "Règles annulées",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "plan",
+     "quoi": "Comptes de l'année",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "partenaires",
+     "quoi": "Compte habituel de chaque partenaire",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    }
+   ]
+  }
+ }
+}

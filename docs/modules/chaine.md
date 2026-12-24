@@ -26,10 +26,11 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 
 ## Ce qui casse si on le change
 
+- **`etat_page`** donne l'état d'une seule page (une assurance, un compte, un employé). Toute couleur verte du programme vient de cette réponse.
 - **`a_verifier_avant`** est la règle du badge de tous les onglets ([bandeau_verification](bandeau_verification.md)) et d'Année comptable : une erreur
   ici laisserait vérifier une page trop tôt, ou bloquerait tout.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
-- **La mémoire des lectures** dépend des dossiers surveillés : le calcul des salaires dépend aussi des vérifications des assurances. Oublier un
+- **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi des vérifications des assurances, des données des employés et de leurs vérifications. Oublier un
   dossier montrerait un état ancien. L'impôt à la source dépend aussi des données des employés et de leurs vérifications.
 - **Impôt à la source** a une condition de plus : ses totaux doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque le badge.
 - La réconciliation attend les années comptables qui couvrent les dates de ses transactions ; l'apprentissage attend la dernière année ouverte.
@@ -41,9 +42,9 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (370 lignes)
+- **Fichier :** `src/reconsigliere/chaine.py` (381 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [encart_chaine](encart_chaine.md), [fenetre](fenetre.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

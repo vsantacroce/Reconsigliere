@@ -19,8 +19,8 @@ from tkinter import font as tkfont
 from datetime import date, datetime
 
 from .affichage import px, taille
-from . import (__version__, affichage, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats, societe,
-               verification)
+from . import (__version__, affichage, bandeau_verification, chaine, config, encart_chaine, exercices, installation, nuage, presence, resultats,
+               societe, verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
@@ -37,6 +37,7 @@ class Fenetre:
     def __init__(self, racine_tk: tk.Tk) -> None:
         self.tk = racine_tk
         self.dossier: Path | None = None
+        self.encart_prevu: str | None = None   # rafraîchissement de l'encart déjà demandé
         self.messages: queue.Queue = queue.Queue()
         self.en_cours = False
         self.autres_pc: set[str] = set()
@@ -86,7 +87,7 @@ class Fenetre:
         style.configure("Chemin.TLabel", font=("Segoe UI", 10, "bold"))
         style.configure("Grand.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 10))
         style.configure("Section.TLabelframe.Label", font=("Segoe UI", 10, "bold"))
-        style.configure("Vert.Horizontal.TProgressbar", background="#1f8a4c", troughcolor="#e4e7ec")
+        style.configure("Avance.Horizontal.TProgressbar", background="#1d4ed8", troughcolor="#e4e7ec")
         # Hauteur des lignes de tableau suivant la police : sinon les lignes se chevauchent en affichage agrandi.
         ligne = tkfont.nametofont("TkDefaultFont").metrics("linespace")
         style.configure("Treeview", rowheight=max(20, round(ligne * 1.35)))  # valeur fixe : hauteur des lignes
@@ -124,6 +125,7 @@ class Fenetre:
         self.onglets.pack(fill="both", expand=True)
         self.v_onglet = tk.StringVar()
         self.cadres: dict[str, ttk.Frame] = {}
+        self.encarts: dict[str, encart_chaine.Encart] = {}   # ce qui entre et où ça va, en haut de chaque onglet
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
             page = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))
             self.onglets.add(page, text=titre)
@@ -134,6 +136,7 @@ class Fenetre:
                                     wraplength=px(900), justify="left")
             explication.pack(side="left", fill="x", expand=True, anchor="w")
             explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
+            self.encarts[cle] = encart_chaine.Encart(page, self, cle)
             cadre = ttk.Frame(page)
             cadre.pack(fill="both", expand=True)
             self.cadres[cle] = cadre
@@ -236,7 +239,7 @@ class Fenetre:
         self.lbl_etape = ttk.Label(droite, text="Prêt.", style="Doux.TLabel")
         self.lbl_etape.pack(anchor="w")
         self.progression = ttk.Progressbar(droite, maximum=NB_ETAPES, mode="determinate",
-                                           style="Vert.Horizontal.TProgressbar")
+                                           style="Avance.Horizontal.TProgressbar")
         self.progression.pack(fill="x", pady=(4, 0))
 
         journal_cadre = ttk.Frame(s3)
@@ -456,10 +459,11 @@ class Fenetre:
             texte, couleur = "MODIFIÉE DEPUIS LA VÉRIFICATION", bandeau_verification.ROUGE
         elif verifiee:
             le = datetime.fromisoformat(etat["valide_le"])
-            texte, couleur = f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", bandeau_verification.VERT
+            texte, couleur = bandeau_verification.badge_verifie(le)
         else:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
+        self.rafraichir_encart()
         self.btn_verrou.configure(text="Révoquer la vérification…" if verifiee else "Vérifier cette page…")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
@@ -759,6 +763,8 @@ class Fenetre:
     def _fermer(self) -> None:
         if self.dossier is not None:
             presence.retirer(self.dossier)
+        if self.encart_prevu is not None:
+            self.tk.after_cancel(self.encart_prevu)
         self.tk.destroy()
 
     def _choisir(self) -> None:
@@ -1023,7 +1029,19 @@ class Fenetre:
         for cle, cadre in self.cadres.items():
             if str(cadre.master) == courant and cle in self.actualisations:
                 self.actualisations[cle]()
+                self.rafraichir_encart()
                 return
+
+    def rafraichir_encart(self) -> None:
+        """L'encart de l'onglet ouvert, une seule fois, quand la page a fini de se dessiner."""
+        if self.dossier is not None and self.encart_prevu is None:
+            self.encart_prevu = self.tk.after_idle(self._rafraichir_encart)
+
+    def _rafraichir_encart(self) -> None:
+        self.encart_prevu = None
+        for cle, cadre in self.cadres.items():
+            if str(cadre.master) == self.onglets.select():
+                self.encarts[cle].actualiser()
 
     def _terminer_import(self, importes: list[dict], refuses: list[str]) -> None:
         self.en_cours = False

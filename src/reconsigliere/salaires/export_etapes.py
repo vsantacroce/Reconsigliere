@@ -9,7 +9,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font
 
 from .. import config, copies, nuage
-from . import etapes
+from . import bruts, etapes
 from .fiche import FichierOuvert
 from .reconciliation import _SOUS_TITRE, CHF, _entetes, _titre, _total
 
@@ -34,7 +34,18 @@ def _largeurs(ws, colonnes: list) -> None:
         colonne.width = max(colonne.width if colonne.customWidth else 0, 34 if c == 1 else _LARGEURS[genre])
 
 
-def _feuille_vue(wb, vue: dict, source: str, taux: list[dict]) -> None:
+def _feuille_bruts(wb, contenu: dict, source: str) -> None:
+    titre = etapes.TITRES["employes"]
+    [t] = bruts.tableaux(contenu)
+    ws = wb.create_sheet(titre.replace(".", ""))
+    _titre(ws, titre, f"Source : Données de l'employé. {source}")
+    _entetes(ws, 4, [c for c, _g in t["colonnes"]])
+    for r, ligne in enumerate(t["lignes"], 5):
+        _ecrire_ligne(ws, r, ligne, [g for _c, g in t["colonnes"]])
+    _largeurs(ws, t["colonnes"])
+
+
+def _feuille_vue(wb, vue: dict, source: str) -> None:
     titre = etapes.TITRES[vue["cle"]]   # une page vérifiée avant un changement d'ordre garde son ancien numéro dans sa copie
     ws = wb.create_sheet(titre.replace(".", ""))
     _titre(ws, titre, vue["message"] or f"Source : {vue['source']}. {source}")
@@ -45,26 +56,18 @@ def _feuille_vue(wb, vue: dict, source: str, taux: list[dict]) -> None:
         _ecrire_ligne(ws, r, x["valeurs"], genres)
         r += 1
     chiffres = [c for c, g in enumerate(genres, 1) if g == "chf"]
-    if vue["cle"] != "employes":  # additionner des salaires mensuels de mois différents n'aurait pas de sens
-        _total(ws, r, 5, r - 1, chiffres, len(genres))
+    _total(ws, r, 5, r - 1, chiffres, len(genres))
     r += 3
     genres = [g for _t, g in vue["colonnes_detail"]]
     for employe, lignes in vue["detail"].items():
         if not lignes:
             continue
-        ws.cell(r, 1, employe or "Taux et plafonds").font = _SOUS_TITRE
+        ws.cell(r, 1, employe).font = _SOUS_TITRE
         _entetes(ws, r + 1, [t for t, _g in vue["colonnes_detail"]])
         r += 2
-        if employe:
-            for ligne in lignes:
-                _ecrire_ligne(ws, r, ligne, genres)
-                r += 1
-        else:
-            for t in taux:
-                ws.cell(r, 1, t["libelle"])
-                for c, v in enumerate(t["mois"], 2):
-                    ws.cell(r, c, v).number_format = "0.000%" if v is not None and abs(v) < 1 else CHF
-                r += 1
+        for ligne in lignes:
+            _ecrire_ligne(ws, r, ligne, genres)
+            r += 1
         r += 1
     _largeurs(ws, vue["colonnes"])
     _largeurs(ws, vue["colonnes_detail"])
@@ -152,9 +155,11 @@ def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict
     wb = openpyxl.Workbook()
     _feuille_reconciliation(wb.active, vues[-1], tenues["reconciliation"]["r"] if "reconciliation" in tenues else r_,
                             source("reconciliation"))
-    taux = tenues["employes"]["taux"] if "employes" in tenues else etapes.taux_affiches(lecture) if lecture else []
+    salaires = tenues.get("employes") or bruts.contenu(annee)
+    if "bruts" in salaires:   # sinon : une copie d'avant les contrats, gardée dans l'historique
+        _feuille_bruts(wb, salaires, source("employes") if "employes" in tenues else "")
     for vue in vues[:-1]:
-        _feuille_vue(wb, vue, source(vue["cle"]), taux)
+        _feuille_vue(wb, vue, source(vue["cle"]))
 
     ws = wb.create_sheet("À vérifier")
     _titre(ws, "Points à vérifier", source("points"))
