@@ -532,7 +532,7 @@ class OngletEmployes:
         self._montrer_mois()
         self._montrer_a_payer()
         if self.verrouillee:
-            texte, couleur = "Page vérifiée : révoque la vérification pour la modifier.", GRIS
+            texte, couleur = "Page vérifiée : déverrouille la page pour la modifier.", GRIS
         elif self._modifie():
             texte, couleur = "Pas encore enregistré." if juste else "Pas encore enregistré. Une case est vide ou mal écrite.", ORANGE_TEXTE
         elif not self.saisie.get("contrats"):
@@ -541,7 +541,7 @@ class OngletEmployes:
             texte, couleur = "Enregistré, pas encore vérifié. Contrôle avec le contrat, puis vérifie la page.", GRIS
         self.lbl_etat.configure(text=texte, foreground=couleur)
         if not self.verrouillee:   # on ne vérifie que ce qui est enregistré
-            self.bandeau.btn_action.state(["!disabled" if self.contenu and not self._modifie() else "disabled"])
+            self.bandeau.bloquer("Clique d'abord sur « Enregistrer », en bas." if self._modifie() else "" if self.contenu else "Ajoute d'abord un contrat.")
 
     def _ajouter(self, s: str) -> None:
         """Une nouvelle ligne. Une modification de contrat reprend le salaire, le taux et les vacances de la ligne précédente."""

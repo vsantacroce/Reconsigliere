@@ -9,7 +9,7 @@ from .lecteurs import lire_montant, normaliser
 CHAMPS = {"partenaire": "Partenaire", "categorie": "Catégorie", "sous_categorie": "Sous-catégorie",
           "employe": "Employé", "periode": "Mois concerné", "note": "Note"}
 VALIDE, PROPOSE, A_COMPLETER = "validé", "proposé", "à compléter"
-PENDANT_VERIFICATION = "La page était vérifiée : révoque la vérification, puis demande de nouveau cette correction."
+PENDANT_VERIFICATION = "La page était vérifiée : déverrouille la page, puis demande de nouveau cette correction."
 
 
 class AnnulationImpossible(Exception):

@@ -128,9 +128,9 @@ flowchart LR
   EMP -- "comparé" --> OUT7
   EMP -- "Vérifier" --> VER
   FIS --> OUT7["Salaires, page Impôt à la source"]
-  OUT7 -- "Vérifier cette page" --> VER
+  OUT7 -- "Vérifier et verrouiller" --> VER
   VER -- "copie vérifiée" --> OUT7
-  OUT6 -- "Vérifier cette page" --> VER
+  OUT6 -- "Vérifier et verrouiller" --> VER
   VER -- "copie vérifiée" --> OUT6
   VER <-- "vérifier, copie vérifiée" --> OUT5
   VER <-- "vérifier, copie vérifiée" --> AUTRES["onglets Réconciliation, Documents, Brevets, Projets, Revenus,<br/>Plan comptable, Partenaires, Apprentissage"]

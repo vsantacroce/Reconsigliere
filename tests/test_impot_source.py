@@ -339,7 +339,7 @@ class TestOnglet(Dossier):
         self._verifier()
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
         self.assertIn("comparé au décompte", self.o.bandeau.lbl_detail.cget("text"))
-        self.assertIn("Révoquer", self.o.bandeau.btn_action.cget("text"))
+        self.assertIn("Déverrouiller", self.o.bandeau.btn_action.cget("text"))
         with mock.patch.object(bandeau.simpledialog, "askstring", return_value="décembre corrigé"):
             self.o.bandeau._agir()
         self.assertIn("À VÉRIFIER", self.o.bandeau.badge.cget("text"))

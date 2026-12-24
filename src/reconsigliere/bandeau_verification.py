@@ -1,4 +1,4 @@
-"""Le badge « Vérifié » en haut d'une page : son état, « Vérifier » ou « Révoquer », et le journal de la page.
+"""Le badge « Vérifié » en haut d'une page : son état, « Vérifier et verrouiller » ou « Déverrouiller », et le journal de la page.
 
 Le même bandeau sert à tous les onglets : chacun dit comment relire, comparer et exporter sa page (classe Page).
 """
@@ -18,7 +18,7 @@ from . import chaine, copies, installation, onglet_etapes, tableaux, verificatio
 TITRE = "Vérification"
 # Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
 VERT, GRIS, ROUGE, ORANGE = "#1f8a4c", "#667085", "#b42318", "#b35900"
-ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Révoquée", verification.REFUS: "Modification refusée"}
+ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Déverrouillée", verification.REFUS: "Modification refusée"}
 
 
 @dataclass
@@ -50,6 +50,11 @@ def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
     return (f"VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}, À REVOIR", ORANGE) if a_revoir else (f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", VERT)
 
 
+def texte_du_bouton(verifiee: bool) -> str:
+    """Le même bouton sur toutes les pages, Année comptable comprise."""
+    return "Déverrouiller…" if verifiee else "Vérifier et verrouiller…"
+
+
 def _dire_avant(pages: list[str]) -> str:
     return f"Cette page est calculée depuis d'autres. Vérifie d'abord : {', '.join(pages)}." if pages else ""
 
@@ -75,8 +80,11 @@ class Bandeau:
         ligne.pack(fill="x")
         self.badge = tk.Label(ligne)
         self.badge.pack(side="left")
-        self.btn_action = ttk.Button(ligne, text="", command=self._agir)
+        self.btn_action = ttk.Button(ligne, text="", style="Verrou.TButton", command=self._agir)
         self.btn_action.pack(side="left", padx=(12, 0))
+        self.empeche = ""   # pourquoi la page ne peut pas être verrouillée, quelle que soit la saisie
+        self.lbl_raison = ttk.Label(ligne, foreground=ORANGE, text="")
+        self.lbl_raison.pack(side="left", padx=(8, 0))
         ttk.Button(ligne, text="Journal de la page", command=self._journal).pack(side="left", padx=(8, 0))
         self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=px(960), justify="left")
         self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=px(960), justify="left")
@@ -108,7 +116,7 @@ class Bandeau:
         elif e.verifiee:
             texte, couleur = "COPIE VÉRIFIÉE MODIFIÉE", ROUGE
             alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "
-                      "Révoque la vérification, contrôle la page, puis vérifie-la de nouveau.")
+                      "Déverrouille la page, contrôle la page, puis vérifie-la de nouveau.")
         else:
             texte, couleur = "À VÉRIFIER", GRIS
             detail = _dire_avant(avant)
@@ -116,8 +124,10 @@ class Bandeau:
             alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
                                                     "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))
         poser_badge(self.badge, texte, couleur)
-        self.btn_action.configure(text="Révoquer la vérification…" if e.verifiee else "Vérifier cette page…")
-        self.btn_action.state(["!disabled" if e.verifiee or (self.affiche is not None and not e.illisibles and not avant) else "disabled"])
+        self.btn_action.configure(text=texte_du_bouton(e.verifiee))
+        self.empeche = ("" if e.verifiee else "L'historique n'est pas encore lisible." if e.illisibles else
+                        "Rien à verrouiller ici pour l'instant." if self.affiche is None else "Vérifie d'abord les pages d'avant." if avant else "")
+        self.bloquer("")
         for etiquette, contenu in ((self.lbl_detail, detail), (self.lbl_alerte, alerte)):
             etiquette.configure(text=contenu)
             etiquette.pack_forget()
@@ -126,6 +136,12 @@ class Bandeau:
         self.lbl_absent.pack_forget()
         self.cadre.pack(fill="x", pady=(0, 8))
         return self.affiche
+
+    def bloquer(self, raison: str) -> None:
+        """`raison` : ce que la page attend avant d'être verrouillée, écrit à côté du bouton gris. Vide : rien de plus à faire."""
+        raison = "" if self.etat.verifiee else raison or self.empeche
+        self.lbl_raison.configure(text=raison)
+        self.btn_action.state(["disabled" if raison else "!disabled"])
 
     def _avant(self) -> list[str]:
         """Les pages à vérifier avant celle-ci, d'après les contrats."""
@@ -165,7 +181,7 @@ class Bandeau:
         if alertes and not messagebox.askyesno(TITRE, f"Cette page a {len(alertes)} point(s) à vérifier :\n\n" + "\n".join(alertes[:5])
                                                + "\n\nLa marquer quand même comme vérifiée ?", parent=self.f.tk):
             return
-        commentaire = simpledialog.askstring(TITRE, f"Marquer « {self.titre} » comme vérifiée.\n"
+        commentaire = simpledialog.askstring(TITRE, f"Vérifier et verrouiller « {self.titre} ».\n"
                                                     "Commentaire pour le journal (facultatif) :", parent=self.f.tk)
         if commentaire is None:
             return
@@ -184,12 +200,12 @@ class Bandeau:
         verification.verifier(self.nom, actuel, commentaire)
 
     def _revoquer(self) -> None:
-        motif = simpledialog.askstring(TITRE, f"Pourquoi révoquer la vérification de « {self.titre} » ?\n"
+        motif = simpledialog.askstring(TITRE, f"Pourquoi déverrouiller « {self.titre} » ?\n"
                                               "Le motif est obligatoire et reste dans le journal.", parent=self.f.tk)
         if motif is None:
             return
         if not motif.strip():
-            messagebox.showinfo(TITRE, "Écris un motif : la vérification n'a pas été révoquée.", parent=self.f.tk)
+            messagebox.showinfo(TITRE, "Écris un motif : la page n'a pas été déverrouillée.", parent=self.f.tk)
             return
         verification.revoquer(self.nom, motif)
 

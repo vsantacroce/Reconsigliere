@@ -11,7 +11,7 @@ from .salaires import bruts
 SOURCE = ("Calculé depuis les contrats saisis dans « Données de l'employé » : rien à saisir ici. "
           "Clique sur un employé pour ouvrir ses contrats.")
 VIDE = "Aucun contrat pour {annee}. Ajoute les contrats dans « Données de l'employé » : les salaires apparaissent ici tout seuls."
-ANCIENNE = "Cette page a été vérifiée sous son ancienne forme, d'après le classeur de paie. Révoque la vérification pour voir les salaires des contrats."
+ANCIENNE = "Cette page a été vérifiée sous son ancienne forme, d'après le classeur de paie. Déverrouille la page pour voir les salaires des contrats."
 A_COMPARER = "a_comparer"
 TITRES = {**bruts.RUBRIQUES, "allocations": "Allocations"}   # titre court : décembre reste visible
 

@@ -90,7 +90,7 @@ N'ouvre pas le CSV de la banque dans Excel avant de l'ajouter : Excel transforme
 1. Clique sur la case d'une assurance et d'une année.
 2. « Choisir le PDF… » garde le document de la caisse dans le programme et l'affiche à droite.
 3. Contrôle ou corrige les taux à gauche, puis « Enregistrer les taux ». Si un taux change en cours d'année, clique sur « + Taux changé dès… ».
-4. « Vérifier cette page… » rend le bouton vert.
+4. « Vérifier et verrouiller… » rend le bouton vert.
 
 Quand les sept assurances d'une année sont vertes, Reconsigliere calcule les salaires nets avec ces taux, et la réconciliation part de ce calcul.
 
@@ -98,7 +98,7 @@ Quand les sept assurances d'une année sont vertes, Reconsigliere calcule les sa
 
 1. Choisis l'année. Chaque employé a douze carrés : gris s'il n'était pas dans la société, vert s'il a travaillé tout ce qui était prévu, orange quand quelque chose a changé.
 2. Le **+** à côté d'un employé ajoute un contrat ou une modification dans l'année choisie. Un clic sur son nom ouvre sa page.
-3. Contrôle les cases avec le PDF du contrat, à droite, clique sur « Enregistrer », puis sur « Vérifier cette page… ».
+3. Contrôle les cases avec le PDF du contrat, à droite, clique sur « Enregistrer », puis sur « Vérifier et verrouiller… ».
 
 Une nouvelle année reprend les informations de la précédente : il reste à la vérifier.
 
@@ -115,9 +115,9 @@ le détail et le mois où l'écart commence. La page ne peut être vérifiée qu
 Dans tous les onglets. Une page est un compte et une année (Banques), une étape et une année (Salaires), une assurance et une année (Assurances), un employé et une année (Données de l'employé), un type de document et une année (Documents), une
 année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l'onglet entier (Réconciliation, Brevets, Projets, Revenus, Apprentissage).
 
-1. Contrôle la page, puis clique sur « Vérifier cette page… ». Le badge devient vert et une copie de la page est gardée.
+1. Contrôle la page, puis clique sur « Vérifier et verrouiller… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
-3. « Révoquer la vérification… » la rend de nouveau modifiable. Le motif est obligatoire.
+3. « Déverrouiller… » la rend de nouveau modifiable. Le motif est obligatoire.
 4. Dans Salaires, Calcul demande les assurances de l'année, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
 5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 

@@ -307,7 +307,7 @@ class OngletAssurances:
                 texte = ""
             etiquette.configure(text=texte)
         if self.verrouillee:
-            texte, couleur = "Page vérifiée : révoque la vérification pour changer les taux ou le PDF.", GRIS
+            texte, couleur = "Page vérifiée : déverrouille la page pour changer les taux ou le PDF.", GRIS
         elif self._modifie():
             texte = ("Pas encore enregistré." if self.enregistre else
                      "Repris de ton classeur de paie : contrôle avec le PDF, puis enregistre." if self.repris else
@@ -319,7 +319,8 @@ class OngletAssurances:
             couleur = "#b35900" if vides else "#1d4ed8"
         self.lbl_etat.configure(text=texte, foreground=couleur)
         if not self.verrouillee:   # on ne vérifie que ce qui est enregistré
-            self.bandeau.btn_action.state(["!disabled" if not self._modifie() and assurances.a_verifier(self.lu) else "disabled"])
+            self.bandeau.bloquer("Clique d'abord sur « Enregistrer les taux », en bas." if self._modifie() else
+                                 "" if assurances.a_verifier(self.lu) else "Remplis d'abord toutes les cases.")
 
     def _relire(self) -> dict | None:
         if self._modifie():

@@ -178,7 +178,7 @@ class OngletImpotSource:
     def _afficher_controle(self, tableau: dict) -> None:
         if "controle" not in tableau:   # copie vérifiée avant que les contrats existent
             ttk.Label(self.grille, text="Cette page a été vérifiée avant la comparaison avec les contrats. "
-                                        "Révoque la vérification pour comparer.").grid(row=0, column=0)
+                                        "Déverrouille la page pour comparer.").grid(row=0, column=0)
             return
         for c, titre in enumerate(("Employé", "", *impot_source.MOIS, "Total")):
             self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 1)  # valeur fixe : les mois commencent à la troisième colonne

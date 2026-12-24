@@ -85,6 +85,7 @@ class Fenetre:
         style.configure("Titre.TLabel", font=("Segoe UI", 18, "bold"))
         style.configure("Doux.TLabel", foreground="#667085")
         style.configure("Chemin.TLabel", font=("Segoe UI", 10, "bold"))
+        style.configure("Verrou.TButton", font=("Segoe UI", 11, "bold"), padding=(14, 5))
         style.configure("Grand.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 10))
         style.configure("Section.TLabelframe.Label", font=("Segoe UI", 10, "bold"))
         style.configure("Avance.Horizontal.TProgressbar", background="#1d4ed8", troughcolor="#e4e7ec")
@@ -362,7 +363,7 @@ class Fenetre:
         verrou.pack(fill="x", pady=(0, 8))
         self.badge_exercice = tk.Label(verrou)
         self.badge_exercice.pack(side="left")
-        self.btn_verrou = ttk.Button(verrou, text="", command=self._basculer_verrou)
+        self.btn_verrou = ttk.Button(verrou, text="", style="Verrou.TButton", command=self._basculer_verrou)
         self.btn_verrou.pack(side="left", padx=(12, 0))
         self.btn_journal_exercice = ttk.Button(verrou, text="Journal de la page", command=self._journal_exercice)
         self.btn_journal_exercice.pack(side="left", padx=(8, 0))
@@ -469,7 +470,7 @@ class Fenetre:
         else:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
-        self.btn_verrou.configure(text="Révoquer la vérification…" if verifiee else "Vérifier cette page…")
+        self.btn_verrou.configure(text=bandeau_verification.texte_du_bouton(verifiee))
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
 

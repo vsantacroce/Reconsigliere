@@ -73,7 +73,7 @@ DOSSIERS = [
     ("entrees/11_verifications", None,
      "Ne modifie rien ici à la main : c'est l'historique des pages vérifiées.\n"
      "Un dossier par page. Chaque fichier est une vérification (avec la copie complète de la page), une révocation ou un refus.\n"
-     "Tout se fait dans la fenêtre, avec « Vérifier cette page », « Révoquer la vérification » et « Journal de la page ».\n"),
+     "Tout se fait dans la fenêtre, avec « Vérifier et verrouiller », « Déverrouiller » et « Journal de la page ».\n"),
     ("entrees/12_assurances", None,
      "Ne modifie rien ici à la main : utilise Salaires, puis Assurances, dans la fenêtre.\n"
      "Un dossier par année, avec les taux de chaque assurance. Les PDF des caisses sont dans le sous-dossier documents.\n"),

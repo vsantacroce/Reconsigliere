@@ -138,7 +138,7 @@ class TestPages(unittest.TestCase):
                                          (self.f.partenaires, "partenaires", "Partenaires", "Telco SA")):
             onglet.actualiser()
             self.verifier(onglet.bandeau, f"{page}/2024")
-            with self.assertRaisesRegex(exercices.ExerciceVerrouille, "Révoque"):
+            with self.assertRaisesRegex(exercices.ExerciceVerrouille, "Déverrouille"):
                 exercices.demander_changement(2024, "retrait", liste, cle, motif="essai")
             self.assertEqual(verification.journal(f"{page}/2024")[0][-1]["action"], "refus")
             self.assertEqual(exercices.lire(2024)["Changements"], [])
@@ -189,7 +189,7 @@ class TestPages(unittest.TestCase):
         self.verifier(f.bandeau_reco, "reconciliation")
         f._lancer()
         self.assertFalse(f.en_cours)
-        self.assertIn("Révoque", self.boite.showwarning.call_args.args[1])
+        self.assertIn("Déverrouille", self.boite.showwarning.call_args.args[1])
         with self.assertRaises(verification.PageVerrouillee):
             __main__.main(log=lambda _t: None)
         sorties.ecrire_excel([transaction(1)], [])
@@ -213,7 +213,7 @@ class TestPages(unittest.TestCase):
             self.assertIn("à voir", self.boite.askyesno.call_args.args[1])
             a.arbre_regles.selection_set(a.arbre_regles.get_children()[0])
             a._annuler()
-            self.assertIn("Révoque", self.boite.showwarning.call_args.args[1])
+            self.assertIn("Déverrouille", self.boite.showwarning.call_args.args[1])
         with mock.patch.object(apprentissage, "lire_sortie", return_value={**relu, "regles": []}):
             a.actualiser()
             self.assertEqual(len(a.arbre_regles.get_children()), 1)
