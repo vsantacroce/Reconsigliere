@@ -22,6 +22,9 @@ Rien.
 - **Le badge** attend l'impôt, les pages des employés et l'absence d'écart.
 - **Pas de phrase d'explication** sur la page (D103).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) ou par le réglage des [tableaux](tableaux.md).
+  Bonus, Début et Fin ont la même largeur ; Salaire est plus large, car lui seul peut dire « pas de contrat ».
+- **Partage de la page** : la liste prend la largeur de ses cases, le détail le reste. `corps` garde la taille de la page (`grid_propagate(False)`) : sans cela,
+  l'onglet s'ouvrait vide la première fois.
 - **Retour à la souris** : `lieu` dit l'année et l'employé ouverts, `aller` y retourne ([navigation](navigation.md)).
 
 ## Dépendances (automatique)
@@ -29,7 +32,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_controle.py` (158 lignes)
+- **Fichier :** `src/reconsigliere/onglet_controle.py` (159 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [controle_canton](controle_canton.md), [employes](employes.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

@@ -25,6 +25,7 @@ class OngletControle:
         self.lbl_message = ttk.Label(parent, text="", wraplength=px(960), justify="left")
         self.corps = ttk.Frame(parent)
         self.gauche, self.droite = ttk.Frame(self.corps), ttk.Frame(self.corps)
+        self.corps.grid_propagate(False)   # sinon la page demande un pixel, et Tk ne refait pas toujours le partage
         self.gauche.pack_propagate(False)
         self.droite.pack_propagate(False)
         self.corps.columnconfigure(1, weight=1)
@@ -98,7 +99,7 @@ class OngletControle:
             self._cellule(0, c, titre, "", gras=True, fond=FOND_TITRES)
         for r, x in enumerate(self.affiche["employes"], 1):
             self._ligne(r, x, etats)
-        self.reglage.lire(egales=range(1, 1 + len(controle_canton.CASES)))
+        self.reglage.lire(egales=range(2, 1 + len(controle_canton.CASES)))   # « pas de contrat » n'est écrit que sous Salaire
         connus = [x["employe"] for x in self.affiche["employes"]]
         if self.employe not in connus:   # d'abord un employé qui diffère
             self.employe = next((x["employe"] for x in self.affiche["employes"] if controle_canton.differe(x)), connus[0] if connus else "")

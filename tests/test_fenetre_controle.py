@@ -47,6 +47,8 @@ class TestOnglet(unittest.TestCase):
         impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé B", [5000] * 11 + [4000])])
         self.f = fenetre.Fenetre(tk.Tk())
         self.addCleanup(self.f._fermer)
+        for _ in range(3):   # la fenêtre est déjà affichée quand V ouvre l'onglet
+            self.f.tk.update()
         self.f.montrer_onglet("controle_canton")
         self.f.tk.update()
         self.o = self.f.controle_canton
@@ -117,6 +119,45 @@ class TestOnglet(unittest.TestCase):
         self.assertFalse(self.o.reglage.fixe.winfo_ismapped())
         self.assertLessEqual(sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]), self.o.arbre.winfo_width())   # « Différence » entière
         self.assertLessEqual(self.o.grille.winfo_reqwidth(), self.o.gauche.winfo_width())                                         # « Fin » entière
+
+    def _tailler(self, largeur):
+        from reconsigliere.affichage import px
+        self.f.tk.geometry(f"{px(largeur)}x{px(800)}")
+        for _ in range(5):
+            self.f.tk.update()
+        if self.f.tk.winfo_width() != px(largeur):
+            self.skipTest("écran trop petit")
+
+    def _verifier_partage(self):
+        """La liste et le détail se partagent toute la page, sans en sortir, et le détail garde ses colonnes."""
+        from reconsigliere.affichage import px
+        o = self.o
+        self.assertEqual(o.gauche.winfo_width() + px(20) + o.droite.winfo_width(), o.corps.winfo_width())
+        self.assertGreater(o.gauche.winfo_width(), px(200))
+        self.assertGreater(o.gauche.winfo_height(), px(100))
+        self.assertLessEqual(o.droite.winfo_x() + o.droite.winfo_width(), o.corps.winfo_width())
+        self.assertLessEqual(sum(o.arbre.column(c, "width") for c in o.arbre["columns"]), o.arbre.winfo_width())
+
+    def test_la_liste_et_le_detail_ont_leur_place_a_la_premiere_ouverture(self):
+        self._verifier_partage()
+
+    def test_la_liste_et_le_detail_gardent_leur_place_quand_la_fenetre_retrecit(self):
+        for largeur in (1500, 1053, 1300, 1053, 900):
+            self._tailler(largeur)
+            with self.subTest(largeur=largeur):
+                self._verifier_partage()
+
+    def test_les_mots_longs_n_elargissent_que_leur_colonne(self):
+        """« pas de contrat » n'est écrit que sous Salaire. Il reste de la marge à la taille d'ouverture : sous Windows, le texte est plus large."""
+        from reconsigliere.affichage import px
+        impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé au nom très long", [5000] * 12)])
+        self.o.actualiser()
+        self._tailler(1053)
+        larges = [w.winfo_width() for w in self.o.cases["employe-a"][1:]]
+        self.assertEqual(larges[1:], [larges[1]] * 3)
+        self.assertLess(larges[1], larges[0])
+        besoin = self.o.grille.winfo_reqwidth() + sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]) + px(20 + 2 * 24)
+        self.assertLessEqual(besoin * 1.1, self.o.corps.winfo_width())
 
     def test_place_entre_donnees_de_l_employe_et_salaires(self):
         cles = list(self.f.cadres)
