@@ -99,7 +99,8 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertEqual(self.o.vars["contrats", 0, "fin"].get(), "31.08.2026")
         self.o.choix.set("2025")
         self.o._changer_annee()
-        self.assertEqual(len(self.o.saisie["contrats"]), 1)               # 2025 ne montre que 2025
+        self.assertEqual(self.o.contenu["contrats"], [{**contrat("2025-02-01", taux=80.0)}])   # 2025 ne compte que 2025
+        self.assertEqual(self.o._apres("contrats"), {1: "2026"})
         self.assertIn("VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
         self.assertEqual(self.o.bandeau.lbl_alerte.cget("text"), "")
 
@@ -208,6 +209,118 @@ class TestOngletEmployes(unittest.TestCase):
         self.o.bandeau.btn_action.invoke()
         self.assertTrue(all("disabled" in x.state() for x in self.o.menus))
         self.assertEqual((self.salaire(4), self.o._modifie()), ("6'000.00", False))
+
+    def test_une_ligne_vide_est_ignoree(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), impot=[("2026-01-01", None)], verifie=False)
+        avant = employes.lire(cle)
+        self.o.ouvrir(cle, 2026)
+        for s in employes.SECTIONS:   # « + » dans chaque liste, sans rien écrire
+            self.o._ajouter(s)
+        self.assertNotIn("vide", self.o.lbl_etat.cget("text"))
+        self.assertTrue(self.o._enregistrer())
+        self.boite.showerror.assert_not_called()
+        self.assertEqual(employes.lire(cle), avant)
+        self.assertEqual(len(self.o.saisie["impot"]), 1)
+
+    def test_une_ligne_a_moitie_remplie_est_encore_refusee(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.o._ajouter("impot")
+        self.ecrire("impot", 1, raison="permis C")
+        self.assertFalse(self.o._enregistrer())
+        self.assertIn("Impôt à la source", self.boite.showerror.call_args.args[1])
+        self.assertEqual(self.o.saisie["impot"][1]["raison"], "permis C")
+
+    def test_le_choix_d_un_mois_tient_malgre_un_contrat_vide(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01", 36000), contrat("2026-06-01", 72000), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.o._ajouter("contrats")
+        self.o.saisie["contrats"].insert(0, self.o.saisie["contrats"].pop())   # la ligne vide avant les autres
+        self.o.saisie["choix"] = {"9": 1}
+        self.assertTrue(self.o._enregistrer())
+        self.assertEqual(employes.lire(cle)["choix"], {"2026-09": "2026-01-01"})
+
+    def test_ajouter_ou_retirer_une_ligne_ne_deplace_pas_la_page(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), impot=[("2026-01-01", None)], verifie=False)
+        self.f.tk.geometry("1440x760")
+        self.f.montrer_onglet("employes")
+        self.o.ouvrir(cle, 2026)
+        for _ in range(5):
+            self.f.tk.update()
+        toile = self.o.grille_mois.master.master
+        toile.yview_moveto(1)
+        haut = toile.canvasy(0)
+        self.assertGreater(haut, 0)
+        for s in ("impot", "etat_civil", "enfants", "primes"):
+            for action in (lambda s=s: self.o._ajouter(s), lambda s=s: self.o._retirer(s, len(self.o.saisie[s]) - 1)):
+                action()
+                for _ in range(5):
+                    self.f.tk.update()
+                self.assertAlmostEqual(toile.canvasy(0), haut, delta=2)
+        self.assertEqual([x["debut"] for x in self.o.saisie["impot"]], ["01.01.2026"])
+
+    def test_une_date_de_l_annee_suivante(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), impot=[("2026-01-01", None)], verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.o._ajouter("impot")
+        self.ecrire("impot", 1, debut="15.03.2027")
+        self.assertTrue(self.o._enregistrer())
+        self.boite.showerror.assert_not_called()
+        dates = [("01.01.2026", "14.03.2027"), ("15.03.2027", "")]
+        self.assertEqual([(x["debut"], x["fin"]) for x in self.o.saisie["impot"]], dates)
+        verifier(cle, 2026)
+        self.o.ouvrir(cle, 2026)   # verrouillée, la page montre les mêmes lignes
+        self.assertEqual([(x["debut"], x["fin"]) for x in self.o.saisie["impot"]], dates)
+
+    def test_une_ligne_finie_avant_l_annee_est_gardee_et_dite(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.o._ajouter("primes")
+        self.ecrire("primes", 0, mois="06.2024", montant="500")
+        self.assertTrue(self.o._enregistrer())
+        self.assertIn("avant 2026", self.o.lbl_etat.cget("text"))
+        self.assertEqual(employes.lire(cle)["primes"][0]["mois"], "2024-06")
+
+    def test_un_contrat_de_l_annee_suivante_ne_prend_pas_la_place(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), contrat("2027-01-01", 90000), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.assertEqual((len(self.o.saisie["contrats"]), self.o.contrat), (2, 0))   # à droite, le PDF du contrat de 2026
+        self.assertFalse(self.o._modifie())
+
+    def test_la_molette_ne_change_aucun_menu(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01"), verifie=False)
+        self.f.montrer_onglet("employes")
+        self.o.ouvrir(cle, 2026)
+        self.f.tk.update()
+        for menu, valeur in ((self.o.entrees["etat_civil", 0, "etat"], "célibataire"), (self.o.choix, "2026")):
+            for geste in ({"sequence": "<MouseWheel>", "delta": -120}, {"sequence": "<Button-5>"}, {"sequence": "<Button-4>"}):
+                menu.event_generate(**geste)
+            self.f.tk.update()
+            self.assertEqual(menu.get(), valeur)
+            self.assertEqual(str(menu.bind_class("TCombobox", "<MouseWheel>")), "")
+        self.assertFalse(self.o._modifie())
+
+    def _colonne_fin(self, m):
+        return self.o.textes_mois[m - 1][5].cget("text")
+
+    def test_une_fin_apres_l_annee_est_montree(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-12-01", taux=50.0, fin="2027-02-14"), verifie=False)
+        employes.enregistrer(cle, 2027, {**employes.lignes_de(employes.lire(cle), 2027), "contrats": [
+            contrat("2026-12-01", taux=50.0, fin="2027-02-14"), contrat("2027-02-15", fin="2027-08-31")]})
+        self.o.ouvrir(cle, 2026)
+        self.assertEqual((self._colonne_fin(11), self._colonne_fin(12)), ("", "14.02.2027"))
+        verifier(cle, 2026)
+        self.o.ouvrir(cle, 2026)   # la copie vérifiée ne garde pas cette fin : elle vient du fichier
+        self.assertTrue(self.o.verrouillee)
+        self.assertEqual((self._colonne_fin(12), self.o.vars["contrats", 0, "fin"].get()), ("14.02.2027", "14.02.2027"))
+        self.assertTrue(self.o.bandeau.etat.intacte)
+
+    def test_la_fin_du_31_decembre_et_sans_fin(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01", fin="2026-12-31"), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.assertEqual(self._colonne_fin(12), "31.12.2026")
+        self.ecrire("contrats", 0, fin="")
+        self.assertEqual(self._colonne_fin(12), "sans fin")
 
     def test_liste_seulement_les_presents(self):
         ajouter("Rossi Paul", 2025, contrat("2025-01-01", fin="2025-12-31"), verifie=False)
