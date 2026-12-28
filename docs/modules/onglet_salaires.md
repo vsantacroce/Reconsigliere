@@ -27,6 +27,7 @@ Dans 4 à 7, les dernières colonnes portent le nom des pages d'où viennent les
 ## Ce qu'il lit
 
 La dernière lecture ([salaires.lectures](salaires/lectures.md)), les fiches ([salaires.fiche](salaires/fiche.md)) et la liste des années (`salaires.exercices_disponibles`).
+Tant que le classeur de paie n'est pas lu, la phrase sous l'année reprend le message de la page Fiches Odoo : le lire s'il est déjà dans le dossier, sinon le déposer.
 
 ## Ce qu'il écrit
 
