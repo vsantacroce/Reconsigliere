@@ -63,6 +63,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car douze onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
+  La molette ne change la valeur d'aucun menu : avant la 0.28.2, faire défiler une page pouvait changer un état civil sans que tu le voies.
   Brevets et Année comptable sont dans un cadre qui défile (`_page_defilante`) ; la hauteur des lignes de tableau suit la police.
   Revenir à une taille fixe en pixels coupe le bas de la fenêtre à 125–150 %.
 - C'est le point d'entrée de l'icône Windows (via [windows.demarrer](windows/demarrer.md)) : une erreur à l'import de ce module
@@ -80,7 +81,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1392 lignes)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1394 lignes)
 - **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune

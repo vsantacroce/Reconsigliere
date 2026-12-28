@@ -1,7 +1,13 @@
 # Changements
 
-## 0.28.2 — la vraie fin d'un contrat qui dépasse l'année
+## 0.28.2 — lignes vides et fin des contrats dans Données de l'employé
 
+- Impôt à la source, état civil, enfants, primes et contrats : une ligne ajoutée avec « + » et laissée vide ne bloque plus « Enregistrer », elle est ignorée.
+  Une ligne remplie à moitié est toujours refusée.
+- Une ligne peut avoir une date de n'importe quelle année, depuis la page de n'importe quelle année. Une ligne de 2027 écrite sur la page 2026 y reste visible,
+  avec « compte dès 2027 », et ne change pas les chiffres de 2026. Si 2027 est verrouillée, l'enregistrement est refusé et le programme dit de déverrouiller 2027.
+- La molette de la souris ne change plus la valeur d'un menu, dans aucun onglet. Elle pouvait changer l'état civil pendant que tu faisais défiler la page.
+- Ajouter ou retirer une ligne ne fait plus remonter la page : les autres lignes restent sous tes yeux.
 - Données de l'employé : un contrat qui finit au 31 décembre ou plus tard affichait « sans fin » dans les douze mois. La colonne « Fin » montre maintenant sa date,
   aussi quand la page est vérifiée. « Sans fin » veut dire que la case est vide. Aucun montant ne change.
 - Dans l'Excel d'une page vérifiée, ces mois disent « pas avant le 31.12 » au lieu de « sans fin ».

@@ -114,6 +114,8 @@ class Fenetre:
         style.configure("Avance.Horizontal.TProgressbar", background="#1d4ed8", troughcolor="#e4e7ec")
         tableaux.installer(self.tk)   # police et hauteur des lignes des tableaux
         style.configure("Explication.TLabel", font=("Segoe UI", 11), foreground="#344054")
+        for geste in ("<MouseWheel>", "<Button-4>", "<Button-5>"):   # la molette fait défiler la page, elle ne change jamais un menu
+            self.tk.unbind_class("TCombobox", geste)
         # Carnet sans rangée d'onglets : la barre de boutons (deux lignes) la remplace.
         style.layout("SansOnglets.TNotebook.Tab", [])
         style.configure("SansOnglets.TNotebook", borderwidth=0, tabmargins=0)
