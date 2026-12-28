@@ -80,7 +80,7 @@ class TestBruts(Dossier):
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_VERIFIER)
         verification.verifier(bruts.page(cle, 2025), bruts.du_jour(2025)[cle])
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.VERIFIEE)
-        verification.revoquer(employes.page(cle, 2025), "augmentation")
+        verification.revoquer(employes.page(cle, 2025))
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_REVOIR)
 
     def test_chaque_employe_se_verifie_seul(self):
@@ -97,7 +97,7 @@ class TestBruts(Dossier):
         paul = ajouter("Rossi Paul", 2025, contrat("2025-01-01"))
         avant = bruts.contenu(2025)
         verification.verifier(bruts.page(paul, 2025), bruts.du_jour(2025)[paul])
-        verification.revoquer(employes.page(paul, 2025), "augmentation")
+        verification.revoquer(employes.page(paul, 2025))
         employes.enregistrer(paul, 2025, {**employes.lignes_de(employes.lire(paul), 2025), "contrats": [contrat("2025-01-01", 120000)]})
         self.assertEqual(bruts.contenu(2025), avant)
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_REVOIR)
@@ -187,7 +187,7 @@ class TestPage(Dossier):
         self.assertEqual(self.f.onglets.select(), str(self.f.cadres["salaires"].master))   # le cadenas n'ouvre pas les contrats
         self.cliquer("blanc-anna")
         self.assertEqual((self.v.badge.cget("text"), self.v.badge.cget("background")), ("✔ VÉRIFIÉ", bandeau_verification.VERT))
-        self.cliquer("rossi-paul", "erreur")
+        self.cliquer("rossi-paul", None)   # déverrouiller ne pose aucune question
         self.assertEqual(self.cadenas("rossi-paul"), "Vérifier…")
         self.assertFalse(verification.etat(bruts.page("rossi-paul", 2025)).verifiee)
 
@@ -197,12 +197,13 @@ class TestPage(Dossier):
         self.assertEqual(self.cadenas("rossi-paul"), "Contrats d'abord")
         self.cliquer("rossi-paul")
         self.assertFalse(verification.etat(bruts.page("rossi-paul", 2025)).verifiee)
-        self.assertIn("Vérifie d'abord : Rossi Paul (Données de l'employé)", self.v.bandeau.lbl_detail.cget("text"))
+        self.assertEqual(self.v.bandeau.lbl_raison.cget("text"), "Vérifie d'abord les pages d'avant.")
+        self.assertEqual(chaine.a_verifier_avant(bruts.page("rossi-paul", 2025)), ["Rossi Paul (Données de l'employé)"])
 
     def test_contrat_change_apres_le_cadenas(self):
         paul = ajouter("Rossi Paul", 2025, contrat("2025-01-01"))
         verification.verifier(bruts.page(paul, 2025), bruts.du_jour(2025)[paul])
-        verification.revoquer(employes.page(paul, 2025), "augmentation")
+        verification.revoquer(employes.page(paul, 2025))
         employes.enregistrer(paul, 2025, {**employes.lignes_de(employes.lire(paul), 2025), "contrats": [contrat("2025-01-01", 120000)]})
         lignes = [v for v, _t in self.ouvrir()]
         self.assertEqual((self.cadenas(paul), lignes[0][2]), ("À revoir", "5'000.00"))

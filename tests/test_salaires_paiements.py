@@ -83,7 +83,7 @@ class TestVirements(AvecBanques):
     def test_revoquer_change_le_signe_pas_les_montants(self):
         banques_fictives.deposer(self.recus, sauf=("BNK/2025/00002",))
         avant = self.montants()
-        verification.revoquer("banques/ZKB-CHF/2025", "erreur")
+        verification.revoquer("banques/ZKB-CHF/2025")
         self.assertEqual(self.montants(), avant)
         self.assertIn("Pas encore vérifié : ZKB-CHF", self.payes()["source"])
 

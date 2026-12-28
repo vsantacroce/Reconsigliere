@@ -52,21 +52,27 @@ class TestVerification(unittest.TestCase):
         self.assertEqual(evenements[1]["explication"], "dépôt d'un nouveau tableau")
         self.assertTrue(verification.etat(PAGE).verifiee)
 
-    def test_revoquer_exige_un_motif_et_garde_l_ancienne_copie(self):
+    def test_revoquer_ne_demande_rien_et_garde_l_ancienne_copie(self):
         verification.verifier(PAGE, CONTENU)
-        with self.assertRaises(ValueError):
-            verification.revoquer(PAGE, "  ")
-        verification.revoquer(PAGE, "décembre corrigé")
+        verification.revoquer(PAGE)
         self.assertFalse(verification.etat(PAGE).verrouillee)
         verification.exiger_modifiable(PAGE, "dépôt")
         verification.verifier(PAGE, {"employes": []})
         evenements, _ = verification.journal(PAGE)
         self.assertEqual([x["action"] for x in evenements], ["verification", "revocation", "verification"])
         self.assertEqual(evenements[0]["contenu"], CONTENU)
+        self.assertEqual(evenements[1]["explication"], "")
+
+    def test_un_ancien_motif_reste_lisible(self):
+        """Avant la version 0.28.3, déverrouiller demandait un motif."""
+        verification.verifier(PAGE, CONTENU)
+        verification._noter(PAGE, verification.REVOCATION, "décembre corrigé")
+        self.assertEqual(verification.journal(PAGE)[0][-1]["explication"], "décembre corrigé")
+        self.assertFalse(verification.etat(PAGE).verifiee)
 
     def test_revoquer_une_page_non_verifiee(self):
         with self.assertRaises(ValueError):
-            verification.revoquer(PAGE, "motif")
+            verification.revoquer(PAGE)
         self.assertEqual(self.fichiers(), [])
 
     def test_fichier_a_moitie_synchronise_verrouille(self):

@@ -30,10 +30,6 @@ class TestOrdreDesOnglets(unittest.TestCase):
             self.assertNotIn("Exercice", titre)
             self.assertNotIn("Assistant", titre)
 
-    def test_chaque_onglet_a_une_phrase_d_explication(self):
-        for cle, _titre in onglets_societe.ONGLETS:
-            self.assertTrue(onglets_societe.EXPLICATIONS.get(cle), cle)
-
 
 class TestLignes(unittest.TestCase):
     def test_projets(self):

@@ -152,15 +152,13 @@ class TestExercices(unittest.TestCase):
         wb.save(chemin)
         self.assertIn("modifié après sa validation", exercices.verifier(2024))
 
-    def test_rouvrir_exige_un_motif(self):
+    def test_rouvrir_ne_demande_rien(self):
         exercices.construire(2024)
         exercices.valider(2024)
-        with self.assertRaises(ValueError):
-            exercices.rouvrir(2024, " ")
-        exercices.rouvrir(2024, "Correction demandée par la fiduciaire")
+        exercices.rouvrir(2024)
         self.assertFalse(exercices.est_valide(2024))
         historique = exercices.lire_etat(2024)["historique"]
-        self.assertEqual(historique[-1]["motif"], "Correction demandée par la fiduciaire")
+        self.assertEqual((historique[-1]["action"], set(historique[-1])), ("rouvert", {"le", "action"}))
         exercices.demander_changement(2024, "modification", "PlanComptable", "6510", {"nom": "Télécom"},
                                       motif="Libellé corrigé")
         self.assertIsNone(exercices.valider(2024))   # 2025 existe déjà : pas de nouvelle copie

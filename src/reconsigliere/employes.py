@@ -195,9 +195,26 @@ def _separer(donnees: dict, annee: int) -> tuple[dict, dict]:
     return dedans, dehors
 
 
+def commence_apres(section: str, ligne: dict, annee: int) -> bool:
+    """La ligne ne compte que pour une année suivante."""
+    return ligne["mois" if section == "primes" else "debut"][:4] > str(annee)
+
+
 def lignes_de(donnees: dict, annee: int) -> dict[str, list[dict]]:
-    """Ce que l'on modifie sur la page de l'année, avec les vraies dates de fin."""
-    return _separer(donnees, annee)[0]
+    """Ce que l'on modifie sur la page de l'année, avec les vraies dates de fin : les lignes de l'année, puis celles des années suivantes."""
+    dedans, dehors = _separer(donnees, annee)
+    return {s: [*dedans[s], *(x for x in dehors[s] if commence_apres(s, x, annee))] for s in SECTIONS}
+
+
+def present(donnees: dict, annee: int) -> bool:
+    """L'employé a un contrat dans l'année."""
+    return bool(_separer(donnees, annee)[0]["contrats"])
+
+
+def avec_les_fins(contrats: list[dict], donnees: dict | None) -> list[dict]:
+    """Les contrats d'une page vérifiée, avec la fin écrite dans le fichier quand la page n'en a pas (31 décembre ou plus tard)."""
+    fins = {x["debut"]: x["fin"] for x in donnees["contrats"]} if donnees else {}
+    return [{**x, "fin": x["fin"] or fins.get(x["debut"])} for x in contrats]
 
 
 def _jours_du_mois(ligne: dict, annee: int, mois: int) -> int:
@@ -250,9 +267,10 @@ def vigueur(c: dict) -> list[dict | None]:
 
 
 def en_vigueur(mois: dict, champ: str) -> str:
-    """Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois."""
+    """Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois.
+    La page ne garde pas une fin au 31 décembre ou plus tard (voir `contenu`) : elle ne peut pas dire « sans fin »."""
     genre = next(c.genre for c in SECTIONS["contrats"].colonnes if c.champ == champ)
-    textes = [en_texte(x[champ], genre) or ("sans fin" if champ == "fin" else "") for x in mois["contrats"]]
+    textes = [en_texte(x[champ], genre) or ("pas avant le 31.12" if champ == "fin" else "") for x in mois["contrats"]]
     return " → ".join(dict.fromkeys(textes))
 
 
@@ -300,7 +318,7 @@ def contenu(employe: str, donnees: dict, annee: int) -> dict | None:
     """La page d'un employé pour une année, ou None s'il n'a pas de contrat cette année-là. Une fin au 31 décembre
     ou plus tard n'est pas montrée : une modification faite l'année suivante ne change pas une année déjà vérifiée."""
     vues = {s: [{**x, "fin": x["fin"] if x["fin"] and x["fin"] < f"{annee}-12-31" else None} if "fin" in x else dict(x) for x in lignes]
-            for s, lignes in lignes_de(donnees, annee).items()}
+            for s, lignes in _separer(donnees, annee)[0].items()}
     for x in vues["impot"]:
         x["raison"] = x["raison"] if x["fin"] else None
     if not vues["contrats"]:
@@ -393,14 +411,11 @@ def _ranger(s: str, lignes: list[dict]) -> list[dict]:
 
 
 def _fusionner(avant: dict, annee: int, sections: dict) -> dict:
-    """Les données de toutes les années, où `sections` remplace ce qui touche `annee`. Sans « choix », ceux de l'année restent."""
-    apres, choisis = {"nom": avant["nom"]}, _choisis(avant, annee)
+    """Les données de toutes les années, où `sections` remplace ce que montre la page de `annee` (voir `lignes_de`). Les lignes finies avant
+    l'année restent. Une ligne peut avoir une date de n'importe quelle année. Sans « choix », ceux de l'année restent."""
+    apres = {"nom": avant["nom"]}
     for s, dehors in _separer(avant, annee)[1].items():
-        for x in sections[s]:
-            if not _touche(s, x, annee) and not (s == "contrats" and x["debut"] in choisis):
-                quand = en_texte(x["mois"], "mois") if s == "primes" else _fr(x["debut"])
-                raise SaisieInvalide(f"{SECTIONS[s].titre} : la ligne du {quand} ne concerne pas {annee}. Choisis d'abord la bonne année.")
-        apres[s] = _ranger(s, [*dehors, *sections[s]])
+        apres[s] = _ranger(s, [*(x for x in dehors if not commence_apres(s, x, annee)), *sections[s]])
     apres["choix"] = {k: d for k, d in avant["choix"].items() if "choix" not in sections or not k.startswith(f"{annee}-")}
     apres["choix"].update({f"{annee}-{int(m):02d}": d for m, d in sections.get("choix", {}).items()})
     apres["choix"] = dict(sorted(apres["choix"].items()))
@@ -417,7 +432,7 @@ def essayer(donnees: dict, annee: int, sections: dict) -> dict | None:
 
 
 def enregistrer(employe: str, annee: int, sections: dict) -> None:
-    """Remplace ce qui touche l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
+    """Remplace ce que montre la page de l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
     `sections` : les lignes de chaque section et, si V en a changé, « choix » (voir `choix_de`)."""
     avant = lire(employe)
     apres = _fusionner(avant, annee, sections)

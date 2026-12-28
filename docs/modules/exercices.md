@@ -17,7 +17,7 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 
 - `exercices/AAAA/referentiel.xlsx` : onglets `PlanComptable`, `Partenaires`, `Brevets`, `Projets`, `Revenus`, `Changements`
   (`date`, `action`, `liste`, `cle`, `champ`, `avant`, `apres`, `motif`, `saisi_le`).
-- `exercices/AAAA/etat.json` : statut ouvert/validé, date de validation, empreinte SHA-256, historique (construction, validation, réouverture avec motif).
+- `exercices/AAAA/etat.json` : statut ouvert/validé, date de validation, empreinte SHA-256, historique (construction, validation, réouverture ; seules les réouvertures d'avant la version 0.28.3 ont un motif).
 - À la validation : fichiers en lecture seule, et `exercices/AAAA+1` créé.
 - Sur les transactions : `compte_propose`, `fiabilite_compte` et `compte_reference` (le seul numéro proposé, que
   [apprentissage](apprentissage.md) compare à tes corrections ; il remplace ensuite la proposition par ta correction ou par une règle apprise).
@@ -41,14 +41,14 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/exercices.py` (697 lignes)
+- **Fichier :** `src/reconsigliere/exercices.py` (695 lignes)
 - **Dépend de :** [nuage](nuage.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [chaine](chaine.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
 
-- `ExerciceVerrouille` : L'exercice est validé : il faut le rouvrir avec un motif avant de le modifier.
+- `ExerciceVerrouille` : L'exercice est validé : il faut le rouvrir avant de le modifier.
 - `ExerciceAbsent`
 - `dossier_exercices`
 - `dossier_imports`

@@ -104,7 +104,7 @@ correction est un nouveau fichier.
 `fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
-- Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire, motif, ou ce qui a été refusé).
+- Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire de la vérification, ou ce qui a été refusé ; vide pour un déverrouillage depuis la 0.28.3, les anciens motifs restent).
 - Vérification : `contenu` (copie complète de la page) et `empreinte` (SHA-256 de cette copie).
 
 Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : seule V vérifie ou révoque, dans la fenêtre. Avant de déposer un

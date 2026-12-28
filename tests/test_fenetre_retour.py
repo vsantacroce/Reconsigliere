@@ -233,7 +233,7 @@ class TestRetour(Gestes):
 
     def test_non_garde_la_saisie_d_une_assurance(self):
         from reconsigliere import verification
-        verification.revoquer("assurances/avs/2025", "erreur")
+        verification.revoquer("assurances/avs/2025")
         a = self.saisir_assurance()
         self.question.askyesno.return_value = False
         ici, saisie = self.ou(), a.saisie
@@ -269,7 +269,7 @@ class TestRetour(Gestes):
 
     def test_fermer_montre_l_assurance_et_demande(self):
         from reconsigliere import verification
-        verification.revoquer("assurances/avs/2025", "erreur")
+        verification.revoquer("assurances/avs/2025")
         a = self.saisir_assurance()
         self.etape("calcul")
         self.onglet("banques")

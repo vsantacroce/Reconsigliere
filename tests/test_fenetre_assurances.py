@@ -96,7 +96,6 @@ class TestOngletAssurances(unittest.TestCase):
     def test_revoquer_rend_les_cases_modifiables(self):
         assurances_fictives.verifier(2025)
         self.o.ouvrir("ac", 2025)
-        self.badge_demande.askstring.return_value = "taux corrigé"
         self.o.bandeau.btn_action.invoke()
         self.assertNotIn("disabled", self.o.entrees["AC SAL"].state())
         self.o.fermer()

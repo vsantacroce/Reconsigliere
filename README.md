@@ -117,14 +117,14 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 
 1. Contrôle la page, puis clique sur « Vérifier et verrouiller… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
-3. « Déverrouiller… » la rend de nouveau modifiable. Le motif est obligatoire.
+3. « Déverrouiller » la rend de nouveau modifiable. Un clic suffit, rien ne t'est demandé.
 4. Dans Salaires, 1. Employés a un cadenas par employé, et la page est vérifiée quand tous le sont. Calcul demande les assurances de l'année, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
 5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
 Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Données de l'employé, Salaires, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, et finit par une ligne de cases :
+Partenaires, Année comptable, Apprentissage. Chaque onglet finit par une ligne de cases :
 les étapes de ses données, grises sans données, orange si une donnée n'est pas vérifiée, vertes si toutes le sont. Un clic ouvre la chaîne. Une page ne peut être vérifiée que si les pages avant elle le sont.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.
@@ -153,7 +153,7 @@ L'onglet Année comptable tient, pour chaque exercice, un référentiel de cinq 
 5. « Écarts avec l'année précédente… » compare 2025 en cours à 2024 validé.
 6. À la clôture, « Valider et verrouiller… » fige 2025 et ouvre 2026.
 
-Un exercice validé ne se modifie plus. « Rouvrir… » le rouvre avec un motif obligatoire, inscrit dans l'historique (`etat.json`). Si le fichier d'un exercice validé est modifié à la main, l'Assistant le signale.
+Un exercice validé ne se modifie plus. « Rouvrir » le rouvre d'un clic ; la date est inscrite dans l'historique (`etat.json`). Si le fichier d'un exercice validé est modifié à la main, l'Assistant le signale.
 
 La réconciliation utilise le référentiel de l'exercice de chaque transaction : les rapports Excel et HTML ont une colonne « Compte proposé », avec la part des écritures qui ont utilisé ce compte.
 

@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Douze onglets principaux,
-un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titres et phrases d'explication dans
+un par élément, choisis dans une barre de boutons sur deux lignes (ordre et titres dans
 [onglets_societe](onglets_societe.md)) :
 
 - **Réconciliation** : choix du dossier de travail, compteurs de fichiers par dossier, bouton « Lancer la réconciliation »
@@ -58,11 +58,12 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   haut du fichier ralentit l'ouverture.
 - **Choix manuel du type de page** (`_demander_type`) : appelé par le pipeline quand ni les règles ni l'IA ne savent classer une page.
 - **Onglets repérés par leur clé** : `self.cadres` (clé → cadre) et `self.actualisations` (clé → actualisation). Un nouvel onglet
-  s'ajoute dans `ONGLETS` et `EXPLICATIONS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires,
+  s'ajoute dans `ONGLETS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires,
   et reçoit son contrat dans [contrats](contrats.md).
 - **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car douze onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
+  La molette ne change la valeur d'aucun menu : avant la 0.28.2, faire défiler une page pouvait changer un état civil sans que tu le voies.
   Brevets et Année comptable sont dans un cadre qui défile (`_page_defilante`) ; la hauteur des lignes de tableau suit la police.
   Revenir à une taille fixe en pixels coupe le bas de la fenêtre à 125–150 %.
 - C'est le point d'entrée de l'icône Windows (via [windows.demarrer](windows/demarrer.md)) : une erreur à l'import de ce module
@@ -80,7 +81,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1392 lignes)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1380 lignes)
 - **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune

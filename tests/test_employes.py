@@ -69,6 +69,7 @@ class TestContratDuMois(Dossier):
         self.assertEqual(c["mois"]["salaire"], [3000.0] * 5 + [4500.0] + [6000.0] * 6)   # juin : 15 jours de chaque
         self.assertEqual([len(v["contrats"]) for v in c["vigueur"]], [1] * 5 + [2] + [1] * 6)
         self.assertEqual(employes.en_vigueur(c["vigueur"][5], "salaire"), "36000 → 72000")
+        self.assertEqual(employes.en_vigueur(c["vigueur"][11], "fin"), "pas avant le 31.12")   # la page ne dit pas si le contrat finit plus tard
         self.assertFalse(any(v["choisi"] for v in c["vigueur"]))
 
     def test_un_choix_vaut_jusqu_au_prochain_contrat(self):
@@ -198,6 +199,31 @@ class TestAnnees(Dossier):
         self.modifier(cle, 2026, contrats=[contrat("2026-01-01")])
         self.assertEqual([c["debut"] for c in employes.lire(cle)["contrats"]], ["2025-01-01", "2026-01-01"])
 
+    def test_une_autre_annee_se_saisit_depuis_la_page(self):
+        cle = ajouter("A", 2026, contrat("2026-12-01", fin="2027-02-14"), impot=[("2026-12-01", None)], verifie=False)
+        avant = self.contenu(cle, 2026)
+        apres = {"debut": "2027-03-15", "fin": None, "raison": None}
+        self.modifier(cle, 2026, contrats=[contrat("2026-12-01", fin="2027-02-14"), contrat("2027-02-15")],
+                      impot=[{"debut": "2026-12-01", "fin": "2027-02-14", "raison": None}, apres],
+                      etat_civil=[{"debut": "2020-01-01", "etat": "célibataire"}, {"debut": "2027-05-01", "etat": "marié(e)"}],
+                      enfants=[{"nom": "E", "naissance": None, "allocation": 300.0, "debut": "2027-04-01", "fin": None}],
+                      primes=[{"mois": "2027-06", "montant": 1000.0, "motif": None}, {"mois": "2024-06", "montant": 5.0, "motif": None}])
+        self.assertEqual(self.contenu(cle, 2026), avant)   # 2026 ne bouge pas
+        self.assertEqual({s: len(x) for s, x in employes.lignes_de(employes.lire(cle), 2026).items()},
+                         {"contrats": 2, "impot": 2, "etat_civil": 2, "enfants": 1, "primes": 1})   # les lignes d'après restent montrées
+        c = self.contenu(cle, 2027)
+        self.assertEqual((c["mois"]["soumis"], c["mois"]["primes"][5], c["mois"]["allocations"][3]), ([True, True] + [True] * 10, 1000.0, 300.0))
+        self.modifier(cle, 2026, impot=[{"debut": "2026-12-01", "fin": None, "raison": None}])   # retirée depuis 2026 : retirée partout
+        self.assertEqual(len(employes.lire(cle)["impot"]), 1)
+        self.assertEqual(len(employes.lire(cle)["primes"]), 2)   # une ligne finie avant l'année n'est jamais touchée
+
+    def test_une_autre_annee_verifiee_ne_change_pas(self):
+        cle = ajouter("A", 2027, contrat("2026-01-01"))   # 2027 vérifiée
+        avant = employes.lire(cle)
+        with self.assertRaisesRegex(verification.PageVerrouillee, "2027"):
+            self.modifier(cle, 2026, primes=[{"mois": "2027-06", "montant": 1000.0, "motif": None}])
+        self.assertEqual(employes.lire(cle), avant)
+
     def test_verifiees(self):
         cle = ajouter("A", 2025, contrat("2025-02-01"))
         ajouter("B", 2025, contrat("2025-02-01"), verifie=False)
@@ -216,8 +242,7 @@ class TestSaisie(Dossier):
         cle = ajouter("A", 2026, contrat("2026-01-01"), verifie=False)
         for lignes, texte in (([contrat("2026-01-01", fin="2026-06-30"), contrat("2026-06-30")], "chevauche"),
                               ([contrat("2026-05-01", fin="2026-04-01")], "avant le début"),
-                              ([contrat("2026-05-01"), contrat("2026-05-01")], "commencent"),
-                              ([contrat("2027-01-01")], "ne concerne pas 2026")):
+                              ([contrat("2026-05-01"), contrat("2026-05-01")], "commencent")):
             with self.subTest(texte), self.assertRaisesRegex(employes.SaisieInvalide, texte):
                 self.modifier(cle, 2026, contrats=lignes)
 

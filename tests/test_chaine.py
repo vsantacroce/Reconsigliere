@@ -85,7 +85,7 @@ class TestSalaires(Base):
 
     def test_un_taux_revoque_se_voit_jusqu_au_bout(self):
         self.tout_verifier()
-        verification.revoquer(assurances.page("ac", 2025), "nouvelle notice")
+        verification.revoquer(assurances.page("ac", 2025))
         calcul, fin = self.etat("salaires/calcul"), self.etat("salaires/reconciliation")
         self.assertEqual((calcul.statut, fin.statut), (chaine.A_REVOIR, chaine.A_REVOIR))
         self.assertIn("Salaires 6. Calcul", " ".join(fin.attend))
@@ -130,7 +130,7 @@ class TestAutres(Base):
         self.assertEqual(self.statuts("ext/contrats", "employes"), [chaine.VERIFIEE] * 2)
         verification.verifier("impot_source/2025", impot_source.contenu(2025))
         self.assertEqual(self.etat("impot_source").statut, chaine.VERIFIEE)
-        verification.revoquer("impot_source/2025", "erreur")
+        verification.revoquer("impot_source/2025")
         self.assertEqual(self.etat("impot_source").statut, chaine.A_VERIFIER)
 
     def test_annee_validee_couvre_plan_et_partenaires(self):

@@ -1,5 +1,30 @@
 # Changements
 
+## 0.28.4 — moins de texte sur les pages
+
+- La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.
+- Sous le badge, la longue liste des pages à vérifier n'est plus affichée. « Vérifie d'abord les pages d'avant. » reste à côté du bouton gris.
+  La liste est dans la chaîne : un clic sur la case de la page, en bas.
+- Les totaux, les légendes de couleurs, les alertes et les erreurs ne changent pas. Aucun calcul ne change.
+
+## 0.28.3 — déverrouiller d'un clic, sans motif
+
+- « Déverrouiller » ne demande plus de motif, dans tous les onglets et pour le cadenas de chaque employé. Un clic suffit.
+- Année comptable : « Rouvrir » non plus. Le motif d'une modification demandée dans les listes de l'année ne change pas.
+- Le journal garde la date de chaque déverrouillage. Les motifs déjà écrits restent lisibles.
+
+## 0.28.2 — lignes vides et fin des contrats dans Données de l'employé
+
+- Impôt à la source, état civil, enfants, primes et contrats : une ligne ajoutée avec « + » et laissée vide ne bloque plus « Enregistrer », elle est ignorée.
+  Une ligne remplie à moitié est toujours refusée.
+- Une ligne peut avoir une date de n'importe quelle année, depuis la page de n'importe quelle année. Une ligne de 2027 écrite sur la page 2026 y reste visible,
+  avec « compte dès 2027 », et ne change pas les chiffres de 2026. Si 2027 est verrouillée, l'enregistrement est refusé et le programme dit de déverrouiller 2027.
+- La molette de la souris ne change plus la valeur d'un menu, dans aucun onglet. Elle pouvait changer l'état civil pendant que tu faisais défiler la page.
+- Ajouter ou retirer une ligne ne fait plus remonter la page : les autres lignes restent sous tes yeux.
+- Données de l'employé : un contrat qui finit au 31 décembre ou plus tard affichait « sans fin » dans les douze mois. La colonne « Fin » montre maintenant sa date,
+  aussi quand la page est vérifiée. « Sans fin » veut dire que la case est vide. Aucun montant ne change.
+- Dans l'Excel d'une page vérifiée, ces mois disent « pas avant le 31.12 » au lieu de « sans fin ».
+
 ## 0.28.1 — une page de Salaires vide dit ce qui lui manque
 
 - Quand le classeur de paie est dans le dossier mais pas encore lu, les pages demandent de cliquer sur « Lire les documents », et non plus de le déposer.

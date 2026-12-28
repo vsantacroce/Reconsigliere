@@ -71,7 +71,7 @@ def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
 def poser_bouton(bouton: ttk.Button, verifiee: bool, couleur: str) -> None:
     """Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée.
     Bouton gris : une image à lui, sinon Windows pointille le cadenas."""
-    bouton.configure(text="Déverrouiller…" if verifiee else "Vérifier et verrouiller…", compound="left",
+    bouton.configure(text="Déverrouiller" if verifiee else "Vérifier et verrouiller…", compound="left",
                      image=(cadenas.image(bouton, verifiee, couleur), "disabled", cadenas.image(bouton, verifiee, INACTIF)))
 
 
@@ -140,8 +140,7 @@ class Bandeau:
             alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "
                       "Déverrouille la page, contrôle la page, puis vérifie-la de nouveau.")
         else:
-            texte, couleur = "À VÉRIFIER", GRIS
-            detail = _dire_avant(avant)
+            texte, couleur = "À VÉRIFIER", GRIS   # les pages qui manquent sont nommées dans la chaîne, pas ici
         if e.illisibles:
             alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
                                                     "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))
@@ -190,7 +189,7 @@ class Bandeau:
 
     def _agir(self) -> None:
         try:
-            self._revoquer() if self.etat.verifiee else self._verifier()
+            verification.revoquer(self.nom) if self.etat.verifiee else self._verifier()
         except (verification.PageVerrouillee, ValueError) as e:   # l'état a changé sur un autre PC
             messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
         except OSError as e:
@@ -220,16 +219,6 @@ class Bandeau:
             messagebox.showwarning(TITRE, f"La page n'a pas été vérifiée. {_dire_avant(avant)}", parent=self.f.tk)
             return
         verification.verifier(self.nom, actuel, commentaire)
-
-    def _revoquer(self) -> None:
-        motif = simpledialog.askstring(TITRE, f"Pourquoi déverrouiller « {self.titre} » ?\n"
-                                              "Le motif est obligatoire et reste dans le journal.", parent=self.f.tk)
-        if motif is None:
-            return
-        if not motif.strip():
-            messagebox.showinfo(TITRE, "Écris un motif : la page n'a pas été déverrouillée.", parent=self.f.tk)
-            return
-        verification.revoquer(self.nom, motif)
 
     def _journal(self) -> "Journal":
         return Journal(self)

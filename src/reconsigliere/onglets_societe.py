@@ -30,21 +30,6 @@ ONGLETS: list[tuple[str, str]] = [
 ]
 ONGLETS_PAR_LIGNE = 6
 
-EXPLICATIONS: dict[str, str] = {
-    "reconciliation": "Rapprocher tes transactions bancaires de tes factures et de ta comptabilité.",
-    "banques": "Toutes les transactions, par compte et par année : la liste officielle de la banque et ta liste de travail.",
-    "documents": "Les documents comptables importés (PDF, Excel), type par type, avec leurs contrôles.",
-    "employes": "Le contrat, l'impôt à la source, la famille et les primes de chaque employé, et ce qu'il faut lui payer chaque mois.",
-    "salaires": "Ce qui est à payer ou à récupérer par employé, étape par étape : employés, assurances, impôt à la source, fiches Odoo, banque.",
-    "brevets": "Tes familles de brevets, leurs dépôts par pays et leurs coûts (lus dans entrees › 06_societe).",
-    "projets": "Tes projets, capitalisables ou non (onglet Projets du classeur societe.xlsx).",
-    "revenus": "Tes sources de revenus : client, contrat, montant annuel, compte (onglet Revenus de societe.xlsx).",
-    "plan": "Le plan comptable de l'année choisie, tel qu'il est enregistré pour cette année.",
-    "partenaires": "Chaque fournisseur ou client et le compte où il est rangé d'habitude, pour l'année choisie.",
-    "annee": "Construire l'année depuis tes fichiers, demander une modification, puis la valider et la verrouiller.",
-    "apprentissage": "Ce que le programme a appris de tes corrections de compte, et ses alertes.",
-}
-
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),
                     ("Statut", 110), ("Montant activé CHF", 135)]
 TUILES_BREVETS = [("familles", "Familles de brevets actives"), ("depots", "Dépôts actifs"),

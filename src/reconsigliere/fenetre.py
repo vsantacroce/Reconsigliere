@@ -114,6 +114,8 @@ class Fenetre:
         style.configure("Avance.Horizontal.TProgressbar", background="#1d4ed8", troughcolor="#e4e7ec")
         tableaux.installer(self.tk)   # police et hauteur des lignes des tableaux
         style.configure("Explication.TLabel", font=("Segoe UI", 11), foreground="#344054")
+        for geste in ("<MouseWheel>", "<Button-4>", "<Button-5>"):   # la molette fait défiler la page, elle ne change jamais un menu
+            self.tk.unbind_class("TCombobox", geste)
         # Carnet sans rangée d'onglets : la barre de boutons (deux lignes) la remplace.
         style.layout("SansOnglets.TNotebook.Tab", [])
         style.configure("SansOnglets.TNotebook", borderwidth=0, tabmargins=0)
@@ -142,10 +144,6 @@ class Fenetre:
         annee.pack(side="right", padx=(12, 0))
         self.choix_annee = annee_choisie.AnneeChoisie(annee, self)
         ttk.Label(tete, text=TITRE, style="Titre.TLabel").pack(anchor="w")
-        phrase = ttk.Label(tete, style="Doux.TLabel", justify="left",
-                           text="Le consigliere de ta compta : il rapproche tes transactions, tes factures et ta comptabilité.")
-        phrase.pack(fill="x", anchor="w")
-        self._texte_souple(phrase)
 
         barre = ttk.Frame(principal)
         barre.pack(fill="x", pady=(0, 8))
@@ -158,12 +156,6 @@ class Fenetre:
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
             page = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))
             self.onglets.add(page, text=titre)
-            entete = ttk.Frame(page)
-            entete.pack(fill="x", pady=(0, 8))
-            explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
-                                    wraplength=px(900), justify="left")
-            explication.pack(side="left", fill="x", expand=True, anchor="w")
-            explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
             cadre = ttk.Frame(page)
             cadre.pack(fill="both", expand=True)
             self.cadres[cle] = cadre
@@ -438,7 +430,7 @@ class Fenetre:
             ttk.Button(b2, text="Voir les listes de l'année (Excel)", command=lambda: self._voir_referentiel(self.annee)),
             ttk.Button(b2, text="Construire depuis les fichiers…", command=self._construire_exercice),
             ttk.Button(b2, text="Valider et verrouiller…", command=self._valider_exercice),
-            ttk.Button(b2, text="Rouvrir…", command=self._rouvrir_exercice),
+            ttk.Button(b2, text="Rouvrir", command=self._rouvrir_exercice),
         ]
         self.btn_construire = self.boutons_exercices[4]
         for b in self.boutons_exercices:
@@ -564,7 +556,7 @@ class Fenetre:
             return
         if exercices.est_valide(annee):
             messagebox.showwarning(TITRE, f"L'exercice {annee} est validé et verrouillé.\n"
-                                          "Choisis l'exercice ouvert, ou rouvre celui-ci avec un motif.", parent=self.tk)
+                                          "Choisis l'exercice ouvert, ou rouvre celui-ci.", parent=self.tk)
             return
         Changement(self.tk, annee, on_fin=self._actualiser_exercices)
 
@@ -642,7 +634,7 @@ class Fenetre:
         if not messagebox.askyesno(
                 TITRE, f"Valider et verrouiller l'exercice {annee} ?\n\n"
                        f"{n} changement(s) demandé(s), {len(e)} écart(s) avec l'exercice précédent.\n\n"
-                       f"Après validation, {annee} ne peut plus être modifié sans être rouvert avec un motif.\n"
+                       f"Après validation, {annee} ne peut plus être modifié sans être rouvert.\n"
                        f"L'exercice {annee + 1} s'ouvrira comme copie s'il n'existe pas encore.", parent=self.tk):
             return
         exercices.valider(annee)
@@ -652,11 +644,7 @@ class Fenetre:
         annee = self._annee()
         if annee is None or not exercices.est_valide(annee):
             return
-        motif = simpledialog.askstring(TITRE, f"Pourquoi rouvrir l'exercice {annee} ?\n"
-                                              "Le motif reste dans l'historique.", parent=self.tk)
-        if not motif or not motif.strip():
-            return
-        exercices.rouvrir(annee, motif)
+        exercices.rouvrir(annee)
         self._actualiser_exercices()
 
     # ------------------------------------------------------------ société
