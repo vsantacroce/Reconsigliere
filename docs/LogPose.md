@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0052 | 28.12.2026 | L'onglet Contrôle canton est construit |
 | LP-0051 | 28.12.2026 | Ce journal |
 | LP-0050 | 28.12.2026 | Le contrôle entre les contrats et la fiche du canton |
 | LP-0049 | 28.12.2026 | Le détail en cliquant sur un chiffre |
@@ -62,6 +63,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0052 — L'onglet Contrôle canton est construit · 28.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Un onglet entre Données de l'employé et Salaires dit, par employé, si le salaire, le bonus, le mois de début et le mois de fin sont les mêmes dans les contrats et sur la fiche du canton. Un clic montre les mois différents. Un écart bloque 6. Calcul (0.30.0, qui contient la 0.28.5 et la 0.29.0).
+- **Pourquoi** : Demande de V, LP-0050.
+- **Dans quel but** : Trouver un écart avant le calcul des nets, sans qu'un chiffre égal passe pour un chiffre vérifié.
+- **Preuves** : [demande 38](https://github.com/vsantacroce/reconsigliere/pull/38), essais dans `tests/test_controle_canton.py` et `tests/test_fenetre_controle.py`, aperçu sur le PC de V sur une copie des données. Décisions D106 et D107.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. La fiche du canton n'a pas de dates : les jours de début et de fin ne sont pas comparés.
+- **Décisions de V** : Les carrés d'Impôt à la source restent.
 
 ## LP-0051 — Ce journal · 28.12.2026
 
@@ -535,14 +546,11 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
-**En construction**
-
-4. Contrôle entre les contrats et la fiche du canton, accepté par V (LP-0050).
-
 **Construit, pas encore installé**
 
-5. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
-6. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+4. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
+5. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+6. Contrôle entre les contrats et la fiche du canton, 0.30.0 (LP-0050, LP-0052).
 
 **Il manque un document ou une saisie**
 
