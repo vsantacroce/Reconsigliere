@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0054 | 28.12.2026 | Le relevé bancaire verrouillé mois par mois |
 | LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
 | LP-0052 | 28.12.2026 | L'onglet Contrôle canton est construit |
 | LP-0051 | 28.12.2026 | Ce journal |
@@ -64,6 +65,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0054 — Le relevé bancaire verrouillé mois par mois · 28.12.2026
+
+- **Type** : demande
+- **Ce qu'on a fait** : Conception écrite et montrée à V : [conception](superpowers/specs/2026-12-28-releve-bancaire-design.md). Rien n'est codé.
+- **Pourquoi** : V veut une page « Relevé bancaire » qui sert seulement à être certain que toutes les transactions de chaque mois sont là, avec les libellés de la banque.
+- **Dans quel but** : Verrouiller les mois terminés, avancer au fur et à mesure des relevés, et travailler les libellés et les partenaires dans un autre onglet.
+- **Preuves** : Les mois de tous les comptes déposés ont été calculés : aucun écart de solde.
+- **Non vérifié / reste à faire** : La réponse de V sur la page et sur les trois contrats qui changent.
+- **Décisions de V** : « Je veux juste pouvoir valider chaque mois de chaque relevé, donc sans rien changer à ce qu'il y a dans le document. »
 
 ## LP-0053 — Le relevé bancaire 2026 en francs · 28.12.2026
 
@@ -555,6 +566,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
+- Relevé bancaire verrouillé mois par mois : conception à accepter (LP-0054).
 
 **Construit, pas encore installé**
 
