@@ -138,7 +138,7 @@ class TestVueChaine(unittest.TestCase):
             self.f.salaires.bandeau._agir()
         self.f.tk.update()
         self.assertEqual(self.case("salaires/calcul")[0], vert)
-        verification.revoquer("assurances/laa/2025", "erreur")   # une seule des données qui entrent
+        verification.revoquer("assurances/laa/2025")   # une seule des données qui entrent
         self.f.salaires._afficher()
         self.f.tk.update()
         self.assertEqual([self.case(c)[0] for c in ("salaires/assurances", "salaires/calcul")], [orange, orange])
@@ -330,7 +330,7 @@ class TestVueChaine(unittest.TestCase):
             textes = {zone: t.get("1.0", "end") for zone, t in self.c.contrat.items()}
             self.assertTrue(all(CONTRATS[x].titre in textes["entre"] for x in avant(cle)), cle)
             self.assertTrue(all(CONTRATS[x].titre in textes["sort"] for x in apres(cle)), cle)
-        verification.revoquer("assurances/laa/2025", "erreur")
+        verification.revoquer("assurances/laa/2025")
         montrer_page(self.f, "salaires/calcul", 2025)
         self.c.depuis("salaires")
         self.assertIn("Salaires 2. Assurances (6 page(s) vérifiée(s) sur 7)", self.c.contrat["entre"].get("1.0", "end"))

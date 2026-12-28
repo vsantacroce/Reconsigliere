@@ -145,10 +145,10 @@ class TestDepuisLesPages(AvecCalcul):
         self.pages()
         verifier_salaires()
         cle = employes.cle("Durand Alice")
-        verification.revoquer(employes.page(cle, 2025), "augmentation")
+        verification.revoquer(employes.page(cle, 2025))
         employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 240000.0)]})
         self.assertEqual(self.ligne("BRUT")[0], 10300.0)
-        verification.revoquer(bruts.page(cle, 2025), "augmentation")
+        verification.revoquer(bruts.page(cle, 2025))
         self.assertEqual(self.ligne("BRUT")[0], 20300.0)
 
     def test_les_deux_pages(self):
@@ -250,7 +250,7 @@ class TestDansLesEtapes(AvecCalcul):
     def test_revoquer_une_assurance_garde_ses_taux(self):
         self.lire()
         assurances_fictives.verifier(2025)
-        verification.revoquer(assurances.page("ac", 2025), "erreur")
+        verification.revoquer(assurances.page("ac", 2025))
         self.assertEqual(salaires.contenus(2025)["reconciliation"]["r"]["lignes"][0]["calcule"], 38308.0)
 
     def test_la_fiche_reprend_le_net_calcule_a_la_lecture(self):

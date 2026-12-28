@@ -438,7 +438,7 @@ class Fenetre:
             ttk.Button(b2, text="Voir les listes de l'année (Excel)", command=lambda: self._voir_referentiel(self.annee)),
             ttk.Button(b2, text="Construire depuis les fichiers…", command=self._construire_exercice),
             ttk.Button(b2, text="Valider et verrouiller…", command=self._valider_exercice),
-            ttk.Button(b2, text="Rouvrir…", command=self._rouvrir_exercice),
+            ttk.Button(b2, text="Rouvrir", command=self._rouvrir_exercice),
         ]
         self.btn_construire = self.boutons_exercices[4]
         for b in self.boutons_exercices:
@@ -564,7 +564,7 @@ class Fenetre:
             return
         if exercices.est_valide(annee):
             messagebox.showwarning(TITRE, f"L'exercice {annee} est validé et verrouillé.\n"
-                                          "Choisis l'exercice ouvert, ou rouvre celui-ci avec un motif.", parent=self.tk)
+                                          "Choisis l'exercice ouvert, ou rouvre celui-ci.", parent=self.tk)
             return
         Changement(self.tk, annee, on_fin=self._actualiser_exercices)
 
@@ -642,7 +642,7 @@ class Fenetre:
         if not messagebox.askyesno(
                 TITRE, f"Valider et verrouiller l'exercice {annee} ?\n\n"
                        f"{n} changement(s) demandé(s), {len(e)} écart(s) avec l'exercice précédent.\n\n"
-                       f"Après validation, {annee} ne peut plus être modifié sans être rouvert avec un motif.\n"
+                       f"Après validation, {annee} ne peut plus être modifié sans être rouvert.\n"
                        f"L'exercice {annee + 1} s'ouvrira comme copie s'il n'existe pas encore.", parent=self.tk):
             return
         exercices.valider(annee)
@@ -652,11 +652,7 @@ class Fenetre:
         annee = self._annee()
         if annee is None or not exercices.est_valide(annee):
             return
-        motif = simpledialog.askstring(TITRE, f"Pourquoi rouvrir l'exercice {annee} ?\n"
-                                              "Le motif reste dans l'historique.", parent=self.tk)
-        if not motif or not motif.strip():
-            return
-        exercices.rouvrir(annee, motif)
+        exercices.rouvrir(annee)
         self._actualiser_exercices()
 
     # ------------------------------------------------------------ société

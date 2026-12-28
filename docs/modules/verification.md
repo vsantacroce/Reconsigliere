@@ -5,7 +5,7 @@
 Tient l'historique de chaque page que tu certifies. Une page est un onglet pour une année, par exemple Impôt à la source 2026.
 
 - **Vérifier** garde une copie complète de la page, avec la date, le PC et ton commentaire.
-- **Déverrouiller** (« révocation » dans les fichiers) demande un motif. L'ancienne copie reste.
+- **Déverrouiller** (« révocation » dans les fichiers) ne demande rien : la date et le PC sont notés, l'ancienne copie reste. Les motifs écrits avant la version 0.28.3 restent lisibles.
 - **Refuser** : un module qui veut modifier une page vérifiée reçoit un refus, noté dans le journal de la page.
 
 Il compare aussi deux copies pour dire ce qui a changé. Tous les onglets l'utilisent. Une page est
@@ -37,7 +37,7 @@ Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucu
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/verification.py` (136 lignes)
+- **Fichier :** `src/reconsigliere/verification.py` (134 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [presence](presence.md)
 - **Utilisé par :** [__main__](__main__.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [chaine](chaine.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglets_societe](onglets_societe.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md)
 - **Bibliothèques externes :** aucune

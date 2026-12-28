@@ -72,7 +72,7 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertIn("arrivée le 16.03.2026", self.o.lbl_changements.cget("text"))
         self.assertEqual((self.o.bandeau.lbl_raison.cget("text"), self.o.bandeau.btn_action.cget("text")), ("", "Vérifier et verrouiller…"))
         self.o.bandeau.btn_action.invoke()
-        self.assertEqual(self.o.bandeau.btn_action.cget("text"), "Déverrouiller…")
+        self.assertEqual(self.o.bandeau.btn_action.cget("text"), "Déverrouiller")
         self.assertTrue(verification.etat(employes.page("rossi-paul", 2026)).verifiee)
         self.assertIn("disabled", self.o.entrees["contrats", 0, "salaire"].state())
         self.o.fermer()

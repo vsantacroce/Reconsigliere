@@ -1,5 +1,11 @@
 # Changements
 
+## 0.28.3 — déverrouiller d'un clic, sans motif
+
+- « Déverrouiller » ne demande plus de motif, dans tous les onglets et pour le cadenas de chaque employé. Un clic suffit.
+- Année comptable : « Rouvrir » non plus. Le motif d'une modification demandée dans les listes de l'année ne change pas.
+- Le journal garde la date de chaque déverrouillage. Les motifs déjà écrits restent lisibles.
+
 ## 0.28.1 — une page de Salaires vide dit ce qui lui manque
 
 - Quand le classeur de paie est dans le dossier mais pas encore lu, les pages demandent de cliquer sur « Lire les documents », et non plus de le déposer.

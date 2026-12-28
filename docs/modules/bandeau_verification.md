@@ -5,7 +5,7 @@
 Montre l'état de la page et les deux boutons qui vont avec :
 
 - **À VÉRIFIER** (gris) : « Vérifier et verrouiller… » demande un commentaire facultatif.
-- **✔ VÉRIFIÉ le…** (vert) : la page montre la copie gardée. « Déverrouiller… » demande un motif obligatoire.
+- **✔ VÉRIFIÉ le…** (vert) : la page montre la copie gardée. Un clic sur « Déverrouiller » suffit, rien ne t'est demandé.
 - **COPIE VÉRIFIÉE MODIFIÉE** (rouge) : la copie a été retouchée hors du programme. La page montre le fichier actuel.
 
 « Journal de la page » ouvre la liste des vérifications, révocations et modifications refusées, avec les explications. En choisissant une
@@ -45,7 +45,7 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (335 lignes)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (325 lignes)
 - **Dépend de :** [affichage](affichage.md), [cadenas](cadenas.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

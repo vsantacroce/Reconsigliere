@@ -250,7 +250,7 @@ class TestOnglet(Dossier):
     def test_un_employe_pas_verifie_bloque_l_impot(self):
         self._preparer()
         self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
-        verification.revoquer(employes.page("employe-b", 2026), "à revoir")
+        verification.revoquer(employes.page("employe-b", 2026))
         self.o.actualiser()
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
         self.assertIn("Employe B (Données de l'employé)", self.o.bandeau.lbl_detail.cget("text"))
@@ -258,7 +258,7 @@ class TestOnglet(Dossier):
     def test_rien_n_est_vert_sans_la_page_de_l_employe_verifiee(self):
         self._preparer()
         self.assertEqual({self.couleur("employe-b", m) for m in (9, 10, 11)}, {bandeau.VERT})
-        verification.revoquer(employes.page("employe-b", 2026), "à revoir")
+        verification.revoquer(employes.page("employe-b", 2026))
         self.o.actualiser()
         self.assertNotIn(bandeau.VERT, {self.couleur("employe-b", m) for m in range(1, 13)})
         self.assertEqual(self.couleur("employe-a", 1), bandeau.VERT)
@@ -340,8 +340,9 @@ class TestOnglet(Dossier):
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
         self.assertIn("comparé au décompte", self.o.bandeau.lbl_detail.cget("text"))
         self.assertIn("Déverrouiller", self.o.bandeau.btn_action.cget("text"))
-        with mock.patch.object(bandeau.simpledialog, "askstring", return_value="décembre corrigé"):
+        with mock.patch.object(bandeau, "simpledialog") as question:
             self.o.bandeau._agir()
+        self.assertEqual(question.mock_calls + bandeau.messagebox.mock_calls, [])   # un clic, aucune question
         self.assertIn("À VÉRIFIER", self.o.bandeau.badge.cget("text"))
 
     def test_annuler_ne_verifie_pas_mais_commentaire_vide_oui(self):
@@ -349,13 +350,6 @@ class TestOnglet(Dossier):
         self._verifier(None)
         self.assertFalse(verification.etat("impot_source/2026").verifiee)
         self._verifier("")
-        self.assertTrue(verification.etat("impot_source/2026").verifiee)
-
-    def test_revoquer_sans_motif_ne_revoque_pas(self):
-        self._preparer()
-        self._verifier()
-        for reponse in (None, "  "):
-            self._verifier(reponse)
         self.assertTrue(verification.etat("impot_source/2026").verifiee)
 
     def test_tableau_change_juste_avant_le_clic(self):
@@ -398,7 +392,7 @@ class TestOnglet(Dossier):
     def test_journal(self):
         self._preparer()
         self._verifier()
-        verification.revoquer("impot_source/2026", "décembre corrigé")
+        verification._noter("impot_source/2026", verification.REVOCATION, "décembre corrigé")   # un motif d'avant la version 0.28.3
         self.modifier("C4", 999.9)
         self.o.actualiser()
         self._verifier("deuxième contrôle")

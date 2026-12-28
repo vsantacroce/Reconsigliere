@@ -12,7 +12,7 @@ reste dans un historique où V peut expliquer ce qui s'est passé. But : ne trav
 - Une page = un onglet pour une année. Banques : un compte et une année. Salaires : une étape et une année.
 - « Vérifier cette page » garde une copie complète et figée (point de contrôle), avec un commentaire facultatif.
 - Une page vérifiée affiche sa copie. Toute modification faite par le programme est refusée et le refus est noté.
-- « Révoquer la vérification » exige un motif. La page redevient modifiable, l'ancienne copie reste dans l'historique.
+- « Révoquer la vérification » exige un motif (retiré le 28.12.2026 à la demande de V : un clic suffit). La page redevient modifiable, l'ancienne copie reste dans l'historique.
 - « Journal de la page » : vérifications, révocations, explications, refus, et ce qui a changé entre deux copies. Chaque copie se rouvre.
 - Le fichier d'origine change hors du programme : la page garde ses chiffres vérifiés et l'alerte le dit.
 - Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont.

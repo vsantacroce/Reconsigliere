@@ -165,7 +165,7 @@ class TestSalaires(Preuves):
         assurances_fictives.verifier(2025)
         salaires.lire_documents(2025)
         with self.change():
-            verification.revoquer(assurances.page("laa", 2025), "le taux change")
+            verification.revoquer(assurances.page("laa", 2025))
             taux = {**assurances_fictives.TAUX["laa"], "AANP SAL": 5.0}
             self.reverifier("laa", taux)
             salaires.lire_documents(2025)
@@ -191,7 +191,7 @@ class TestSalaires(Preuves):
         cle = self.pages_du_calcul()
         with self.change():
             for page in (bruts.page(cle, 2025), employes.page(cle, 2025)):
-                verification.revoquer(page, "augmentation")
+                verification.revoquer(page)
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
             verifier(cle, 2025)
             verification.verifier(bruts.page(cle, 2025), bruts.du_jour(2025)[cle])
@@ -203,7 +203,7 @@ class TestSalaires(Preuves):
         salaires.lire_documents(2025)
         self.pages_du_calcul()
         with self.change():
-            verification.revoquer("impot_source/2025", "erreur")
+            verification.revoquer("impot_source/2025")
             vide = [None] * 12
             impot_source.ecrire(2025, [{"nom": "Durand Alice", "PBI": vide, "PNR": vide, "IS": [500] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
             verification.verifier("impot_source/2025", impot_source.contenu(2025))
@@ -288,7 +288,7 @@ class TestBanquesEtImpot(Preuves):
         self.test_tableau_de_l_impot()
         cle = ajouter("Employé A", 2025, contrat("2025-01-01"))
         with self.change():
-            verification.revoquer(employes.page(cle, 2025), "augmentation")
+            verification.revoquer(employes.page(cle, 2025))
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
             verifier(cle, 2025)
 

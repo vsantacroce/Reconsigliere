@@ -150,7 +150,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._montrer()
 
     def agir(self, cle, texte="contrôlé", oui=True):
-        """Clique sur « Vérifier et verrouiller… » ou « Déverrouiller… » de la page et répond aux questions."""
+        """Clique sur « Vérifier et verrouiller… » ou « Déverrouiller » de la page et répond aux questions."""
         from reconsigliere import bandeau_verification as b
         self.montrer(cle)
         with mock.patch.object(b.simpledialog, "askstring", return_value=texte), mock.patch.object(b, "messagebox") as boite:
@@ -205,7 +205,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._afficher()
         for cle in ("payes", "odoo", "calcul", "reconciliation"):
             self.agir(cle)
-        self.agir("odoo", "erreur")
+        self.agir("odoo")
         self.montrer("reconciliation")
         self.assertIn("À REVOIR", self.o.bandeau.badge.cget("text"))   # plus vert : une source n'est plus vérifiée
         self.assertNotIn("✔", self.o.bandeau.badge.cget("text"))

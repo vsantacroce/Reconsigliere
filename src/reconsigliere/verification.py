@@ -123,12 +123,10 @@ def verifier(page: str, contenu, commentaire: str = "") -> None:
     _noter(page, VERIFICATION, commentaire, empreinte=_empreinte(contenu), contenu=contenu)
 
 
-def revoquer(page: str, motif: str) -> None:
-    if not motif.strip():
-        raise ValueError("Un motif est obligatoire pour déverrouiller une page.")
+def revoquer(page: str) -> None:
     if not etat(page).verifiee:
         raise ValueError("Cette page n'est pas vérifiée.")
-    _noter(page, REVOCATION, motif)
+    _noter(page, REVOCATION, "")
 
 
 def differences(avant: dict, apres: dict) -> list[tuple]:

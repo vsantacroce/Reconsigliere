@@ -177,11 +177,17 @@ class TestPages(unittest.TestCase):
         self.f.btn_verrou.invoke()
         self.assertTrue(exercices.est_valide(2024))
         self.assertIn("✔ VÉRIFIÉ", self.f.badge_exercice.cget("text"))   # l'année vérifiée reste à l'écran
-        self.question.askstring.return_value = "erreur trouvée"
-        self.f.btn_verrou.invoke()
+        self.question.reset_mock()
+        self.boite.reset_mock()
+        self.f.btn_verrou.invoke()                                      # rouvrir : un clic, aucune question
+        self.assertEqual(self.question.mock_calls + self.boite.mock_calls, [])
         self.assertEqual(self.f.badge_exercice.cget("text"), "À VÉRIFIER")
+        etat = exercices.lire_etat(2024)                                # une réouverture d'avant la version 0.28.3, avec son motif
+        etat["historique"].append({"le": "2026-12-01T10:00:00", "action": "rouvert", "motif": "erreur trouvée"})
+        exercices._ecrire_etat(2024, etat)
         j = self.f._journal_exercice()
-        self.assertEqual([x[1:] for x in self.lignes(j.arbre)][:2], [("Rouvert", "erreur trouvée"), ("Validé et verrouillé", "")])
+        self.assertEqual([x[1:] for x in self.lignes(j.arbre)][:3],
+                         [("Rouvert", "erreur trouvée"), ("Rouvert", ""), ("Validé et verrouillé", "")])
         self.f.btn_verrou.invoke()
         os.chmod(exercices.fichier_referentiel(2024), 0o644)
         exercices.fichier_referentiel(2024).write_bytes(b"x" * 10)

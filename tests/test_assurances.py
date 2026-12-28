@@ -86,7 +86,7 @@ class TestEnregistrer(AvecDossier):
         self.assertEqual(assurances.verifiees(2025), {})
         verification.verifier(assurances.page("ac", 2025), assurances.lire("ac", 2025))
         self.assertEqual(list(assurances.verifiees(2025)), ["ac"])
-        verification.revoquer(assurances.page("ac", 2025), "erreur")
+        verification.revoquer(assurances.page("ac", 2025))
         self.assertEqual(assurances.verifiees(2025), {})
 
     def test_fichier_abime(self):

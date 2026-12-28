@@ -13,7 +13,7 @@ Cycle :
 3. pendant 2025, demander_changement() ajoute, modifie ou retire un élément et l'inscrit dans Changements ;
 4. ecarts(2025) compare 2025 en cours à 2024 validé ;
 5. valider(2025) fige 2025 et ouvre 2026, etc.
-rouvrir(annee, motif) défige un exercice validé ; le motif reste dans l'historique.
+rouvrir(annee) défige un exercice validé ; la date reste dans l'historique.
 
 Les fichiers normalisés du pipeline d'import sont lus dans entrees/06_societe/imports/AAAA :
 onglets PlanComptable(code, nom, type) et GrandLivre(date, compte, libelle_compte, piece,
@@ -61,7 +61,7 @@ ACTIONS = ["ajout", "modification", "retrait"]
 
 
 class ExerciceVerrouille(Exception):
-    """L'exercice est validé : il faut le rouvrir avec un motif avant de le modifier."""
+    """L'exercice est validé : il faut le rouvrir avant de le modifier."""
 
 
 # Listes du référentiel qui ont leur propre page à vérifier.
@@ -410,7 +410,7 @@ def demander_changement(annee: int, action: str, liste: str, cle: str, valeurs: 
     Rend les lignes ajoutées à Changements.
     """
     if est_valide(annee):
-        raise ExerciceVerrouille(f"L'exercice {annee} est validé : rouvre-le avec un motif pour le modifier.")
+        raise ExerciceVerrouille(f"L'exercice {annee} est validé : rouvre-le pour le modifier.")
     if action not in ACTIONS:
         raise ValueError(f"Action inconnue : {action}. Choisis parmi {', '.join(ACTIONS)}.")
     if liste not in LISTES:
@@ -582,13 +582,11 @@ def verifier(annee: int) -> str | None:
         return f"Exercice {annee} : le référentiel validé a disparu."
     if empreinte(chemin) != etat.get("empreinte"):
         return (f"Exercice {annee} : le référentiel a été modifié après sa validation du "
-                f"{_jour(etat.get('valide_le'))}. Rouvre l'exercice avec un motif, ou restaure le fichier.")
+                f"{_jour(etat.get('valide_le'))}. Rouvre l'exercice, ou restaure le fichier.")
     return None
 
 
-def rouvrir(annee: int, motif: str) -> None:
-    if not motif.strip():
-        raise ValueError("Un motif est obligatoire pour rouvrir un exercice validé.")
+def rouvrir(annee: int) -> None:
     if not est_valide(annee):
         raise ValueError(f"L'exercice {annee} n'est pas validé.")
     etat = lire_etat(annee)
@@ -596,7 +594,7 @@ def rouvrir(annee: int, motif: str) -> None:
     _rendre_modifiable(fichier_referentiel(annee))
     etat["statut"] = OUVERT
     etat.pop("empreinte", None)
-    etat.setdefault("historique", []).append({"le": _maintenant(), "action": "rouvert", "motif": motif.strip()})
+    etat.setdefault("historique", []).append({"le": _maintenant(), "action": "rouvert"})
     _ecrire_etat(annee, etat)
 
 

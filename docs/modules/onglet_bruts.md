@@ -5,7 +5,7 @@
 La page « 1. Employés » de Salaires. Pour l'année choisie, elle montre par employé le salaire brut, les allocations pour enfants et les primes de chaque mois, avec le
 total de l'année après décembre, toujours visible, puis le total de l'entreprise. Rien n'est saisi ici : un clic sur un employé ouvre ses contrats dans « Données de l'employé ».
 
-**Un cadenas par employé**, dans la première colonne. Un clic dessus vérifie et verrouille sa ligne pour l'année ; un autre clic la déverrouille, avec un motif. Au-dessus du tableau
+**Un cadenas par employé**, dans la première colonne. Un clic dessus vérifie et verrouille sa ligne pour l'année ; un autre clic la déverrouille, sans rien demander. Au-dessus du tableau
 s'affichent alors son badge, son journal et, si ses contrats ont changé depuis, l'alerte. Une ligne verrouillée garde ses chiffres. « Contrats d'abord » : sa page dans « Données de
 l'employé » n'est pas encore vérifiée. Le badge en haut compte les employés vérifiés ; il devient vert quand tous le sont.
 

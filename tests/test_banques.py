@@ -470,7 +470,7 @@ class TestPageVerifiee(Base):
     def test_correction_dictee_refusee_meme_apres_revocation(self):
         self.deposer(datetime.now().astimezone())
         self.assertEqual(self.categorie(), "Ventes")
-        verification.revoquer(self.PAGE, "à corriger")
+        verification.revoquer(self.PAGE)
         self.assertEqual(self.categorie(), "Ventes")
         h = travail.construire("ZKB-CHF", 2025)["historique"][-1]
         self.assertEqual((h["resultat"], h["raison"]), ("refusé", travail.PENDANT_VERIFICATION))
@@ -507,7 +507,7 @@ class TestPageVerifiee(Base):
         f.write_text(texte.replace("Ventes", "Dons"), encoding="utf-8")   # copie retouchée : plus rien de sûr à montrer
         self.assertEqual(copie.comptes(), {})
         f.write_text(texte, encoding="utf-8")
-        verification.revoquer(self.PAGE, "compte retiré")
+        verification.revoquer(self.PAGE)
         self.assertEqual(copie.comptes(), {})
 
     def test_excel_de_la_copie(self):

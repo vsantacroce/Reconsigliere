@@ -205,7 +205,7 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
         self.assertEqual(self.bande(), "Cet onglet montre 2025. Ton année est 2027. Ta saisie de 2025 n'est pas enregistrée.")
 
     def test_une_saisie_d_assurance_en_attente_garde_son_annee(self):
-        verification.revoquer("assurances/avs/2025", "erreur")
+        verification.revoquer("assurances/avs/2025")
         a = self.s.assurances
         self.onglet("salaires")
         self.etape("assurances")
