@@ -437,7 +437,7 @@ flowchart LR
 |---|---|---|---|
 | [__main__](modules/__main__.md) | `src/reconsigliere/__main__.py` | 156 | fenetre |
 | [affichage](modules/affichage.md) | `src/reconsigliere/affichage.py` | 71 | annee_choisie, bandeau_verification, cadenas, fenetre, ligne_chaine, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_etapes, onglet_impot_source, onglet_salaires, onglets_societe, tableaux, vue_chaine |
-| [annee_choisie](modules/annee_choisie.md) | `src/reconsigliere/annee_choisie.py` | 114 | fenetre, onglet_assurances, onglet_banques, onglet_documents, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
+| [annee_choisie](modules/annee_choisie.md) | `src/reconsigliere/annee_choisie.py` | 120 | fenetre, onglet_assurances, onglet_banques, onglet_documents, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
 | [apercu_pdf](modules/apercu_pdf.md) | `src/reconsigliere/apercu_pdf.py` | 120 | onglet_assurances, onglet_employes |
 | [apprentissage](modules/apprentissage.md) | `src/reconsigliere/apprentissage.py` | 491 | __main__, chaine, onglet_apprentissage |
 | [assurances](modules/assurances.md) | `src/reconsigliere/assurances.py` | 277 | chaine, onglet_assurances, salaires.calcul |
@@ -472,7 +472,7 @@ flowchart LR
 | [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 126 | importation.catalogue, importation.pipeline |
 | [impot_source](modules/impot_source.md) | `src/reconsigliere/impot_source.py` | 261 | chaine, onglet_impot_source, salaires.calcul |
 | [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 194 | __main__, annee_choisie, bandeau_verification, fenetre, importation.ia, onglet_assurances, onglet_employes, onglet_salaires, societe, tableaux |
-| [ligne_chaine](modules/ligne_chaine.md) | `src/reconsigliere/ligne_chaine.py` | 112 | fenetre, onglet_salaires |
+| [ligne_chaine](modules/ligne_chaine.md) | `src/reconsigliere/ligne_chaine.py` | 125 | fenetre, onglet_salaires |
 | [navigation](modules/navigation.md) | `src/reconsigliere/navigation.py` | 96 | fenetre |
 | [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 153 | apprentissage, assurances, banques.export, banques.journal, banques.lecteurs, banques.officiel, copies, corrections, employes, exercices, fenetre, importation.pipeline, importation.sorties, installation, resultats, salaires.export_etapes, salaires.fiche, salaires.lectures, salaires.reconciliation, societe, sorties, verification |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 222 | fenetre |

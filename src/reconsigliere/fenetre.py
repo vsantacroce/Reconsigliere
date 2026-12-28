@@ -174,7 +174,9 @@ class Fenetre:
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
             barre.columnconfigure(c, weight=1, uniform="onglets")
         self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._onglet_change(deja_fait=self.actualise), self.rafraichir_chaine()))
-        self.ligne_chaine = ligne_chaine.construire(principal, self)
+        commit = os.environ.get("RECONSIGLIERE_COMMIT", "")
+        version = f"Version {__version__}" + (f" ({commit}, mise à jour automatique)" if commit else "")
+        self.ligne_chaine = ligne_chaine.construire(principal, self, f"{tableaux.AIDE}\n{version} · tes fichiers restent sur cet ordinateur.")
 
         onglet_reco = self.cadres["reconciliation"]
         self.documents = onglet_documents_module.construire(self.cadres["documents"], self)
@@ -300,11 +302,6 @@ class Fenetre:
             b = ttk.Button(boutons4, text=texte, command=lambda c=chemin: self._ouvrir(c(self.dossier)))
             b.pack(side="left", padx=(0, 6))
             self.widgets_resultats[cle] = b
-
-        commit = os.environ.get("RECONSIGLIERE_COMMIT", "")
-        version = f"Version {__version__}" + (f" ({commit}, mise à jour automatique)" if commit else "")
-        ttk.Label(self.ligne_chaine.bas, text=f"{tableaux.AIDE}\n{version} · tes fichiers restent sur cet ordinateur.", justify="right",
-                  style="Doux.TLabel").pack(side="right", padx=(12, 0))
 
     @staticmethod
     def _texte_souple(etiquette: ttk.Label) -> None:
@@ -443,6 +440,7 @@ class Fenetre:
             ttk.Button(b2, text="Valider et verrouiller…", command=self._valider_exercice),
             ttk.Button(b2, text="Rouvrir…", command=self._rouvrir_exercice),
         ]
+        self.btn_construire = self.boutons_exercices[4]
         for b in self.boutons_exercices:
             b.pack(side="left", padx=(0, 6))
 
@@ -506,6 +504,8 @@ class Fenetre:
         self.lbl_verrou.configure(text="" if annee else "Cette année n'est pas encore construite.")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
+        for b in self.boutons_exercices:   # une année pas encore construite peut seulement être construite
+            b.state(["!disabled" if annee or b is self.btn_construire else "disabled"])
 
     def _basculer_verrou(self) -> None:
         self._rouvrir_exercice() if exercices.est_valide(self._annee()) else self._valider_exercice()
@@ -886,7 +886,7 @@ class Fenetre:
             b.state(["!disabled" if pret else "disabled"])
         for b in self.boutons_exercices:
             b.state(["!disabled" if pret else "disabled"])
-        self._onglet_change()
+        self._onglet_change(suivre=False)   # une actualisation, par exemple après un import : l'onglet garde son année
         self._actualiser_compteurs()
 
     def _actualiser_compteurs(self) -> None:

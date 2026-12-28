@@ -31,7 +31,7 @@ Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, pro
 
 Réconciliation, Brevets et Année comptable portent leur badge ici. Une réconciliation vérifiée ne peut pas être relancée avant d'être révoquée.
 Une année comptable ne peut être vérifiée que si son plan comptable, ses partenaires, ses brevets, ses projets et ses revenus le sont.
-Après « Vérifier et verrouiller » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste. Pour une année pas encore construite, le bouton est gris et le dit.
+Après « Vérifier et verrouiller » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste. Pour une année pas encore construite, le bouton est gris et le dit, et seul « Construire depuis les fichiers… » reste actif.
 
 ## Ce qu'il lit
 

@@ -168,6 +168,8 @@ class TestPage(Dossier):
 
     def cliquer(self, employe, reponse="contrôlé"):
         [i] = [i for i, e in self.v.cadenas.items() if e == employe]
+        self.v.arbre.see(i)   # petite fenêtre : la ligne peut être plus bas
+        self.f.tk.update()
         x, y, large, haut = self.v.arbre.bbox(i, "#0")
         with mock.patch.object(bandeau_verification, "simpledialog") as d:
             d.askstring.return_value = reponse

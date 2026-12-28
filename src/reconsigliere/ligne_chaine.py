@@ -24,7 +24,7 @@ def titre_court(cle: str) -> str:
 
 
 class LigneChaine:
-    def __init__(self, parent, fenetre) -> None:
+    def __init__(self, parent, fenetre, pied: str) -> None:
         self.f = fenetre
         self.page: tuple[str, int | None] | None = None
         self.etats: dict[str, chaine.Etat] = {}
@@ -40,6 +40,19 @@ class LigneChaine:
         self.toile.tag_bind("case", "<Enter>", lambda _e: self.toile.configure(cursor="hand2"))
         self.toile.tag_bind("case", "<Leave>", lambda _e: self.toile.configure(cursor=""))
         self.toile.bind("<Destroy>", lambda _e: self.fermer())
+        self.texte_pied = pied
+        self.pied = ttk.Label(self.bas, text=pied, justify="right", style="Doux.TLabel")
+        self.large_pied = self.pied.winfo_reqwidth()
+        self.bas.bind("<Configure>", lambda e: self._placer(e.width))
+        self._placer(self.bas.winfo_reqwidth())
+
+    def _placer(self, large: int) -> None:
+        """La version à droite de la ligne, ou en dessous si elle lui prendrait plus de la moitié de la place (texte agrandi, petite fenêtre)."""
+        cote = "right" if 2 * self.large_pied <= large else "bottom"
+        if not self.pied.winfo_manager() or self.pied.pack_info()["side"] != cote:
+            avant = {"before": self.cadre} if self.cadre.winfo_manager() else {}
+            self.pied.configure(text=self.texte_pied if cote == "right" else self.texte_pied.replace("\n", " · "))   # en dessous : une seule ligne
+            self.pied.pack(side=cote, anchor="e", padx=(12, 0), **avant)
 
     def rafraichir(self) -> None:
         """Une seule fois, quand la page a fini de s'afficher."""
@@ -108,5 +121,5 @@ class LigneChaine:
         self.f.chaine.aller((self.page, cle, self.page[1]))
 
 
-def construire(parent, fenetre) -> LigneChaine:
-    return LigneChaine(parent, fenetre)
+def construire(parent, fenetre, pied: str) -> LigneChaine:
+    return LigneChaine(parent, fenetre, pied)

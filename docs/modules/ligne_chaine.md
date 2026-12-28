@@ -32,7 +32,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/ligne_chaine.py` (112 lignes)
+- **Fichier :** `src/reconsigliere/ligne_chaine.py` (125 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [contrats](contrats.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
