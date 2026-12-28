@@ -36,4 +36,18 @@ La documentation du programme est dans `docs/` (voir `docs/README.md`). Dans la 
 7. Vérifier : `python outils/docs.py --verifier` et `python outils/docs.py --depuis origin/main` doivent sortir sans erreur.
    Le contrôle GitHub « Documentation » lance les mêmes commandes.
 
+## Journal des demandes (obligatoire à chaque étape validée)
+
+Chaque demande ou décision de V, chaque fusion et chaque mise en service a son entrée dans `docs/LogPose.md` (skill `logpose`), dans la même
+modification que le code et la documentation. Une demande sans changement de code est notée aussi.
+
+1. Réserver le numéro avant d'écrire, dans la mémoire du projet, document `journal-logpose.md` : deux branches n'ont ainsi jamais le même.
+   Sans accès à cette mémoire : plus grand numéro du fichier et des demandes de fusion ouvertes, plus un. Un numéro n'est jamais réutilisé ni changé.
+2. Ligne et entrée vont en haut. Mettre à jour « Demandes de V encore ouvertes », à la fin du fichier. Si deux branches se croisent, garder les deux
+   entrées, rangées par numéro.
+3. Le dépôt est public : aucun nom d'employé, montant réel ni donnée personnelle. Ces entrées vont dans le journal privé, hors du dépôt
+   (`reconsigliere/journal/LogPose-prive.md` dans les fichiers du projet), et leur numéro porte ici la mention « Journal privé ».
+4. Un choix technique reste dans `docs/decisions.md` ; le journal renvoie à son numéro D.
+5. Mettre le numéro à la fin du titre du commit : `… (LP-0052)`.
+
 Tests : `python -m unittest discover -s tests`.

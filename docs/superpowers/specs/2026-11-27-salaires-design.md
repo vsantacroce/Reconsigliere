@@ -118,7 +118,7 @@ Feuilles du résultat :
 Mise en forme reprise des fichiers validés (titres, en-têtes bleu clair, totaux gris, format `#,##0.00`).
 
 Écart attendu sur les données réelles (vérification manuelle, hors tests) : 2024 → synthèse identique au fichier validé ;
-2025 → synthèse identique, reporté total 2'277.89, bloc 2024 avec Xiang 2'105.81.
+2025 → synthèse identique, même reporté total, bloc 2024 avec le reste encore dû à un employé.
 
 ## Fenêtre
 
