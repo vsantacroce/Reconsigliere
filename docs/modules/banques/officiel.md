@@ -24,6 +24,7 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 - **Totaux** : ils ne comptent que les lignes principales. Ajouter les détails compterait deux fois les paiements groupés.
 - **Empreinte** : si `officiel.csv` est modifié à la main, l'onglet le dit et refuse d'y ajouter un relevé. « Refaire » rejoue les copies de `releves/` dans l'ordre (celui de `etat.json` pour deux ajouts dans la même seconde) et retrouve les mêmes numéros : ne renomme pas ces copies.
 - **Page vérifiée** : un relevé qui ajouterait des lignes est refusé en entier, pour tous ses comptes. Un relevé qui compléterait des lignes est refusé aussi. Un relevé déjà connu ne change rien et passe. « Refaire » reste permis : il rétablit la liste, et la page montre sa copie.
+- **Mois verrouillé** : une écriture nouvelle dans un mois verrouillé de [banques.releve](releve.md) fait refuser tout le relevé. Un relevé qui commence en janvier et répète les mois verrouillés à l'identique passe, et ajoute la suite.
 - Un relevé en écart de solde est ajouté, avec un avertissement visible.
 - Les tolérances (`CENTIME`) viennent de [config](../config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
@@ -32,9 +33,9 @@ Dans `entrees/09_banques/COMPTE/AAAA/` : `officiel.csv`, `etat.json` (empreinte,
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/officiel.py` (347 lignes)
-- **Dépend de :** [banques.lecteurs](lecteurs.md), [config](../config.md), [nuage](../nuage.md), [verification](../verification.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
+- **Fichier :** `src/reconsigliere/banques/officiel.py` (355 lignes)
+- **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.releve](releve.md), [config](../config.md), [nuage](../nuage.md), [verification](../verification.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.releve](releve.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

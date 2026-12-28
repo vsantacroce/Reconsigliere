@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
 | LP-0054 | 28.12.2026 | Le relevé bancaire verrouillé mois par mois |
 | LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
 | LP-0052 | 28.12.2026 | L'onglet Contrôle canton est construit |
@@ -65,6 +66,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0055 — La page Relevé bancaire est construite · 28.12.2026
+
+- **Type** : décision + commit
+- **Ce qu'on a fait** : V a accepté la conception de LP-0054 et les trois contrats qui changent. Banques a une page « Relevé bancaire » où chaque mois se verrouille par compte, et une page « Travail » pour les libellés, les partenaires et les catégories (0.32.0, D109).
+- **Pourquoi** : Demande de V, LP-0054.
+- **Dans quel but** : Être certain que toutes les transactions d'un mois sont là, puis travailler sur des mois qui ne bougent plus.
+- **Preuves** : Essais dans `tests/test_releve_bancaire.py` et `tests/test_fenetre_banques.py`. Essai sur une copie des relevés déposés : aucun écart de solde, et le mois en cours ne se verrouille pas.
+- **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis l'accord de V pour installer. Aucun mois n'est verrouillé : seule V le fait.
+- **Décisions de V** : « Oui, construire. »
 
 ## LP-0054 — Le relevé bancaire verrouillé mois par mois · 28.12.2026
 
@@ -566,7 +577,6 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
-- Relevé bancaire verrouillé mois par mois : conception à accepter (LP-0054).
 
 **Construit, pas encore installé**
 
@@ -574,6 +584,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 5. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
 6. Contrôle entre les contrats et la fiche du canton, 0.30.0 (LP-0050, LP-0052).
 7. Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
+- Relevé bancaire verrouillé mois par mois, 0.32.0 (LP-0054, LP-0055).
 
 **Il manque un document ou une saisie**
 

@@ -152,6 +152,16 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[6] == "Complet"], [3])
         self.assertEqual(self.o.arbre_mois.selection(), ("3",))
 
+    def test_fenetre_basse_les_ecritures_du_mois_restent_visibles(self):
+        self.ouvrir_zkb()
+        self.f.montrer_onglet("banques")
+        self.tk.geometry("1080x720")
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        ligne = self.o.arbre_ecritures.get_children()[0]
+        self.assertTrue(self.o.arbre_ecritures.bbox(ligne), "aucune écriture visible")
+        self.assertTrue(self.o.arbre_mois.bbox("12"), "le mois choisi n'est pas visible")
+
     def test_decembre_se_verrouille_si_v_le_choisit(self):
         self.ouvrir_zkb()
         self.o.arbre_mois.selection_set("12")

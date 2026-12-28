@@ -275,8 +275,8 @@ def importer(chemin: Path, compte: str | None = None) -> list[dict]:
         for annee, recues in sorted(_par_annee(releve).items()):
             anciennes, intact = _charger(nom, annee)
             if not intact:
-                raise ListeModifiee(f"{nom} {annee} : la liste officielle a été modifiée en dehors de Reconsigliere. "
-                                    "Refais-la depuis les relevés avant d'en ajouter un.")
+                raise ListeModifiee(f"{nom} {annee} : le relevé bancaire a été modifié en dehors de Reconsigliere. "
+                                    "Refais-le depuis les fichiers gardés avant d'en ajouter un.")
             nouvelles, ecarts, completees = _comparer(anciennes, recues)
             ecarts += _dans_un_mois_verrouille(nom, annee, nouvelles)
             differences += [f"{nom} {annee}. {e}" for e in ecarts]
@@ -316,7 +316,7 @@ def refaire(compte: str, annee: int) -> None:
     copies = sorted((f for f in (dossier(compte, annee) / "releves").glob("*") if not f.name.startswith("~$")),
                     key=lambda f: (f.name[:15], ordre.get(f.name, len(ordre)), f.name))
     if not copies:
-        raise ListeModifiee(f"{compte} {annee} : aucun relevé gardé, la liste officielle ne peut pas être refaite.")
+        raise ListeModifiee(f"{compte} {annee} : aucun fichier gardé, le relevé bancaire ne peut pas être refait.")
     lignes, imports, devise = [], [], compte[-3:]
     for f in copies:
         moment, _, nom = f.name.split("_", 2)

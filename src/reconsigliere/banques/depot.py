@@ -45,7 +45,7 @@ def _releve(chemin: Path, demander_compte) -> tuple[str, set]:
 def _annotee(chemin: Path) -> tuple[str, set]:
     b = reprise.reprendre(chemin)
     n = sum(b["reprises"].values())
-    texte = f"{chemin.name}\nListe annotée : {_s(n)} reprise{'s' if n > 1 else ''}, {_s(b['valeurs'], 'valeur')} dans la liste de travail."
+    texte = f"{chemin.name}\nListe annotée : {_s(n)} reprise{'s' if n > 1 else ''}, {_s(b['valeurs'], 'valeur')} dans la page Travail."
     return (texte + _liste("Totaux de paiements déjà détaillés, non repris :", b["totaux_ignores"])
             + _liste("Paiements identiques, repris en partie :", b["partielles"])
             + _liste("Sans correspondance unique, non repris :", b["sans_correspondance"]),
@@ -68,7 +68,7 @@ def ajouter(fichiers: list, demander_compte) -> list[str]:
         except (FormatInconnu, officiel.CompteInconnu, officiel.ListeModifiee, verification.PageVerrouillee) as e:
             messages.append(f"{chemin.name} : pas ajouté. {e}")
         except officiel.RelevesDifferents as e:
-            messages.append(f"{chemin.name} : rien n'a été ajouté, ce relevé contredit la liste officielle.\n{e}")
+            messages.append(f"{chemin.name} : rien n'a été ajouté, ce relevé contredit le relevé bancaire déjà enregistré.\n{e}")
         except OSError as e:
             messages.append(f"{chemin.name} : pas ajouté, fichier inaccessible (ouvert dans Excel ?). {e}")
     for compte, annee in sorted(touches):

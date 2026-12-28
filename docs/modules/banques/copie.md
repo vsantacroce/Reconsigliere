@@ -20,7 +20,7 @@ Rien lui-même : l'Excel passe par [banques.export](export.md), dans `sorties/ba
 
 ## Ce qui casse si on le change
 
-- **La forme de la copie** : les copies déjà gardées doivent rester lisibles. On peut ajouter une information, pas en renommer ni en retirer une. Salaires y lit le partenaire, la catégorie, l'employé et le mois.
+- **La forme de la copie** : les copies déjà gardées doivent rester lisibles. On peut ajouter une information, pas en renommer ni en retirer une. Une copie d'avant la 0.32.0 n'a pas de libellé corrigé : il est lu comme vide. Salaires y lit le partenaire, la catégorie, l'employé et le mois.
 - **Les valeurs comparées** : en retirer une cacherait un changement fait après la vérification.
 - Une page vérifiée reste visible même si sa liste officielle a disparu du dossier.
 

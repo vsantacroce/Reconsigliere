@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Écrit l'Excel d'un compte et d'une année : totaux et contrôle, liste officielle, liste de travail, historique.
+Écrit l'Excel d'un compte et d'une année : totaux et contrôle, relevé bancaire, travail, historique. La feuille « Travail » montre le libellé corrigé quand il y en a un ; « Relevé bancaire » garde toujours celui de la banque.
 
 ## Ce qu'il lit
 
@@ -14,7 +14,7 @@ La liste qu'on lui donne : celle du jour ou une copie vérifiée ([banques.copie
 
 ## Ce qui casse si on le change
 
-- **Totaux en formules** : ils visent des colonnes précises (`I` de la liste officielle, `E` et `G` de la liste de travail). Déplacer une colonne fausse les totaux.
+- **Totaux en formules** : ils visent des colonnes précises (`I` de « Relevé bancaire », `E` et `G` de « Travail »). Déplacer une colonne fausse les totaux.
 - La colonne « Montant compté » est vide pour le total d'un paiement détaillé, pour ne pas le compter deux fois.
 - Si le fichier est ouvert dans Excel, l'export demande de le fermer.
 

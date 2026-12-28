@@ -26,7 +26,7 @@ def comptes() -> dict[str, list[int]]:
 
 def _alertes(vue: dict) -> list[str]:
     off, n = vue["officiel"], vue["comptage"]
-    alertes = [] if off["intact"] else ["La liste officielle a été modifiée en dehors de Reconsigliere."]
+    alertes = [] if off["intact"] else ["Le relevé bancaire a été modifié en dehors de Reconsigliere."]
     alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
                 for r in off["ruptures"]]
     if vue["illisibles"]:

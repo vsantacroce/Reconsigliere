@@ -31,37 +31,38 @@ flowchart LR
   c22["Salaires À vérifier"]
   c23["Salaires Historique"]
   c24["Salaires Excel fiduciaire"]
-  c25["Banques"]
-  c26["Données de l'employé"]
-  c27["Contrôle canton"]
-  c28["Documents : vue d'ensemble"]
-  c29["Documents : plan comptable"]
-  c30["Documents : bilan"]
-  c31["Documents : compte de résultat"]
-  c32["Documents : grand livre"]
-  c33["Documents : annexe"]
-  c34["Documents : autres pages"]
-  c35["Brevets"]
-  c36["Projets"]
-  c37["Revenus"]
-  c38["Plan comptable"]
-  c39["Partenaires"]
-  c40["Année comptable"]
-  c41["Réconciliation"]
-  c42["Apprentissage"]
-  c26 --> c15
+  c25["Banques : Relevé bancaire"]
+  c26["Banques : Travail"]
+  c27["Données de l'employé"]
+  c28["Contrôle canton"]
+  c29["Documents : vue d'ensemble"]
+  c30["Documents : plan comptable"]
+  c31["Documents : bilan"]
+  c32["Documents : compte de résultat"]
+  c33["Documents : grand livre"]
+  c34["Documents : annexe"]
+  c35["Documents : autres pages"]
+  c36["Brevets"]
+  c37["Projets"]
+  c38["Revenus"]
+  c39["Plan comptable"]
+  c40["Partenaires"]
+  c41["Année comptable"]
+  c42["Réconciliation"]
+  c43["Apprentissage"]
+  c27 --> c15
   c2 --> c16
   c0 --> c16
   c3 --> c17
-  c26 --> c17
+  c27 --> c17
   c0 --> c18
-  c25 --> c19
+  c26 --> c19
   c0 --> c19
   c1 --> c19
   c16 --> c20
   c15 --> c20
   c17 --> c20
-  c27 --> c20
+  c28 --> c20
   c0 --> c20
   c18 --> c21
   c19 --> c21
@@ -79,41 +80,42 @@ flowchart LR
   c1 --> c24
   c0 --> c24
   c5 --> c25
-  c6 --> c25
-  c4 --> c26
-  c26 --> c27
-  c17 --> c27
-  c11 --> c28
+  c25 --> c26
+  c6 --> c26
+  c4 --> c27
+  c27 --> c28
+  c17 --> c28
   c11 --> c29
   c11 --> c30
   c11 --> c31
   c11 --> c32
   c11 --> c33
   c11 --> c34
-  c12 --> c35
-  c13 --> c36
+  c11 --> c35
+  c12 --> c36
   c13 --> c37
-  c29 --> c38
-  c32 --> c38
-  c14 --> c38
-  c32 --> c39
-  c29 --> c39
+  c13 --> c38
+  c30 --> c39
+  c33 --> c39
   c14 --> c39
-  c38 --> c40
-  c39 --> c40
-  c35 --> c40
-  c36 --> c40
-  c37 --> c40
-  c7 --> c41
-  c8 --> c41
-  c9 --> c41
-  c10 --> c41
-  c38 --> c41
+  c33 --> c40
+  c30 --> c40
+  c14 --> c40
   c39 --> c41
-  c41 --> c42
+  c40 --> c41
+  c36 --> c41
+  c37 --> c41
+  c38 --> c41
+  c7 --> c42
+  c8 --> c42
+  c9 --> c42
   c10 --> c42
-  c38 --> c42
   c39 --> c42
+  c40 --> c42
+  c42 --> c43
+  c10 --> c43
+  c39 --> c43
+  c40 --> c43
 ```
 
 ## Classeur de paie
@@ -169,7 +171,7 @@ Vient de l'extérieur : `entrees/09_banques`.
 
 Ce qui sort :
 
-- Transactions et soldes → Banques
+- Transactions et soldes → Banques : Relevé bancaire
 
 ## Tes corrections dictées
 
@@ -177,7 +179,8 @@ Vient de l'extérieur : `entrees/09_banques`.
 
 Ce qui sort :
 
-- Partenaire, catégorie, employé, mois → Banques
+- Partenaire, catégorie, employé, mois → Banques : Travail
+- Libellé corrigé → Banques : Travail
 
 ## Transactions à réconcilier
 
@@ -294,7 +297,7 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Transactions avec partenaire, catégorie, employé et mois ← Banques
+- Transactions avec partenaire, catégorie, employé et mois ← Banques : Travail
 - Virements aux employés ← Classeur de paie
 - Année et part de salaire d'un virement ← Tes corrections de la fiche de salaires
 
@@ -371,16 +374,28 @@ Ce qui sort :
 
 - Excel pour la fiduciaire → repris par aucune autre page
 
-## Banques
+## Banques : Relevé bancaire
 
 Ce qui entre :
 
 - Transactions et soldes ← Relevés de la banque
+
+Ce qui sort :
+
+- Transactions et soldes de chaque mois → Banques : Travail
+
+## Banques : Travail
+
+Ce qui entre :
+
+- Transactions et soldes de chaque mois ← Banques : Relevé bancaire
 - Partenaire, catégorie, employé, mois ← Tes corrections dictées
+- Libellé corrigé ← Tes corrections dictées
 
 Ce qui sort :
 
 - Transactions avec partenaire, catégorie, employé et mois → Salaires 5. Payé par la banque
+- Libellé corrigé → repris par aucune autre page
 
 ## Données de l'employé
 

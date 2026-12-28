@@ -1,1 +1,1 @@
-"""Banques : par compte et par année, la liste officielle jamais modifiée et la liste de travail corrigée par lots."""
+"""Banques : par compte et par année, le relevé jamais modifié, verrouillé mois par mois, et la page Travail corrigée par lots."""

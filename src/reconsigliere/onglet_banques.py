@@ -84,7 +84,7 @@ class OngletBanques:
         self.lbl_alerte = ttk.Label(haut, foreground="#c2410c", text="", justify="left")
         for etiquette in (self.lbl_totaux, self.lbl_message, self.lbl_alerte):
             fenetre._texte_souple(etiquette)
-        self.btn_refaire = ttk.Button(haut, text="Refaire la liste officielle depuis les relevés", command=self._refaire)
+        self.btn_refaire = ttk.Button(haut, text="Refaire le relevé bancaire depuis les fichiers gardés", command=self._refaire)
 
         self.cadre_comptes = ttk.Frame(parent)
         self.arbre_comptes = onglet_etapes.tableau(self.cadre_comptes, 12)
@@ -146,7 +146,10 @@ class OngletBanques:
 
     def _construire_releve(self, parent) -> None:
         ligne = ttk.Frame(parent)
-        ligne.pack(fill="x", pady=(0, 6))
+        ligne.grid(row=0, sticky="ew", pady=(0, 6))
+        parent.columnconfigure(0, weight=1)
+        for rang in (1, 3):   # fenêtre basse : les deux tableaux se partagent la place, les écritures ne disparaissent pas
+            parent.rowconfigure(rang, weight=1, minsize=px(110))
         self.btn_verrouiller = ttk.Button(ligne, text="", style="Verrou.TButton", compound="left", command=self._verrouiller)
         self.btn_verrouiller.pack(side="left")
         self.btn_ouvrir_mois = ttk.Button(ligne, text="Déverrouiller", style="Verrou.TButton", compound="left", command=self._deverrouiller)
@@ -154,15 +157,16 @@ class OngletBanques:
         self.lbl_empeche = ttk.Label(ligne, foreground=bandeau_verification.ORANGE, text="")
         self.lbl_empeche.pack(side="left", padx=(10, 0))
         haut = ttk.Frame(parent)
-        haut.pack(fill="x")
+        haut.grid(row=1, sticky="nsew")
         self.arbre_mois = onglet_etapes.tableau(haut, len(releve.MOIS))
         _colonnes(self.arbre_mois, COLONNES_MOIS)
         self.arbre_mois.configure(selectmode="browse")
+        self.arbre_mois.bind("<Configure>", lambda _e: self.arbre_mois.after_idle(self._garder_mois_visible), add="+")
         self.arbre_mois.bind("<<TreeviewSelect>>", lambda _e: self._choisir_mois())
         self.lbl_mois = ttk.Label(parent, style="Chemin.TLabel", text="")
-        self.lbl_mois.pack(anchor="w", pady=(10, 4))
+        self.lbl_mois.grid(row=2, sticky="w", pady=(8, 4))
         bas = ttk.Frame(parent)
-        bas.pack(fill="both", expand=True)
+        bas.grid(row=3, sticky="nsew")
         self.arbre_ecritures = onglet_etapes.tableau(bas, 8)
         _colonnes(self.arbre_ecritures, COLONNES_ECRITURES)
 
@@ -271,6 +275,7 @@ class OngletBanques:
         self.signature = self._signature()
         self._montrer_cadre()
         self.btn_refaire.pack_forget()
+        self.lbl_message.pack(fill="x", anchor="w", pady=(4, 0), after=self.lbl_totaux)
         self.lbl_alerte.pack_forget()
         try:
             if self._compte():
@@ -345,7 +350,11 @@ class OngletBanques:
         if self.vue is None:
             return
         n = self.vue["comptage"]
-        self.lbl_message.configure(text="" if self.v_page.get() == "releve" else (
+        if self.v_page.get() == "releve":
+            self.lbl_message.pack_forget()
+            return
+        self.lbl_message.pack(fill="x", anchor="w", pady=(4, 0), after=self.lbl_totaux)
+        self.lbl_message.configure(text=(
             f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
             + ("Page verrouillée : déverrouille la page avant de corriger." if self.bandeau.etat.verrouillee else
                "Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici.")))
@@ -374,8 +383,8 @@ class OngletBanques:
         if refusees:
             alertes.append(f"{refusees} correction(s) refusée(s) depuis la vérification : voir la page « Historique ».")
         if actuel is not None and not actuel["officiel"]["intact"]:
-            alertes.append("La liste officielle ne correspond plus à celle que Reconsigliere a écrite. Si OneDrive est en train de "
-                           "synchroniser, attends la fin ; sinon, refais-la depuis les relevés gardés.")
+            alertes.append("Le relevé bancaire ne correspond plus à celui que Reconsigliere a écrite. Si OneDrive est en train de "
+                           "synchroniser, attends la fin ; sinon, refais-le depuis les fichiers gardés.")
             self.btn_refaire.pack(anchor="w", pady=(6, 0))
         alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
                     for r in off["ruptures"]]
@@ -412,7 +421,12 @@ class OngletBanques:
         if self.mois:
             choix = str(self.mois_choisi or releve.dernier_complet(self.mois) or self.mois[0]["mois"])
             self.arbre_mois.selection_set(choix)
+            self.arbre_mois.see(choix)
         self._montrer_mois()
+
+    def _garder_mois_visible(self) -> None:
+        if choix := self.arbre_mois.selection():
+            self.arbre_mois.see(choix[0])
 
     def _choisir_mois(self) -> None:
         choix = self.arbre_mois.selection()

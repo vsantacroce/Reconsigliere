@@ -1,6 +1,6 @@
 # Banques : « Relevé bancaire », verrouillé mois par mois
 
-État : proposée à V le 28.12.2026. Rien n'est codé avant sa réponse.
+État : approuvée par V le 28.12.2026 (« Oui, construire »).
 
 ## But
 

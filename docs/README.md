@@ -29,7 +29,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 4. **Salaires** : par exercice et par employé, le net dû, payé dans l'année, reporté et payé l'année suivante ;
    un Excel à formules pour la fiduciaire, avec chaque virement et sa preuve. Les taux des assurances, avec leur PDF, servent au calcul une fois vérifiés.
    Les virements viennent de Banques, les bruts des contrats et l'impôt de son tableau, vérifiés ou non, avec leur signe ; le classeur de paie sert à comparer.
-5. **Banques** : par compte et par année, la liste officielle de la banque, jamais modifiée, et la liste de travail avec partenaires,
+5. **Banques** : par compte et par année, le relevé de la banque, jamais modifié, verrouillé mois par mois quand il est complet, et la page Travail avec libellés corrigés, partenaires,
    catégories et historique des corrections dictées à Claude.
 6. **Impôt à la source** (page de Salaires) : par année, le tableau par employé et par mois (salaire, bonus, impôt, barème), comparé avec les contrats avant d'être vérifié.
 7. **Pages vérifiées** : le badge « Vérifié », la copie figée de chaque page certifiée et son journal. Dans tous les onglets.
@@ -85,6 +85,7 @@ flowchart LR
 
   subgraph banq["Banques"]
     BDE["banques.depot<br/>lecteurs, reprise, règles"]
+    BRE["banques.releve<br/>verrou par mois"]
     BTR["banques.travail"]
   end
 

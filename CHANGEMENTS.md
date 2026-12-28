@@ -1,5 +1,14 @@
 # Changements
 
+## 0.32.0 — Relevé bancaire, verrouillé mois par mois
+
+- Banques a trois pages : « Relevé bancaire », « Travail » et « Historique ». Les deux premières remplacent « Liste officielle » et « Liste de travail ».
+- Relevé bancaire : une ligne par mois avec les soldes, les entrées, les sorties et le nombre d'écritures. Un clic sur un mois montre ses écritures, avec les libellés de la banque. Rien n'y est modifiable.
+- « Verrouiller jusqu'à novembre » verrouille d'un clic tous les mois jusque-là. Un mois pas terminé ou incomplet ne se verrouille pas. « Déverrouiller » rouvre un mois, d'un clic.
+- Un nouveau relevé ajoute la suite. S'il apporte une écriture dans un mois verrouillé, il est refusé en entier.
+- Travail : un libellé corrigé s'ajoute à côté de celui de la banque. La page se vérifie quand les douze mois du compte sont verrouillés.
+- « Tous les comptes » montre jusqu'à quel mois chaque relevé est verrouillé.
+
 ## 0.31.0 — relevé Excel avec débit et crédit, noms complétés par un relevé plus détaillé
 
 - Banques lit un Excel avec les colonnes Date, Libellé, Débit, Crédit, Solde, et sa feuille « Détail des groupes » : chaque paiement groupé

@@ -129,7 +129,7 @@ def empechement(les_mois: list[dict], jusqua: int) -> str:
             continue
         nom = f"{MOIS[m['mois'] - 1]} {m['annee']}"
         if not m["intact"]:
-            return "La liste de la banque a été modifiée en dehors de Reconsigliere."
+            return "Le relevé bancaire a été modifié en dehors de Reconsigliere."
         if m["a_revoir"]:
             return f"{nom} : l'historique n'est pas encore lisible."
         if m["etat"] == MANQUE:

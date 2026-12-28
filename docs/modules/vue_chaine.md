@@ -25,7 +25,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 - **« Seulement pour comparer »** est écrit à côté d'une information que la page montre sans l'attendre, comme les contrats dans Impôt à la source. Cette source n'est pas dessinée avant la page.
 - **Ces informations ne sont que dans cette vue** (décision D78) : ne pas les remettre en haut des pages.
 - **L'image n'est jamais dessinée à la main** : un lien absent de l'image est un lien absent des contrats.
-- **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
+- **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document, page de Banques), et `montrer_page` y retourne. Un onglet qui
   gagne des sous-onglets doit y être ajouté, sinon la ligne du bas montrerait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat.
 - Les liens qui sautent par-dessus la page du milieu ne sont pas dessinés : ils ne la concernent pas. Ils sont dans « Voir toute la chaîne ».
 - **Taille des cases** : elle vient de l'échelle commune d'[affichage](affichage.md), comme le texte.
@@ -37,7 +37,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (303 lignes)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (307 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md)
 - **Bibliothèques externes :** aucune

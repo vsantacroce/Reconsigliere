@@ -38,6 +38,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **`annees`** : la réconciliation des salaires utilise aussi les virements des deux années précédentes, qui doivent être vérifiés s'ils existent.
   L'année suivante est montrée mais ne bloque pas, sinon rien ne pourrait être vérifié avant la fin de l'année d'après.
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
+- **Banques : Travail** attend « Banques : Relevé bancaire » : on ne certifie pas un travail fait sur un mois où il peut manquer des écritures.
 - **Banques et Impôt à la source** entrent dans Salaires sans être `obligatoire` : une année sans relevé ou sans tableau reste vérifiable avec le classeur de paie. Dès
   qu'un compte existe pour l'année, « Payé par la banque » attend qu'il soit vérifié.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
@@ -50,7 +51,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (270 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (274 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
