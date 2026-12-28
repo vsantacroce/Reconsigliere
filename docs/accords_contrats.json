@@ -43,6 +43,15 @@
     "Salaires 6. Calcul\n  avant, entre : Taux, plafonds et montants LPP vérifiés, depuis Salaires 2. Assurances, obligatoire\n  après, entre : Taux, plafonds et montants LPP, depuis Salaires 2. Assurances, obligatoire\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "7cfbd01c92114ea4fc320fa1af18138af982e9abac8f18476d84122b37d8da83"
+  },
+  {
+   "le": "2026-12-28",
+   "paroles": "Oui, l'écart bloque Calcul (réponse à la carte « Changer ces deux contrats, Impôt à la source et Calcul ? », 28.12.2026)",
+   "changements": [
+    "Salaires 3. Impôt à la source\n  avant, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  avant, entre : Mois soumis à l'impôt à la source, depuis Données de l'employé, obligatoire\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, seulement pour comparer\n  après, entre : Mois soumis à l'impôt à la source, depuis Données de l'employé, seulement pour comparer\n  après, sort : Salaire et bonus déclarés au canton par mois\n  pages touchées ensuite : Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Salaires 6. Calcul\n  après, entre : Salaire et bonus déclarés au canton par mois, depuis Salaires 3. Impôt à la source\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "3128de1a2a00ba708c3921af253d0349bfb39d7ee5bc1a1a88a4e5764f9a850d"
   }
  ],
  "contrats": {
@@ -274,7 +283,8 @@
   "impot_source": {
    "titre": "Salaires 3. Impôt à la source",
    "sorties": [
-    "Impôt par employé et par mois"
+    "Impôt par employé et par mois",
+    "Salaire et bonus déclarés au canton par mois"
    ],
    "dossiers": [
     "entrees/10_impot_source"
@@ -295,7 +305,8 @@
      "annees": [
       0
      ],
-     "obligatoire": true
+     "obligatoire": false,
+     "comparaison": true
     },
     {
      "de": "employes",
@@ -303,7 +314,8 @@
      "annees": [
       0
      ],
-     "obligatoire": true
+     "obligatoire": false,
+     "comparaison": true
     }
    ]
   },
@@ -396,6 +408,14 @@
     {
      "de": "impot_source",
      "quoi": "Impôt par employé et par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "impot_source",
+     "quoi": "Salaire et bonus déclarés au canton par mois",
      "annees": [
       0
      ],

@@ -79,6 +79,13 @@ def _dire_avant(pages: list[str]) -> str:
     return f"Cette page est calculée depuis d'autres. Vérifie d'abord : {', '.join(pages)}." if pages else ""
 
 
+def _raison_avant(avant: list[str]) -> str:
+    """Écrite à côté du bouton gris. Quand seuls des écarts restent, il n'y a plus de page à vérifier, mais un salaire à corriger."""
+    if all(x.startswith("l'écart entre l'impôt") for x in avant):
+        return "Des salaires de l'impôt à la source ne sont pas ceux des contrats."
+    return "Vérifie d'abord les pages d'avant."
+
+
 def page_tableaux(nom: Callable[[], str], titre: Callable[[], str], relire: Callable[[], dict | None], actualiser: Callable[[], None],
                   cause: str = Page.cause) -> Page:
     """Une page dont le contenu a ses tableaux sous « tableaux » (voir copies) : comparaison et Excel sont les mêmes pour toutes."""
@@ -147,7 +154,7 @@ class Bandeau:
         poser_badge(self.badge, texte, couleur)
         poser_bouton(self.btn_action, e.verifiee, couleur)
         self.empeche = ("" if e.verifiee else "L'historique n'est pas encore lisible." if e.illisibles else
-                        "Rien à verrouiller ici pour l'instant." if self.affiche is None else "Vérifie d'abord les pages d'avant." if avant else "")
+                        "Rien à verrouiller ici pour l'instant." if self.affiche is None else _raison_avant(avant) if avant else "")
         self.bloquer("")
         for etiquette, contenu in ((self.lbl_detail, detail), (self.lbl_alerte, alerte)):
             etiquette.configure(text=contenu)

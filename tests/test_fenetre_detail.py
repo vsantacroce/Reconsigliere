@@ -140,15 +140,22 @@ class TestDetailAuClic(retour.Gestes):
         self.appuyer(vide)
         self.assertIsNone(self.ouvert())
 
+    @staticmethod
+    def fichiers():
+        """Les fichiers du dossier de travail, sans le signal « programme ouvert », qui s'écrit tout seul de temps en temps."""
+        return sorted((f, f.stat().st_mtime_ns) for f in config.RACINE.rglob("*") if f.is_file() and f.parent.name != "presence")
+
     def test_page_verrouillee_montre_sa_copie_et_rien_n_est_ecrit(self):
         verification.verifier(impot_source.page(2026), impot_source.contenu(2026))
         impot_source.chemin(2026).unlink()
         self.p.actualiser()
         self.attendre()
-        avant = sorted((f, f.stat().st_mtime_ns) for f in config.RACINE.rglob("*") if f.is_file())
+        avant = self.fichiers()
         self.appuyer(self.case("9'000.00", 12))
         self.assertIn("1'080.00", self.ouvert())
-        self.assertEqual(sorted((f, f.stat().st_mtime_ns) for f in config.RACINE.rglob("*") if f.is_file()), avant)
+        self.appuyer(self.case("14'000.00", 12))
+        self.assertIn("Rossi Paul", self.ouvert())
+        self.assertEqual(self.fichiers(), avant)
 
 
 if __name__ == "__main__":

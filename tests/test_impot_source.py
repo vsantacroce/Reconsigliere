@@ -155,11 +155,11 @@ class TestControle(Dossier):
         impot_source.ecrire(2026, EMPLOYES)
 
     def etats(self, employe=0, jour=date(2027, 1, 5)):
-        c = impot_source.contenu(2026)
+        c = impot_source.comparer(impot_source.contenu(2026))
         return "".join({"égal": "V", "écart": "R", "": "-"}[x] for x in impot_source.etats(c["controle"][employe], impot_source.dernier_mois(c, jour)))
 
     def ecarts(self):
-        return impot_source.ecarts(impot_source.contenu(2026), date(2027, 1, 5))
+        return impot_source.ecarts(impot_source.comparer(impot_source.contenu(2026)), date(2027, 1, 5))
 
     def test_tout_est_egal(self):
         employes_du_tableau()
@@ -169,7 +169,7 @@ class TestControle(Dossier):
         employes_du_tableau()
         self.modifier("H2", 4000)   # juin
         self.assertEqual(self.etats(), "VVVVV" + "R" * 7)
-        self.assertEqual(self.ecarts(), ["l'écart avec le contrat (Employé A, depuis juin)"])
+        self.assertEqual(self.ecarts(), ["l'écart entre l'impôt à la source et le contrat (Employé A, depuis juin)"])
 
     def test_un_mois_corrige_le_mois_suivant_ne_bloque_pas(self):
         employes_du_tableau()
@@ -191,7 +191,7 @@ class TestControle(Dossier):
         self.assertEqual(self.etats(), "R" * 12)
         ajouter("Employé C", 2026, contrat("2026-01-01"))
         ajouter("Employé D", 2026, contrat("2026-01-01"), impot=())
-        c = impot_source.contenu(2026)
+        c = impot_source.comparer(impot_source.contenu(2026))
         self.assertEqual([x["nom"] for x in c["controle"]], ["Employé A", "Employé B", "Employé C"])
         self.assertFalse(c["controle"][2]["dans_tableau"])
         self.assertEqual(self.etats(2), "R" * 12)
@@ -217,7 +217,7 @@ class TestDetail(Dossier):
         super().setUp()
         employes_du_tableau()
         impot_source.ecrire(2026, EMPLOYES)
-        self.c = impot_source.contenu(2026)
+        self.c = impot_source.comparer(impot_source.contenu(2026))
 
     def valeurs(self, *demande):
         return {x["valeurs"][0]: x["valeurs"][1:] for x in impot_source.detail(self.c, *demande)["lignes"]}
@@ -236,14 +236,14 @@ class TestDetail(Dossier):
     def test_deux_lignes_de_la_meme_personne(self):
         """Le tableau peut avoir une deuxième ligne, d'un ancien contrat : les montants s'ajoutent, les deux barèmes sont montrés."""
         impot_source.ecrire(2026, [*EMPLOYES, {**EMPLOYES[0], "nom": "Employé A (inactif)", "Barème": ["B1N"] * 12}])
-        self.c = impot_source.contenu(2026)
+        self.c = impot_source.comparer(impot_source.contenu(2026))
         cle = next(x["employe"] for x in self.c["controle"] if x["nom"].startswith("Employé A"))
         v = self.valeurs(cle, 0)
         self.assertEqual((v["Impôt"][0], v["Barème"][0]), (800.2, "A0N, B1N"))
 
     def test_sans_contrat_la_colonne_est_vide(self):
         impot_source.ecrire(2026, [{**EMPLOYES[0], "nom": "Sans Contrat"}])
-        self.c = impot_source.contenu(2026)
+        self.c = impot_source.comparer(impot_source.contenu(2026))
         self.assertEqual(self.valeurs("sans-contrat", 0)["Total"], [5000, None])
 
     def test_total_de_tous(self):
@@ -253,6 +253,12 @@ class TestDetail(Dossier):
 
     def test_total_sans_les_employes_absents_ce_mois(self):
         self.assertEqual([x["valeurs"][0] for x in impot_source.detail(self.c, "", 0)["lignes"]], ["Employé A", "Total"])
+
+    def test_total_quand_les_contrats_sont_illisibles(self):
+        """La page montre alors le tableau sans comparaison : le total garde ses employés."""
+        self.c["controle"] = []
+        self.assertEqual([x["valeurs"] for x in impot_source.detail(self.c, "", 10)["lignes"]],
+                         [["Employé A", 6000.5, 400.1], ["Employé B", 3000, 50], ["Total", 9000.5, 450.1]])
 
 
 class TestOnglet(Dossier):
@@ -277,9 +283,10 @@ class TestOnglet(Dossier):
         self._preparer()
         self.modifier("H2", 4000)
         self.o.actualiser()
-        self.assertEqual([self.couleur("employe-a", m) for m in (5, 6, 12)], [bandeau.VERT, bandeau.ROUGE, bandeau.ROUGE])
-        self.assertIn("disabled", self.o.bandeau.btn_action.state())
-        self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), ["l'écart avec le contrat (Employé A, depuis juin)"])
+        self.assertEqual([self.couleur("employe-a", m) for m in (5, 6, 12)], ["#8fb4f0", bandeau.ROUGE, bandeau.ROUGE])
+        self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
+        self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), [])
+        self.assertEqual(impot_source.ecarts_du_jour(2026), ["l'écart entre l'impôt à la source et le contrat (Employé A, depuis juin)"])
         self.o.ouvrir_detail("employe-a")
         self.assertIn("à partir de juin", self.o.lbl_difference.cget("text"))
         juin = self.o.arbre_detail.item(self.o.arbre_detail.get_children()[6], "values")
@@ -292,27 +299,64 @@ class TestOnglet(Dossier):
         self.assertIn("égaux chaque mois", self.o.lbl_difference.cget("text"))   # le détail reste ouvert et suit
         self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
 
-    def test_un_employe_pas_verifie_bloque_l_impot(self):
+    def test_une_page_source_se_verrouille_sans_attendre_les_employes(self):
         self._preparer()
-        self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
         verification.revoquer(employes.page("employe-b", 2026))
+        self.modifier("H2", 4000)                                       # un écart avec le contrat reste rouge, sans bloquer
         self.o.actualiser()
-        self.assertIn("disabled", self.o.bandeau.btn_action.state())
-        self.assertEqual(self.o.bandeau.lbl_detail.cget("text"), "")
-        self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), ["Employe B (Données de l'employé)"])
+        self.assertEqual(self.o.bandeau.lbl_raison.cget("text"), "")
+        self._verifier()
+        self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertEqual(self.couleur("employe-a", 12), bandeau.ROUGE)
 
-    def test_rien_n_est_vert_sans_la_page_de_l_employe_verifiee(self):
+    def test_un_contrat_change_ne_touche_pas_l_impot_verrouille(self):
         self._preparer()
+        self._verifier()
+        verification.revoquer(employes.page("employe-a", 2026))
+        employes.enregistrer("employe-a", 2026, {**employes.lignes_de(employes.lire("employe-a"), 2026), "contrats": [contrat("2026-01-01", 72000)]})
+        self.o.actualiser()
+        self.assertEqual((self.o.bandeau.badge.cget("background"), self.o.bandeau.lbl_alerte.cget("text")), (bandeau.VERT, ""))
+        self.assertEqual(self.couleur("employe-a", 1), bandeau.ROUGE)   # la comparaison, elle, suit le contrat du jour
+
+    def test_le_verrou_tient_les_cinq_lignes_de_chaque_mois(self):
+        """Salaire, bonus, impôt, barème et corrections : modifiés dans le fichier après le verrou, ni la page ni le calcul ne bougent."""
+        self._preparer()
+        self._verifier()
+        page, calcul = [self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()], impot_source.du_jour(2026)
+        for colonne in "CDEFGHIJKLMN":
+            for ligne, valeur in enumerate((9999, 888, 777, "Z9Z", 66), start=2):
+                self.modifier(f"{colonne}{ligne}", valeur)
+        self.assertNotEqual(impot_source.lire(2026)["employes"][0]["Cor"], calcul["employes"][0]["Cor"])
+        self.o.actualiser()
+        self.assertEqual([self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()], page)
+        self.assertEqual(impot_source.du_jour(2026), calcul)
+        self.assertIn("60 valeur(s)", self.o.bandeau.lbl_alerte.cget("text"))   # 5 lignes sur 12 mois, toutes signalées
+        with self.assertRaises(verification.PageVerrouillee):
+            impot_source.ecrire(2026, EMPLOYES)
+
+    def test_copie_qui_garde_encore_les_contrats(self):
+        """Une page vérifiée de la version 0.21.0 à la 0.28.4 reste verte."""
+        self._preparer()
+        verification.verifier("impot_source/2026", impot_source.comparer(impot_source.contenu(2026)))
+        self.o.actualiser()
+        self.assertEqual((self.o.bandeau.badge.cget("background"), self.o.bandeau.lbl_alerte.cget("text")), (bandeau.VERT, ""))
+
+    def test_vert_seulement_quand_les_deux_pages_sont_verifiees(self):
+        self._preparer()
+        self.assertNotIn(bandeau.VERT, {self.couleur("employe-b", m) for m in range(1, 13)})   # l'employé seul ne suffit pas
+        self._verifier()
         self.assertEqual({self.couleur("employe-b", m) for m in (9, 10, 11)}, {bandeau.VERT})
         verification.revoquer(employes.page("employe-b", 2026))
         self.o.actualiser()
         self.assertNotIn(bandeau.VERT, {self.couleur("employe-b", m) for m in range(1, 13)})
         self.assertEqual(self.couleur("employe-a", 1), bandeau.VERT)
         self.o.ouvrir_detail("employe-b")
-        self.assertIn("n'est pas encore vérifiée", self.o.lbl_difference.cget("text"))
+        self.assertIn("Rien n'est vert", self.o.lbl_difference.cget("text"))
 
     def test_une_copie_verifiee_modifiee_n_est_plus_verte(self):
         self._preparer()
+        self._verifier()
+        self.assertEqual(self.couleur("employe-a", 1), bandeau.VERT)
         f = next((self.racine / "entrees" / "11_verifications" / "employes" / "employe-a" / "2026").glob("*.json"))
         f.write_text(f.read_text(encoding="utf-8").replace("60000.0", "60001.0"), encoding="utf-8")
         self.o.actualiser()

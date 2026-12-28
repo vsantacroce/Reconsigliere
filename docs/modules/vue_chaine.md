@@ -22,6 +22,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 
 ## Ce qui casse si on le change
 
+- **« Seulement pour comparer »** est écrit à côté d'une information que la page montre sans l'attendre, comme les contrats dans Impôt à la source. Cette source n'est pas dessinée avant la page.
 - **Ces informations ne sont que dans cette vue** (décision D78) : ne pas les remettre en haut des pages.
 - **L'image n'est jamais dessinée à la main** : un lien absent de l'image est un lien absent des contrats.
 - **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
