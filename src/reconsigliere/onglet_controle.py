@@ -10,8 +10,18 @@ from . import annee_choisie, bandeau_verification, chaine, controle_canton, empl
 from .bandeau_verification import ROUGE
 
 BLANC, CHOISI, FOND_TITRES = "#ffffff", "#dbeafe", "#eef1f5"
-ENTRE, BARRE = 20, 24   # valeur fixe : place entre les deux tableaux, et pour une barre de défilement
+ENTRE, BARRE = 12, 18   # valeur fixe : place entre les deux tableaux, et pour une barre de défilement
+COURT = 12              # valeur fixe : au-delà, un nom ou « pas de contrat » prend deux lignes
 COLONNES_DETAIL = [("Mois", "texte"), ("", "texte"), ("Contrat", "chf"), ("Canton", "chf"), ("Différence", "chf")]
+
+
+def en_deux_lignes(texte: str) -> str:
+    """Un texte long, coupé à l'espace le plus proche du milieu : la colonne reste étroite quand les tableaux sont agrandis."""
+    espaces = [i for i, c in enumerate(texte) if c == " "]
+    if len(texte) <= COURT or not espaces:
+        return texte
+    i = min(espaces, key=lambda i: abs(2 * i - len(texte) + 1))
+    return f"{texte[:i]}\n{texte[i + 1:]}"
 
 
 class OngletControle:
@@ -42,7 +52,7 @@ class OngletControle:
         self.btn_contrats.pack(side="left", padx=(12, 0))
         ttk.Button(haut, text="Ouvrir l'impôt", command=self._ouvrir_impot).pack(side="left", padx=(8, 0))
         self.arbre = onglet_etapes.tableau(self.droite, 14)
-        onglet_etapes.colonnes(self.arbre, COLONNES_DETAIL, etroites=True, largeurs={0: 50, 1: 64, 2: 84, 3: 84, 4: 84})
+        onglet_etapes.colonnes(self.arbre, COLONNES_DETAIL, etroites=True, largeurs={0: 50, 1: 56, 2: 76, 3: 76, 4: 76})
         for w in (self.corps, self.grille):
             w.bind("<Configure>", lambda _e: self._partager(), add="+")
 
@@ -99,7 +109,7 @@ class OngletControle:
             self._cellule(0, c, titre, "", gras=True, fond=FOND_TITRES)
         for r, x in enumerate(self.affiche["employes"], 1):
             self._ligne(r, x, etats)
-        self.reglage.lire(egales=range(2, 1 + len(controle_canton.CASES)))   # « pas de contrat » n'est écrit que sous Salaire
+        self.reglage.lire(egales=range(1, 1 + len(controle_canton.CASES)))
         connus = [x["employe"] for x in self.affiche["employes"]]
         if self.employe not in connus:   # d'abord un employé qui diffère
             self.employe = next((x["employe"] for x in self.affiche["employes"] if controle_canton.differe(x)), connus[0] if connus else "")
@@ -107,9 +117,9 @@ class OngletControle:
 
     def _ligne(self, r: int, x: dict, etats: chaine.Chaine) -> None:
         egal = bandeau_verification.egal([impot_source.page(self.annee), employes.page(x["employe"], self.annee)], etats)
-        cellules = [self._cellule(r, 0, x["nom"], "", gras=True)]
+        cellules = [self._cellule(r, 0, en_deux_lignes(x["nom"]), "", gras=True)]
         for c, cle in enumerate(controle_canton.CASES, 1):
-            texte, couleur = egal if x[cle] == controle_canton.EGAL else (x[cle], ROUGE)
+            texte, couleur = egal if x[cle] == controle_canton.EGAL else (en_deux_lignes(x[cle]), ROUGE)
             cellules.append(self._cellule(r, c, texte, couleur, gras=True))
         for w in cellules:
             w.configure(cursor="hand2")
@@ -118,7 +128,7 @@ class OngletControle:
 
     def _cellule(self, r: int, c: int, texte: str, couleur: str, gras: bool = False, fond: str = BLANC) -> tk.Label:
         w = tk.Label(self.grille, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(5),
-                     anchor="center" if c else "w")
+                     anchor="center" if c else "w", justify="center" if c else "left")
         if couleur:
             w.configure(foreground=couleur)
         w.grid(row=r, column=c, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if r else 1, 1))

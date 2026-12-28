@@ -132,7 +132,7 @@ class TestOnglet(unittest.TestCase):
         """La liste et le détail se partagent toute la page, sans en sortir."""
         from reconsigliere.affichage import px
         o = self.o
-        self.assertEqual(o.gauche.winfo_width() + px(20) + o.droite.winfo_width(), o.corps.winfo_width())
+        self.assertEqual(o.gauche.winfo_width() + px(12) + o.droite.winfo_width(), o.corps.winfo_width())
         self.assertGreater(o.gauche.winfo_width(), px(200))
         self.assertGreater(o.gauche.winfo_height(), px(100))
         self.assertLessEqual(o.droite.winfo_x() + o.droite.winfo_width(), o.corps.winfo_width())
@@ -146,17 +146,45 @@ class TestOnglet(unittest.TestCase):
             with self.subTest(largeur=largeur):
                 self._verifier_partage()
 
-    def test_les_mots_longs_n_elargissent_que_leur_colonne(self):
-        """« pas de contrat » n'est écrit que sous Salaire. Avec un nom long, les deux tableaux tiennent à la taille d'ouverture."""
+    def test_les_textes_longs_prennent_deux_lignes(self):
+        """Les quatre cases gardent la même largeur. Avec un nom long, les deux tableaux tiennent à la taille d'ouverture."""
         from reconsigliere.affichage import px
         impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé au nom très long", [5000] * 12)])
         self.o.actualiser()
         self._tailler(1053)
         larges = [w.winfo_width() for w in self.o.cases["employe-a"][1:]]
-        self.assertEqual(larges[1:], [larges[1]] * 3)
-        self.assertLess(larges[1], larges[0])
-        besoin = self.o.grille.winfo_reqwidth() + sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]) + px(20 + 2 * 24)
+        self.assertEqual(larges, [larges[0]] * 4)
+        self.assertEqual([c[0].cget("text") for c in self.o.cases.values()], ["Employé A", "Employé au\nnom très long", "Employé B"])
+        besoin = self.o.grille.winfo_reqwidth() + sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]) + px(12 + 2 * 18)
         self.assertLessEqual(besoin, self.o.corps.winfo_width())
+
+    def test_tableaux_agrandis_a_130_pour_cent(self):
+        """À la taille d'ouverture, « Fin » et « Différence » restent entières, avec un nom long et tous les mots possibles."""
+        from reconsigliere import tableaux
+        from reconsigliere.affichage import px
+        long = "Alexandrine Montgomery"
+        ajouter(long, 2026, contrat("2025-01-01"), verifie=False)
+        impot_source.ecrire(2026, [ligne("Employé A", [5000] * 6 + [None] * 6), ligne(long, [5000] * 12), ligne("Employé C", [5000] * 12)])
+        self.addCleanup(tableaux.agrandir, self.f.tk, 0)
+        self.o.actualiser()
+        # « différent » fait 65 points avec la police de Windows (mesuré sur le PC de V), 75 au plus ici : une police plus large reçoit la place en plus, pour cinq colonnes
+        tableaux.agrandir(self.f.tk, 3)
+        en_plus = max(0, tableaux._polices[tableaux.GRAS][0].measure("différent") / px(1000) * 1000 - 75)
+        tableaux.agrandir(self.f.tk, 0)
+        self._tailler(1053 + round(5 * en_plus))
+        for geste in (lambda: tableaux.agrandir(self.f.tk, 3), self.o.actualiser):   # agrandir sous les yeux de V, puis rouvrir l'onglet agrandi
+            geste()
+            for _ in range(5):
+                self.f.tk.update()
+            with self.subTest():
+                self._verifier_partage()
+                o = self.o
+                self.assertLessEqual(o.grille.winfo_reqwidth(), o.gauche.winfo_width())
+                self.assertLessEqual(sum(o.arbre.column(c, "width") for c in o.arbre["columns"]), o.arbre.winfo_width())
+        self.assertEqual(self.o.cases["employe-c"][1].cget("text"), "pas de\ncontrat")
+        for cellules in self.o.cases.values():
+            for w in cellules:   # aucun mot coupé
+                self.assertLessEqual(max(map(tableaux._polices[tableaux.GRAS][0].measure, w.cget("text").split("\n"))), w.winfo_width())
 
     def test_place_entre_donnees_de_l_employe_et_salaires(self):
         cles = list(self.f.cadres)
