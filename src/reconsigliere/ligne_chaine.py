@@ -14,7 +14,7 @@ from .affichage import px
 from .contrats import CONTRATS, PAGE
 
 # (taille du texte, marge autour, lettres gardées dans un nom), du plus grand au plus petit : la première qui tient sur une ligne sert.
-TAILLES = [(9, 9, 99), (8, 7, 99), (8, 4, 99), (7, 3, 99), (7, 3, 14), (7, 2, 9), (6, 1, 6)]   # valeur fixe : tailles d'affichage
+TAILLES = [(9, 9, 99), (8, 7, 99), (8, 4, 99), (7, 3, 99), (7, 3, 14), (7, 2, 9), (6, 1, 6), (6, 1, 4), (6, 0, 3)]   # valeur fixe : tailles d'affichage
 ENTRE, FLECHE, HAUT, BORD = 5, 18, 26, 3   # valeur fixe : entre deux cases, pour une flèche, hauteur d'une case, et cadre de la page affichée
 ICI, TRAIT = "#1d4ed8", "#667085"
 
