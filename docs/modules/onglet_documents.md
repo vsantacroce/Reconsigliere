@@ -23,14 +23,15 @@ Rien. Il ouvre les fichiers (document source, classeur, page lisible) avec le pr
 - `montrer_type` ouvre le sous-onglet d'un type : la vue de la chaîne s'en sert pour revenir à la bonne page.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 - **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). L'endroit est le type de document et l'exercice.
+- **Exercice** : celui du haut à l'ouverture ([annee_choisie](annee_choisie.md)). « Tous » reste au choix, avec la bande orange.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_documents.py` (299 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_documents.py` (305 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [copies](copies.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -40,6 +40,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
   qu'un compte existe pour l'année, « Payé par la banque » attend qu'il soit vérifié.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
+- **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
 
 ## Dépendances (automatique)
 

@@ -33,13 +33,14 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 - La taille des carrés et du texte suit Ctrl + molette ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 - **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). `laisser` pose la question avant de quitter des cases pas enregistrées : l'enlever ferait perdre la saisie. La croix de la fenêtre pose la même question.
+- **Année** : celle du haut ([annee_choisie](annee_choisie.md)). Une saisie pas enregistrée garde la page et son année.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (646 lignes)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (655 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

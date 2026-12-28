@@ -25,18 +25,19 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 - **Ces informations ne sont que dans cette vue** (décision D78) : ne pas les remettre en haut des pages.
 - **L'image n'est jamais dessinée à la main** : un lien absent de l'image est un lien absent des contrats.
 - **`page_affichee`** dit quelle page est à l'écran dans chaque onglet (étape de Salaires, type de document), et `montrer_page` y retourne. Un onglet qui
-  gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat et ses propres années.
+  gagne des sous-onglets doit y être ajouté, sinon le bouton ouvrirait la mauvaise case. Un test passe par tous les onglets. Impôt à la source est une page de Salaires avec son propre contrat.
 - Les liens qui sautent par-dessus la page du milieu ne sont pas dessinés : ils ne la concernent pas. Ils sont dans « Voir toute la chaîne ».
 - **Taille des cases** : elle vient de l'échelle commune d'[affichage](affichage.md), comme le texte.
 - **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). La page de départ en fait partie, pour que « Revenir à… » et l'onglet surligné restent justes.
+- **Année** : la chaîne s'ouvre sur l'année de la page et suit celle du haut ([annee_choisie](annee_choisie.md)). `montrer_page` ouvre une page sur l'année regardée dans la chaîne.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (315 lignes)
-- **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (303 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

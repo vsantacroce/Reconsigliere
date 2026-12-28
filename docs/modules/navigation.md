@@ -23,13 +23,14 @@ Rien. Le chemin est gardé en mémoire et oublié à la fermeture. Un retour ne 
 - **Petite fenêtre ouverte** : le retour ne fait rien tant qu'elle n'est pas fermée.
 - **Un nouvel onglet avec une année ou des sous-pages** doit avoir `lieu` et `aller`, sinon le retour ouvre l'onglet sans retrouver la bonne page.
 - **Un endroit qui n'existe plus** (un employé retiré) est sauté.
+- **Année du haut** : elle fait partie de l'endroit ([annee_choisie](annee_choisie.md)). Revenir en arrière la remet aussi.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/navigation.py` (98 lignes)
+- **Fichier :** `src/reconsigliere/navigation.py` (96 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
@@ -37,7 +38,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 Fonctions et classes publiques :
 
 - `sens` : -1 : revenir, 1 : avancer, 0 : un autre bouton. Tk 8.6 sous Windows les nomme 4 et 5, qui sont la molette sous Linux ; Tk 9 les nomme 8 et 9.
-- `lieu` : L'endroit affiché : (onglet, ce que l'onglet montre). Un onglet qui a des années ou des sous-pages a une méthode `lieu`.
+- `lieu` : L'endroit affiché : (année du haut, onglet, ce que l'onglet montre). Un onglet qui a des années ou des sous-pages a une méthode `lieu`.
 - `aller` : Montre un endroit. Faux si des cases ne sont pas enregistrées et que V veut rester : rien n'a bougé.
 - `Navigation` : Retient les endroits visités. Rien n'est écrit sur le disque : le chemin est oublié à la fermeture.
 <!-- fin-auto -->

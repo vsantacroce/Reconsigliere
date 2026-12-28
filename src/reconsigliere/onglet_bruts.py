@@ -85,6 +85,6 @@ class VueBruts:
 
     def _ouvrir(self, employe: str) -> None:
         self.arbre.selection_set(())
-        self.f.montrer_onglet("employes")
+        self.f.montrer_onglet("employes", self.annee)
         if employe:
             self.f.employes.ouvrir(employe, self.annee)

@@ -11,7 +11,7 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, copies, exercices, societe, tableaux, verification
+from . import annee_choisie, bandeau_verification, copies, exercices, societe, tableaux, verification
 
 # Ordre des onglets principaux : (clé, titre affiché).
 ONGLETS: list[tuple[str, str]] = [
@@ -154,7 +154,7 @@ class OngletTableau:
         self.remplir = remplir  # remplir(annee | None) -> (lignes, phrase)
         self.f, self.page, self.colonnes = fenetre, page, colonnes
         self.titre = dict(ONGLETS)[page]
-        self.v_annee = tk.StringVar()
+        self.v_annee = tk.StringVar(value=str(fenetre.choix_annee.valeur) if avec_annee else "")
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
         if avec_annee:
@@ -191,6 +191,14 @@ class OngletTableau:
     def _annee(self) -> int | None:
         return int(self.v_annee.get()) if self.v_annee.get().isdigit() else None
 
+    def annee_montree(self) -> int | None:
+        """L'année affichée ; pour Projets et Revenus, qui n'en ont pas, celle du haut."""
+        return self.f.choix_annee.valeur if self.cb_annee is None else self._annee()
+
+    def poser_annee(self, annee: int) -> None:
+        if self.cb_annee is not None:
+            self.v_annee.set(str(annee))
+
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : son année."""
         return (self._annee(),)
@@ -219,10 +227,7 @@ class OngletTableau:
             return
         if self.cb_annee is not None:
             annees = sorted({*exercices.lister(), *(int(p.rsplit("/", 1)[1]) for p in verification.pages(self.page))})
-            self.cb_annee.configure(values=[str(a) for a in annees])
-            if self._annee() not in annees:
-                choisie = exercices.exercice_courant() or (annees or [""])[-1]
-                self.v_annee.set(str(choisie))
+            self.cb_annee.configure(values=annee_choisie.proposees(annees, self._annee(), self.f.choix_annee.valeur))
         erreur = ""
         try:
             actuel, phrase = self._contenu()

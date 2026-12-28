@@ -24,6 +24,7 @@ Rien.
 - Une copie vérifiée avant les contrats n'a pas la même forme : la page le dit et propose de la déverrouiller, au lieu de montrer des cases vides.
 - La colonne Employé prend la largeur des noms ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows.
+- **Année** : les contrats d'un employé s'ouvrent sur l'année regardée ici, même si celle du haut est différente.
 
 ## Dépendances (automatique)
 

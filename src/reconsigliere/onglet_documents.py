@@ -9,7 +9,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, copies, tableaux, verification
+from . import annee_choisie, bandeau_verification, copies, tableaux, verification
 from .importation import catalogue
 from .importation.classement import LIBELLES
 
@@ -65,7 +65,9 @@ class OngletDocuments:
         self.v_exercice = tk.StringVar(value=TOUS)
         self.cb_exercice = ttk.Combobox(haut, textvariable=self.v_exercice, values=[TOUS], width=8, state="readonly")
         self.cb_exercice.pack(side="left")
-        self.cb_exercice.bind("<<ComboboxSelected>>", lambda _e: self.afficher())
+        self.cb_exercice.bind("<<ComboboxSelected>>", lambda _e: self.actualiser())
+        self.lbl_rien = ttk.Label(haut, style="Doux.TLabel", text="")
+        self.lbl_rien.pack(side="left", padx=(10, 0))
         self.lbl_etat = ttk.Label(parent, style="Doux.TLabel", wraplength=px(860),
                                   text="Dépose tes documents dans « Dossier à importer », puis clique sur Importer.")
         self.lbl_etat.pack(anchor="w", pady=(6, 6))
@@ -166,10 +168,9 @@ class OngletDocuments:
     def actualiser(self) -> None:
         self.imports = catalogue.charger(self.f.dossier) if self.f.dossier else []
         connus = {*catalogue.exercices(self.imports), *(catalogue.exercices_verifies() if self.f.dossier else ())}
-        annees = [TOUS] + [str(a) for a in sorted(connus)]
-        self.cb_exercice.configure(values=annees)
-        if self.v_exercice.get() not in annees:
-            self.v_exercice.set(TOUS)
+        self.cb_exercice.configure(values=[TOUS, *annee_choisie.proposees(connus, self._exercice(), self.f.choix_annee.valeur)])
+        vide = self._exercice() is not None and self._exercice() not in connus
+        self.lbl_rien.configure(text=annee_choisie.rien(self._exercice(), connus) if vide else "")
         self.afficher()
 
     def _exercice(self) -> int | None:
@@ -180,6 +181,11 @@ class OngletDocuments:
         """La page affichée : la vue d'ensemble ou un type de document."""
         i = self.carnet.index("current")
         return ONGLETS_TYPES[i - 1] if i else catalogue.ENSEMBLE
+
+    annee_montree = _exercice
+
+    def poser_annee(self, annee: int) -> None:
+        self.v_exercice.set(str(annee))
 
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (type de document, exercice)."""
