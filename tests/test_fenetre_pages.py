@@ -57,6 +57,7 @@ class TestPages(unittest.TestCase):
             self.addCleanup(p.stop)
         self.addCleanup(lambda: [os.chmod(p, 0o644) for p in self.racine.rglob("*") if p.is_file()])
         installation.memoriser(self.racine)
+        installation.ecrire_reglage("annee", 2024)   # l'année du haut
 
     def ouvrir(self):
         from reconsigliere import fenetre
@@ -158,7 +159,7 @@ class TestPages(unittest.TestCase):
         self.assertEqual(self.f.badge_exercice.cget("text"), "À VÉRIFIER")
         self.f._montrer_verrou(None)
         self.assertTrue(self.f.btn_verrou.instate(["disabled"]))
-        self.assertEqual(self.f.lbl_verrou.cget("text"), "Choisis d'abord une année.")
+        self.assertEqual(self.f.lbl_verrou.cget("text"), "Cette année n'est pas encore construite.")
         images = self.f.btn_verrou.cget("image")
         self.assertEqual(str(images[1]), "disabled")                    # sinon Windows pointille le cadenas du bouton gris
         self.assertNotEqual(str(images[0]), str(images[2]))

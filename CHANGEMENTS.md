@@ -1,5 +1,23 @@
 # Changements
 
+## 0.28.0 — toute la chaîne en bas de chaque page, et un cadenas par employé
+
+- En bas de chaque page, une ligne de cases montre les étapes des données : grise sans données, orange si une donnée n'est pas vérifiée, verte si toutes le sont.
+  Un clic ouvre la chaîne sur cette case. Le bouton « Voir la chaîne » n'existe plus.
+- Salaires 1. Employés : un cadenas par employé. Un clic vérifie et verrouille sa ligne pour l'année ; elle ne bouge plus tant que tu ne la déverrouilles pas. Si ses contrats
+  changent, une alerte le dit. La page est vérifiée quand tous les employés le sont.
+- Tous les chiffres passent aux pages suivantes, vérifiés ou non. Dans Salaires 4 à 7, des colonnes disent par employé si chaque source est vérifiée.
+- L'Excel de paie ne sert plus qu'à comparer. Il ne remplace que ce qu'une page n'a pas du tout (pas de tableau d'impôt, employé sans contrat), et la page le dit.
+
+## 0.27.0 — une seule année pour tous les onglets
+
+- L'année est en haut, en gros, avec deux flèches et un menu. Tous les onglets qui ont une année la suivent. Elle est retenue à la fermeture.
+- Tu peux regarder une autre année dans un onglet : une bande orange le dit, avec un bouton pour revenir. L'onglet reprend l'année du haut dès que tu en changes.
+- Une année sans données donne une page vide avec « Rien pour 2027 ici » et les années remplies, jamais une autre année.
+- Assurances garde ses colonnes par année ; celle de l'année choisie est en bleu. Impôt à la source a la même année que les autres pages de Salaires.
+- Un clic sur un nom qui ouvre un autre onglet garde l'année que tu regardais. Le bouton « précédent » de la souris remet aussi l'année du haut.
+- « Voir les listes de l'année » dans Plan comptable et Partenaires ouvre l'année affichée ; avant, c'était celle d'Année comptable.
+
 ## 0.26.0 — le contrat en vigueur, mois par mois
 
 - Données de l'employé : la page d'un employé montre les douze mois de l'année, chacun avec un menu pour choisir le contrat en vigueur. Un mois reprend le contrat du

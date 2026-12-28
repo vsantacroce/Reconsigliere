@@ -18,7 +18,7 @@ from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import assurances, chaine, config, exercices, impot_source, installation, resultats, salaires, verification  # noqa: E402
 from reconsigliere.banques import copie as copie_banques, officiel  # noqa: E402
 from reconsigliere.contrats import CONTRATS  # noqa: E402
-from reconsigliere.salaires import copie, fiche  # noqa: E402
+from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 from test_exercices import import_normalise  # noqa: E402
 
 ETAPES = ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire")
@@ -51,7 +51,10 @@ class TestSalaires(Base):
         if "employes" in cles:
             ajouter("Durand Alice", 2025, contrat("2025-01-01"))
         for cle in cles:
-            verification.verifier(copie.page(cle, 2025), salaires.contenus(2025)[cle])
+            if cle == "employes":
+                verification.verifier(bruts.page("durand-alice", 2025), bruts.du_jour(2025)["durand-alice"])
+            else:
+                verification.verifier(copie.page(cle, 2025), salaires.contenus(2025)[cle])
 
     def test_dossier_vide(self):
         self.assertEqual(self.statuts("salaires/calcul", "salaires/assurances", "ext/paie", "plan", "annee"),

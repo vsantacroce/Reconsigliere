@@ -12,7 +12,8 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
-from . import bandeau_verification, chaine, config, contrats, employes, ligne_chaine, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires, tableaux
+from . import (annee_choisie, bandeau_verification, chaine, config, contrats, copies, employes, installation, ligne_chaine, onglet_assurances, onglet_bruts,
+               onglet_etapes, onglet_impot_source, salaires, tableaux)
 from .salaires import bruts, copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
@@ -46,12 +47,15 @@ class OngletSalaires:
         self.affiches: dict[str, dict] = {}   # ce que montre l'onglet : la copie d'une page vérifiée, sinon les fichiers
         self.du_classeur: dict[str, list] = {}   # bruts du classeur de paie, pour comparer
         self.erreur = ""
+        self.connues: list[int] = []          # les années qui ont des documents ou des contrats
 
         s1 = fenetre._section(parent, "Année et documents")
         ligne = ttk.Frame(s1)
         ligne.pack(fill="x")
         ttk.Label(ligne, text="Année").pack(side="left")
-        self.choix = ttk.Combobox(ligne, state="readonly", width=7)
+        self.v_annee = StringVar(value=str(fenetre.choix_annee.valeur))   # la même pour toutes les pages, Impôt à la source compris
+        self.annee_lue: int | None = None   # l'année des chiffres gardés dans `actuels` et `affiches`
+        self.choix = ttk.Combobox(ligne, state="readonly", width=7, textvariable=self.v_annee)
         self.choix.pack(side="left", padx=(6, 12))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self._afficher())
         ttk.Button(ligne, text="Lire les documents", command=self._lire).pack(side="left")
@@ -75,7 +79,7 @@ class OngletSalaires:
         self.zone.pack(fill="both", expand=True)
         for i, (cle, titre) in enumerate(PAGES):
             ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_page, style="Onglet.TRadiobutton",
-                            command=lambda: self._montrer(True)).grid(row=i // PAGES_PAR_LIGNE, column=i % PAGES_PAR_LIGNE, sticky="nsew",
+                            command=self._montrer).grid(row=i // PAGES_PAR_LIGNE, column=i % PAGES_PAR_LIGNE, sticky="nsew",
                                                         padx=(0, 4), pady=(0, 4))
             self.pages[cle] = ttk.Frame(self.zone)
         for c in range(PAGES_PAR_LIGNE):
@@ -109,7 +113,7 @@ class OngletSalaires:
                                                        ("Après", "chf")])
         self._construire_fiduciaire(self.pages["fiduciaire"], fenetre)
         self.assurances = onglet_assurances.construire(self.pages[ASSURANCES], fenetre, self._afficher)
-        self.impot_source = onglet_impot_source.construire(self.pages[IMPOT], fenetre)
+        self.impot_source = onglet_impot_source.construire(self.pages[IMPOT], fenetre, self.v_annee)
         self._montrer()
 
     def _construire_fiduciaire(self, parent, fenetre) -> None:
@@ -152,11 +156,26 @@ class OngletSalaires:
         v = self.choix.get()
         return int(v) if v.isdigit() else None
 
+    def annee_montree(self) -> int | None:
+        """L'année de la page affichée ; une assurance ouverte a la sienne, prise dans le tableau."""
+        return self.assurances.annee if self.v_page.get() == ASSURANCES and self.assurances.cle else self._annee()
+
+    def poser_annee(self, annee: int) -> None:
+        self.choix.set(str(annee))
+        self.assurances.poser_annee(annee)
+
+    def laisser_annee(self, annee: int) -> bool:
+        a = self.assurances
+        return self.v_page.get() != ASSURANCES or a.laisser((a.cle, annee))
+
+    def saisie_en_attente(self) -> bool:
+        return self.v_page.get() == ASSURANCES and self.assurances._modifie()
+
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (page, année, ce qui est ouvert dans la page)."""
         page = self.v_page.get()
-        if page in (ASSURANCES, IMPOT):   # elles ont leurs années à elles
-            return page, None, (self.assurances if page == ASSURANCES else self.impot_source).lieu()
+        if page in (ASSURANCES, IMPOT):   # ce qui y est ouvert
+            return page, self._annee(), (self.assurances if page == ASSURANCES else self.impot_source).lieu()
         return page, self._annee(), (self.etapes[page].employe if page in self.etapes else "",)
 
     def laisser(self, lieu: tuple) -> bool:
@@ -166,11 +185,8 @@ class OngletSalaires:
     def aller(self, lieu: tuple) -> None:
         page, annee, detail = lieu
         self.v_page.set(page)
-        if annee and annee != self._annee() and str(annee) in self.choix.cget("values"):
-            self.choix.set(str(annee))
-            self._afficher()
-        else:
-            self._montrer()
+        self.choix.set(str(annee))
+        self._montrer()
         if page in (ASSURANCES, IMPOT):
             (self.assurances if page == ASSURANCES else self.impot_source).aller(detail)
         elif page in self.etapes:
@@ -184,17 +200,12 @@ class OngletSalaires:
             annees = salaires.exercices_disponibles()
         except OSError:
             annees = []
-        courant = self._annee()
-        self.choix.configure(values=[str(a) for a in annees])
-        if annees:
-            self.choix.set(str(courant if courant in annees else annees[-1]))
-        else:
-            self.choix.set("")
-            self.lbl_lecture.configure(text=AIDE)
+        self.connues = annees
+        self.choix.configure(values=annee_choisie.proposees(annees, self._annee(), self.f.choix_annee.valeur))
         self._afficher()
 
-    def _montrer(self, suivre_annee: bool = False) -> None:
-        """Affiche la page choisie. `suivre_annee` : Impôt à la source s'ouvre sur l'année choisie dans Salaires."""
+    def _montrer(self) -> None:
+        """Affiche la page choisie, pour l'année choisie."""
         choisie, annee = self.v_page.get(), self._annee()
         for cle, page in self.pages.items():
             if cle == choisie:
@@ -205,9 +216,12 @@ class OngletSalaires:
             self.section_annee.pack_forget()
             self.bandeau.cacher()
             if choisie == IMPOT:
-                self.impot_source.actualiser(annee if suivre_annee else None)
+                self.impot_source.actualiser()
                 return
-            self.assurances.actualiser([int(a) for a in self.choix.cget("values")])
+            self.assurances.actualiser([int(a) for a in self.choix.cget("values")], annee)
+            return
+        if self.f.dossier and annee != self.annee_lue:   # l'année a changé pendant qu'une autre page était affichée
+            self._afficher()
             return
         if not self.section_annee.winfo_manager():
             self.section_annee.pack(fill="x", pady=(0, 10), before=self.barre)
@@ -215,7 +229,7 @@ class OngletSalaires:
             self.lbl_lecture.pack_forget()
         elif not self.lbl_lecture.winfo_manager():
             self.lbl_lecture.pack(anchor="w", pady=(6, 0))
-        if annee is None or choisie == "employes":   # 1. Employés se vérifie ligne par ligne, dans sa page
+        if self.f.dossier is None or choisie == "employes":   # 1. Employés se vérifie ligne par ligne, dans sa page
             self.bandeau.cacher()
             return
         contenu = self.bandeau.montrer(copie.page(choisie, annee), copie.titre(choisie, annee),
@@ -233,7 +247,7 @@ class OngletSalaires:
             self.lbl_point.configure(text=" : ".join(str(v) for v in self.arbre_points.item(choix[0], "values")))
 
     def _afficher(self) -> None:
-        annee = self._annee()
+        annee = self.annee_lue = self._annee()
         self.actuels, self.erreur, self.du_classeur = {}, "", {}
         tenues: dict[str, dict] = {}
         if annee is not None:
@@ -252,7 +266,7 @@ class OngletSalaires:
     def _dire_lecture(self, annee: int) -> None:
         lecture = lectures.derniere(annee)
         if lecture is None:
-            self.lbl_lecture.configure(text=AIDE)
+            self.lbl_lecture.configure(text=AIDE if annee in self.connues else f"{annee_choisie.rien(annee, self.connues)} {AIDE}")
             return
         self.lbl_lecture.configure(text=(
             f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
@@ -284,7 +298,7 @@ class OngletSalaires:
         if not vue or not vue["lignes"] or annee is None:
             return []
         noms, trouves = [x["valeurs"][0] for x in vue["lignes"]], []
-        for source in contrats.avant(f"salaires/{cle}"):
+        for source in sorted(contrats.avant(f"salaires/{cle}"), key=list(contrats.CONTRATS).index):
             if contrats.CONTRATS[source].genre == contrats.EXTERIEUR or cle != "reconciliation" and not config.SALAIRES_DEPUIS_LES_PAGES:
                 continue
             etat = etats.etat(source, annee)

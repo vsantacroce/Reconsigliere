@@ -11,7 +11,9 @@ Dit où en est chaque page d'une année, et ce qu'il faut vérifier avant elle. 
 - **rien à vérifier** : elle est vide cette année-là.
 
 Un document extérieur est couvert quand toutes les pages qui le lisent sont vérifiées. Banques, Assurances et Données de l'employé ont une page par compte, par assurance ou par employé :
-la case est verte quand toutes le sont. Une année comptable validée couvre son plan comptable et ses partenaires.
+la case est verte quand toutes le sont. Salaires 1. Employés aussi, et chacune de ses lignes n'attend que les contrats du même employé. Une année comptable validée couvre son plan comptable et ses partenaires.
+
+`etapes` donne les cases de la ligne du bas ([ligne_chaine](ligne_chaine.md)) : tout ce qui mène à une page, elle-même, puis les pages qui l'utilisent.
 
 Le module place aussi les cases dans l'image : la page choisie au milieu, ce qui entre à gauche, là où ça va à droite.
 
@@ -42,9 +44,9 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (381 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/chaine.py` (426 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
+- **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -57,6 +59,7 @@ Fonctions et classes publiques :
 - `contrat_de` : « salaires/calcul/2025 » → (« salaires/calcul », 2025).
 - `a_verifier_avant` : Pour le badge : les pages à vérifier avant celle-ci.
 - `vue` : La chaîne centrée sur une page : colonne 0 au milieu, ce qui entre à gauche, là où ça va à droite.
+- `etapes` : Les pages de la ligne du bas, étape par étape : tout ce qui mène à cette page, elle-même, puis celles qui l'utilisent directement.
 - `vue_complete` : Toutes les pages, de l'extérieur jusqu'aux résultats. Une source extérieure est placée juste avant la page qui la lit.
 - `annees` : Les années qui ont des données dans au moins un onglet.
 <!-- fin-auto -->

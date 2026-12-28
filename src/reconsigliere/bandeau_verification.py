@@ -51,11 +51,11 @@ def case(etat: chaine.Etat) -> tuple[str, str]:
     return {chaine.VIDE: ("#d0d5dd", "#475467"), chaine.VERIFIEE: (VERT, "#ffffff")}.get(etat.statut, (ORANGE, "#ffffff"))
 
 
-def badge_ensemble(etat: chaine.Etat) -> tuple[str, str]:
-    """Le badge d'une page dont chaque ligne se vérifie seule."""
+def badge_ensemble(etat: chaine.Etat, detail: str) -> tuple[str, str]:
+    """Le badge d'une page dont chaque ligne se vérifie seule. `detail` : combien le sont."""
     if etat.statut == chaine.VERIFIEE:
         return "✔ VÉRIFIÉ", VERT
-    return (f"À REVOIR : {etat.detail}", ORANGE) if etat.statut == chaine.A_REVOIR else (f"À VÉRIFIER : {etat.detail}", GRIS)
+    return (f"À REVOIR : {detail}", ORANGE) if etat.statut == chaine.A_REVOIR else (f"À VÉRIFIER : {detail}", GRIS)
 
 
 def couleur(nom: str, sinon: str = GRIS, etats: chaine.Chaine | None = None) -> str:

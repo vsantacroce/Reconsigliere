@@ -29,7 +29,9 @@ class LigneChaine:
         self.page: tuple[str, int | None] | None = None
         self.etats: dict[str, chaine.Etat] = {}
         self.attente = ""
-        self.cadre = ttk.Frame(parent)
+        self.bas = ttk.Frame(parent)   # tout le bas de la fenêtre : la ligne à gauche, la version à droite
+        self.bas.pack(side="bottom", fill="x", pady=(6, 0), before=fenetre.barre_onglets)
+        self.cadre = ttk.Frame(self.bas)
         ttk.Label(self.cadre, text="Chaîne", style="Doux.TLabel").pack(side="left", padx=(0, 8))
         fond = ttk.Style(fenetre.tk).lookup("TFrame", "background") or "#f0f0f0"
         self.toile = tk.Canvas(self.cadre, height=px(HAUT) + 6, highlightthickness=0, background=fond)
@@ -70,7 +72,7 @@ class LigneChaine:
         self.etapes = chaine.etapes(cle)
         self.etats = {c: etats.etat(c, annee) for etape in self.etapes for c in etape}
         if not self.cadre.winfo_manager():
-            self.cadre.pack(side="bottom", fill="x", pady=(6, 0), before=self.f.onglets)
+            self.cadre.pack(side="left", fill="x", expand=True)
         self._tracer()
 
     def _tracer(self) -> None:

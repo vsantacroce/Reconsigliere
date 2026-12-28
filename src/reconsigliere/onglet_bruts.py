@@ -12,7 +12,7 @@ from . import bandeau_verification, cadenas, chaine, employes, onglet_etapes, ta
 from .salaires import bruts, copie
 
 SOURCE = ("Calculé depuis les contrats saisis dans « Données de l'employé » : rien à saisir ici. "
-          "Clique sur un cadenas pour vérifier et verrouiller un employé, sur son nom pour ouvrir ses contrats.")
+          "Le cadenas vérifie et verrouille un employé, un clic sur son nom ouvre ses contrats.")
 VIDE = "Aucun contrat pour {annee}. Ajoute les contrats dans « Données de l'employé » : les salaires apparaissent ici tout seuls."
 A_COMPARER = "a_comparer"
 CADENAS = 15   # valeur fixe : hauteur du cadenas dans une ligne, à 100 %
@@ -29,6 +29,7 @@ class VueBruts:
         self.badge = tk.Label(haut)
         self.lbl_message = ttk.Label(haut, style="Doux.TLabel", text="", justify="left", wraplength=px(860))
         self.lbl_message.pack(side="left", fill="x", expand=True, anchor="w")
+        fenetre._texte_souple(self.lbl_message)
         self.lbl_comparaison = ttk.Label(parent, text="", justify="left", wraplength=px(960))
         self.lbl_comparaison.pack(anchor="w", pady=(0, 6))
         # L'employé dont on a touché le cadenas : son badge, son journal, ce qui a changé.
@@ -54,7 +55,7 @@ class VueBruts:
 
     def afficher(self, annee: int | None, contenu: dict | None, du_classeur: dict[str, list]) -> None:
         self.arbre.delete(*self.arbre.get_children())
-        if annee != self.annee:
+        if annee != self.annee or not contenu or contenu.get("vide"):
             self.employe = ""
         self.annee, self.lignes, self.cadenas = annee, {}, {}
         self._montrer_choisi()
@@ -70,7 +71,9 @@ class VueBruts:
         compares, inconnus = bruts.comparer(contenu, du_classeur)
         self._dire_comparaison(annee, contenu, compares, inconnus, bool(du_classeur))
         etats = chaine.Chaine()
-        bandeau_verification.poser_badge(self.badge, *bandeau_verification.badge_ensemble(etats.etat("salaires/employes", annee)))
+        lignes = [etats.etat_page(bruts.page(x["employe"], annee)).statut for x in contenu["bruts"]["employes"]]
+        bandeau_verification.poser_badge(self.badge, *bandeau_verification.badge_ensemble(
+            etats.etat("salaires/employes", annee), f"{lignes.count(chaine.VERIFIEE)} employé(s) vérifié(s) sur {len(lignes)}"))
         self.badge.pack(side="left", padx=(0, 12), before=self.lbl_message)
         for i, x in enumerate(contenu["bruts"]["employes"]):
             fond = ("pair",) if i % 2 else ()
@@ -153,6 +156,6 @@ class VueBruts:
 
     def _ouvrir(self, employe: str) -> None:
         self.arbre.selection_set(())
-        self.f.montrer_onglet("employes")
+        self.f.montrer_onglet("employes", self.annee)
         if employe:
             self.f.employes.ouvrir(employe, self.annee)

@@ -47,6 +47,7 @@ class TestOngletEmployes(unittest.TestCase):
             self.addCleanup(p.stop)
         self.badge.askstring.return_value = ""
         installation.memoriser(racine)
+        installation.ecrire_reglage("annee", 2026)   # l'année du haut
         self.f = fenetre.Fenetre(tk.Tk())
         self.addCleanup(self.f._fermer)
         self.o = self.f.employes

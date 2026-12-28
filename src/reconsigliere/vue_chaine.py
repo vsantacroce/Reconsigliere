@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import chaine, config
+from . import annee_choisie, chaine, config
 from .bandeau_verification import VERT
 from .contrats import CONTRATS, EXTERIEUR, consequences, utilisee_par
 
@@ -27,16 +27,12 @@ TITRES_COLONNES = {-2: "Avant", -1: "Ce qui entre", 0: "Tu es ici", 1: "Où ça 
 
 def page_affichee(fenetre, onglet: str) -> tuple[str, int | None]:
     """(contrat, année) de ce que montre l'onglet : l'étape de Salaires, le type de document, sinon l'onglet lui-même."""
-    if onglet == "salaires":
-        if fenetre.salaires.v_page.get() == "impot_source":   # une page de Salaires avec son contrat et ses années à elle
-            return "impot_source", fenetre.impot_source._annee()
-        return f"salaires/{fenetre.salaires.v_page.get()}", fenetre.salaires._annee()
-    if onglet == "documents":
-        return f"documents/{fenetre.documents._type()}", fenetre.documents._exercice()
-    if onglet == "annee":
-        return onglet, fenetre._annee()
     porteur = getattr(fenetre, onglet, None)
-    return onglet, porteur._annee() if hasattr(porteur, "_annee") else None
+    annee = porteur.annee_montree() if hasattr(porteur, "annee_montree") else None
+    if onglet == "salaires":
+        page = porteur.v_page.get()
+        return "impot_source" if page == "impot_source" else f"salaires/{page}", annee   # l'impôt a son contrat à lui
+    return f"documents/{porteur._type()}" if onglet == "documents" else onglet, annee
 
 
 def montrer_page(fenetre, cle: str, annee: int | None) -> None:
@@ -44,19 +40,7 @@ def montrer_page(fenetre, cle: str, annee: int | None) -> None:
     onglet = CONTRATS[cle].onglet
     if onglet == "salaires":
         fenetre.salaires.v_page.set(cle.split("/")[-1])
-        fenetre.salaires._montrer()
-    fenetre.montrer_onglet(onglet)
-    choix, afficher = {
-        "salaires": lambda: (fenetre.salaires.choix, fenetre.salaires._afficher),
-        "documents": lambda: (fenetre.documents.cb_exercice, fenetre.documents.afficher),
-        "employes": lambda: (fenetre.employes.choix, fenetre.employes._afficher),
-        "impot_source": lambda: (fenetre.impot_source.choix, fenetre.impot_source._afficher),
-        "plan": lambda: (fenetre.plan.cb_annee, fenetre.plan.actualiser),
-        "partenaires": lambda: (fenetre.partenaires.cb_annee, fenetre.partenaires.actualiser),
-        "annee": lambda: (fenetre.cb_exercice, fenetre._actualiser_exercices)}.get(cle if cle == "impot_source" else onglet, lambda: (None, None))()
-    if choix is not None and str(annee) in choix.cget("values"):
-        choix.set(str(annee))
-        afficher()
+    fenetre.montrer_onglet(onglet, annee)
     if onglet == "documents":
         fenetre.documents.montrer_type(cle.split("/")[1])
 
@@ -137,6 +121,14 @@ class VueChaine:
     def _annee(self) -> int | None:
         return int(self.v_annee.get()) if self.v_annee.get().isdigit() else None
 
+    annee_montree = _annee
+
+    def poser_annee(self, annee: int) -> None:
+        """L'année du haut : le bouton « Revenir à… » y ramène aussi."""
+        self.v_annee.set(str(annee))
+        if self.origine and self.origine[1]:
+            self.origine = self.origine[0], annee
+
     def depuis(self, onglet: str) -> None:
         """La page affichée dans un onglet se place au milieu."""
         origine = page_affichee(self.f, onglet)
@@ -148,8 +140,7 @@ class VueChaine:
 
     def aller(self, lieu: tuple) -> None:
         self.origine, self.centre, annee = lieu
-        if annee:
-            self.v_annee.set(str(annee))
+        self.v_annee.set(str(annee or self.f.choix_annee.valeur))
         depart = CONTRATS[self.origine[0]]
         self.f.v_onglet.set(str(self.f.cadres[depart.onglet].master))
         self.f.montrer_chaine()
@@ -169,10 +160,7 @@ class VueChaine:
     def actualiser(self) -> None:
         if self.f.dossier is None:
             return
-        annees = [str(a) for a in chaine.annees()]
-        self.choix.configure(values=annees)
-        if self.v_annee.get() not in annees:
-            self.v_annee.set(annees[-1] if annees else "")
+        self.choix.configure(values=annee_choisie.proposees(chaine.annees(), self._annee(), self.f.choix_annee.valeur))
         self.dessiner()
 
     def dessiner(self) -> None:

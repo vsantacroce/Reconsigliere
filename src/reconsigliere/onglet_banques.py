@@ -9,7 +9,7 @@ from __future__ import annotations
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import bandeau_verification, config, onglet_etapes, tableaux, verification
+from . import annee_choisie, bandeau_verification, config, onglet_etapes, tableaux, verification
 from .banques import copie, depot, journal, officiel, travail
 from .banques.lecteurs import chf, jour
 from .salaires.fiche import FichierOuvert
@@ -62,6 +62,7 @@ class OngletBanques:
         self.choix_compte.pack(side="left", padx=(6, 12))
         ttk.Label(ligne, text="Année").pack(side="left")
         self.choix_annee = ttk.Combobox(ligne, state="readonly", width=6)
+        self.choix_annee.set(str(fenetre.choix_annee.valeur))
         self.choix_annee.pack(side="left", padx=(6, 12))
         for c in (self.choix_compte, self.choix_annee):
             c.bind("<<ComboboxSelected>>", lambda _e: self._changer())
@@ -148,6 +149,14 @@ class OngletBanques:
         v = self.choix_annee.get()
         return int(v) if v.isdigit() else None
 
+    annee_montree = _annee
+
+    def poser_annee(self, annee: int) -> None:
+        if annee != self._annee():
+            self.choix_annee.set(str(annee))
+            self.lots_connus = self._lots_presents()   # une autre année : plus rien n'est « nouveau »
+            self.lbl_detail.configure(text="")
+
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (compte, année, page du compte)."""
         return self._compte(), self._annee(), self.v_page.get() if self._compte() else ""
@@ -201,15 +210,14 @@ class OngletBanques:
 
     def _relire_choix(self) -> dict[str, list[int]]:
         comptes = copie.comptes()
-        annees = sorted({a for l in comptes.values() for a in l}, reverse=True)
+        annees = {a for l in comptes.values() for a in l}
         self.choix_compte.configure(values=[TOUS, *comptes])
         if self._compte() not in comptes:
             self.choix_compte.set(TOUS)
         if self._compte():
-            annees = sorted(comptes[self._compte()], reverse=True)
-        self.choix_annee.configure(values=[str(a) for a in annees])
-        if self._annee() not in annees:
-            self.choix_annee.set(str(annees[0]) if annees else "")
+            annees = set(comptes[self._compte()])
+        self.connues = annees
+        self.choix_annee.configure(values=annee_choisie.proposees(annees, self._annee(), self.f.choix_annee.valeur)[::-1])
         return comptes
 
     def _recharger(self) -> None:
@@ -255,8 +263,9 @@ class OngletBanques:
     def _afficher_tous(self, comptes: dict[str, list[int]]) -> None:
         self.arbre_comptes.delete(*self.arbre_comptes.get_children())
         self.lbl_totaux.configure(text="")
-        self.lbl_message.configure(text="Clique sur un compte pour voir ses listes. Chaque compte reste dans sa devise." if comptes
-                                   else MESSAGE_VIDE)
+        self.lbl_message.configure(text=MESSAGE_VIDE if not comptes else annee_choisie.rien(self._annee(), self.connues)
+                                   if self._annee() not in self.connues else
+                                   "Clique sur un compte pour voir ses listes. Chaque compte reste dans sa devise.")
         for compte, annees in comptes.items():
             if self._annee() not in annees:
                 continue
@@ -268,9 +277,23 @@ class OngletBanques:
                 sum(not l["parent"] for l in vue["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE],
                 self._etat_verifie(compte, le)])
 
+    def _afficher_vide(self) -> None:
+        """Le compte n'a rien pour cette année : la page est vide et le dit."""
+        self.vue = None
+        self.bandeau.cacher()
+        for arbre in (self.arbre_travail, self.arbre_officiel, self.arbre_historique):
+            arbre.delete(*arbre.get_children())
+        for etiquette in (self.lbl_totaux, self.lbl_detail, self.lbl_nombre):
+            etiquette.configure(text="")
+        self.lbl_message.configure(text=annee_choisie.rien(self._annee(), self.connues))
+        self.btn_exporter.configure(state="disabled")
+
     def _afficher_compte(self, actuel: dict | None) -> None:
-        self.vue = copie.vue(self.bandeau.montrer(officiel.page(self._compte(), self._annee()),
-                                                  f"Banque {self._compte()} {self._annee()}", actuel))
+        contenu = self.bandeau.montrer(officiel.page(self._compte(), self._annee()), f"Banque {self._compte()} {self._annee()}", actuel)
+        if contenu is None:
+            self._afficher_vide()
+            return
+        self.vue = copie.vue(contenu)
         verrouillee, refusees = self.bandeau.etat.verrouillee, 0
         if actuel is not None:
             # L'historique est toujours celui du jour : une correction refusée depuis la vérification doit se voir.

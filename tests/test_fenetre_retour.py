@@ -27,8 +27,9 @@ from reconsigliere.banques import depot  # noqa: E402
 PRECEDENT, SUIVANT = 8, 9   # sous Linux ; sous Windows : 4 et 5
 
 
-@unittest.skipUnless(ECRAN, "pas d'écran")
-class TestRetour(unittest.TestCase):
+class Gestes(unittest.TestCase):
+    """Une fenêtre avec des données de 2025 et 2026, et les gestes de V. Sert aussi à test_fenetre_annee."""
+
     def setUp(self):
         from reconsigliere import bandeau_verification, fenetre, onglet_assurances, onglet_employes
         tmp = tempfile.TemporaryDirectory()
@@ -46,6 +47,7 @@ class TestRetour(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         installation.memoriser(config.RACINE)
+        installation.ecrire_reglage("annee", 2026)   # l'année du haut
         f = config.DOSSIER_SALAIRES / "paie_2025.xlsx"
         paie_fictive.creer_classeur_paie(f)
         paie_fictive.ajouter_etapes(f)
@@ -87,7 +89,7 @@ class TestRetour(unittest.TestCase):
     def etape(self, cle):
         def geste():
             self.s.v_page.set(cle)
-            self.s._montrer(True)
+            self.s._montrer()
         self.clic(geste)
 
     def choisir(self, choix, valeur):
@@ -97,8 +99,12 @@ class TestRetour(unittest.TestCase):
         self.clic(geste)
 
     def ou(self):
-        return navigation.lieu(self.f)
+        """L'endroit, sans l'année du haut."""
+        return navigation.lieu(self.f)[1:]
 
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestRetour(Gestes):
     def aller_retour(self, *gestes):
         """Fait chaque geste, revient jusqu'au début, puis avance jusqu'à la fin : les mêmes endroits dans les deux sens."""
         lieux = [self.ou()]
@@ -152,7 +158,7 @@ class TestRetour(unittest.TestCase):
         def historique():
             b.v_page.set("historique")
             self.clic(b._montrer_page)
-        self.aller_retour(lambda: self.onglet("banques"), compte, historique, lambda: self.choisir(b.choix_compte, b.choix_compte.cget("values")[0]))
+        self.aller_retour(lambda: self.onglet("banques"), lambda: self.choisir(b.choix_annee, "2025"), compte, historique, lambda: self.choisir(b.choix_compte, b.choix_compte.cget("values")[0]))
 
     def test_les_types_de_documents(self):
         d = self.f.documents
@@ -235,7 +241,7 @@ class TestRetour(unittest.TestCase):
         self.assertEqual((self.ou(), a.saisie), (ici, saisie))
         self.question.askyesno.return_value = True
         self.lateral(PRECEDENT)
-        self.assertEqual(self.ou(), ("salaires", ("assurances", None, ())))
+        self.assertEqual(self.ou(), ("salaires", ("assurances", 2026, ())))
 
     # ---------------------------------------------------------------- la croix de la fenêtre
 
@@ -269,7 +275,7 @@ class TestRetour(unittest.TestCase):
         self.onglet("banques")
         saisie = a.saisie
         self.assertFalse(self.fermer(False))
-        self.assertEqual((self.ou(), a.saisie), (("salaires", ("assurances", None, ("avs", 2025))), saisie))
+        self.assertEqual((self.ou(), a.saisie), (("salaires", ("assurances", 2026, ("avs", 2025))), saisie))
         self.assertTrue(self.fermer(True))
 
     def test_fermer_avec_une_petite_fenetre_remplie(self):

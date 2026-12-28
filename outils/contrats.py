@@ -299,7 +299,7 @@ def page(c) -> str:
     ids = {cle: f"c{i}" for i, cle in enumerate(c.CONTRATS)}
     lignes = ["# Les contrats et la chaîne", "",
               "_Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._", "",
-              "Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Le bouton « Voir la chaîne » montre la même image, avec "
+              "Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Un clic sur la ligne de cases en bas d'une page montre la même image, avec "
               "les badges.", "", "```mermaid", "flowchart LR"]
     lignes += [f'  {ids[x.cle]}{"([" if x.genre == c.EXTERIEUR else "["}"{x.titre}"{"])" if x.genre == c.EXTERIEUR else "]"}'
                for x in c.CONTRATS.values()]

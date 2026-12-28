@@ -22,7 +22,7 @@ import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import config, installation, presence, salaires, verification  # noqa: E402
-from reconsigliere.salaires import copie, fiche  # noqa: E402
+from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
@@ -72,7 +72,7 @@ class TestOngletSalaires(unittest.TestCase):
         for cle, vue in self.o.etapes.items():
             self.assertTrue(vue.arbre.get_children(), cle)
         ligne = self.valeurs(self.o.etapes["reconciliation"].arbre)[0]
-        self.assertEqual(ligne, ("Durand Alice", "38'200.00", "37'799.40", "37'799.40", "400.60", "0.00", "400.60", "à payer"))
+        self.assertEqual(ligne, ("Durand Alice", "38'200.00", "37'799.40", "37'799.40", "400.60", "0.00", "400.60", "à payer", "À vérifier", "À vérifier", "À vérifier"))
         self.boite.showerror.assert_not_called()
 
     def test_choisir_un_employe_montre_ses_mois(self):
@@ -169,7 +169,8 @@ class TestOngletSalaires(unittest.TestCase):
         assurances_fictives.verifier(2025)
         ajouter("Durand Alice", 2025, contrat("2025-01-01"))
         self.o._afficher()
-        for cle in ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
+        verification.verifier(bruts.page("durand-alice", 2025), bruts.du_jour(2025)["durand-alice"])
+        for cle in ("payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
             self.agir(cle)
             self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"), cle)
             self.assertEqual(self.o.bandeau.lbl_alerte.cget("text"), "", cle)
@@ -196,7 +197,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.montrer("calcul")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
         self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : Accidents (LAA) (Assurances)."))
-        self.assertIn("calcul de ton classeur de paie", self.o.etapes["calcul"].lbl_message.cget("text"))
+        self.assertIn("calcul de Reconsigliere", self.o.etapes["calcul"].lbl_message.cget("text"))
 
     def test_une_source_revoquee_se_voit_sur_la_reconciliation(self):
         self.lire()

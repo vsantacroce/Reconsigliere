@@ -52,6 +52,7 @@ class TestOngletBanques(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         installation.memoriser(racine)
+        installation.ecrire_reglage("annee", 2025)   # l'année du haut
         self.tk = tk.Tk()
         self.f = fenetre.Fenetre(self.tk)
         self.addCleanup(self.f._fermer)

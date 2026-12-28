@@ -6,7 +6,7 @@ description: À utiliser avant TOUTE modification du programme Reconsigliere (on
 # Contrats et chaîne vérifiée
 
 But fixé par V : savoir d'où vient chaque information et où elle va, ne rien écrire en dur, et qu'en bout de chaîne tout soit vérifié.
-La seule liste des liens est `src/reconsigliere/contrats.py`. Le bouton « Voir la chaîne », le badge « Vérifié » et
+La seule liste des liens est `src/reconsigliere/contrats.py`. La ligne de cases en bas des pages, la chaîne, le badge « Vérifié » et
 `docs/contrats.md` en sont tirés : il n'y a pas d'image à dessiner, mais une liste à tenir juste.
 
 ## Avant de coder

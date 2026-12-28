@@ -22,7 +22,7 @@ un par élément, choisis dans une barre de boutons sur deux lignes (ordre, titr
 - **Apprentissage** : construit par [onglet_apprentissage](onglet_apprentissage.md) ; règles apprises de tes corrections, alertes,
   annuler, rétablir, reporter dans l'année ouverte.
 
-Chaque onglet a en haut un bouton « Voir la chaîne » : la vue ([vue_chaine](vue_chaine.md)) prend la place de la page, sans avoir d'onglet à elle.
+En bas de chaque page, une ligne de cases ([ligne_chaine](ligne_chaine.md)) montre les étapes des données et leur état. Un clic ouvre la chaîne : la vue ([vue_chaine](vue_chaine.md)) prend la place de la page, sans avoir d'onglet à elle.
 
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
@@ -31,7 +31,7 @@ Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, pro
 
 Réconciliation, Brevets et Année comptable portent leur badge ici. Une réconciliation vérifiée ne peut pas être relancée avant d'être révoquée.
 Une année comptable ne peut être vérifiée que si son plan comptable, ses partenaires, ses brevets, ses projets et ses revenus le sont.
-Après « Vérifier et verrouiller » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste. Sans année choisie, le bouton est gris et le dit.
+Après « Vérifier et verrouiller » dans Année comptable, l'année vérifiée reste affichée ; la suivante s'ouvre et se choisit dans la liste. Pour une année pas encore construite, le bouton est gris et le dit.
 
 ## Ce qu'il lit
 
@@ -71,19 +71,23 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Taille du texte** : l'échelle vient d'[affichage](affichage.md). Au démarrage, si elle ne correspond pas à l'écran, le programme se rouvre une fois.
 - **Boutons latéraux de la souris** : [navigation](navigation.md) retient les endroits visités ; choisir un autre dossier de travail les oublie.
 - **`actualise`** : tkinter annonce un changement d'onglet après coup. Un onglet déjà actualisé ne l'est pas une deuxième fois, sinon le détail rouvert par un retour se refermerait.
+- **`rafraichir_chaine`** recalcule la ligne du bas ; le badge de chaque page l'appelle quand il change.
+- **Année du haut** : `_onglet_change` la donne à l'onglet qui s'ouvre ([annee_choisie](annee_choisie.md)). `montrer_onglet(onglet, année)` ouvre sur une autre année, pour un lien.
+- **« Voir les listes de l'année »** ouvre l'année de l'onglet où est le bouton.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1343 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1392 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
+- `AnneeComptable` : L'onglet « Année comptable », vu par le choix de l'année et par les boutons latéraux de la souris.
 - `Fenetre`
 - `Journal` : Petite fenêtre pour ajouter un événement au journal de la société.
 - `Changement` : Demande de changement : ajout, modification ou retrait d'un élément d'une liste du référentiel.

@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import apercu_pdf, assurances, bandeau_verification, installation, verification
+from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, installation, verification
 from .bandeau_verification import GRIS, ROUGE
 from .salaires import fiche, lectures
 
@@ -46,6 +46,7 @@ class OngletAssurances:
         self.boutons: dict[tuple[str, int], tk.Button] = {}
         self.vars: dict[str, StringVar] = {}
         self.exercices: list[int] = []
+        self.choisie: int = fenetre.choix_annee.valeur
 
         self.page_tableau = ttk.Frame(parent)
         ttk.Label(self.page_tableau, style="Doux.TLabel", text=AIDE, wraplength=px(900), justify="left").pack(anchor="w", pady=(0, 10))
@@ -111,7 +112,9 @@ class OngletAssurances:
 
     # ------------------------------------------------------------ tableau croisé
 
-    def actualiser(self, exercices: list[int] | None = None) -> None:
+    def actualiser(self, exercices: list[int] | None = None, choisie: int | None = None) -> None:
+        """`choisie` : l'année de Salaires, mise en avant dans le tableau."""
+        self.choisie = choisie or self.choisie
         if exercices is not None:
             self.exercices = exercices
         if self.f.dossier is None:
@@ -125,12 +128,16 @@ class OngletAssurances:
             enregistrees = assurances.annees()
         except OSError:
             enregistrees = set()
-        annees = sorted({*self.exercices, *enregistrees, date.today().year})
+        annees = sorted({*self.exercices, *enregistrees, date.today().year, self.choisie})
         for w in self.grille.winfo_children():
             w.destroy()
-        self.boutons = {}
+        self.boutons, self.titres = {}, {}
         for c, annee in enumerate(annees, 1):
-            ttk.Label(self.grille, text=str(annee), style="Chemin.TLabel").grid(row=0, column=c, pady=(0, 6))
+            titre = tk.Label(self.grille, text=str(annee), font=("Segoe UI", 10, "bold"), pady=3)
+            if annee == self.choisie:
+                titre.configure(background=annee_choisie.BLEU, foreground="#ffffff", font=("Segoe UI", 14, "bold"))
+            titre.grid(row=0, column=c, padx=4, pady=(0, 6), sticky="sew")
+            self.titres[annee] = titre
         for r, a in enumerate(assurances.ASSURANCES.values(), 1):
             ttk.Label(self.grille, text=a.titre).grid(row=r, column=0, sticky="w", padx=(0, 18))
             for c, annee in enumerate(annees, 1):
@@ -164,6 +171,12 @@ class OngletAssurances:
         self.page_tableau.pack_forget()
         self.page_detail.pack(fill="both", expand=True)
         self._charger()
+
+    def poser_annee(self, annee: int) -> None:
+        """L'assurance ouverte passe à cette année. Une saisie pas enregistrée garde la page et son année."""
+        self.choisie = annee
+        if self.cle and annee != self.annee and not self._modifie():
+            self.ouvrir(self.cle, annee)
 
     def lieu(self) -> tuple:
         """Ce que montre la page, pour y revenir avec la souris : (assurance, année), ou vide pour le tableau."""

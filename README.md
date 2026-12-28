@@ -118,14 +118,14 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 1. Contrôle la page, puis clique sur « Vérifier et verrouiller… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
 3. « Déverrouiller… » la rend de nouveau modifiable. Le motif est obligatoire.
-4. Dans Salaires, Calcul demande les assurances de l'année, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
+4. Dans Salaires, 1. Employés a un cadenas par employé, et la page est vérifiée quand tous le sont. Calcul demande les assurances de l'année, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
 5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)
 
 Les onglets de la fenêtre sont, dans l'ordre : Réconciliation, Banques, Documents, Données de l'employé, Salaires, Brevets, Projets, Revenus, Plan comptable,
-Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, avec un bouton « Voir la chaîne »
-qui montre d'où viennent ses chiffres, où ils vont et ce qui est vérifié. Une page ne peut être vérifiée que si les pages avant elle le sont.
+Partenaires, Année comptable, Apprentissage. Chaque onglet commence par une phrase qui dit ce qu'il montre, et finit par une ligne de cases :
+les étapes de ses données, grises sans données, orange si une donnée n'est pas vérifiée, vertes si toutes le sont. Un clic ouvre la chaîne. Une page ne peut être vérifiée que si les pages avant elle le sont.
 
 L'onglet Brevets montre les familles de brevets et les dépôts par pays, les coûts capitalisables et en charge, et les points d'attention.
 Les onglets Projets et Revenus montrent les lignes des onglets du même nom de `societe.xlsx`.

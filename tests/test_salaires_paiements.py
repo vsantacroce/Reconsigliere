@@ -1,4 +1,4 @@
-"""Payé par la banque : les virements viennent de Banques quand ses comptes sont vérifiés (données fictives)."""
+"""Payé par la banque : les virements viennent de Banques, vérifiés ou non (données fictives)."""
 
 import sys
 import unittest
@@ -36,18 +36,30 @@ class AvecBanques(AvecDossier):
 
 
 class TestVirements(AvecBanques):
-    def test_avant_la_verification_le_classeur_reste_et_la_page_le_dit(self):
-        avant = self.montants()
+    def test_les_virements_passent_avant_la_verification_et_la_page_le_dit(self):
+        avant = self.montants()["Durand Alice"][0]
         banques_fictives.deposer(self.recus, sauf=("BNK/2025/00002",), verifie=False)
+        self.assertEqual(self.montants()["Durand Alice"][0], round(avant - 9449.85, 2))
+        self.assertIn("Pas encore vérifié : ZKB-CHF", self.payes()["source"])
+
+    def test_aucun_salaire_classe_dans_banques_le_classeur_reste(self):
+        avant = self.montants()
+        banques_fictives.deposer(self.recus, (("2025-01-20", "Boutique SA", 10.0, "Fournitures"),), verifie=False)
         self.assertEqual(self.montants(), avant)
-        self.assertIn("tant que Banques 2025 n'est pas vérifié (ZKB-CHF)", self.payes()["source"])
+        self.assertIn("aucun salaire n'est encore classé dans Banques 2025", self.payes()["source"])
+
+    def test_banques_illisible_le_classeur_reste_et_la_page_le_dit(self):
+        avant = self.montants()
+        with mock.patch.object(banques, "du_jour", side_effect=OSError("abîmé")):
+            self.assertEqual(self.montants(), avant)
+            self.assertIn("Banques 2025 ne peut pas être lu (abîmé)", self.payes()["source"])
 
     def test_memes_virements_memes_montants(self):
         avant, points = self.montants(), self.points()
         banques_fictives.deposer(self.recus)
         self.assertEqual(self.montants(), avant)   # prêt, frais, bonus et années de la fiche sont gardés
         self.assertEqual(self.points(), points)
-        self.assertIn("Banques 2025, pages vérifiées (ZKB-CHF)", self.payes()["source"])
+        self.assertIn("Banques 2025 (ZKB-CHF)", self.payes()["source"])
 
     def test_un_virement_absent_de_banques_n_est_plus_compte_et_se_voit(self):
         avant = self.montants()["Durand Alice"][0]
@@ -68,11 +80,12 @@ class TestVirements(AvecBanques):
         self.assertEqual(self.montants(), {**avant, "Durand Alice": attendu})
         self.assertTrue(any("110.80 du 02.04.2025" in p and "« Charges 2024 »" in p for p in self.points()))
 
-    def test_revoquer_rend_les_virements_au_classeur(self):
-        avant = self.montants()
+    def test_revoquer_change_le_signe_pas_les_montants(self):
         banques_fictives.deposer(self.recus, sauf=("BNK/2025/00002",))
+        avant = self.montants()
         verification.revoquer("banques/ZKB-CHF/2025", "erreur")
         self.assertEqual(self.montants(), avant)
+        self.assertIn("Pas encore vérifié : ZKB-CHF", self.payes()["source"])
 
     def test_le_reglage_rend_tout_au_classeur(self):
         avant = self.payes()
@@ -149,10 +162,10 @@ class TestNouveauxVirements(AvecBanques):
         self.assertEqual(sum("absent de l'Excel de paie" in p for p in self.points()), 1)
 
     def test_monnaie_etrangere_sans_montant_en_francs(self):
-        def en_euros(annee, lire=banques.verifiees):
+        def en_euros(annee, lire=banques.du_jour):
             contenus, attend = lire(annee)
             return {c: {**x, "officiel": {**x["officiel"], "devise": "EUR"}} for c, x in contenus.items()}, attend
-        with mock.patch.object(banques, "verifiees", en_euros):
+        with mock.patch.object(banques, "du_jour", en_euros):
             [v] = self.seul(("2025-06-26", "Durand Alice", 5300.0, "Prêt - Durand"), ("2025-12-24", "Durand Alice", 40.0, "Salaire - Durand"))
             self.assertEqual((v["montant"], v["part_salaire"]), (5000.0, 0.0))   # le montant en francs vient de la fiche
             self.assertTrue(any("son montant en CHF n'est pas connu" in p for p in self.points()))

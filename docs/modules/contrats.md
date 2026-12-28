@@ -5,7 +5,7 @@
 La liste de tous les liens du programme. Pour chaque onglet et sous-onglet, un contrat dit ce qui entre (et de quelle page ou de quel document
 extérieur), ce qui sort, dans quels dossiers sont les fichiers et comment s'appelle la page dans l'historique des vérifications.
 
-Tout le reste part de cette liste : l'image de « Voir la chaîne » ([vue_chaine](vue_chaine.md)), les pages à vérifier avant une autre
+Tout le reste part de cette liste : la ligne de cases en bas des pages ([ligne_chaine](ligne_chaine.md)), l'image de la chaîne ([vue_chaine](vue_chaine.md)), les pages à vérifier avant une autre
 ([chaine](chaine.md)), et la page [contrats.md](../contrats.md). Une modification du contrat change donc l'image sans rien dessiner.
 
 Le contrôle `outils/contrats.py` compare le code à cette liste. Il signale une page qui en lit une autre sans le dire, un dossier non annoncé, un
@@ -40,15 +40,16 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
   qu'un compte existe pour l'année, « Payé par la banque » attend qu'il soit vérifié.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
+- **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (260 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (261 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

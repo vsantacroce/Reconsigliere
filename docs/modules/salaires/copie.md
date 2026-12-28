@@ -3,7 +3,7 @@
 ## À quoi il sert
 
 Fait de chaque page de l'onglet Salaires (une étape et une année) une page que tu peux vérifier : son contenu complet, la comparaison
-avec les documents du jour et l'Excel d'une copie.
+avec les documents du jour et l'Excel d'une copie. Dans « 1. Employés », c'est chaque employé qui se vérifie : `exporter_ligne` écrit l'Excel de sa ligne.
 
 Ce qu'il faut vérifier avant chaque étape n'est plus ici : c'est dans les contrats ([contrats](../contrats.md)), pour tous les onglets.
 
@@ -30,9 +30,9 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/copie.py` (135 lignes)
+- **Fichier :** `src/reconsigliere/salaires/copie.py` (141 lignes)
 - **Dépend de :** [copies](../copies.md), [salaires.bruts](bruts.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
-- **Utilisé par :** [chaine](../chaine.md), [onglet_salaires](../onglet_salaires.md)
+- **Utilisé par :** [chaine](../chaine.md), [onglet_bruts](../onglet_bruts.md), [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -45,7 +45,8 @@ Fonctions et classes publiques :
 - `tableaux`
 - `valeurs`
 - `exporter`
-- `verifiees` : {étape: vérification en cours} pour les copies intactes.
+- `exporter_ligne` : La copie vérifiée d'un seul employé de 1. Employés.
+- `verifiees` : {étape: vérification en cours} pour les copies intactes. 1. Employés se vérifie par employé : voir bruts.
 - `exiger_fiche_modifiable` : Refuse de réécrire la fiche quand cela changerait une page vérifiée. Relire un classeur inchangé reste possible.
 - `exiger_excel_fidele` : L'Excel de la fiduciaire ne peut pas dire autre chose que la page vérifiée.
 <!-- fin-auto -->
