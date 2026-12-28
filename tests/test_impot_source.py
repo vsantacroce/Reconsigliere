@@ -206,6 +206,57 @@ class TestControle(Dossier):
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
+class TestDetail(Dossier):
+    """Ce que montre un clic sur un montant."""
+
+    def setUp(self):
+        super().setUp()
+        employes_du_tableau()
+        impot_source.ecrire(2026, EMPLOYES)
+        self.c = impot_source.comparer(impot_source.contenu(2026))
+
+    def valeurs(self, *demande):
+        return {x["valeurs"][0]: x["valeurs"][1:] for x in impot_source.detail(self.c, *demande)["lignes"]}
+
+    def test_un_mois(self):
+        self.assertEqual(impot_source.detail(self.c, "employe-a", 10)["titre"], "Employé A, novembre 2026")
+        self.assertEqual(self.valeurs("employe-a", 10), {
+            "Salaire et allocations": [5000, 5000], "Prestation spéciale (bonus)": [1000.5, 1000.5], "Total": [6000.5, 6000.5],
+            "Barème": ["A0N", None], "Impôt": [400.1, None], "Corrections": [0, None]})
+
+    def test_l_annee(self):
+        self.assertEqual(impot_source.detail(self.c, "employe-a", None)["titre"], "Employé A, année 2026")
+        v = self.valeurs("employe-a", None)
+        self.assertEqual((v["Total"], v["Impôt"], v["Barème"]), ([61000.5, 61000.5], [4801.2, None], ["A0N", None]))
+
+    def test_deux_lignes_de_la_meme_personne(self):
+        """Le tableau peut avoir une deuxième ligne, d'un ancien contrat : les montants s'ajoutent, les deux barèmes sont montrés."""
+        impot_source.ecrire(2026, [*EMPLOYES, {**EMPLOYES[0], "nom": "Employé A (inactif)", "Barème": ["B1N"] * 12}])
+        self.c = impot_source.comparer(impot_source.contenu(2026))
+        cle = next(x["employe"] for x in self.c["controle"] if x["nom"].startswith("Employé A"))
+        v = self.valeurs(cle, 0)
+        self.assertEqual((v["Impôt"][0], v["Barème"][0]), (800.2, "A0N, B1N"))
+
+    def test_sans_contrat_la_colonne_est_vide(self):
+        impot_source.ecrire(2026, [{**EMPLOYES[0], "nom": "Sans Contrat"}])
+        self.c = impot_source.comparer(impot_source.contenu(2026))
+        self.assertEqual(self.valeurs("sans-contrat", 0)["Total"], [5000, None])
+
+    def test_total_de_tous(self):
+        d = impot_source.detail(self.c, "", 10)
+        self.assertEqual(d["titre"], "Total, novembre 2026")
+        self.assertEqual([x["valeurs"] for x in d["lignes"]], [["Employé A", 6000.5, 400.1], ["Employé B", 3000, 50], ["Total", 9000.5, 450.1]])
+
+    def test_total_sans_les_employes_absents_ce_mois(self):
+        self.assertEqual([x["valeurs"][0] for x in impot_source.detail(self.c, "", 0)["lignes"]], ["Employé A", "Total"])
+
+    def test_total_quand_les_contrats_sont_illisibles(self):
+        """La page montre alors le tableau sans comparaison : le total garde ses employés."""
+        self.c["controle"] = []
+        self.assertEqual([x["valeurs"] for x in impot_source.detail(self.c, "", 10)["lignes"]],
+                         [["Employé A", 6000.5, 400.1], ["Employé B", 3000, 50], ["Total", 9000.5, 450.1]])
+
+
 class TestOnglet(Dossier):
     def setUp(self):
         super().setUp()

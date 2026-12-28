@@ -7,6 +7,7 @@ Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'ann�
 - **Contrôle** (à l'ouverture) : un tableau quadrillé avec, par employé, trois lignes : le salaire de chaque mois, l'impôt de chaque mois, et un petit carré de contrôle.
   Le total de l'année est à droite, après décembre, et reste visible quand les mois défilent ; celui de tous les employés en bas. Gris : rien ce mois-là, par exemple après un départ. Bleu : totaux depuis janvier égaux à ceux du
   contrat. Vert : égaux, et tu as vérifié cette page et celle de l'employé. Rouge : différents. Un clic sur le nom ouvre les contrats, un clic sur un carré ouvre le détail.
+  Un clic sur un montant ouvre une petite fenêtre à côté ([petit_detail](petit_detail.md)) : de quoi il est fait, et le contrat. Sur la ligne « Total » : chaque employé.
 - **Détail**, en cliquant sur une case : mois par mois et depuis janvier, le contrat, l'impôt et l'écart ; une phrase dit à partir de quel mois les totaux sont
   différents, et pourquoi rien n'est vert. Un bouton ouvre ses contrats.
 - **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année après décembre, toujours visible, et celui de tous les employés.
@@ -29,6 +30,8 @@ Rien.
 - Le tableau affiché est celui que rend le bandeau : afficher directement le fichier montrerait un badge sur des chiffres non vérifiés.
 - **Année** : la même que les autres pages de Salaires. Sans tableau pour cette année, la page est vide et le dit ([annee_choisie](annee_choisie.md)).
 - Le tableau à deux défilements vient de [onglet_etapes](onglet_etapes.md) : le changer change aussi les onglets Salaires et Banques.
+- **Le détail d'un montant** vient du même contenu que la page : lire le fichier à la place montrerait d'autres chiffres que ceux d'une page vérifiée.
+  Sa colonne « Contrat » est celle du jour, comme les carrés.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 - **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). Une nouvelle vue de la page doit pouvoir y être rouverte.
 
@@ -37,8 +40,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (297 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (315 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [petit_detail](petit_detail.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

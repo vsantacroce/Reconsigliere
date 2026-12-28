@@ -470,6 +470,9 @@ class ReglageGrille:
             copies = [tk.Label(self.fixe, **{o: w.cget(o) for o in ("text", "background", "font", "anchor", "padx", "pady")}) for w in cases]
             self._ecouter(copies[0], len(self.titres) - 1)
         for c, w in zip(copies, cases):
+            c.configure(cursor=w.cget("cursor"))
+            if w is not cases[0]:   # un clic sur la copie vaut un clic sur la case ; le titre, lui, règle la largeur
+                c.bind("<ButtonRelease-1>", lambda _e, w=w: w.event_generate("<ButtonRelease-1>"))
             c.place(x=1, y=w.winfo_y(), width=w.winfo_width(), height=w.winfo_height())
         large = cases[0].winfo_width() + 2  # valeur fixe : un trait de chaque côté
         self.fixe.place(x=droite - large, y=0, width=large, height=self.cadre.winfo_height())

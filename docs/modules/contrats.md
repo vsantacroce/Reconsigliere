@@ -43,6 +43,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
 - **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
+- **[petit_detail](petit_detail.md)** (détail au clic) y est aussi : il montre les lignes que la page lui donne, sans en lire aucune.
 
 ## Dépendances (automatique)
 

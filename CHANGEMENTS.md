@@ -9,6 +9,13 @@
 - 6. Calcul est bloqué par un écart lu dans cet onglet : aussi un début, une fin, ou une personne qui n'est que d'un côté. Les carrés d'Impôt à la source restent. Aucun montant ne change.
 - Les boutons des onglets sont sept par ligne au lieu de six.
 
+## 0.29.0 — le détail d'un chiffre, au clic
+
+- Salaires 3. Impôt à la source : un clic sur un montant ouvre une petite fenêtre à côté. Elle montre le salaire, le bonus et le total à côté du contrat, puis le barème,
+  l'impôt et les corrections. Sur la ligne « Total », elle montre chaque employé.
+- Un clic ailleurs, ✕ ou Échap la ferme. Elle ne change rien et marche aussi sur une page verrouillée.
+- Un clic sur le nom ou sur un carré fait la même chose qu'avant. Aucun calcul ne change.
+
 ## 0.28.5 — Impôt à la source se verrouille sans attendre les employés
 
 - Salaires 3. Impôt à la source est une page source : tu la verrouilles quand ses chiffres sont ceux du canton. Elle n'attend plus les pages des employés,

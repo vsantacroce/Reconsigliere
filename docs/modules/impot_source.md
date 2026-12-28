@@ -20,6 +20,8 @@ pour les seuls mois où la personne est soumise à l'impôt à la source. La com
 corrigée le mois suivant redevient égale, et le premier mois rouge dit où l'écart commence. Des totaux différents au dernier mois comparé
 ne bloquent pas cette page, qui se vérifie contre la page du canton : ils bloquent 6. Calcul. L'année finie se compare jusqu'en décembre, l'année en cours jusqu'au dernier mois rempli dans le tableau.
 
+`detail` dit de quoi est fait un montant de la page, pour un employé ou pour tous, un mois ou l'année : c'est ce que montre un clic sur un chiffre.
+
 Si la page de l'année est vérifiée ([verification](verification.md)), il refuse d'écrire un nouveau tableau et le refus est noté.
 
 ## Ce qu'il lit
@@ -41,6 +43,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
 - **`comparer`** sert aux carrés de la page et à [Contrôle canton](controle_canton.md), qui bloque la vérification de 6. Calcul : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
 - **`COMPARES`** dit ce qui est comparé. Enlever la ligne des primes les affiche sans les comparer.
+- **`detail`** ajoute les lignes d'une même personne, comme la page : sinon le détail ne donnerait pas le montant cliqué.
 - **La copie vérifiée** garde seulement le tableau. La comparaison est refaite avec les contrats du jour, même sur une page vérifiée. Les copies d'avant la version 0.28.5 contiennent
   aussi les contrats : ils sont ignorés, sinon un contrat modifié ferait passer la page à « À revoir ».
 - `ecrire` remplace le fichier entier : relire l'année avant d'ajouter un mois.
@@ -51,7 +54,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (255 lignes)
+- **Fichier :** `src/reconsigliere/impot_source.py` (296 lignes)
 - **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [controle_canton](controle_canton.md), [onglet_controle](onglet_controle.md), [onglet_impot_source](onglet_impot_source.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** openpyxl
@@ -74,6 +77,7 @@ Fonctions et classes publiques :
 - `cumuls` : Le total de janvier à chaque mois.
 - `etats` : Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a rien ce mois-là ou plus de tableau.
 - `debut_ecart` : Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux.
+- `detail` : De quoi est fait un montant de la page. `employe` vide : le total de tous ; `mois` : 0 pour janvier, None pour l'année.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.
 - `valeurs` : {« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau.
 <!-- fin-auto -->
