@@ -48,6 +48,7 @@ class TestVueChaine(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         installation.memoriser(config.RACINE)
+        installation.ecrire_reglage("annee", 2025)   # l'année du haut
         f = config.DOSSIER_SALAIRES / "paie_2025.xlsx"
         paie_fictive.creer_classeur_paie(f)
         paie_fictive.ajouter_etapes(f)

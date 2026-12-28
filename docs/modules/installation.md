@@ -5,7 +5,7 @@
 Gère le dossier de travail (celui qui contient `entrees` et `sorties`), séparé du code : le crée avec tous ses sous-dossiers et leurs
 fichiers `LISEZMOI.md`, mémorise le choix, compte les fichiers déposés, ouvre un dossier ou un fichier dans l'explorateur.
 Le dossier proposé est `Reconsigliere` dans le OneDrive de l'entreprise s'il est sur le PC ([nuage](nuage.md)), sinon dans `Documents`.
-Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA.
+Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA, année choisie en haut.
 
 ## Ce qu'il lit
 
@@ -37,7 +37,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/installation.py` (194 lignes)
 - **Dépend de :** [nuage](nuage.md)
-- **Utilisé par :** [__main__](__main__.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [importation.ia](importation/ia.md), [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [societe](societe.md), [tableaux](tableaux.md)
+- **Utilisé par :** [__main__](__main__.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [importation.ia](importation/ia.md), [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [societe](societe.md), [tableaux](tableaux.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

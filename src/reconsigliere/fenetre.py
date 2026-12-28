@@ -18,7 +18,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from datetime import date, datetime
 
 from .affichage import px, taille
-from . import (__version__, affichage, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats,
+from . import (__version__, affichage, annee_choisie, bandeau_verification, chaine, config, exercices, installation, nuage, presence, resultats,
                societe, tableaux, verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
@@ -30,6 +30,29 @@ from . import onglet_salaires as onglet_salaires_module
 
 TITRE = "Reconsigliere"
 NB_ETAPES = 5
+
+
+class AnneeComptable:
+    """L'onglet « Année comptable », vu par le choix de l'année et par les boutons latéraux de la souris."""
+
+    def __init__(self, fenetre) -> None:
+        self.f = fenetre
+
+    def annee_montree(self) -> int:
+        return int(self.f.v_exercice.get())
+
+    def poser_annee(self, annee: int) -> None:
+        self.f.v_exercice.set(str(annee))
+
+    def actualiser(self) -> None:
+        self.f._actualiser_exercices()
+
+    def lieu(self) -> tuple:
+        return (self.annee_montree(),)
+
+    def aller(self, lieu: tuple) -> None:
+        self.poser_annee(lieu[0])
+        self.actualiser()
 
 
 class Fenetre:
@@ -113,15 +136,23 @@ class Fenetre:
         principal = ttk.Frame(self.tk, padding=16)
         principal.pack(fill="both", expand=True)
 
-        ttk.Label(principal, text=TITRE, style="Titre.TLabel").pack(anchor="w")
-        ttk.Label(principal, style="Doux.TLabel",
-                  text="Le consigliere de ta compta : il rapproche tes transactions, tes factures et ta comptabilité.").pack(anchor="w", pady=(0, 12))
+        tete = ttk.Frame(principal)
+        tete.pack(fill="x", pady=(0, 12))
+        annee = ttk.Frame(tete)
+        annee.pack(side="right", padx=(12, 0))
+        self.choix_annee = annee_choisie.AnneeChoisie(annee, self)
+        ttk.Label(tete, text=TITRE, style="Titre.TLabel").pack(anchor="w")
+        phrase = ttk.Label(tete, style="Doux.TLabel", justify="left",
+                           text="Le consigliere de ta compta : il rapproche tes transactions, tes factures et ta comptabilité.")
+        phrase.pack(fill="x", anchor="w")
+        self._texte_souple(phrase)
 
         barre = ttk.Frame(principal)
         barre.pack(fill="x", pady=(0, 8))
         self.barre_onglets = barre
         self.onglets = ttk.Notebook(principal, style="SansOnglets.TNotebook")
         self.onglets.pack(fill="both", expand=True)
+        self.choix_annee.construire_bande(principal, self.onglets)
         self.v_onglet = tk.StringVar()
         self.cadres: dict[str, ttk.Frame] = {}
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
@@ -165,11 +196,12 @@ class Fenetre:
         self.plan = onglets_societe.OngletTableau(
             self.cadres["plan"], self, "plan", onglets_societe.COLONNES_REFERENTIEL["PlanComptable"],
             lambda annee: onglets_societe.lignes_referentiel(annee, "PlanComptable"), avec_annee=True,
-            boutons=[("Voir les listes de l'année (Excel)", self._voir_referentiel)])
+            boutons=[("Voir les listes de l'année (Excel)", lambda: self._voir_referentiel(self.plan))])
         self.partenaires = onglets_societe.OngletTableau(
             self.cadres["partenaires"], self, "partenaires", onglets_societe.COLONNES_REFERENTIEL["Partenaires"],
             lambda annee: onglets_societe.lignes_referentiel(annee, "Partenaires"), avec_annee=True,
-            boutons=[("Voir les listes de l'année (Excel)", self._voir_referentiel)])
+            boutons=[("Voir les listes de l'année (Excel)", lambda: self._voir_referentiel(self.partenaires))])
+        self.annee = AnneeComptable(self)
         self._construire_exercices(self._page_defilante(self.cadres["annee"]))
         self.actualisations = {
             "reconciliation": self._actualiser_resultats,
@@ -373,7 +405,7 @@ class Fenetre:
         ligne = ttk.Frame(haut)
         ligne.pack(fill="x")
         ttk.Label(ligne, text="Année :").pack(side="left")
-        self.v_exercice = tk.StringVar()
+        self.v_exercice = tk.StringVar(value=str(self.choix_annee.valeur))
         self.cb_exercice = ttk.Combobox(ligne, textvariable=self.v_exercice, width=8, state="readonly")
         self.cb_exercice.pack(side="left", padx=(6, 12))
         self.cb_exercice.bind("<<ComboboxSelected>>", lambda _e: self._actualiser_exercices())
@@ -406,36 +438,35 @@ class Fenetre:
             ttk.Button(b1, text="Demander une modification…", command=self._demander_changement),
             ttk.Button(b1, text="Écarts avec l'année précédente…", command=self._voir_ecarts),
             ttk.Button(b1, text="Suggestions depuis les fichiers…", command=self._voir_suggestions),
-            ttk.Button(b2, text="Voir les listes de l'année (Excel)", command=self._voir_referentiel),
+            ttk.Button(b2, text="Voir les listes de l'année (Excel)", command=lambda: self._voir_referentiel(self.annee)),
             ttk.Button(b2, text="Construire depuis les fichiers…", command=self._construire_exercice),
             ttk.Button(b2, text="Valider et verrouiller…", command=self._valider_exercice),
             ttk.Button(b2, text="Rouvrir…", command=self._rouvrir_exercice),
         ]
+        self.btn_construire = self.boutons_exercices[4]
         for b in self.boutons_exercices:
             b.pack(side="left", padx=(0, 6))
 
     # ------------------------------------------------------------ exercices
 
     def _annee(self) -> int | None:
-        v = self.v_exercice.get().strip()
-        return int(v) if v.isdigit() else None
+        """L'année montrée par Année comptable, ou None si elle n'est pas encore construite."""
+        annee = self.annee.annee_montree()
+        return annee if annee in exercices.lister() else None
 
     def _actualiser_exercices(self) -> None:
         if self.dossier is None:
             return
         annees = exercices.lister()
-        self.cb_exercice.configure(values=[str(a) for a in annees])
-        if self._annee() not in annees:
-            courant = exercices.exercice_courant()
-            self.v_exercice.set(str(courant) if courant else "")
+        self.cb_exercice.configure(values=annee_choisie.proposees(annees, self.annee.annee_montree()))
         self.arbre_changements.delete(*self.arbre_changements.get_children())
         annee = self._annee()
         self._montrer_verrou(annee)
         if annee is None:
-            self.lbl_statut_exercice.configure(text="Aucune année pour l'instant.")
+            self.lbl_statut_exercice.configure(text=f"{annee_choisie.rien(self.annee.annee_montree(), annees)} Cette année n'est pas encore construite.")
             self.lbl_compteurs_exercice.configure(
                 text="Dépose le plan comptable et le grand livre normalisés dans entrees › 06_societe › imports › "
-                     "AAAA, puis clique sur « Construire depuis les fichiers… » pour créer la première année.")
+                     "AAAA, puis clique sur « Construire depuis les fichiers… » pour créer l'année.")
             self.lbl_alerte_exercice.configure(text="")
             return
         try:
@@ -473,9 +504,11 @@ class Fenetre:
             texte, couleur = "À VÉRIFIER", bandeau_verification.GRIS
         bandeau_verification.poser_badge(self.badge_exercice, texte, couleur)
         bandeau_verification.poser_bouton(self.btn_verrou, verifiee, couleur)
-        self.lbl_verrou.configure(text="" if annee else "Choisis d'abord une année.")
+        self.lbl_verrou.configure(text="" if annee else "Cette année n'est pas encore construite.")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
+        for b in self.boutons_exercices:   # une année pas encore construite peut seulement être construite
+            b.state(["!disabled" if annee or b is self.btn_construire else "disabled"])
 
     def _basculer_verrou(self) -> None:
         self._rouvrir_exercice() if exercices.est_valide(self._annee()) else self._valider_exercice()
@@ -492,7 +525,8 @@ class Fenetre:
         imports = societe.dossier_societe() / "imports"
         proposees = sorted(int(p.name) for p in imports.iterdir() if p.is_dir() and p.name.isdigit()) \
             if imports.exists() else []
-        defaut = next((a for a in proposees if a not in exercices.lister()), date.today().year - 1)
+        montree = self.annee.annee_montree()
+        defaut = montree if montree not in exercices.lister() else next((a for a in proposees if a not in exercices.lister()), montree)
         annee = simpledialog.askinteger(
             TITRE, "Construire le référentiel de quel exercice ?\n\n"
                    "Reconsigliere lit entrees › 06_societe › imports › AAAA (plan comptable et grand livre),\n"
@@ -579,9 +613,11 @@ class Fenetre:
 
         Ecarts(self.tk, annee, None, lignes, on_appliquer=appliquer)
 
-    def _voir_referentiel(self) -> None:
-        annee = self._annee()
-        if annee is None:
+    def _voir_referentiel(self, page) -> None:
+        """Les listes de l'année que montre la page : Plan comptable, Partenaires ou Année comptable."""
+        annee = page.annee_montree()
+        if self.dossier is None or annee not in exercices.lister():
+            messagebox.showinfo(TITRE, f"L'année {annee} n'est pas encore construite (onglet « Année comptable »).", parent=self.tk)
             return
         config.DOSSIER_SORTIES.mkdir(parents=True, exist_ok=True)
         try:
@@ -853,7 +889,7 @@ class Fenetre:
             b.state(["!disabled" if pret else "disabled"])
         for b in self.boutons_exercices:
             b.state(["!disabled" if pret else "disabled"])
-        self._onglet_change()
+        self._onglet_change(suivre=False)   # une actualisation, par exemple après un import : l'onglet garde son année
         self._actualiser_compteurs()
 
     def _actualiser_compteurs(self) -> None:
@@ -1036,16 +1072,25 @@ class Fenetre:
         self.tk.wait_window(fenetre)
         return resultat["type"]
 
-    def montrer_onglet(self, cle: str) -> None:
+    def montrer_onglet(self, cle: str, annee: int | None = None, suivre: bool = True) -> None:
+        """Ouvre un onglet sur `annee`, sinon sur l'année du haut. `suivre` faux : il garde la sienne (retour à la souris)."""
         self.onglets.select(self.cadres[cle].master)
-        self._onglet_change()
+        self._onglet_change(annee=annee, suivre=suivre)
+
+    def page_montree(self) -> tuple[str, object]:
+        """(son nom dans une phrase, ce qui la porte) : la chaîne ou l'onglet affiché."""
+        ouvert = self.onglets.select()
+        if ouvert == str(self.page_chaine):
+            return "La chaîne", self.chaine
+        return "Cet onglet", next(getattr(self, cle, None) for cle, cadre in self.cadres.items() if str(cadre.master) == ouvert)
 
     def montrer_chaine(self) -> None:
         """La chaîne prend la place de la page ; l'onglet d'où l'on vient reste surligné, et un clic dessus y revient."""
         self.actualise = ""
         self.onglets.select(self.page_chaine)
+        self.choix_annee.montrer_bande()
 
-    def _onglet_change(self, deja_fait: str = "") -> None:
+    def _onglet_change(self, deja_fait: str = "", annee: int | None = None, suivre: bool = True) -> None:
         """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position).
 
         `deja_fait` : tkinter annonce le changement après coup ; un onglet déjà actualisé ne l'est pas deux fois, sinon le détail ouvert se refermerait."""
@@ -1058,7 +1103,10 @@ class Fenetre:
         for cle, cadre in self.cadres.items():
             if str(cadre.master) == courant and cle in self.actualisations:
                 self.actualise = courant
+                if suivre and hasattr(porteur := getattr(self, cle, None), "poser_annee"):
+                    porteur.poser_annee(annee or self.choix_annee.valeur)
                 self.actualisations[cle]()
+                self.choix_annee.montrer_bande()
                 return
 
     def _terminer_import(self, importes: list[dict], refuses: list[str]) -> None:

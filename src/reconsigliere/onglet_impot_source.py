@@ -6,11 +6,12 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import bandeau_verification, chaine, config, impot_source, onglet_etapes, tableaux
+from . import annee_choisie, bandeau_verification, chaine, config, impot_source, onglet_etapes, tableaux
 from .bandeau_verification import ROUGE
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
         "entrees › 10_impot_source.")
+AIDE_VIDE = AIDE.split(". ", 1)[1]
 LEGENDE = ("PBI : salaire, allocations pour enfants comprises. PNR : prestations spéciales, comme les bonus. IS : impôt à la "
            "source. Cor : corrections.")
 BLEU, VIDE = "#8fb4f0", "#c3c7ce"
@@ -26,15 +27,16 @@ COLONNES_DETAIL = [("Mois", "texte"), ("Contrat, le mois", "chf"), ("Impôt, le 
 
 
 class OngletImpotSource:
-    def __init__(self, parent, fenetre) -> None:
+    def __init__(self, parent, fenetre, v_annee: tk.StringVar) -> None:
         self.f = fenetre
         self.tableau: dict | None = None           # ce que la page montre : la copie vérifiée, sinon le contenu actuel
+        self.connues: list[int] = []               # les années qui ont un tableau
         self.cases: dict[tuple[str, int], tk.Frame] = {}
         self.vue, self.employe = CONTROLE, ""      # employe : celui dont le détail est ouvert
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Label(haut, text="Année").pack(side="left")
-        self.choix = ttk.Combobox(haut, state="readonly", width=7)
+        self.choix = ttk.Combobox(haut, state="readonly", width=7, textvariable=v_annee)   # la même année que les autres pages de Salaires
         self.choix.pack(side="left", padx=(6, 12))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self._afficher())
         self.btn_vue = ttk.Button(haut, text="", command=lambda: self._montrer(COMPLET if self.vue == CONTROLE else CONTROLE))
@@ -107,7 +109,7 @@ class OngletImpotSource:
 
     def aller(self, lieu: tuple) -> None:
         annee, vue, employe = lieu
-        if annee != self._annee() and str(annee) in self.choix.cget("values"):
+        if annee != self._annee():
             self.choix.set(str(annee))
             self._afficher()
         if self.tableau is None or vue != DETAIL:
@@ -117,17 +119,14 @@ class OngletImpotSource:
         else:
             self._montrer(CONTROLE)
 
-    def actualiser(self, voulue: int | None = None) -> None:
-        """Relit les années. `voulue` : l'année à montrer si elle a un tableau, sinon celle qui était affichée reste."""
+    def actualiser(self) -> None:
         if self.f.dossier is None:
             return
         try:
-            annees = impot_source.annees()
+            self.connues = impot_source.annees()
         except OSError:
-            annees = []
-        courante = voulue if voulue in annees else self._annee()
-        self.choix.configure(values=[str(a) for a in annees])
-        self.choix.set(str(courante if courante in annees else annees[-1]) if annees else "")
+            self.connues = []
+        self.choix.configure(values=annee_choisie.proposees(self.connues, self._annee(), self.f.choix_annee.valeur))
         self._afficher()
 
     def _afficher(self) -> None:
@@ -136,9 +135,9 @@ class OngletImpotSource:
             w.destroy()
         self.cases, self.noms, self.tableau = {}, {}, None
         annee = self._annee()
-        if annee is None:
+        if self.f.dossier is None or annee not in self.connues:
             self.bandeau.cacher()
-            self.lbl_message.configure(text=AIDE)
+            self.lbl_message.configure(text=f"{annee_choisie.rien(annee, self.connues)} {AIDE_VIDE}" if self.connues else AIDE)
             self._montrer(CONTROLE)
             return
         actuel, erreur = None, ""
@@ -283,7 +282,7 @@ class OngletImpotSource:
         self._montrer(DETAIL)
 
     def _ouvrir_employe(self, employe: str = "") -> None:
-        self.f.montrer_onglet("employes")
+        self.f.montrer_onglet("employes", self._annee())
         self.f.employes.ouvrir(employe or self.employe, self._annee())
 
     def _ouvrir_tableau(self) -> None:
@@ -291,5 +290,5 @@ class OngletImpotSource:
         self.f._ouvrir(impot_source.chemin(annee) if annee and self.f.dossier else None)
 
 
-def construire(parent, fenetre) -> OngletImpotSource:
-    return OngletImpotSource(parent, fenetre)
+def construire(parent, fenetre, v_annee: tk.StringVar) -> OngletImpotSource:
+    return OngletImpotSource(parent, fenetre, v_annee)

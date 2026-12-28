@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 import tkinter as tk
 
-CHAINE, ANNEE = "chaine", "annee"
+CHAINE = "chaine"
 
 
 def sens(bouton: int, systeme: str = sys.platform) -> int:
@@ -16,34 +16,31 @@ def sens(bouton: int, systeme: str = sys.platform) -> int:
     return boutons.get(bouton, 0)
 
 
-def lieu(fenetre) -> tuple[str, tuple]:
-    """L'endroit affiché : (onglet, ce que l'onglet montre). Un onglet qui a des années ou des sous-pages a une méthode `lieu`."""
+def lieu(fenetre) -> tuple[int, str, tuple]:
+    """L'endroit affiché : (année du haut, onglet, ce que l'onglet montre). Un onglet qui a des années ou des sous-pages a une méthode `lieu`."""
     ouvert = fenetre.onglets.select()
     if ouvert == str(fenetre.page_chaine):
-        return CHAINE, fenetre.chaine.lieu()
+        return fenetre.choix_annee.valeur, CHAINE, fenetre.chaine.lieu()
     onglet = next(cle for cle, cadre in fenetre.cadres.items() if str(cadre.master) == ouvert)
-    if onglet == ANNEE:
-        return onglet, (fenetre._annee(),)
     porteur = getattr(fenetre, onglet, None)
-    return onglet, porteur.lieu() if hasattr(porteur, "lieu") else ()
+    return fenetre.choix_annee.valeur, onglet, porteur.lieu() if hasattr(porteur, "lieu") else ()
 
 
-def aller(fenetre, voulu: tuple[str, tuple]) -> bool:
+def aller(fenetre, voulu: tuple[int, str, tuple]) -> bool:
     """Montre un endroit. Faux si des cases ne sont pas enregistrées et que V veut rester : rien n'a bougé."""
-    onglet, detail = voulu
+    annee, onglet, detail = voulu
     if onglet == CHAINE:
+        fenetre.choix_annee.remettre(annee)
         fenetre.chaine.aller(detail)
         return True
     porteur = getattr(fenetre, onglet, None)
     if hasattr(porteur, "laisser") and not porteur.laisser(detail):
         return False
-    fenetre.montrer_onglet(onglet)
-    if onglet == ANNEE:
-        if detail != (fenetre._annee(),):
-            fenetre.v_exercice.set(str(detail[0] or ""))
-            fenetre._actualiser_exercices()
-    elif hasattr(porteur, "aller") and porteur.lieu() != detail:
+    fenetre.choix_annee.remettre(annee)
+    fenetre.montrer_onglet(onglet, suivre=False)   # `aller` remet l'année de l'endroit
+    if hasattr(porteur, "aller") and porteur.lieu() != detail:
         porteur.aller(detail)
+    fenetre.choix_annee.montrer_bande()
     return True
 
 
@@ -72,6 +69,7 @@ class Navigation:
     def _apres_geste(self) -> None:
         self.attente = ""
         self.noter()
+        self.f.choix_annee.montrer_bande()   # l'année a pu changer dans l'onglet
 
     def noter(self) -> None:
         """Après un geste de V : si l'endroit a changé, l'ancien est gardé pour y revenir."""

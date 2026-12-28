@@ -45,7 +45,7 @@ def carre(parent, couleur: str, commande=None, texte: str = "") -> tk.Label:
 class OngletEmployes:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
-        self.employe, self.annee = "", date.today().year   # l'employé ouvert ; vide : la liste
+        self.employe, self.annee = "", fenetre.choix_annee.valeur   # l'employé ouvert ; vide : la liste
         self.donnees: dict | None = None
         self.enregistre: dict = {}
         self.vu: dict | None = None                        # la page calculée avec les cases, même pas enregistrées
@@ -267,9 +267,18 @@ class OngletEmployes:
     def _annee(self) -> int:
         return self.annee
 
-    def _afficher(self) -> None:
-        """Après un changement d'année fait par un autre onglet (Chaîne, Impôt à la source)."""
-        self._changer_annee()
+    annee_montree = _annee
+
+    def poser_annee(self, annee: int) -> None:
+        """Une saisie pas enregistrée garde la page et son année : rien n'est perdu sans que V l'ait demandé."""
+        if annee != self.annee and not self._modifie():
+            self.annee, self.contrat, self.mois = annee, 0, 0
+
+    def laisser_annee(self, annee: int) -> bool:
+        return self.laisser((annee, self.employe))
+
+    def saisie_en_attente(self) -> bool:
+        return self._modifie()
 
     def _changer_annee(self) -> None:
         if not self._quitter():
