@@ -22,14 +22,14 @@ PAGES = [("releve", "Relevé bancaire"), ("travail", "Travail"), ("historique", 
 MESSAGE_VIDE = ("Clique sur « Ajouter un relevé » et choisis les fichiers de ta banque : le CSV de la ZKB, celui de Revolut, ou un Excel "
                 "avec Date, Libellé, Montant (ou Débit et Crédit) et Solde. Tu peux en choisir plusieurs à la fois.")
 
-COLONNES_COMPTES = [("Compte", 110, "w"), ("Solde initial", 115, "e"), ("Entrées", 115, "e"), ("Sorties", 115, "e"),
-                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("Verrouillé jusqu'à", 130, "w"), ("À compléter", 105, "e"), ("Proposées", 95, "e"), ("Page", 170, "w")]
+COLONNES_COMPTES = [("Compte", 90, "w"), ("Verrouillé jusqu'à", 125, "w"), ("Solde initial", 100, "e"), ("Entrées", 100, "e"), ("Sorties", 100, "e"),
+                    ("Solde final", 100, "e"), ("Contrôle", 72, "w"), ("Lignes", 54, "e"), ("À compléter", 88, "e"), ("Proposées", 78, "e"), ("Page", 150, "w")]
 COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
                     ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
                     ("Note", 180, "w")]
-COLONNES_MOIS = [("Mois", 110, "w"), ("Solde au début", 130, "e"), ("Entrées", 120, "e"), ("Sorties", 120, "e"), ("Solde à la fin", 130, "e"),
-                 ("Écritures", 80, "e"), ("État", 230, "w")]
-COLONNES_ECRITURES = [("Date", 94, "w"), ("Libellé", 480, "w"), ("Montant", 110, "e"), ("Solde", 110, "e")]
+COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 100, "e"), ("Sorties", 100, "e"), ("Solde à la fin", 104, "e"),
+                 ("Écritures", 72, "e"), ("État", 180, "w")]
+COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -38,7 +38,7 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur, ancre) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus"))
+        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus") or definition is COLONNES_MOIS and titre == "État")
     tableaux.regler(t)
     t.tag_configure("nouveau", background="#fff3bf")
     t.tag_configure(travail.PROPOSE, foreground="#1d4ed8")
@@ -48,6 +48,19 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.tag_configure("ouvert", background="#fff4e5")    # mois pas encore verrouillé dans Relevé bancaire
     t.tag_configure(releve.COMPLET, foreground=bandeau_verification.BLEU)
     t.tag_configure("reste", foreground=bandeau_verification.ORANGE)
+
+
+def _defilement_discret(t: ttk.Treeview) -> None:
+    """La barre du bas ne prend de la place que si des colonnes dépassent."""
+    barre = next(w for w in t.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "horizontal")
+
+    def placer(debut: str, fin: str) -> None:
+        barre.set(debut, fin)
+        if float(debut) <= 0 and float(fin) >= 0.99:   # valeur fixe : les deux points du bord du tableau ne comptent pas
+            barre.grid_remove()
+        else:
+            barre.grid()
+    t.configure(xscrollcommand=placer)
 
 
 class OngletBanques:
@@ -137,7 +150,6 @@ class OngletBanques:
         _colonnes(self.arbre_historique, COLONNES_HISTORIQUE)
 
         self.lbl_detail = ttk.Label(parent, text="", justify="left")
-        self.lbl_detail.pack(side="bottom", fill="x", anchor="w", pady=(6, 0))
         self.f._texte_souple(self.lbl_detail)
         self.arbre_travail.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ligne(self.arbre_travail))
         self.arbre_ecritures.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ecriture())
@@ -148,8 +160,9 @@ class OngletBanques:
         ligne = ttk.Frame(parent)
         ligne.grid(row=0, sticky="ew", pady=(0, 6))
         parent.columnconfigure(0, weight=1)
-        for rang in (1, 3):   # fenêtre basse : les deux tableaux se partagent la place, les écritures ne disparaissent pas
-            parent.rowconfigure(rang, weight=1, minsize=px(110))
+        # Les douze mois d'abord : les écritures prennent la place en plus et cèdent la leur en premier, sans disparaître.
+        parent.rowconfigure(1, weight=1, minsize=px(110))
+        parent.rowconfigure(3, weight=1000, minsize=px(90))
         self.btn_verrouiller = ttk.Button(ligne, text="", style="Verrou.TButton", compound="left", command=self._verrouiller)
         self.btn_verrouiller.pack(side="left")
         self.btn_ouvrir_mois = ttk.Button(ligne, text="Déverrouiller", style="Verrou.TButton", compound="left", command=self._deverrouiller)
@@ -159,16 +172,25 @@ class OngletBanques:
         haut = ttk.Frame(parent)
         haut.grid(row=1, sticky="nsew")
         self.arbre_mois = onglet_etapes.tableau(haut, len(releve.MOIS))
+        _defilement_discret(self.arbre_mois)
         _colonnes(self.arbre_mois, COLONNES_MOIS)
-        self.arbre_mois.configure(selectmode="browse")
-        self.arbre_mois.bind("<Configure>", lambda _e: self.arbre_mois.after_idle(self._garder_mois_visible), add="+")
+        self.arbre_mois.configure(selectmode="browse", style=tableaux.SERRE)
         self.arbre_mois.bind("<<TreeviewSelect>>", lambda _e: self._choisir_mois())
         self.lbl_mois = ttk.Label(parent, style="Chemin.TLabel", text="")
         self.lbl_mois.grid(row=2, sticky="w", pady=(8, 4))
         bas = ttk.Frame(parent)
         bas.grid(row=3, sticky="nsew")
         self.arbre_ecritures = onglet_etapes.tableau(bas, 8)
+        _defilement_discret(self.arbre_ecritures)
         _colonnes(self.arbre_ecritures, COLONNES_ECRITURES)
+
+    def _detailler(self, texte: str) -> None:
+        """Sous le tableau : la ligne choisie, en entier. Rien de choisi : la place revient au tableau."""
+        self.lbl_detail.configure(text=texte)
+        if texte:
+            self.lbl_detail.pack(side="bottom", fill="x", anchor="w", pady=(6, 0), before=self.barre)
+        else:
+            self.lbl_detail.pack_forget()
 
     # ------------------------------------------------------------ choix du compte
 
@@ -187,7 +209,7 @@ class OngletBanques:
             self.choix_annee.set(str(annee))
             self.lots_connus = self._lots_presents()   # une autre année : plus rien n'est « nouveau »
             self.mois_choisi = None
-            self.lbl_detail.configure(text="")
+            self._detailler("")
 
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (compte, année, page du compte)."""
@@ -213,7 +235,7 @@ class OngletBanques:
         """Un autre compte ou une autre année : plus rien n'est « nouveau »."""
         self.lots_connus = self._lots_presents()
         self.mois_choisi = None
-        self.lbl_detail.configure(text="")
+        self._detailler("")
         self._recharger()
 
     def _lots_presents(self) -> set[str]:
@@ -245,7 +267,7 @@ class OngletBanques:
         if self.v_page.get() == "travail":
             self.filtres.pack(fill="x", pady=(0, 6))
         self.pages[self.v_page.get()].pack(fill="both", expand=True)
-        self.lbl_detail.configure(text="")
+        self._detailler("")
         self._dire_message()
 
     # ------------------------------------------------------------ lecture
@@ -319,8 +341,8 @@ class OngletBanques:
             off, n = vue["officiel"], vue["comptage"]
             controle = self._controle(off)
             self.arbre_comptes.insert("", "end", iid=compte, tags=() if controle == "juste" else (travail.A_COMPLETER,), values=[
-                compte, chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
-                sum(not l["parent"] for l in vue["lignes"]), self._verrouille_jusqu_a(compte), n[travail.A_COMPLETER], n[travail.PROPOSE],
+                compte, self._verrouille_jusqu_a(compte), chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
+                sum(not l["parent"] for l in vue["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE],
                 self._etat_verifie(compte, le)])
 
     def _verrouille_jusqu_a(self, compte: str) -> str:
@@ -340,7 +362,8 @@ class OngletBanques:
         self.bandeau.cacher()
         for arbre in (self.arbre_travail, self.arbre_historique):
             arbre.delete(*arbre.get_children())
-        for etiquette in (self.lbl_totaux, self.lbl_detail, self.lbl_nombre):
+        self._detailler("")
+        for etiquette in (self.lbl_totaux, self.lbl_nombre):
             etiquette.configure(text="")
         self.lbl_message.configure(text=annee_choisie.rien(self._annee(), self.connues))
         self.btn_exporter.configure(state="disabled")
@@ -383,7 +406,7 @@ class OngletBanques:
         if refusees:
             alertes.append(f"{refusees} correction(s) refusée(s) depuis la vérification : voir la page « Historique ».")
         if actuel is not None and not actuel["officiel"]["intact"]:
-            alertes.append("Le relevé bancaire ne correspond plus à celui que Reconsigliere a écrite. Si OneDrive est en train de "
+            alertes.append("Le relevé bancaire ne correspond plus à celui que Reconsigliere a écrit. Si OneDrive est en train de "
                            "synchroniser, attends la fin ; sinon, refais-le depuis les fichiers gardés.")
             self.btn_refaire.pack(anchor="w", pady=(6, 0))
         alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
@@ -412,6 +435,7 @@ class OngletBanques:
     def _remplir_mois(self) -> None:
         """Le mois choisi reste choisi. Au départ : le dernier qui peut être verrouillé sans rien demander de plus."""
         etats = chaine.Chaine()
+        place = self.arbre_mois.yview()[0]
         self.arbre_mois.delete(*self.arbre_mois.get_children())
         for m in self.mois:
             texte, couleur = self._etat_mois(m, etats)
@@ -421,18 +445,14 @@ class OngletBanques:
         if self.mois:
             choix = str(self.mois_choisi or releve.dernier_complet(self.mois) or self.mois[0]["mois"])
             self.arbre_mois.selection_set(choix)
-            self.arbre_mois.see(choix)
+        self.arbre_mois.yview_moveto(place if self.mois_choisi else 0)   # au départ, la liste commence à janvier
         self._montrer_mois()
-
-    def _garder_mois_visible(self) -> None:
-        if choix := self.arbre_mois.selection():
-            self.arbre_mois.see(choix[0])
 
     def _choisir_mois(self) -> None:
         choix = self.arbre_mois.selection()
         if choix:
             self.mois_choisi = int(choix[0])
-            self.lbl_detail.configure(text="")
+            self._detailler("")
             self._montrer_mois()
 
     def _mois(self) -> dict | None:
@@ -487,7 +507,7 @@ class OngletBanques:
         l = next((l for l in m["ecritures"] if choix and l["numero"] == choix[0]), None) if m else None
         if l:
             suite = [f"{titre} : {l[c]}" for titre, c in (("Contrepartie", "contrepartie"), ("Référence", "reference")) if l[c] and l[c] != l["libelle"]]
-            self.lbl_detail.configure(text="\n".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
+            self._detailler("\n".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
 
     # ------------------------------------------------------------ travail et historique
 
@@ -544,7 +564,7 @@ class OngletBanques:
         for titre, valeur in (("Libellé corrigé", l.get("libelle_corrige", "")), ("Contrepartie", l["contrepartie"]), ("IBAN", l["iban"]), ("Référence", l["reference"]), ("Note", l["note"])):
             if valeur and valeur != l["libelle"]:
                 morceaux.append(f"{titre} : {valeur}")
-        self.lbl_detail.configure(text="\n".join(morceaux))
+        self._detailler("\n".join(morceaux))
 
     def _changement(self) -> dict | None:
         choix = self.arbre_historique.selection()
@@ -559,7 +579,7 @@ class OngletBanques:
         if h:
             morceaux = [f"N° {h['numero']}, {travail.CHAMPS.get(h['champ'], h['champ'])} : « {h['ancienne'] or 'vide'} » devient « {h['nouvelle'] or 'vide'} »"]
             morceaux += [f"{t} : {v}" for t, v in (("Demande", h["demande"]), ("Motif", h["motif"]), ("Refusé", h["raison"])) if v]
-            self.lbl_detail.configure(text="\n".join(morceaux))
+            self._detailler("\n".join(morceaux))
 
     # ------------------------------------------------------------ surveillance du journal
 

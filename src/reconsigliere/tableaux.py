@@ -15,6 +15,7 @@ from . import installation
 from .affichage import px
 
 NORMAL, GRAS, TITRE = "ReconsigliereTableau", "ReconsigliereTableauGras", "ReconsigliereTableauTitre"   # polices qui suivent la molette
+SERRE = "Serre.Treeview"   # le style d'un tableau dont toutes les lignes doivent se voir ensemble, comme les douze mois
 REGLAGE = "tableaux"
 PETIT, GRAND, PAS = 0.6, 3.0, 0.1   # valeur fixe : agrandissement le plus petit, le plus grand, et un cran de molette
 MINIMUM, BORD = 24, 4               # valeur fixe : colonne la plus étroite, et zone où l'on attrape le bord d'une colonne
@@ -89,6 +90,7 @@ def _regler_polices(racine) -> None:
         police.configure(size=(1 if taille > 0 else -1) * max(5, round(abs(taille) * _zoom)))  # valeur fixe : texte le plus petit
     ligne = _polices[NORMAL][0].metrics("linespace")
     ttk.Style(racine).configure("Treeview", rowheight=round(ligne * 1.35))  # valeur fixe : hauteur des lignes
+    ttk.Style(racine).configure(SERRE, rowheight=round(ligne * 1.18))       # valeur fixe : hauteur des lignes, quand toutes doivent se voir
 
 
 _reste = 0

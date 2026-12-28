@@ -28,7 +28,9 @@ def ch(numero, champ, nouvelle, ancienne=""):
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
-class TestOngletBanques(unittest.TestCase):
+class Onglet(unittest.TestCase):
+    POINTS_PAR_POUCE = None   # l'écran tel quel
+
     def setUp(self):
         from reconsigliere import bandeau_verification, fenetre, onglet_banques
         self._tmp = tempfile.TemporaryDirectory()
@@ -54,6 +56,8 @@ class TestOngletBanques(unittest.TestCase):
         installation.memoriser(racine)
         installation.ecrire_reglage("annee", 2025)   # l'année du haut
         self.tk = tk.Tk()
+        if self.POINTS_PAR_POUCE:
+            self.tk.tk.call("tk", "scaling", self.POINTS_PAR_POUCE / 72)
         self.f = fenetre.Fenetre(self.tk)
         self.addCleanup(self.f._fermer)
         self.o = self.f.banques
@@ -78,6 +82,64 @@ class TestOngletBanques(unittest.TestCase):
     def valeurs(self, arbre):
         return [arbre.item(i, "values") for i in arbre.get_children()]
 
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestTailles(Onglet):
+    """L'écran du PC de V : Windows à 200 %, plein écran 2880 × 1800 moins la barre du titre et celle des tâches."""
+    POINTS_PAR_POUCE = 192
+
+    def taille_du_pc(self, largeur, hauteur):
+        """Une taille de fenêtre du PC de V, en points d'écran, avec les tableaux à 130 %."""
+        from reconsigliere import tableaux
+        self.addCleanup(tableaux.agrandir, self.tk, 0)
+        self.f.montrer_onglet("banques")
+        self.o.arbre_mois.selection_set("12")   # un mois qui a des écritures
+        tableaux.agrandir(self.tk, 3)
+        self.tk.geometry(f"{largeur}x{hauteur}")
+        for _ in range(5):
+            self.tk.update()
+        if (self.tk.winfo_width(), self.tk.winfo_height()) != (largeur, hauteur):
+            self.skipTest("la fenêtre ne peut pas prendre cette taille ici")
+
+    def entieres(self, arbre):
+        """Les lignes que l'on voit en entier."""
+        places = {i: arbre.bbox(i) for i in arbre.get_children()}
+        return [i for i, b in places.items() if b and b[1] + b[3] <= arbre.winfo_height()]
+
+    def assert_colonnes_entieres(self, arbre, nombre=None):
+        colonnes = arbre["columns"][:nombre]
+        self.assertLessEqual(sum(arbre.column(c, "width") for c in colonnes), arbre.winfo_width())
+
+    def test_plein_ecran_les_douze_mois_se_voient_ensemble(self):
+        self.ouvrir_zkb()
+        self.taille_du_pc(2880, 1640)
+        self.assertEqual(self.entieres(self.o.arbre_mois), [str(m) for m in range(1, 13)])
+        self.assertTrue(self.entieres(self.o.arbre_ecritures))
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.tk.update()
+        self.assert_colonnes_entieres(self.o.arbre_comptes)
+
+    def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
+        from tkinter import font
+        from reconsigliere import tableaux
+        self.ouvrir_zkb()
+        self.taille_du_pc(2106, 1500)
+        self.assertEqual(self.entieres(self.o.arbre_mois)[0], "1")
+        self.assertTrue(self.entieres(self.o.arbre_ecritures))
+        for arbre in (self.o.arbre_mois, self.o.arbre_ecritures):
+            self.assert_colonnes_entieres(arbre)
+        police = font.nametofont(tableaux.NORMAL, root=self.tk)
+        for texte in ("En cours, jusqu'au 30.12", "Le relevé s'arrête au 30.12", "Il manque des écritures", "Verrouillé le 28.12.2026"):
+            self.assertLess(police.measure(texte), self.o.arbre_mois.column("6", "width"), texte)
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.tk.update()
+        self.assert_colonnes_entieres(self.o.arbre_comptes, 2)   # « Verrouillé jusqu'à » se voit sans défiler
+
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestOngletBanques(Onglet):
     def test_vide(self):
         self.o.actualiser()
         self.assertIn("Ajouter un relevé", self.o.lbl_message.cget("text"))
@@ -86,7 +148,7 @@ class TestOngletBanques(unittest.TestCase):
         self.ajouter()
         lignes = self.valeurs(self.o.arbre_comptes)
         self.assertEqual([l[0] for l in lignes], ["BCV-CHF", "ZKB-CHF"])
-        self.assertEqual(lignes[1][1:6], ("10'000.00", "5'000.00", "-10'526.10", "4'473.90", "juste"))
+        self.assertEqual(lignes[1][2:7], ("10'000.00", "5'000.00", "-10'526.10", "4'473.90", "juste"))
         self.o.arbre_comptes.selection_set("ZKB-CHF")
         self.tk.update()
         self.assertEqual(self.o.choix_compte.get(), "ZKB-CHF")
@@ -152,16 +214,6 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[6] == "Complet"], [3])
         self.assertEqual(self.o.arbre_mois.selection(), ("3",))
 
-    def test_fenetre_basse_les_ecritures_du_mois_restent_visibles(self):
-        self.ouvrir_zkb()
-        self.f.montrer_onglet("banques")
-        self.tk.geometry("1080x720")
-        self.o.arbre_mois.selection_set("12")
-        self.tk.update()
-        ligne = self.o.arbre_ecritures.get_children()[0]
-        self.assertTrue(self.o.arbre_ecritures.bbox(ligne), "aucune écriture visible")
-        self.assertTrue(self.o.arbre_mois.bbox("12"), "le mois choisi n'est pas visible")
-
     def test_decembre_se_verrouille_si_v_le_choisit(self):
         self.ouvrir_zkb()
         self.o.arbre_mois.selection_set("12")
@@ -172,7 +224,7 @@ class TestOngletBanques(unittest.TestCase):
         self.assertTrue(verification.etat(releve.page("ZKB-CHF", 2025, 12)).verifiee)
         self.o.choix_compte.set("Tous les comptes")
         self.o._changer()
-        self.assertEqual([l[7] for l in self.valeurs(self.o.arbre_comptes)], ["", "décembre"])
+        self.assertEqual([l[1] for l in self.valeurs(self.o.arbre_comptes)], ["", "décembre"])
 
     def test_ecriture_manquante_dit_laquelle(self):
         self.fichiers.askopenfilenames.return_value = (str(rf.zkb(self.dossier / "zkb.csv", [*rf.LIGNES_ZKB[:3], *rf.LIGNES_ZKB[4:]])),)
