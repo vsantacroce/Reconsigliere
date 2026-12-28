@@ -97,8 +97,7 @@ class TestVueChaine(unittest.TestCase):
             self.f.tk.geometry(f"{large}x800")
             self.attendre(lambda: self.f.tk.winfo_width() == large, large)
             pied = self.f.ligne_chaine.pied
-            if large >= 1000:   # plus étroit que la fenêtre ne le permet à 200 %
-                self.attendre(lambda: pied.winfo_width() >= pied.winfo_reqwidth(), large)
+            self.attendre(lambda: pied.winfo_width() >= pied.winfo_reqwidth(), large)
             for cle, _onglet in self.pages():
                 self.attendre(lambda: t.bbox("case")[2] <= t.winfo_width(), (large, cle))
                 self.assertEqual(len({t.coords(i)[1] for i in t.find_withtag("case") if t.type(i) == "rectangle"}), 1, (large, cle))
