@@ -16,7 +16,7 @@ import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import assurances, chaine, config, employes, exercices, impot_source, installation, resultats, salaires, verification  # noqa: E402
-from reconsigliere.banques import copie as copie_banques, officiel  # noqa: E402
+from reconsigliere.banques import copie as copie_banques, officiel, releve  # noqa: E402
 from reconsigliere.contrats import CONTRATS  # noqa: E402
 from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 from test_exercices import import_normalise  # noqa: E402
@@ -112,13 +112,16 @@ class TestAutres(Base):
         self.assertEqual(self.etat("banques").statut, chaine.VIDE)
         officiel.importer(releves_fictifs.zkb(self.recus / "zkb.csv"))
         officiel.importer(releves_fictifs.revolut(self.recus / "revolut.csv"))
-        self.assertEqual(self.etat("banques").statut, chaine.A_VERIFIER)
+        self.assertEqual(self.statuts("releve_bancaire", "banques"), [chaine.A_VERIFIER, chaine.ATTEND])
         comptes = [c for c, annees in copie_banques.comptes().items() if 2025 in annees]
         self.assertGreater(len(comptes), 1)
+        for compte in comptes:
+            releve.verrouiller(compte, 2025, 12, releve.mois(compte, 2025))
+        self.assertEqual(self.etat("releve_bancaire").statut, chaine.VERIFIEE)
         for i, compte in enumerate(comptes):
             self.assertEqual(self.etat("banques").detail, f"{i} page(s) vérifiée(s) sur {len(comptes)}")
             verification.verifier(officiel.page(compte, 2025), copie_banques.relire(compte, 2025))
-        self.assertEqual(self.statuts("banques", "ext/releves", "ext/dictees"), [chaine.VERIFIEE] * 3)
+        self.assertEqual(self.statuts("releve_bancaire", "banques", "ext/releves", "ext/dictees"), [chaine.VERIFIEE] * 4)
 
     def test_impot_revoque(self):
         vide = [None] * 12

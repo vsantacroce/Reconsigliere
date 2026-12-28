@@ -56,7 +56,7 @@ def vue(copie: dict) -> dict:
 
 def valeurs(copie: dict) -> dict:
     """{« N° 12, Catégorie » : valeur}, pour comparer deux versions."""
-    return {f"N° {l['numero']}, {titre}": l[champ] if l[champ] != "" else None for l in copie["lignes"] for champ, titre in _COMPAREES.items()}
+    return {f"N° {l['numero']}, {titre}": l.get(champ) if l.get(champ) != "" else None for l in copie["lignes"] for champ, titre in _COMPAREES.items()}
 
 
 def du_jour(annee: int) -> tuple[dict[str, dict], list[str]]:

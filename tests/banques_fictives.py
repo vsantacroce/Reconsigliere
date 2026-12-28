@@ -3,7 +3,7 @@
 import paie_fictive
 import releves_fictifs
 from reconsigliere import verification
-from reconsigliere.banques import copie, journal, officiel
+from reconsigliere.banques import copie, journal, officiel, releve
 
 COMPTE = "ZKB-CHF"
 
@@ -34,4 +34,6 @@ def corriger(changements, annee=2025):
 
 
 def verifier(annee=2025):
+    """Les douze mois du relevé d'abord, puis la page Travail."""
+    releve.verrouiller(COMPTE, annee, 12, releve.mois(COMPTE, annee))
     verification.verifier(officiel.page(COMPTE, annee), copie.relire(COMPTE, annee))

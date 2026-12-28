@@ -61,6 +61,16 @@
     "Contrôle canton (nouveau contrat)\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  après, entre : Mois soumis à l'impôt à la source, depuis Données de l'employé, obligatoire\n  après, entre : Salaire et bonus déclarés au canton par mois, depuis Salaires 3. Impôt à la source, obligatoire\n  après, sort : Écarts entre les contrats et le canton\n  après, nom dans l'historique : controle_canton/{annee}\n  pages touchées ensuite : Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "a644bdf2ba62d32022863d05d9f6718beb7756c3eb65e6838af7d270b07f1dbf"
+  },
+  {
+   "le": "2026-12-28",
+   "paroles": "Oui, construire (carte : Construire la page « Relevé bancaire » comme sur l'image, avec ces trois changements d'onglets ?)",
+   "changements": [
+    "Tes corrections dictées\n  après, sort : Libellé corrigé\n  pages touchées ensuite : Banques : Travail, Salaires 5. Payé par la banque, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Banques : Travail\n  avant, entre : Transactions et soldes, depuis Relevés de la banque\n  après, entre : Transactions et soldes de chaque mois, depuis Banques : Relevé bancaire, obligatoire\n  après, entre : Libellé corrigé, depuis Tes corrections dictées\n  après, sort : Libellé corrigé\n  pages touchées ensuite : Salaires 5. Payé par la banque, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Banques : Relevé bancaire (nouveau contrat)\n  après, entre : Transactions et soldes, depuis Relevés de la banque\n  après, sort : Transactions et soldes de chaque mois\n  après, dossier : entrees/09_banques\n  après, dossier : sorties/banques\n  après, nom dans l'historique : releve_bancaire/{detail}/{annee}\n  pages touchées ensuite : Banques : Travail, Salaires 5. Payé par la banque, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "ab8b70f0dc7d5b1bcb4ab519439b77cc1252d05ebed2fac6cc757a24ab4806e4"
   }
  ],
  "contrats": {
@@ -140,7 +150,8 @@
   "ext/dictees": {
    "titre": "Tes corrections dictées",
    "sorties": [
-    "Partenaire, catégorie, employé, mois"
+    "Partenaire, catégorie, employé, mois",
+    "Libellé corrigé"
    ],
    "dossiers": [
     "entrees/09_banques"
@@ -649,16 +660,16 @@
     }
    ]
   },
-  "banques": {
-   "titre": "Banques",
+  "releve_bancaire": {
+   "titre": "Banques : Relevé bancaire",
    "sorties": [
-    "Transactions avec partenaire, catégorie, employé et mois"
+    "Transactions et soldes de chaque mois"
    ],
    "dossiers": [
     "entrees/09_banques",
     "sorties/banques"
    ],
-   "page": "banques/{detail}/{annee}",
+   "page": "releve_bancaire/{detail}/{annee}",
    "entrees": [
     {
      "de": "ext/releves",
@@ -667,10 +678,40 @@
       0
      ],
      "obligatoire": false
+    }
+   ]
+  },
+  "banques": {
+   "titre": "Banques : Travail",
+   "sorties": [
+    "Transactions avec partenaire, catégorie, employé et mois",
+    "Libellé corrigé"
+   ],
+   "dossiers": [
+    "entrees/09_banques",
+    "sorties/banques"
+   ],
+   "page": "banques/{detail}/{annee}",
+   "entrees": [
+    {
+     "de": "releve_bancaire",
+     "quoi": "Transactions et soldes de chaque mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
     },
     {
      "de": "ext/dictees",
      "quoi": "Partenaire, catégorie, employé, mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/dictees",
+     "quoi": "Libellé corrigé",
      "annees": [
       0
      ],

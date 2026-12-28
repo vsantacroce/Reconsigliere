@@ -20,7 +20,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import releves_fictifs as rf  # noqa: E402
 from reconsigliere import config, installation, presence, verification  # noqa: E402
-from reconsigliere.banques import copie, journal, officiel, travail  # noqa: E402
+from reconsigliere.banques import copie, journal, officiel, releve, travail  # noqa: E402
 
 
 def ch(numero, champ, nouvelle, ancienne=""):
@@ -68,6 +68,13 @@ class TestOngletBanques(unittest.TestCase):
         self.o.choix_compte.set("ZKB-CHF")
         self.o._changer()
 
+    def ouvrir_travail(self):
+        """La page de l'année, une fois les douze mois du relevé verrouillés."""
+        self.ouvrir_zkb()
+        releve.verrouiller("ZKB-CHF", 2025, 12, releve.mois("ZKB-CHF", 2025))
+        self.o.montrer_page("travail")
+        self.o._verifier()
+
     def valeurs(self, arbre):
         return [arbre.item(i, "values") for i in arbre.get_children()]
 
@@ -86,7 +93,7 @@ class TestOngletBanques(unittest.TestCase):
 
     def test_listes_et_totaux(self):
         self.ouvrir_zkb()
-        self.assertEqual(len(self.o.arbre_officiel.get_children()), 8)
+        self.assertEqual(len(self.o.arbre_mois.get_children()), 12)
         self.assertEqual(len(self.o.arbre_travail.get_children()), 8)
         self.assertIn("4'473.90", self.o.lbl_totaux.cget("text"))
         self.assertIn("juste", self.o.lbl_totaux.cget("text"))
@@ -124,10 +131,78 @@ class TestOngletBanques(unittest.TestCase):
         self.o._refaire()
         self.assertFalse(self.o.btn_refaire.winfo_manager())
 
+    # -------------------------------------------------------- relevé bancaire
+
+    def test_verrouiller_jusqu_au_mois_propose_puis_un_seul_deverrouille(self):
+        self.ouvrir_zkb()
+        self.assertEqual(self.o.v_page.get(), "releve")
+        self.assertFalse(self.o.bandeau.place.winfo_manager())
+        self.assertEqual(self.o.btn_verrouiller.cget("text"), "Verrouiller jusqu'à novembre")   # décembre : rien ne prouve sa fin
+        self.assertEqual(self.valeurs(self.o.arbre_mois)[11][5:], ("4", "Le relevé s'arrête au 24.12"))
+        self.o.btn_verrouiller.invoke()
+        etats = [l[6] for l in self.valeurs(self.o.arbre_mois)]
+        self.assertTrue(all(e.startswith("Verrouillé le") for e in etats[:11]))
+        self.assertFalse(etats[11].startswith("Verrouillé"))
+        self.boite.showwarning.assert_not_called()
+        self.o.arbre_mois.selection_set("3")
+        self.tk.update()
+        self.assertTrue(self.o.btn_verrouiller.instate(["disabled"]))
+        self.o.btn_ouvrir_mois.invoke()
+        self.tk.update()
+        self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[6] == "Complet"], [3])
+        self.assertEqual(self.o.arbre_mois.selection(), ("3",))
+
+    def test_decembre_se_verrouille_si_v_le_choisit(self):
+        self.ouvrir_zkb()
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertEqual(len(self.o.arbre_ecritures.get_children()), 8)
+        self.assertEqual(self.o.arbre_ecritures.item("4", "values")[1:], ("Debit salary (2)", "-9'000.00", "4'473.90"))
+        self.o.btn_verrouiller.invoke()
+        self.assertTrue(verification.etat(releve.page("ZKB-CHF", 2025, 12)).verifiee)
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.assertEqual([l[7] for l in self.valeurs(self.o.arbre_comptes)], ["", "décembre"])
+
+    def test_ecriture_manquante_dit_laquelle(self):
+        self.fichiers.askopenfilenames.return_value = (str(rf.zkb(self.dossier / "zkb.csv", [*rf.LIGNES_ZKB[:3], *rf.LIGNES_ZKB[4:]])),)
+        self.o._ajouter()
+        self.o.choix_compte.set("ZKB-CHF")
+        self.o._changer()
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertTrue(self.o.btn_verrouiller.instate(["disabled"]))
+        self.assertIn("il manque des écritures", self.o.lbl_empeche.cget("text"))
+        self.assertIn("le solde attendu", self.o.lbl_alerte.cget("text"))
+
+    def test_mois_ouverts_en_orange_dans_travail(self):
+        self.ouvrir_zkb()
+        self.assertIn("ouvert", self.o.arbre_travail.item("1", "tags"))
+        self.ouvrir_travail()
+        self.assertNotIn("ouvert", self.o.arbre_travail.item("1", "tags"))
+
+    def test_libelle_corrige_dans_travail_seulement(self):
+        self.ouvrir_zkb()
+        journal.ecrire("ZKB-CHF", 2025, [ch("1", "libelle_corrige", "Frais du compte")], "V", "")
+        self.o._verifier()
+        self.assertEqual(self.o.arbre_travail.item("1", "values")[2], "Frais du compte")
+        self.assertEqual(self.o.arbre_ecritures.exists("1") and self.o.arbre_ecritures.item("1", "values")[1] or "", "")
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertEqual(self.o.arbre_ecritures.item("1", "values")[1], "Account maintenance")
+
     # -------------------------------------------------------- badge
 
-    def test_page_verifiee_montre_sa_copie_et_les_refus(self):
+    def test_l_annee_attend_les_douze_mois(self):
         self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        self.assertTrue(self.o.bandeau.place.winfo_manager())
+        self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
+        self.ouvrir_travail()
+        self.assertFalse(self.o.bandeau.btn_action.instate(["disabled"]))
+
+    def test_page_verifiee_montre_sa_copie_et_les_refus(self):
+        self.ouvrir_travail()
         self.o.bandeau._agir()
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
         self.assertIn("verrouillée", self.o.lbl_message.cget("text"))
@@ -141,7 +216,7 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual(self.valeurs(self.o.arbre_historique)[0][7], "refusé")
 
     def test_points_a_verifier_demandent_confirmation(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         self.boite.askyesno.return_value = False
         self.o.bandeau._agir()
         self.assertIn("à compléter", self.boite.askyesno.call_args[0][1])
@@ -149,7 +224,7 @@ class TestOngletBanques(unittest.TestCase):
 
     def test_correction_arrivee_pendant_la_question(self):
         """La liste se recharge derrière la boîte de dialogue : la page n'est pas certifiée avec des chiffres jamais contrôlés."""
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
 
         def repondre(*_a, **_k):
             journal.ecrire("ZKB-CHF", 2025, [ch("3", "categorie", "Ventes")], "V", "")
@@ -161,7 +236,7 @@ class TestOngletBanques(unittest.TestCase):
         self.boite.showwarning.assert_called_once()
 
     def test_verifiee_sur_un_autre_pc(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         verification.verifier("banques/ZKB-CHF/2025", copie.relire("ZKB-CHF", 2025))
         self.o._verifier()
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
@@ -170,11 +245,11 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual([l[-1][:10] for l in self.valeurs(self.o.arbre_comptes)], ["à vérifier", "✔ vérifié "])
 
     def test_liste_disparue_apres_verification(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         self.o.bandeau._agir()
         (officiel.dossier("ZKB-CHF", 2025) / "officiel.csv").unlink()
         self.o._verifier()
-        self.assertEqual(len(self.o.arbre_officiel.get_children()), 8)
+        self.assertEqual(len(self.o.arbre_travail.get_children()), 8)
         self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_exporter(self):

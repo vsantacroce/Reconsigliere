@@ -67,7 +67,7 @@ _LISTE = [
     _ext("contrats", "Contrats de travail et situation de l'employé", ("entrees/13_employes",), "Contrat, impôt à la source, famille et primes",
          "Ton choix du contrat en vigueur pour chaque mois"),
     _ext("releves", "Relevés de la banque", ("entrees/09_banques",), "Transactions et soldes"),
-    _ext("dictees", "Tes corrections dictées", ("entrees/09_banques",), "Partenaire, catégorie, employé, mois"),
+    _ext("dictees", "Tes corrections dictées", ("entrees/09_banques",), "Partenaire, catégorie, employé, mois", "Libellé corrigé"),
     _ext("transactions", "Transactions à réconcilier", ("entrees/02_transactions_a_reconcilier", "entrees/03_infos_bancaires"),
          "Transactions à rapprocher"),
     _ext("factures", "Factures et reçus", ("entrees/01_factures",), "Montant, date et partenaire des pièces"),
@@ -111,8 +111,12 @@ _LISTE = [
               Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True), Entree("salaires/calcul", "Net calculé", obligatoire=True),
               Entree("ext/fiche", "Net dû corrigé, bonus, points", (-2, -1, 0)), Entree("ext/paie", "Net définitif et charges")),
     # ------------------------------------------------------------ banque
-    Contrat("banques", "Banques", ("Transactions avec partenaire, catégorie, employé et mois",),
-            (Entree("ext/releves", "Transactions et soldes"), Entree("ext/dictees", "Partenaire, catégorie, employé, mois")),
+    Contrat("releve_bancaire", "Banques : Relevé bancaire", ("Transactions et soldes de chaque mois",),
+            (Entree("ext/releves", "Transactions et soldes"),),   # page source, une par compte et par mois : elle n'attend aucune autre page
+            groupe="banques", onglet="banques", page="releve_bancaire/{detail}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
+    Contrat("banques", "Banques : Travail", ("Transactions avec partenaire, catégorie, employé et mois", "Libellé corrigé"),
+            (Entree("releve_bancaire", "Transactions et soldes de chaque mois", obligatoire=True), Entree("ext/dictees", "Partenaire, catégorie, employé, mois"),
+             Entree("ext/dictees", "Libellé corrigé")),
             groupe="banques", onglet="banques", page="banques/{detail}/{annee}", dossiers=("entrees/09_banques", "sorties/banques")),
     Contrat("employes", "Données de l'employé", ("Salaire brut, allocations et primes dus par mois", "Mois soumis à l'impôt à la source",
              "Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin"),

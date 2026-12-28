@@ -502,12 +502,12 @@ class TestExport(Base):
         f = copie.exporter("ZKB-CHF", 2025)
         self.assertEqual(f, config.DOSSIER_SORTIES_BANQUES / "Banque_ZKB-CHF_2025.xlsx")
         wb = openpyxl.load_workbook(f)
-        self.assertEqual(wb.sheetnames, ["Totaux", "Liste officielle", "Liste de travail", "Historique"])
-        self.assertEqual(wb["Liste officielle"].max_row, 9)
+        self.assertEqual(wb.sheetnames, ["Totaux", "Relevé bancaire", "Travail", "Historique"])
+        self.assertEqual(wb["Relevé bancaire"].max_row, 9)
         textes = [str(c.value) for r in wb["Totaux"].iter_rows() for c in r if c.value is not None]
         self.assertTrue(any(t.startswith("=SUMIFS(") for t in textes))
         self.assertIn("Salaires", textes)
-        notes = [c for r in wb["Liste de travail"].iter_rows() for c in r if c.value == "=1+1"]
+        notes = [c for r in wb["Travail"].iter_rows() for c in r if c.value == "=1+1"]
         self.assertEqual(notes[0].data_type, "s")
 
 

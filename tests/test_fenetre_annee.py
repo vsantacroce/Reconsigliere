@@ -78,7 +78,7 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
         self.choisir(b.choix_annee, "2025")
         self.assertTrue(b.arbre_travail.get_children())
         self.clic(self.a.btn_revenir.invoke)                 # rien de 2025 ne reste à l'écran
-        self.assertEqual((b.arbre_travail.get_children(), b.arbre_officiel.get_children(), b.lbl_totaux.cget("text")), ((), (), ""))
+        self.assertEqual((b.arbre_travail.get_children(), b.arbre_mois.get_children(), b.lbl_totaux.cget("text")), ((), (), ""))
         self.onglet("documents")
         self.assertIn("Rien pour 2031 ici.", d.lbl_rien.cget("text"))
         self.onglet("salaires")

@@ -6,7 +6,7 @@ from .. import verification
 from . import journal, officiel
 from .lecteurs import lire_montant, normaliser
 
-CHAMPS = {"partenaire": "Partenaire", "categorie": "Catégorie", "sous_categorie": "Sous-catégorie",
+CHAMPS = {"libelle_corrige": "Libellé corrigé", "partenaire": "Partenaire", "categorie": "Catégorie", "sous_categorie": "Sous-catégorie",
           "employe": "Employé", "periode": "Mois concerné", "note": "Note"}
 VALIDE, PROPOSE, A_COMPLETER = "validé", "proposé", "à compléter"
 PENDANT_VERIFICATION = "La page était vérifiée : déverrouille la page, puis demande de nouveau cette correction."

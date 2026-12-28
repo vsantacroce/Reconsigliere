@@ -241,8 +241,15 @@ class TestSalaires(Preuves):
 class TestBanquesEtImpot(Preuves):
     annee = 2025
 
-    @preuve("ext/releves", "banques")
+    @preuve("ext/releves", "releve_bancaire")
     def test_releve(self):
+        self.releve_change()
+
+    @preuve("releve_bancaire", "banques")
+    def test_releve_dans_le_travail(self):
+        self.releve_change()
+
+    def releve_change(self):
         lignes = releves_fictifs.LIGNES_ZKB
         officiel.importer(releves_fictifs.zkb(self.recus / "a.csv", lignes[1:]))
         with self.change():

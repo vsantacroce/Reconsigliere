@@ -254,6 +254,13 @@ def _compte_final(releve: lecteurs.Releve, compte: str | None) -> str:
     return final
 
 
+def _dans_un_mois_verrouille(compte: str, annee: int, nouvelles: list[dict]) -> list[str]:
+    from . import releve   # relevé bancaire lit cette liste : l'import en tête ferait une boucle
+    verrouilles = {m for m in {int(x["date"][5:7]) for x in nouvelles} if verification.etat(releve.page(compte, annee, m)).verrouillee}
+    return [f"{releve.MOIS[int(x['date'][5:7]) - 1]} {annee} est verrouillé, et cette écriture n'y est pas : {_decrire(x)}."
+            for x in nouvelles if int(x["date"][5:7]) in verrouilles]
+
+
 def importer(chemin: Path, compte: str | None = None) -> list[dict]:
     """Ajoute un relevé. Rend un bilan par compte et par année : ajoutees, connues, completees, alertes, reparations.
     Si une seule ligne contredit une liste officielle, ou si une page à compléter est vérifiée, rien n'est écrit, pour aucun compte."""
@@ -271,6 +278,7 @@ def importer(chemin: Path, compte: str | None = None) -> list[dict]:
                 raise ListeModifiee(f"{nom} {annee} : la liste officielle a été modifiée en dehors de Reconsigliere. "
                                     "Refais-la depuis les relevés avant d'en ajouter un.")
             nouvelles, ecarts, completees = _comparer(anciennes, recues)
+            ecarts += _dans_un_mois_verrouille(nom, annee, nouvelles)
             differences += [f"{nom} {annee}. {e}" for e in ecarts]
             prevus.append((nom, annee, releve, anciennes, nouvelles, len(recues) - len(nouvelles), completees))
     if differences:
