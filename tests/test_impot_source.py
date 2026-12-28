@@ -267,6 +267,22 @@ class TestOnglet(Dossier):
         self.assertEqual((self.o.bandeau.badge.cget("background"), self.o.bandeau.lbl_alerte.cget("text")), (bandeau.VERT, ""))
         self.assertEqual(self.couleur("employe-a", 1), bandeau.ROUGE)   # la comparaison, elle, suit le contrat du jour
 
+    def test_le_verrou_tient_les_cinq_lignes_de_chaque_mois(self):
+        """Salaire, bonus, impôt, barème et corrections : modifiés dans le fichier après le verrou, ni la page ni le calcul ne bougent."""
+        self._preparer()
+        self._verifier()
+        page, calcul = [self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()], impot_source.du_jour(2026)
+        for colonne in "CDEFGHIJKLMN":
+            for ligne, valeur in enumerate((9999, 888, 777, "Z9Z", 66), start=2):
+                self.modifier(f"{colonne}{ligne}", valeur)
+        self.assertNotEqual(impot_source.lire(2026)["employes"][0]["Cor"], calcul["employes"][0]["Cor"])
+        self.o.actualiser()
+        self.assertEqual([self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()], page)
+        self.assertEqual(impot_source.du_jour(2026), calcul)
+        self.assertIn("60 valeur(s)", self.o.bandeau.lbl_alerte.cget("text"))   # 5 lignes sur 12 mois, toutes signalées
+        with self.assertRaises(verification.PageVerrouillee):
+            impot_source.ecrire(2026, EMPLOYES)
+
     def test_copie_qui_garde_encore_les_contrats(self):
         """Une page vérifiée de la version 0.21.0 à la 0.28.4 reste verte."""
         self._preparer()
