@@ -3,6 +3,7 @@
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -86,8 +87,16 @@ class TestVueChaine(unittest.TestCase):
             self.assertTrue(self.f.ligne_chaine.cadre.winfo_ismapped(), cle)
             montrees = {t for i in self.f.ligne_chaine.toile.find_withtag("case") for t in self.f.ligne_chaine.toile.gettags(i)} & set(CONTRATS)
             self.assertEqual(montrees, {c for etape in chaine.etapes(cle) for c in etape})
-            self.assertLessEqual(self.f.ligne_chaine.toile.bbox("case")[2], self.f.ligne_chaine.toile.winfo_width(), cle)
+            self.attendre(lambda: self.f.ligne_chaine.toile.bbox("case")[2] <= self.f.ligne_chaine.toile.winfo_width(), cle)
             self.assertFalse([b for b in self.boutons(self.f.tk) if b.cget("text") == "Voir la chaîne"], cle)
+
+    def attendre(self, vrai, quoi):
+        """L'écran donne la largeur définitive un instant après l'affichage."""
+        fin = time.monotonic() + 3
+        while not vrai() and time.monotonic() < fin:
+            time.sleep(0.02)
+            self.f.tk.update()
+        self.assertTrue(vrai(), quoi)
 
     def boutons(self, w):
         for x in w.winfo_children():
