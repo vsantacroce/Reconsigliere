@@ -82,6 +82,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Preuves** : Essai de comparaison en lecture seule ; image dans `reconsigliere/controle-canton/`.
 - **Non vérifié / reste à faire** : La carte de V attend sa réponse. Rien n'est codé.
 - **Décisions de V** : Contrats et fiche du canton doivent être identiques : salaires, bonus et dates.
+- **Correction du 28.12.2026** : V a accepté la conception à 14h26, « Oui, mais garde aussi les carrés ». L'onglet est en construction ; les carrés d'Impôt à la source restent.
 - *Entrée reconstituée le 28.12.2026.*
 
 ## LP-0049 — Le détail en cliquant sur un chiffre · 28.12.2026
@@ -530,10 +531,13 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 **V doit répondre**
 
-1. Contrôle entre les contrats et la fiche du canton : conception à accepter (LP-0050).
-2. Certificat des validations : conception à accepter (LP-0042).
-3. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
-4. Revenus attendus : dire d'où ils viennent (LP-0010).
+1. Certificat des validations : conception à accepter (LP-0042).
+2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
+3. Revenus attendus : dire d'où ils viennent (LP-0010).
+
+**En construction**
+
+4. Contrôle entre les contrats et la fiche du canton, accepté par V (LP-0050).
 
 **Construit, pas encore installé**
 
