@@ -75,12 +75,31 @@ class TestBruts(Dossier):
 
     def test_attend_les_pages_des_employes(self):
         cle = ajouter("Rossi Paul", 2025, contrat("2025-01-01"), verifie=False)
-        self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).attend, ["Données de l'employé"])
+        self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).attend, ["Rossi Paul (Données de l'employé)"])
         verifier(cle, 2025)
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_VERIFIER)
-        verification.verifier("salaires/employes/2025", salaires.contenus(2025)["employes"])
+        verification.verifier(bruts.page(cle, 2025), bruts.du_jour(2025)[cle])
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.VERIFIEE)
         verification.revoquer(employes.page(cle, 2025), "augmentation")
+        self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_REVOIR)
+
+    def test_chaque_employe_se_verifie_seul(self):
+        paul, anna = ajouter("Rossi Paul", 2025, contrat("2025-01-01")), ajouter("Blanc Anna", 2025, contrat("2025-01-01"), verifie=False)
+        verification.verifier(bruts.page(paul, 2025), bruts.du_jour(2025)[paul])   # les contrats d'Anna n'empêchent pas Paul
+        etats = chaine.Chaine()
+        self.assertEqual([etats.etat_page(bruts.page(e, 2025)).statut for e in (paul, anna)], [chaine.VERIFIEE, chaine.ATTEND])
+        self.assertNotEqual(etats.etat("salaires/employes", 2025).statut, chaine.VERIFIEE)
+        verifier(anna, 2025)
+        verification.verifier(bruts.page(anna, 2025), bruts.du_jour(2025)[anna])
+        self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.VERIFIEE)
+
+    def test_une_ligne_verrouillee_garde_ses_chiffres(self):
+        paul = ajouter("Rossi Paul", 2025, contrat("2025-01-01"))
+        avant = bruts.contenu(2025)
+        verification.verifier(bruts.page(paul, 2025), bruts.du_jour(2025)[paul])
+        verification.revoquer(employes.page(paul, 2025), "augmentation")
+        employes.enregistrer(paul, 2025, {**employes.lignes_de(employes.lire(paul), 2025), "contrats": [contrat("2025-01-01", 120000)]})
+        self.assertEqual(bruts.contenu(2025), avant)
         self.assertEqual(chaine.Chaine().etat("salaires/employes", 2025).statut, chaine.A_REVOIR)
 
     def test_excel_des_etapes(self):
@@ -139,18 +158,62 @@ class TestPage(Dossier):
         self.assertEqual(self.f.onglets.select(), str(self.f.cadres["employes"].master))
         self.assertEqual((self.f.employes.employe, self.f.employes.annee), ("rossi-paul", 2025))
 
+    # ------------------------------------------------ le cadenas de chaque ligne
+
+    def cadenas(self, employe):
+        """(texte, étiquette) de la case Validation d'un employé."""
+        [i] = [i for i, e in self.v.cadenas.items() if e == employe]
+        self.assertTrue(self.v.arbre.item(i, "image"))
+        return self.v.arbre.item(i, "text").strip()
+
+    def cliquer(self, employe, reponse="contrôlé"):
+        [i] = [i for i, e in self.v.cadenas.items() if e == employe]
+        self.v.arbre.see(i)   # petite fenêtre : la ligne peut être plus bas
+        self.f.tk.update()
+        x, y, large, haut = self.v.arbre.bbox(i, "#0")
+        with mock.patch.object(bandeau_verification, "simpledialog") as d:
+            d.askstring.return_value = reponse
+            self.v.arbre.event_generate("<Button-1>", x=x + large // 2, y=y + haut // 2)
+            self.f.tk.update()
+
+    def test_un_clic_sur_le_cadenas_verrouille_la_ligne_puis_la_deverrouille(self):
+        ajouter("Rossi Paul", 2025, contrat("2025-02-01"))
+        ajouter("Blanc Anna", 2025, contrat("2025-01-01"))
+        self.ouvrir()
+        self.assertEqual(self.cadenas("rossi-paul"), "Vérifier…")
+        self.cliquer("rossi-paul")
+        self.assertEqual((self.cadenas("rossi-paul"), self.cadenas("blanc-anna")), ("✔ Vérifié", "Vérifier…"))
+        self.assertIn("1 employé(s) vérifié(s) sur 2", self.v.badge.cget("text"))
+        self.assertEqual(self.f.onglets.select(), str(self.f.cadres["salaires"].master))   # le cadenas n'ouvre pas les contrats
+        self.cliquer("blanc-anna")
+        self.assertEqual((self.v.badge.cget("text"), self.v.badge.cget("background")), ("✔ VÉRIFIÉ", bandeau_verification.VERT))
+        self.cliquer("rossi-paul", "erreur")
+        self.assertEqual(self.cadenas("rossi-paul"), "Vérifier…")
+        self.assertFalse(verification.etat(bruts.page("rossi-paul", 2025)).verifiee)
+
+    def test_les_contrats_d_abord(self):
+        ajouter("Rossi Paul", 2025, contrat("2025-02-01"), verifie=False)
+        self.ouvrir()
+        self.assertEqual(self.cadenas("rossi-paul"), "Contrats d'abord")
+        self.cliquer("rossi-paul")
+        self.assertFalse(verification.etat(bruts.page("rossi-paul", 2025)).verifiee)
+        self.assertIn("Vérifie d'abord : Rossi Paul (Données de l'employé)", self.v.bandeau.lbl_detail.cget("text"))
+
+    def test_contrat_change_apres_le_cadenas(self):
+        paul = ajouter("Rossi Paul", 2025, contrat("2025-01-01"))
+        verification.verifier(bruts.page(paul, 2025), bruts.du_jour(2025)[paul])
+        verification.revoquer(employes.page(paul, 2025), "augmentation")
+        employes.enregistrer(paul, 2025, {**employes.lignes_de(employes.lire(paul), 2025), "contrats": [contrat("2025-01-01", 120000)]})
+        lignes = [v for v, _t in self.ouvrir()]
+        self.assertEqual((self.cadenas(paul), lignes[0][2]), ("À revoir", "5'000.00"))
+        self.v.employe = paul
+        self.v._montrer_choisi()
+        self.assertIn("Ses contrats ont changé", self.v.bandeau.lbl_alerte.cget("text"))
+
     def test_vide_dit_ou_saisir(self):
         self.lire_paie()
         self.assertEqual(self.ouvrir(), [])
         self.assertIn("Ajoute les contrats", self.v.lbl_message.cget("text"))
-
-    def test_copie_d_avant_les_contrats(self):
-        self.lire_paie()
-        verification.verifier("salaires/employes/2025", {"vue": {"cle": "employes", "colonnes": [], "colonnes_detail": [], "lignes": [],
-                                                                 "detail": {}}, "vide": False})
-        self.assertEqual(self.ouvrir(), [])
-        self.assertIn("ancienne forme", self.v.lbl_message.cget("text"))
-        self.assertTrue(salaires.exporter_etapes(2025).exists())
 
 
 if __name__ == "__main__":

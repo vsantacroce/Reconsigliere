@@ -1,5 +1,14 @@
 # Changements
 
+## 0.28.0 — toute la chaîne en bas de chaque page, et un cadenas par employé
+
+- En bas de chaque page, une ligne de cases montre les étapes des données : grise sans données, orange si une donnée n'est pas vérifiée, verte si toutes le sont.
+  Un clic ouvre la chaîne sur cette case. Le bouton « Voir la chaîne » n'existe plus.
+- Salaires 1. Employés : un cadenas par employé. Un clic vérifie et verrouille sa ligne pour l'année ; elle ne bouge plus tant que tu ne la déverrouilles pas. Si ses contrats
+  changent, une alerte le dit. La page est vérifiée quand tous les employés le sont.
+- Tous les chiffres passent aux pages suivantes, vérifiés ou non. Dans Salaires 4 à 7, des colonnes disent par employé si chaque source est vérifiée.
+- L'Excel de paie ne sert plus qu'à comparer. Il ne remplace que ce qu'une page n'a pas du tout (pas de tableau d'impôt, employé sans contrat), et la page le dit.
+
 ## 0.27.0 — une seule année pour tous les onglets
 
 - L'année est en haut, en gros, avec deux flèches et un menu. Tous les onglets qui ont une année la suivent. Elle est retenue à la fermeture.

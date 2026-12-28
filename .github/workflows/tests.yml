@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      # xvfb : un écran virtuel, sinon les tests de la fenêtre (bouton « Voir la chaîne », badges) sont ignorés
+      # xvfb : un écran virtuel, sinon les tests de la fenêtre (ligne de la chaîne, badges) sont ignorés
       - run: xvfb-run -a python -m unittest discover -s tests -v
 
   documentation:

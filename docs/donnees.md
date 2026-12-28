@@ -100,7 +100,7 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/ETAPE/2025` (`employes`, `payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
+`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
 `fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 

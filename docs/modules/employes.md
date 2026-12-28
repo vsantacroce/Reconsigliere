@@ -28,6 +28,8 @@ contrat ferme le précédent la veille.
 `entrees/13_employes/EMPLOYE.json` et les PDF de `entrees/13_employes/documents` (forme dans [donnees.md](../donnees.md)), et l'historique des
 [vérifications](verification.md).
 
+Les fichiers sont lus par `nuage.lire_texte` : un fichier inchangé n'est pas ouvert deux fois.
+
 ## Ce qu'il écrit
 
 Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré va dans `entrees/13_employes/retires`, rien n'est effacé.
@@ -53,7 +55,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/employes.py` (513 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.paiements](salaires/paiements.md)
+- **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.paiements](salaires/paiements.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

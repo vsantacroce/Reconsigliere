@@ -2,8 +2,8 @@
 
 ## À quoi il sert
 
-Prend les virements aux employés dans Banques, dès que tous les comptes de l'année y sont vérifiés. Avant, ceux du classeur de paie restent, et la page
-« 5. Payé par la banque » nomme les comptes à vérifier.
+Prend les virements aux employés dans Banques, vérifiés ou non ; la page « 5. Payé par la banque » nomme les comptes pas encore vérifiés. Ceux du classeur de paie
+restent seulement si l'année n'a aucun compte dans Banques, si aucun salaire n'y est encore classé, ou si Banques ne peut pas être lu ; la page dit lequel.
 
 Chaque ligne de Banques retrouve sa ligne dans la fiche par l'employé, le montant et la date. La fiche garde donc tes corrections : année, part de salaire, imputation.
 
@@ -16,7 +16,7 @@ Chaque ligne de Banques retrouve sa ligne dans la fiche par l'employé, le monta
 
 ## Ce qu'il lit
 
-Les copies vérifiées de Banques ([banques.copie](../banques/copie.md)) : date, compte, montant, partenaire, catégorie, sous-catégorie, employé, mois. La fiche de l'année
+Les comptes de Banques, copie vérifiée ou liste du jour ([banques.copie](../banques/copie.md)) : date, compte, montant, partenaire, catégorie, sous-catégorie, employé, mois. La fiche de l'année
 ([salaires.fiche](fiche.md)), avec tes corrections.
 
 ## Ce qu'il écrit
@@ -25,7 +25,7 @@ Rien. La fiche sur le disque n'est pas modifiée : elle est complétée à l'aff
 
 ## Ce qui casse si on le change
 
-- **Tous les comptes ou aucun** : prendre un compte vérifié et laisser les autres au classeur compterait des virements deux fois, ou les oublierait.
+- **Tous les comptes ensemble** : prendre un compte dans Banques et laisser les autres au classeur compterait des virements deux fois, ou les oublierait.
 - **La catégorie** : une ligne est un salaire si Banques donne un employé, ou si la catégorie commence par `CATEGORIE_SALAIRES` de [config](../config.md). Renommer la
   catégorie dans Banques viderait la page. Un paiement classé ailleurs est gardé seulement si la fiche le connaît aussi.
 - **La date** : l'écart accepté est `TOLERANCE_JOURS_INFOS` (3 jours). Plus large, deux paiements du même montant pourraient être confondus.
@@ -37,13 +37,13 @@ Rien. La fiche sur le disque n'est pas modifiée : elle est complétée à l'aff
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/paiements.py` (153 lignes)
+- **Fichier :** `src/reconsigliere/salaires/paiements.py` (158 lignes)
 - **Dépend de :** [banques.copie](../banques/copie.md), [banques.lecteurs](../banques/lecteurs.md), [config](../config.md), [employes](../employes.md), [salaires.fiche](fiche.md)
 - **Utilisé par :** [salaires.etapes](etapes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
-- `appliquer` : La fiche avec les virements de Banques si tous les comptes de l'année sont vérifiés, et « paiements » : {comptes, attend}.
+- `appliquer` : La fiche avec les virements de Banques, et « paiements » : {comptes, attend, erreur}. `attend` : comptes pas encore vérifiés. Tant qu'aucun
 - `source` : D'où viennent les virements affichés, en une phrase.
 <!-- fin-auto -->

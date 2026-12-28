@@ -1,12 +1,14 @@
 """Page « 1. Employés » de Salaires : le brut, les allocations et les primes de chaque employé par mois, calculés depuis ses contrats.
 
-Rien n'est saisi ici : tout vient de « Données de l'employé ». Le classeur de paie ne sert qu'à comparer.
+Rien n'est saisi ici : tout vient de « Données de l'employé ». Le classeur de paie ne sert qu'à comparer. Chaque employé se vérifie et se
+verrouille seul, pour l'année ; la page est vérifiée quand tous le sont.
 """
 
 from __future__ import annotations
 
 from .. import config, copies, employes, verification
 
+ONGLET = "salaires/employes"
 RUBRIQUES = employes.MONTANTS
 
 
@@ -14,23 +16,35 @@ def somme(mois: list) -> float:
     return round(sum(v or 0 for v in mois), 2)
 
 
+def page(employe: str, annee: int) -> str:
+    """Le nom de la ligne d'un employé dans l'historique des vérifications."""
+    return f"{ONGLET}/{employe}/{annee}"
+
+
+def _page(annee: int, lignes: list[dict], erreur: str = "") -> dict:
+    return {"bruts": {"annee": annee, "employes": lignes, "erreur": erreur}, "vide": not lignes}
+
+
+def du_jour(annee: int) -> dict[str, dict]:
+    """{employé : le contenu de sa ligne d'après ses contrats}. Chaque ligne se vérifie seule."""
+    return {e: _page(annee, [{"employe": e, "nom": c["nom"], "mois": {r: c["mois"][r] for r in RUBRIQUES}}]) for e, c in employes.dus(annee).items()}
+
+
+def verifiees(annee: int) -> dict[str, dict]:
+    """{employé : copie de sa ligne} pour les copies intactes."""
+    pages = [p.split("/") for p in verification.pages(ONGLET)]
+    etats = {p[-2]: verification.etat("/".join(p)) for p in pages if len(p) == 4 and p[-1] == str(annee)}  # valeur fixe : salaires, employes, employé, année
+    return {e: x.evenement["contenu"] for e, x in etats.items() if x.verifiee and x.intacte}
+
+
 def contenu(annee: int) -> dict:
-    """{bruts : {annee, employes : [{employe, nom, mois : {salaire, allocations, primes}}], erreur}, vide}. Un fichier d'employé
-    illisible vide cette page et le dit ; les autres pages de Salaires restent lisibles."""
-    erreur, dus = "", {}
+    """{bruts : {annee, employes : [{employe, nom, mois : {salaire, allocations, primes}}], erreur}, vide} : la copie de chaque ligne vérifiée,
+    sinon ses chiffres du jour. Un fichier d'employé illisible vide cette page et le dit ; les autres pages de Salaires restent lisibles."""
     try:
-        dus = employes.dus(annee)
+        lignes = {**du_jour(annee), **verifiees(annee)}
     except employes.FormatInconnu as e:
-        erreur = str(e)
-    lignes = [{"employe": e, "nom": c["nom"], "mois": {r: c["mois"][r] for r in RUBRIQUES}} for e, c in dus.items()]
-    return {"bruts": {"annee": annee, "employes": sorted(lignes, key=lambda x: x["nom"].lower()), "erreur": erreur}, "vide": not lignes}
-
-
-def verifies(annee: int) -> list[dict] | None:
-    """Les employés de la page vérifiée et intacte, ou None : les seuls salaires qui servent au calcul."""
-    e = verification.etat(f"salaires/employes/{annee}")
-    contenu = e.evenement["contenu"] if e.verifiee and e.intacte else {}
-    return contenu["bruts"]["employes"] if "bruts" in contenu else None   # une copie d'avant les contrats n'en a pas
+        return _page(annee, [], str(e))
+    return _page(annee, sorted((x for c in lignes.values() for x in c["bruts"]["employes"]), key=lambda x: x["nom"].lower()))
 
 
 def totaux(contenu: dict) -> dict[str, list]:

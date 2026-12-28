@@ -19,8 +19,10 @@ Sur la deuxième ligne :
 
 Les années des contrats et l'année qui suit la dernière fiche sont proposées même sans classeur de paie ; chaque étape dit alors quoi déposer.
 
-Chaque page a son badge ([bandeau_verification](bandeau_verification.md)) et attend les pages dont elle est calculée ([chaine](chaine.md)) : 1. Employés attend toutes les pages de « Données de l'employé » ; 6. Calcul attend les
+Chaque page a son badge ([bandeau_verification](bandeau_verification.md)) et attend les pages dont elle est calculée ([chaine](chaine.md)) : dans 1. Employés, chaque employé a son cadenas et attend sa page de « Données de l'employé » ; 6. Calcul attend les
 sept assurances ; 7. Réconciliation et À vérifier attendent 4, 5 et 6 ; Excel fiduciaire attend 5 et 6, car le net dû vient du calcul. Une page vérifiée montre sa copie, même si le classeur ou la fiche change ou disparaît.
+
+Dans 4 à 7, les dernières colonnes portent le nom des pages d'où viennent les chiffres et disent, par employé, s'ils sont vérifiés, à vérifier, à revoir, ou pris dans l'Excel de paie.
 
 ## Ce qu'il lit
 
@@ -34,6 +36,7 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 
 ## Ce qui casse si on le change
 
+- **Les signes** (`_signes`) sont ceux du jour et ne font pas partie de la copie : sinon vérifier une source ferait passer la page à « À revoir ».
 - **L'ordre des pages** est dans `PAGES`, leurs numéros dans `TITRES` de [salaires.etapes](salaires/etapes.md) et dans les contrats : un test vérifie qu'ils disent la même chose.
 - Assurances et Impôt à la source ont leur propre badge ; celui des étapes est caché quand elles sont ouvertes.
 - Construit par `construire(parent, fenetre)` et actualisé par `_onglet_change` de [fenetre](fenetre.md) (repéré par son widget).
@@ -49,8 +52,8 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (475 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [copies](copies.md), [installation](installation.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (500 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

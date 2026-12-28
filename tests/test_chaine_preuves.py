@@ -29,7 +29,7 @@ from reconsigliere import (__main__, assurances, chaine, config, corrections, em
                            salaires, societe, verification)
 from reconsigliere.banques import journal, officiel  # noqa: E402
 from reconsigliere.importation import pipeline  # noqa: E402
-from reconsigliere.salaires import fiche, lectures  # noqa: E402
+from reconsigliere.salaires import bruts, fiche, lectures  # noqa: E402
 from test_exercices import import_normalise  # noqa: E402
 from test_societe import classeur_brevets  # noqa: E402
 
@@ -178,7 +178,7 @@ class TestSalaires(Preuves):
         """Ce que V vérifierait avant le calcul : l'employé, 1. Employés et 3. Impôt à la source."""
         vide = [None] * 12
         cle = ajouter("Durand Alice", 2025, contrat("2025-01-01", salaire))
-        verification.verifier("salaires/employes/2025", salaires.contenus(2025)["employes"])
+        verification.verifier(bruts.page(cle, 2025), bruts.du_jour(2025)[cle])
         impot_source.ecrire(2025, [{"nom": "Durand Alice", "PBI": vide, "PNR": vide, "IS": [impot] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
         verification.verifier("impot_source/2025", impot_source.contenu(2025))
         return cle
@@ -190,11 +190,11 @@ class TestSalaires(Preuves):
         salaires.lire_documents(2025)
         cle = self.pages_du_calcul()
         with self.change():
-            for page in ("salaires/employes/2025", employes.page(cle, 2025)):
+            for page in (bruts.page(cle, 2025), employes.page(cle, 2025)):
                 verification.revoquer(page, "augmentation")
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
             verifier(cle, 2025)
-            verification.verifier("salaires/employes/2025", salaires.contenus(2025)["employes"])
+            verification.verifier(bruts.page(cle, 2025), bruts.du_jour(2025)[cle])
 
     @preuve("impot_source", "salaires/calcul")
     def test_l_impot_entre_dans_le_calcul(self):

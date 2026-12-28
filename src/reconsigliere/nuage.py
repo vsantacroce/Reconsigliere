@@ -53,6 +53,18 @@ def reessayer(action, essais: int = 5, pause: float = 0.5):  # valeur fixe : pau
             time.sleep(pause)
 
 
+_lus: dict[str, tuple] = {}   # chemin → (date et taille du fichier, texte)
+
+
+def lire_texte(f: Path) -> str:
+    """Le texte d'un petit fichier. Il n'est ouvert de nouveau que si sa date ou sa taille a changé : ouvrir est lent sous Windows."""
+    s = f.stat()
+    etat = s.st_mtime_ns, s.st_size
+    if str(f) not in _lus or _lus[str(f)][0] != etat:
+        _lus[str(f)] = etat, f.read_text(encoding="utf-8")
+    return _lus[str(f)][1]
+
+
 def ecrire_fichier(chemin: Path, contenu: bytes) -> None:
     """Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué."""
     chemin.parent.mkdir(parents=True, exist_ok=True)

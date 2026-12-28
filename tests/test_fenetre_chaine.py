@@ -1,8 +1,9 @@
-"""Le bouton « Voir la chaîne » de chaque onglet et la vue qu'il ouvre. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
+"""La ligne de cases en bas de chaque page et la vue qu'elle ouvre. Ignoré sans écran ; sous Linux : xvfb-run python -m unittest …"""
 
 import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -19,17 +20,10 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
-from reconsigliere import (chaine, config, employes, impot_source, installation, onglet_salaires, onglets_societe, presence, salaires,  # noqa: E402
+from reconsigliere import (bandeau_verification, chaine, config, employes, impot_source, installation, ligne_chaine, onglet_salaires, onglets_societe, presence, salaires,  # noqa: E402
                            verification)
 from reconsigliere.contrats import CONTRATS, PAGE, apres, avant  # noqa: E402
 from reconsigliere.vue_chaine import montrer_page, page_affichee  # noqa: E402
-
-
-def boutons(parent):
-    for w in parent.winfo_children():
-        if w.winfo_class() == "TButton" and w.cget("text") == "Voir la chaîne":
-            yield w
-        yield from boutons(w)
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
@@ -72,11 +66,107 @@ class TestVueChaine(unittest.TestCase):
         self.assertTrue(cadre[0] < x0 and cadre[1] < y0 and cadre[2] > x1 and cadre[3] > y1)
         return self.c.centre
 
-    def test_chaque_onglet_a_son_bouton_et_se_place_au_milieu(self):
+    # -------------------------------------------------------- la ligne du bas
+
+    def case(self, cle):
+        """(fond, contour) de la case d'une page dans la ligne du bas."""
+        t = self.f.ligne_chaine.toile
+        [boite] = [i for i in t.find_withtag(cle) if t.type(i) == "rectangle"]
+        return t.itemcget(boite, "fill"), t.itemcget(boite, "outline")
+
+    def cliquer_case(self, cle):
+        t = self.f.ligne_chaine.toile
+        x0, y0, x1, y1 = t.bbox(cle)
+        t.event_generate("<Motion>", x=(x0 + x1) // 2, y=(y0 + y1) // 2)
+        t.event_generate("<Button-1>", x=(x0 + x1) // 2, y=(y0 + y1) // 2)
+        self.f.tk.update()
+
+    def test_chaque_page_a_sa_ligne_et_plus_de_bouton(self):
+        for cle, onglet in self.pages():
+            self.assertEqual(self.f.ligne_chaine.page[0], cle)
+            self.assertTrue(self.f.ligne_chaine.cadre.winfo_ismapped(), cle)
+            montrees = {t for i in self.f.ligne_chaine.toile.find_withtag("case") for t in self.f.ligne_chaine.toile.gettags(i)} & set(CONTRATS)
+            self.assertEqual(montrees, {c for etape in chaine.etapes(cle) for c in etape})
+            self.attendre(lambda: self.f.ligne_chaine.toile.bbox("case")[2] <= self.f.ligne_chaine.toile.winfo_width(), cle)
+            self.assertFalse([b for b in self.boutons(self.f.tk) if b.cget("text") == "Voir la chaîne"], cle)
+
+    def test_toujours_une_seule_ligne(self):
+        t = self.f.ligne_chaine.toile
+        for large in (1240, 1000, 860):
+            self.f.tk.minsize(400, 400)
+            self.f.tk.geometry(f"{large}x800")
+            self.attendre(lambda: self.f.tk.winfo_width() == large, large)
+            pied = self.f.ligne_chaine.pied
+            self.attendre(lambda: pied.winfo_width() >= pied.winfo_reqwidth(), large)
+            for cle, _onglet in self.pages():
+                self.attendre(lambda: t.bbox("case")[2] <= t.winfo_width(), (large, cle))
+                self.assertEqual(len({t.coords(i)[1] for i in t.find_withtag("case") if t.type(i) == "rectangle"}), 1, (large, cle))
+
+    def test_afficher_les_salaires_ne_parcourt_chaque_dossier_qu_une_fois(self):
+        """L'ouverture était deux à trois fois plus lente sous Windows quand chaque employé relisait les dossiers."""
+        self.remplir()
+        self.f.montrer_onglet("salaires")
+        self.f.tk.update()
+        vus = []
+        with mock.patch.object(Path, "rglob", autospec=True, side_effect=lambda d, m, vrai=Path.rglob: vus.append(d) or vrai(d, m)):
+            self.f.salaires._afficher()
+        chaines = [d for d in vus if d == config.DOSSIER_EMPLOYES]
+        self.assertEqual(len(chaines), 1)
+
+    def attendre(self, vrai, quoi):
+        """L'écran donne la largeur définitive un instant après l'affichage."""
+        fin = time.monotonic() + 3
+        while not vrai() and time.monotonic() < fin:
+            time.sleep(0.02)
+            self.f.tk.update()
+        self.assertTrue(vrai(), quoi)
+
+    def boutons(self, w):
+        for x in w.winfo_children():
+            if x.winfo_class() == "TButton":
+                yield x
+            yield from self.boutons(x)
+
+    def test_gris_orange_vert(self):
+        gris, orange, vert = "#d0d5dd", bandeau_verification.ORANGE, bandeau_verification.VERT
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.f.tk.update()
+        self.assertEqual([self.case(c)[0] for c in ("impot_source", "salaires/assurances", "salaires/calcul")], [gris, vert, orange])
+        self.assertEqual([c for c in self.f.ligne_chaine.etats if self.case(c)[1] == ligne_chaine.ICI], ["salaires/calcul"])
+        with mock.patch("reconsigliere.bandeau_verification.simpledialog") as d:
+            d.askstring.return_value = "contrôlé"
+            self.f.salaires.bandeau._agir()
+        self.f.tk.update()
+        self.assertEqual(self.case("salaires/calcul")[0], vert)
+        verification.revoquer("assurances/laa/2025", "erreur")   # une seule des données qui entrent
+        self.f.salaires._afficher()
+        self.f.tk.update()
+        self.assertEqual([self.case(c)[0] for c in ("salaires/assurances", "salaires/calcul")], [orange, orange])
+
+    def test_un_clic_ouvre_la_chaine_sur_la_case_puis_retour(self):
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.f.tk.update()
+        self.cliquer_case("salaires/assurances")
+        self.assertEqual(self.au_milieu(), "salaires/assurances")
+        self.assertFalse(self.f.ligne_chaine.cadre.winfo_ismapped())   # la chaîne est déjà là
+        self.c.btn_retour.invoke()
+        self.f.tk.update()
+        self.assertEqual(page_affichee(self.f, "salaires"), ("salaires/calcul", 2025))
+        self.assertTrue(self.f.ligne_chaine.cadre.winfo_ismapped())
+
+    def test_la_ligne_suit_l_annee_choisie(self):
+        montrer_page(self.f, "salaires/calcul", 2025)
+        self.f.tk.update()
+        self.f.choix_annee.choisir(2031)
+        self.f.tk.update()
+        self.assertEqual(self.f.ligne_chaine.page, ("salaires/calcul", 2031))
+        self.assertEqual(self.case("salaires/assurances")[0], "#d0d5dd")
+
+    def test_chaque_onglet_se_place_au_milieu(self):
         for cle, _titre in onglets_societe.ONGLETS:
             self.f.montrer_onglet(cle)
-            [b] = boutons(self.f.cadres[cle].master)
-            b.invoke()
+            self.f.tk.update()
+            self.cliquer_case(self.f.ligne_chaine.page[0])
             self.assertEqual(CONTRATS[self.au_milieu()].onglet, cle)
             self.assertEqual(self.f.v_onglet.get(), str(self.f.cadres[cle].master))   # l'onglet d'où l'on vient reste surligné
 
@@ -103,7 +193,9 @@ class TestVueChaine(unittest.TestCase):
             self.f.montrer_onglet("salaires")
             self.f.salaires.v_page.set(cle)
             self.f.salaires._montrer()
-            next(boutons(self.f.cadres["salaires"].master)).invoke()
+            self.f.rafraichir_chaine()
+            self.f.tk.update()
+            self.cliquer_case(self.f.ligne_chaine.page[0])
             self.assertEqual(self.au_milieu(), cle if cle == "impot_source" else f"salaires/{cle}")
 
     def test_pages_de_salaires_dans_l_ordre_voulu_et_contrats_au_meme_nom(self):
@@ -164,7 +256,7 @@ class TestVueChaine(unittest.TestCase):
         self.f.salaires.v_page.set("calcul")
         self.c.depuis("salaires")
         textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
-        self.assertIn("Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances (✔ vérifié)", textes["entre"])
+        self.assertIn("Taux, plafonds et montants LPP ← Salaires 2. Assurances (✔ vérifié)", textes["entre"])
         self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
         self.assertIn("Salaires Excel fiduciaire", textes["change"])
         self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))

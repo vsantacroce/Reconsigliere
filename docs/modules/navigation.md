@@ -5,7 +5,7 @@
 Les boutons latéraux de la souris. **Précédent** revient à l'endroit d'avant, **suivant** refait le chemin dans l'autre sens, comme dans un navigateur.
 
 Un endroit, c'est l'onglet et ce qu'il montre : la page de Salaires, l'année, l'employé ou l'assurance ouverts, le compte de banque, le type de document, ou la
-page au milieu de « Voir la chaîne ». Aller ailleurs après un retour efface ce qui était devant.
+page au milieu de la chaîne. Aller ailleurs après un retour efface ce qui était devant.
 
 ## Ce qu'il lit
 

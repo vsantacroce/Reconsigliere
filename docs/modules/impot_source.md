@@ -13,7 +13,7 @@ lignes sur douze mois :
 
 Il recalcule le total de chaque ligne et le total de tous les employés. Si le total « Année » du fichier est différent de la somme des
 mois, il le signale : c'est le moyen de voir un chiffre mal recopié. Il ne calcule pas l'impôt et ne le compare pas encore à la banque.
-Une fois la page vérifiée, `verifiee` donne sa copie à [salaires.calcul](salaires/calcul.md), qui retient l'impôt sur le net.
+`du_jour` donne la copie de la page vérifiée, sinon le tableau du jour, à [salaires.calcul](salaires/calcul.md), qui retient l'impôt sur le net.
 
 Il compare le tableau avec les contrats ([employes](employes.md)) : le salaire avec allocations d'un côté et PBI de l'autre, les primes d'un côté et PNR de l'autre,
 pour les seuls mois où la personne est soumise à l'impôt à la source. La comparaison porte sur **les totaux de janvier au mois**, pas sur le mois seul : une erreur
@@ -67,7 +67,7 @@ Fonctions et classes publiques :
 - `exporter_copie` : Écrit en Excel la copie gardée par une vérification, pour la rouvrir sans toucher au tableau de l'année.
 - `lire` : {employes, total, alertes} de l'année, ou None si le fichier n'existe pas.
 - `contenu` : La page de l'année : le tableau, et sa comparaison avec les données des employés.
-- `verifiee` : La copie vérifiée et intacte de l'année : la seule qui sert au calcul des salaires.
+- `du_jour` : Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour.
 - `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
 - `cumuls` : Le total de janvier à chaque mois.
 - `etats` : Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a rien ce mois-là ou plus de tableau.

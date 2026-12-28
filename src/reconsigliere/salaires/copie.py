@@ -111,11 +111,17 @@ def exporter(cle: str, annee: int, evenement: dict):
     return copies.exporter(page(cle, annee), titre(cle, annee), tableaux(evenement["contenu"]), evenement)
 
 
+def exporter_ligne(employe: str, annee: int, evenement: dict):
+    """La copie vérifiée d'un seul employé de 1. Employés."""
+    [x] = evenement["contenu"]["bruts"]["employes"]
+    return copies.exporter(bruts.page(employe, annee), f"{titre('employes', annee)}, {x['nom']}", tableaux(evenement["contenu"]), evenement)
+
+
 # ------------------------------------------------------------ pages vérifiées
 
 def verifiees(annee: int) -> dict[str, dict]:
-    """{étape: vérification en cours} pour les copies intactes."""
-    etats = {cle: verification.etat(page(cle, annee)) for cle in TITRES}
+    """{étape: vérification en cours} pour les copies intactes. 1. Employés se vérifie par employé : voir bruts."""
+    etats = {cle: verification.etat(page(cle, annee)) for cle in TITRES if cle != "employes"}
     return {cle: e.evenement for cle, e in etats.items() if e.verifiee and e.intacte}
 
 

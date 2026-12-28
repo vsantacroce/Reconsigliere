@@ -2,7 +2,7 @@
 
 _Page générée par `python outils/contrats.py` à partir de `src/reconsigliere/contrats.py` : ne pas la modifier à la main._
 
-Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Le bouton « Voir la chaîne » montre la même image, avec les badges.
+Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort et où ça va. Un clic sur la ligne de cases en bas d'une page montre la même image, avec les badges.
 
 ```mermaid
 flowchart LR
@@ -261,7 +261,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Taux, plafonds et montants LPP vérifiés → Salaires 6. Calcul
+- Taux, plafonds et montants LPP → Salaires 6. Calcul
 
 ## Salaires 3. Impôt à la source
 
@@ -301,7 +301,7 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Taux, plafonds et montants LPP vérifiés ← Salaires 2. Assurances
+- Taux, plafonds et montants LPP ← Salaires 2. Assurances
 - Salaires bruts, allocations et primes par mois ← Salaires 1. Employés
 - Impôt par employé et par mois ← Salaires 3. Impôt à la source
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie

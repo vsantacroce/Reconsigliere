@@ -1,4 +1,4 @@
-"""Les virements aux employés pris dans Banques, une fois tous les comptes de l'année vérifiés. Avant, ceux du classeur de paie restent.
+"""Les virements aux employés pris dans Banques, vérifiés ou non : la page dit lesquels le sont. Sans compte pour l'année, ceux du classeur de paie.
 
 La fiche garde les corrections (année, part de salaire, imputation) : chaque ligne de la banque retrouve la sienne par l'employé, le montant et la
 date. Rien n'est deviné : ce qui n'est pas certain n'est pas compté et devient un point à vérifier.
@@ -128,26 +128,31 @@ def _depuis_banques(annee: int, f: dict, contenus: dict[str, dict]) -> tuple[lis
 
 
 def appliquer(annee: int, f: dict | None) -> dict | None:
-    """La fiche avec les virements de Banques si tous les comptes de l'année sont vérifiés, et « paiements » : {comptes, attend}.
-    La fiche d'origine n'est pas modifiée."""
+    """La fiche avec les virements de Banques, et « paiements » : {comptes, attend, erreur}. `attend` : comptes pas encore vérifiés. Tant qu'aucun
+    salaire n'est classé dans des comptes pas encore vérifiés, ceux du classeur restent. La fiche d'origine n'est pas modifiée."""
     if not config.SALAIRES_DEPUIS_LES_PAGES:
         return f
-    contenus, attend = banques.verifiees(annee)
-    if f is None and contenus and not attend:
-        f = fiche.vide()
-    if f is None:
-        return None
-    if attend or not contenus:
-        return {**f, "paiements": {"comptes": [], "attend": attend}}
-    virements, points = _depuis_banques(annee, f, contenus)
-    return {**f, "virements": virements, "points": [*f.get("points", []), *points], "paiements": {"comptes": list(contenus), "attend": []}}
+    erreur = ""
+    try:
+        contenus, attend = banques.du_jour(annee)
+    except (OSError, ValueError, KeyError, TypeError) as e:   # un compte pas encore copié par OneDrive ne vide pas la page
+        contenus, attend, erreur = {}, [], str(e)
+    base = f if f is not None else fiche.vide()
+    virements, points = _depuis_banques(annee, base, contenus) if contenus else ([], [])
+    if not contenus or attend and not virements:
+        return f and {**f, "paiements": {"comptes": [], "attend": attend, "erreur": erreur}}
+    return {**base, "virements": virements, "points": [*base.get("points", []), *points],
+            "paiements": {"comptes": list(contenus), "attend": attend, "erreur": ""}}
 
 
 def source(annee: int, f: dict | None) -> str:
     """D'où viennent les virements affichés, en une phrase."""
     p = (f or {}).get("paiements")
     if p and p["comptes"]:
-        return f"Banques {annee}, pages vérifiées ({', '.join(p['comptes'])}), avec tes corrections de la fiche"
+        reste = f". Pas encore vérifié : {', '.join(p['attend'])}" if p["attend"] else ""
+        return f"Banques {annee} ({', '.join(p['comptes'])}), avec tes corrections de la fiche{reste}"
+    if p and p["erreur"]:
+        return f"classeur de paie, avec tes corrections de la fiche : Banques {annee} ne peut pas être lu ({p['erreur']})"
     if p and p["attend"]:
-        return f"classeur de paie, avec tes corrections de la fiche, tant que Banques {annee} n'est pas vérifié ({', '.join(p['attend'])})"
+        return f"classeur de paie, avec tes corrections de la fiche : aucun salaire n'est encore classé dans Banques {annee}"
     return "classeur de paie (Bank Transactions), avec tes corrections de la fiche"

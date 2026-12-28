@@ -31,7 +31,7 @@ Le réglage `annee`, à chaque changement : l'année est la même à la prochain
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/annee_choisie.py` (119 lignes)
+- **Fichier :** `src/reconsigliere/annee_choisie.py` (120 lignes)
 - **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [installation](installation.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

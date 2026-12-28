@@ -8,7 +8,7 @@ Son tableau à deux défilements sert aussi aux onglets [Banques](onglet_banques
 
 ## Ce qu'il lit
 
-Une vue préparée par [salaires.etapes](salaires/etapes.md).
+Une vue préparée par [salaires.etapes](salaires/etapes.md), et le signe de chaque source par employé, donné par [onglet_salaires](onglet_salaires.md) : une colonne de plus par source.
 
 ## Ce qu'il écrit
 
@@ -28,7 +28,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_etapes.py` (116 lignes)
+- **Fichier :** `src/reconsigliere/onglet_etapes.py` (119 lignes)
 - **Dépend de :** [affichage](affichage.md), [tableaux](tableaux.md)
 - **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

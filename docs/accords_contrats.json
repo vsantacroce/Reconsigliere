@@ -33,6 +33,16 @@
     "Données de l'employé\n  après, entre : Ton choix du contrat en vigueur pour chaque mois, depuis Contrats de travail et situation de l'employé\n  après, sort : Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin\n  pages touchées ensuite : Salaires 1. Employés, Salaires 3. Impôt à la source, Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "22866626a2b78ab3668d6c1f5c7cd0d3a9fffe0eb03406fa36e2641eec16931c"
+  },
+  {
+   "le": "2026-12-28",
+   "paroles": "Carte « Installer la version 0.28.0 et accepter ses trois contrats changés ? » : « Oui, contrats et installation »",
+   "changements": [
+    "Salaires 1. Employés\n  avant, nom dans l'historique : salaires/employes/{annee}\n  après, nom dans l'historique : salaires/employes/{detail}/{annee}\n  pages touchées ensuite : Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Salaires 2. Assurances\n  avant, sort : Taux, plafonds et montants LPP vérifiés\n  après, sort : Taux, plafonds et montants LPP\n  pages touchées ensuite : Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Salaires 6. Calcul\n  avant, entre : Taux, plafonds et montants LPP vérifiés, depuis Salaires 2. Assurances, obligatoire\n  après, entre : Taux, plafonds et montants LPP, depuis Salaires 2. Assurances, obligatoire\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "7cfbd01c92114ea4fc320fa1af18138af982e9abac8f18476d84122b37d8da83"
   }
  ],
  "contrats": {
@@ -221,7 +231,7 @@
     "entrees/08_salaires",
     "sorties/salaires"
    ],
-   "page": "salaires/employes/{annee}",
+   "page": "salaires/employes/{detail}/{annee}",
    "entrees": [
     {
      "de": "employes",
@@ -236,7 +246,7 @@
   "salaires/assurances": {
    "titre": "Salaires 2. Assurances",
    "sorties": [
-    "Taux, plafonds et montants LPP vérifiés"
+    "Taux, plafonds et montants LPP"
    ],
    "dossiers": [
     "entrees/12_assurances"
@@ -369,7 +379,7 @@
    "entrees": [
     {
      "de": "salaires/assurances",
-     "quoi": "Taux, plafonds et montants LPP vérifiés",
+     "quoi": "Taux, plafonds et montants LPP",
      "annees": [
       0
      ],

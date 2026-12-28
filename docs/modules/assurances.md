@@ -11,7 +11,8 @@ allocations familiales, accidents (LAA), perte de gain maladie (PGM) et LPP. Une
 - La première fois, les cases reprennent les taux du classeur de paie de l'année ; rien n'est enregistré sans toi.
 - Les quatre assurances de la caisse AVS partagent la même notice : choisir le PDF sur l'une l'ajoute aux autres qui n'en ont pas.
 
-`verifiees(annee)` est la seule porte par laquelle le reste du programme reçoit des taux : elle ne rend que les copies vérifiées et intactes.
+`du_jour(annee)` est la porte par laquelle le calcul reçoit les taux : la copie d'une page vérifiée, sinon les taux enregistrés si aucune case n'est vide. `verifiees(annee)` ne rend
+que les copies vérifiées et intactes.
 
 ## Ce qu'il lit
 
@@ -40,7 +41,7 @@ Rien n'est écrit si la page est vérifiée ; l'essai est noté dans le journal 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/assurances.py` (270 lignes)
+- **Fichier :** `src/reconsigliere/assurances.py` (277 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** aucune
@@ -64,7 +65,8 @@ Fonctions et classes publiques :
 - `garder_pdf` : Copie le PDF dans le programme et l'attache à la page. La notice de la caisse AVS est aussi attachée aux autres pages de la caisse
 - `pdf` : (chemin du PDF de la page, problème). Un PDF modifié en dehors du programme est signalé et n'est pas montré.
 - `proposer` : Séries à montrer quand rien n'est enregistré : les taux du classeur de paie de l'année, sinon des cases vides.
-- `verifiees` : {assurance: contenu vérifié} pour les copies intactes : les seuls taux qui servent au calcul.
+- `verifiees` : {assurance: contenu vérifié} pour les copies intactes.
+- `du_jour` : {assurance: contenu} des pages remplies : la copie vérifiée, sinon les taux du jour. Une page qui a une case vide n'y est pas.
 - `valeurs_du_mois` : Les valeurs valables ce mois-là (1 à 12).
 - `tableaux`
 - `valeurs`

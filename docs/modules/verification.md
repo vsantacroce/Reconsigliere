@@ -16,6 +16,8 @@ Projets, Revenus et Apprentissage sont une seule page chacun. Année comptable g
 
 Les fichiers de `entrees/11_verifications/<page>/` (forme dans [donnees.md](../donnees.md)).
 
+Le journal est lu par `nuage.lire_texte` : un fichier inchangé n'est pas ouvert deux fois.
+
 ## Ce qu'il écrit
 
 Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucun fichier n'est modifié ni effacé.
@@ -37,7 +39,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/verification.py` (136 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [presence](presence.md)
-- **Utilisé par :** [__main__](__main__.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [chaine](chaine.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglets_societe](onglets_societe.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md)
+- **Utilisé par :** [__main__](__main__.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [chaine](chaine.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglets_societe](onglets_societe.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

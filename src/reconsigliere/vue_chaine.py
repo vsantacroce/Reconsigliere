@@ -1,4 +1,4 @@
-"""La vue ouverte par « Voir la chaîne » : d'où vient chaque information, où elle va, et ce qui est vérifié. Dessiné depuis les contrats, jamais à la main."""
+"""La vue ouverte par un clic sur la ligne du bas : d'où vient chaque information, où elle va, et ce qui est vérifié. Dessiné depuis les contrats, jamais à la main."""
 
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ class VueChaine:
             self.origine = self.origine[0], annee
 
     def depuis(self, onglet: str) -> None:
-        """Le bouton « Voir la chaîne » d'un onglet : la page affichée se place au milieu."""
+        """La page affichée dans un onglet se place au milieu."""
         origine = page_affichee(self.f, onglet)
         self.aller((origine, *origine))
 
