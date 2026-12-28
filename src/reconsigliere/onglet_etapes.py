@@ -81,15 +81,18 @@ class VueEtape:
         self.lbl_detail.pack(side="left", padx=(12, 0))
         self.arbre_detail = tableau(self.page_detail, 13)
 
-    def afficher(self, vue: dict) -> None:
-        self.vue = vue
+    def afficher(self, vue: dict, signes: list | None = None) -> None:
+        """`signes` : [(titre de la source, {employé : « À vérifier »…})], une colonne par page d'où viennent les chiffres. Ils sont ceux du jour, jamais
+        ceux d'une copie."""
+        self.vue, signes = vue, signes or []
         self.arbre.delete(*self.arbre.get_children())
         self.lbl_message.configure(text=vue["message"] or f"Source : {vue['source']}. Clique sur un employé pour voir son détail.")
-        colonnes(self.arbre, vue["colonnes"])
+        colonnes(self.arbre, [*vue["colonnes"], *((titre, "texte") for titre, _s in signes)])
         colonnes(self.arbre_detail, vue["colonnes_detail"], etroites=len(vue["colonnes_detail"]) > 8)
         genres = [g for _t, g in vue["colonnes"]]
         for i, x in enumerate(vue["lignes"]):
-            self.arbre.insert("", "end", iid=str(i), values=[lisible(v, g) for v, g in zip(x["valeurs"], genres)],
+            self.arbre.insert("", "end", iid=str(i), values=[*(lisible(v, g) for v, g in zip(x["valeurs"], genres)),
+                                                                *(s.get(x["valeurs"][0], "") for _t, s in signes)],
                               tags=(x["etat"],) if x["etat"] else ())
         self.arbre.configure(height=max(3, min(len(vue["lignes"]), 12)))
         self.montrer_liste()

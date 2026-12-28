@@ -1,6 +1,6 @@
 """Les contrats : pour chaque onglet et sous-onglet, ce qui entre, d'où ça vient, et ce qui sort.
 
-C'est la seule liste des liens du programme. Le bouton « Voir la chaîne », le badge « Vérifié » et docs/contrats.md partent d'elle, et
+C'est la seule liste des liens du programme. La ligne de cases en bas de chaque page, la chaîne, le badge « Vérifié » et docs/contrats.md partent d'elle, et
 outils/contrats.py compare le code à elle. Bibliothèque standard seulement : le contrôle tourne sans rien installer.
 """
 
@@ -30,7 +30,7 @@ class Contrat:
     genre: str = PAGE
     groupe: str = ""                   # la partie du programme qui produit la page (voir MODULES)
     onglet: str = ""                   # l'onglet de la fenêtre qui la montre
-    page: str = ""                     # son nom dans l'historique ; {detail} : une page par compte ou par assurance
+    page: str = ""                     # son nom dans l'historique ; {detail} : une page par compte, par assurance ou par employé
     dossiers: tuple[str, ...] = ()     # où sont les fichiers, sous entrees/ ou sorties/
 
 
@@ -77,9 +77,10 @@ _LISTE = [
     _ext("demandes", "Tes demandes de modification", ("entrees/06_societe",), "Compte ajouté, modifié ou retiré",
          "Partenaire ajouté, modifié ou retiré"),
     # ------------------------------------------------------------ salaires
-    _salaires("employes", "1. Employés", ("Salaires bruts, allocations et primes par mois",),
-              Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True)),
-    Contrat("salaires/assurances", "Salaires 2. Assurances", ("Taux, plafonds et montants LPP vérifiés",),
+    Contrat("salaires/employes", "Salaires 1. Employés", ("Salaires bruts, allocations et primes par mois",),
+            (Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True),), groupe="salaires", onglet="salaires",
+            page="salaires/employes/{detail}/{annee}", dossiers=("entrees/08_salaires", "sorties/salaires")),
+    Contrat("salaires/assurances", "Salaires 2. Assurances", ("Taux, plafonds et montants LPP",),
             (Entree("ext/polices", "Taux, plafonds et montants LPP"), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
             groupe="salaires", onglet="salaires", page="assurances/{detail}/{annee}", dossiers=("entrees/12_assurances",)),
     Contrat("impot_source", "Salaires 3. Impôt à la source", ("Impôt par employé et par mois",),
@@ -92,7 +93,7 @@ _LISTE = [
               Entree("ext/paie", "Virements aux employés"),
               Entree("ext/fiche", "Année et part de salaire d'un virement")),
     _salaires("calcul", "6. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"),
-              Entree("salaires/assurances", "Taux, plafonds et montants LPP vérifiés", obligatoire=True),
+              Entree("salaires/assurances", "Taux, plafonds et montants LPP", obligatoire=True),
               Entree("salaires/employes", "Salaires bruts, allocations et primes par mois"), Entree("impot_source", "Impôt par employé et par mois"),
               Entree("ext/paie", "Employés, bruts, LPP, impôt, taux"), Entree("ext/paie", "Net définitif et charges")),
     _salaires("reconciliation", "7. Réconciliation", ("À payer ou à récupérer par employé",),
@@ -158,7 +159,7 @@ CONTRATS: dict[str, Contrat] = {c.cle: c for c in _LISTE}
 SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les assemble
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
-    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "config", "contrats", "copies", "fenetre", "installation",
+    **dict.fromkeys(("__main__", "affichage", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "config", "contrats", "copies", "fenetre", "installation", "ligne_chaine",
                      "navigation", "nuage", "onglet_etapes", "outils", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),

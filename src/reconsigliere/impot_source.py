@@ -187,10 +187,10 @@ def contenu(annee: int) -> dict | None:
     return {**tableau, "annee": annee, "controle": _controle(tableau, annee)} if tableau else None
 
 
-def verifiee(annee: int) -> dict | None:
-    """La copie vérifiée et intacte de l'année : la seule qui sert au calcul des salaires."""
+def du_jour(annee: int) -> dict | None:
+    """Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour."""
     e = verification.etat(page(annee))
-    return e.evenement["contenu"] if e.verifiee and e.intacte else None
+    return e.evenement["contenu"] if e.verifiee and e.intacte else lire(annee)
 
 
 def dernier_mois(tableau: dict, aujourdhui: date | None = None) -> int:

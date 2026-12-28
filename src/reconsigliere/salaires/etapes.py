@@ -246,7 +246,7 @@ def _vue_payes(annee: int, fiches: dict) -> dict:
 
 
 def _calcul(lecture: dict | None) -> dict:
-    """Ce que dit salaires.calcul : calcul refait avec les taux vérifiés, ou pourquoi il ne l'est pas."""
+    """Ce que dit salaires.calcul : calcul refait, ou pourquoi il ne l'est pas."""
     return (lecture or {}).get("calcul") or {}
 
 
@@ -254,10 +254,9 @@ def _source_du_calcul(annee: int, lecture: dict | None) -> str:
     c = _calcul(lecture)
     if c.get("fait"):
         if c["pages"]:
-            return (f"calcul de Reconsigliere avec les pages vérifiées de {annee} : salaires de 1. Employés, taux de 2. Assurances, "
-                    f"impôt de 3. Impôt à la source")
-        return (f"calcul de Reconsigliere avec les taux vérifiés de {annee} (Assurances), les bruts et l'impôt à la source du classeur"
-                + (f", tant que ces pages {annee} ne sont pas vérifiées : {', '.join(c['attend'])}" if c["attend"] else ""))
+            return ("calcul de Reconsigliere : salaires de 1. Employés, taux de 2. Assurances, impôt de 3. Impôt à la source"
+                    + (f". Pris dans ton Excel de paie : {', '.join(c['remplaces'])}" if c["remplaces"] else ""))
+        return f"calcul de Reconsigliere avec les taux vérifiés de {annee} (Assurances), les bruts et l'impôt à la source du classeur"
     return "calcul de ton classeur de paie (DEFINITIVE)" + (f". {c['raison']}" if c.get("raison") else "")
 
 

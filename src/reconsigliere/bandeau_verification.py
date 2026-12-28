@@ -41,6 +41,23 @@ def signe(nom: str, etats: chaine.Chaine | None = None) -> tuple[str, str]:
     return {chaine.VERIFIEE: ("✔ Vérifié", VERT), chaine.A_REVOIR: ("À revoir", ORANGE)}.get(statut, ("À vérifier", GRIS))
 
 
+def signe_etat(etat: chaine.Etat) -> str:
+    """Le signe d'une valeur qui vient d'une page, écrit à côté d'elle."""
+    return {chaine.VERIFIEE: "✔ Vérifié", chaine.A_REVOIR: "À revoir"}.get(etat.statut, "À vérifier")
+
+
+def case(etat: chaine.Etat) -> tuple[str, str]:
+    """(fond, texte) d'une case de la ligne du bas : grise sans données, verte si la page et tout ce qui y entre sont vérifiés, sinon orange."""
+    return {chaine.VIDE: ("#d0d5dd", "#475467"), chaine.VERIFIEE: (VERT, "#ffffff")}.get(etat.statut, (ORANGE, "#ffffff"))
+
+
+def badge_ensemble(etat: chaine.Etat) -> tuple[str, str]:
+    """Le badge d'une page dont chaque ligne se vérifie seule."""
+    if etat.statut == chaine.VERIFIEE:
+        return "✔ VÉRIFIÉ", VERT
+    return (f"À REVOIR : {etat.detail}", ORANGE) if etat.statut == chaine.A_REVOIR else (f"À VÉRIFIER : {etat.detail}", GRIS)
+
+
 def couleur(nom: str, sinon: str = GRIS, etats: chaine.Chaine | None = None) -> str:
     """Le vert si la page est vérifiée, sinon la couleur `sinon`."""
     return VERT if signe(nom, etats)[1] == VERT else sinon
@@ -94,6 +111,7 @@ class Bandeau:
 
     def cacher(self, raison: str = "") -> None:
         """Pas de page à vérifier ici. `raison` le dit, quand un choix suffit pour en avoir une."""
+        self.f.rafraichir_chaine()
         self.cadre.pack_forget()
         self.lbl_absent.configure(text=raison)
         if raison:
@@ -104,6 +122,7 @@ class Bandeau:
 
     def montrer(self, nom: str, titre: str, actuel: dict | None, erreur: str = "") -> dict | None:
         """Met le badge à jour et rend le contenu à afficher : la copie vérifiée, sinon le contenu actuel."""
+        self.f.rafraichir_chaine()
         self.nom, self.titre, self.etat = nom, titre, verification.etat(nom)
         e = self.etat
         certifiee = e.verifiee and e.intacte

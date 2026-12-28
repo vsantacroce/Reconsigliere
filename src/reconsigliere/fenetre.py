@@ -23,7 +23,7 @@ from . import (__version__, affichage, bandeau_verification, chaine, config, exe
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_documents as onglet_documents_module
-from . import navigation, onglets_societe, vue_chaine
+from . import ligne_chaine, navigation, onglets_societe, vue_chaine
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -129,7 +129,6 @@ class Fenetre:
             self.onglets.add(page, text=titre)
             entete = ttk.Frame(page)
             entete.pack(fill="x", pady=(0, 8))
-            ttk.Button(entete, text="Voir la chaîne", command=lambda c=cle: self.chaine.depuis(c)).pack(side="right", padx=(10, 0))
             explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
                                     wraplength=px(900), justify="left")
             explication.pack(side="left", fill="x", expand=True, anchor="w")
@@ -143,7 +142,8 @@ class Fenetre:
                 row=ligne, column=colonne, sticky="nsew", padx=(0, 4), pady=(0, 4))
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
             barre.columnconfigure(c, weight=1, uniform="onglets")
-        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: self._onglet_change(deja_fait=self.actualise))
+        self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._onglet_change(deja_fait=self.actualise), self.rafraichir_chaine()))
+        self.ligne_chaine = ligne_chaine.construire(principal, self)
 
         onglet_reco = self.cadres["reconciliation"]
         self.documents = onglet_documents_module.construire(self.cadres["documents"], self)
@@ -152,7 +152,7 @@ class Fenetre:
         self.employes = onglet_employes_module.construire(self.cadres["employes"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
         self.impot_source = self.salaires.impot_source   # une page de Salaires
-        self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par « Voir la chaîne »
+        self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par la ligne du bas
         self.onglets.add(self.page_chaine)
         self.chaine = vue_chaine.construire(self.page_chaine, self)
         self._construire_societe(self._page_defilante(self.cadres["brevets"]))
@@ -1044,6 +1044,10 @@ class Fenetre:
         """La chaîne prend la place de la page ; l'onglet d'où l'on vient reste surligné, et un clic dessus y revient."""
         self.actualise = ""
         self.onglets.select(self.page_chaine)
+
+    def rafraichir_chaine(self) -> None:
+        """La ligne de cases en bas : à appeler quand une page s'affiche ou que sa vérification change."""
+        self.ligne_chaine.rafraichir()
 
     def _onglet_change(self, deja_fait: str = "") -> None:
         """Surligne le bouton de l'onglet affiché et l'actualise (repéré par son cadre, pas par sa position).

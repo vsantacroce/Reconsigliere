@@ -237,9 +237,16 @@ def proposer(cle: str, annee: int, lecture: dict | None, employes: list[str] = (
 # ------------------------------------------------------------ pages vérifiées, comparaison, Excel
 
 def verifiees(annee: int) -> dict[str, dict]:
-    """{assurance: contenu vérifié} pour les copies intactes : les seuls taux qui servent au calcul."""
+    """{assurance: contenu vérifié} pour les copies intactes."""
     etats = {cle: verification.etat(page(cle, annee)) for cle in ASSURANCES}
     return {cle: e.evenement["contenu"] for cle, e in etats.items() if e.verifiee and e.intacte}
+
+
+def du_jour(annee: int) -> dict[str, dict]:
+    """{assurance: contenu} des pages remplies : la copie vérifiée, sinon les taux du jour. Une page qui a une case vide n'y est pas."""
+    tenues = verifiees(annee)
+    lus = {cle: tenues.get(cle) or a_verifier(lire(cle, annee)) for cle in ASSURANCES}
+    return {cle: c for cle, c in lus.items() if c}
 
 
 def valeurs_du_mois(contenu: dict, mois: int) -> dict:

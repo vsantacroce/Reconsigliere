@@ -22,13 +22,13 @@ class ClasseurAbsent(Exception):
 
 
 def lecture_calculee(annee: int) -> dict | None:
-    """La dernière lecture, avec le calcul refait si les pages dont il a besoin sont vérifiées."""
+    """La dernière lecture, avec le calcul refait si les pages dont il a besoin sont remplies."""
     return calcul.appliquer(annee, lectures.derniere(annee))
 
 
 def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
     """Lit le classeur de paie de l'exercice et met la fiche à jour. Rend le bilan de la fusion.
-    Le net dû est celui du calcul fait avec les taux vérifiés, sinon celui du classeur."""
+    Le net dû est celui du calcul fait par le programme, sinon celui du classeur."""
     chemin = lecture_paie.trouver_classeur(annee)
     if chemin is None:
         raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans {config.DOSSIER_SALAIRES} "
@@ -37,9 +37,9 @@ def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
     nets = calcul.nets(calcul.appliquer(annee, {"valeurs": lu_etapes or lecture_etapes.lire(chemin)}))
     for d in lu["du"]:
         if d["employe"] in nets:
-            d.update(net_du=nets.pop(d["employe"]), source=f"Calcul avec les taux d'assurances {annee} vérifiés")
+            d.update(net_du=nets.pop(d["employe"]), source=f"Calcul de Reconsigliere {annee}")
     # Un employé qui a un contrat, mais que le classeur ne connaît pas.
-    lu["du"] += [{"employe": nom, "net_du": net, "source": f"Calcul avec les taux d'assurances {annee} vérifiés", "remarque": "",
+    lu["du"] += [{"employe": nom, "net_du": net, "source": f"Calcul de Reconsigliere {annee}", "remarque": "",
                   "reste_prec_classeur": None, "note_classeur": ""} for nom, net in nets.items()]
     nouvelle = {"du": lu["du"], "virements": lu["virements"], "points": []}
     nouvelle["auto"] = fiche.valeurs_auto(nouvelle)
@@ -84,7 +84,7 @@ def vues(annee: int) -> list[dict]:
 
 
 def fiches(annee: int) -> dict:
-    """Fiches N, N−1, N+1 et N−2, avec les virements de Banques pour les années vérifiées. Sans fiche ni classeur N, une fiche vide si la
+    """Fiches N, N−1, N+1 et N−2, avec les virements de Banques pour les années qui y sont. Sans fiche ni classeur N, une fiche vide si la
     fiche N−1 existe (année en cours)."""
     f = {"n": fiche.lire(annee), "prec": fiche.lire(annee - 1), "suiv": fiche.lire(annee + 1),
          "prec2": fiche.lire(annee - 2)}

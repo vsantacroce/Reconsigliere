@@ -1,8 +1,8 @@
-"""Calcul des salaires de l'année avec les taux d'assurances vérifiés.
+"""Calcul des salaires de l'année avec les taux de l'onglet Assurances.
 
 Refait l'onglet DEFINITIVE d'une lecture du classeur de paie, avec les mêmes règles et les mêmes codes, pour que toutes les étapes s'en
-servent telles quelles. Tant que toutes les assurances de l'année ne sont pas vérifiées, la lecture garde le calcul du classeur.
-Les salaires viennent de « 1. Employés » et l'impôt de « 3. Impôt à la source » quand ces deux pages sont vérifiées ; avant, du classeur.
+servent telles quelles. Tant qu'une assurance de l'année a une case vide, la lecture garde le calcul du classeur.
+Les salaires viennent de « 1. Employés » et l'impôt de « 3. Impôt à la source », vérifiés ou non : c'est la page qui dit lesquels le sont.
 """
 
 from __future__ import annotations
@@ -56,25 +56,36 @@ def _additionner(series: list[list]) -> list:
     return [None if all(v is None for v in col) else _r(sum(v or 0 for v in col)) for col in zip(*series)] or [None] * 12
 
 
-def _bases_des_pages(annee: int) -> tuple[dict[str, dict] | None, list[str]]:
-    """({employé : nom, bruts, familiales, impots}, pages à vérifier). Les deux pages ensemble, ou aucune : jamais de mélange."""
-    salaires, impot = page_bruts.verifies(annee), impot_source.verifiee(annee)
-    attend = [titre for titre, lu in (("1. Employés", salaires), ("3. Impôt à la source", impot)) if lu is None]
-    if attend:
-        return None, attend
+def _bases_des_pages(annee: int, lecture: dict | None) -> tuple[dict[str, dict], list[str]]:
+    """({employé : nom, bruts, familiales, impots, corrections, excel}, ce que l'Excel de paie remplace). Les chiffres des pages passent, vérifiés ou
+    non ; l'Excel ne sert que pour ce que les pages n'ont pas du tout. `excel` : vrai si le salaire vient de l'Excel."""
+    salaires, remplaces = page_bruts.contenu(annee)["bruts"], []
+    try:
+        impot = impot_source.du_jour(annee)
+    except impot_source.FormatInconnu as e:
+        impot, remplaces = None, [f"l'impôt ({e})"]
+    du_classeur = {employes.cle(e["nom"]): _base_du_classeur(lecture, e["nom"]) | {"nom": e["nom"]} for e in lecture["valeurs"]["employes"]} if lecture else {}
+    if impot is None and any(any(b["impots"]) for b in du_classeur.values()):
+        remplaces = remplaces or [f"l'impôt (aucun tableau {annee} dans 3. Impôt à la source)"]
+    if salaires["erreur"]:
+        remplaces.append(f"tous les salaires ({salaires['erreur']})")
     par_employe: dict[str, list[dict]] = {}
-    for e in impot["employes"]:   # la même personne peut apparaître deux fois, dont une « (inactif) »
+    for e in impot["employes"] if impot else []:   # la même personne peut apparaître deux fois, dont une « (inactif) »
         par_employe.setdefault(employes.cle(e["nom"]), []).append(e)
-    bases = {}
-    for x in salaires:
-        lignes = par_employe.pop(x["employe"], [])
-        bases[x["employe"]] = {"nom": x["nom"], "bruts": _additionner(list(x["mois"].values())), "familiales": x["mois"]["allocations"],
-                               "impots": _additionner([e["IS"] for e in lignes]), "corrections": any(v for e in lignes for v in e["Cor"])}
-    for cle, lignes in par_employe.items():   # un impôt sans salaire se voit au lieu de disparaître
+
+    def base(cle: str, nom: str, bruts: list, familiales: list, excel: bool) -> dict:
+        lignes = par_employe.pop(cle, [])
+        impots = _additionner([e["IS"] for e in lignes]) if impot else du_classeur.get(cle, {}).get("impots", [None] * 12)
+        return {"nom": nom, "bruts": bruts, "familiales": familiales, "impots": impots, "excel": excel, "corrections": any(v for e in lignes for v in e["Cor"])}
+    bases = {x["employe"]: base(x["employe"], x["nom"], _additionner(list(x["mois"].values())), x["mois"]["allocations"], False) for x in salaires["employes"]}
+    sans_contrat = {cle: b for cle, b in du_classeur.items() if cle not in bases and any(b["bruts"])}
+    bases |= {cle: base(cle, b["nom"], b["bruts"], b["familiales"], True) for cle, b in sans_contrat.items()}
+    if sans_contrat and not salaires["erreur"]:
+        remplaces.append(f"le salaire de {len(sans_contrat)} employé(s) sans contrat")
+    for cle, lignes in list(par_employe.items()):   # un impôt sans salaire se voit au lieu de disparaître
         if any(v for e in lignes for v in e["IS"]):
-            bases[cle] = {"nom": lignes[0]["nom"], "bruts": [None] * 12, "familiales": [None] * 12,
-                          "impots": _additionner([e["IS"] for e in lignes]), "corrections": False}
-    return bases, []
+            bases[cle] = base(cle, lignes[0]["nom"], [None] * 12, [None] * 12, False) | {"corrections": False}
+    return bases, remplaces
 
 
 def _employe(base: dict, taux: dict, nom: str) -> list[dict]:
@@ -142,8 +153,8 @@ def _points(avant: dict, apres: dict, taux: dict) -> list[dict]:
             points.append({"employe": nom, "point": f"Le net calculé est négatif en {', '.join(negatifs)} : contrôle ses montants sur la page "
                                                     f"LPP et son impôt à la source pour ces mois."})
         if calcule is not None and classeur is not None and abs(calcule - classeur) >= ECART:
-            points.append({"employe": nom, "point": f"Avec tes pages vérifiées, le net de l'année est {_f(calcule)} ; ton classeur de paie "
-                                                    f"donne {_f(classeur)}. Les étapes utilisent tes pages vérifiées."})
+            points.append({"employe": nom, "point": f"D'après tes pages, le net de l'année est {_f(calcule)} ; ton classeur de paie "
+                                                    f"donne {_f(classeur)}. Les étapes utilisent tes pages."})
     return points
 
 
@@ -153,10 +164,10 @@ def _comparer(lecture: dict, bases: dict[str, dict]) -> list[dict]:
     for e in lecture["valeurs"]["employes"]:
         du_classeur, base = _base_du_classeur(lecture, e["nom"]), bases.get(employes.cle(e["nom"]))
         if base is None:
-            if any(du_classeur["bruts"]):
-                points.append({"employe": e["nom"], "point": f"Il a un salaire de {_f(somme(du_classeur['bruts']))} dans ton classeur de paie, mais pas dans "
-                                                             f"1. Employés : son net n'est pas calculé."})
             continue
+        if base["excel"]:
+            points.append({"employe": e["nom"], "point": f"Il a un salaire de {_f(somme(du_classeur['bruts']))} dans ton classeur de paie, mais pas dans "
+                                                         f"1. Employés : le calcul prend celui du classeur. Ajoute ses contrats dans Données de l'employé."})
         for champ, quoi, page in (("bruts", "le brut", "1. Employés"), ("impots", "l'impôt à la source", "3. Impôt à la source")):
             if any(du_classeur[champ]) and any(round(abs((a or 0) - (b or 0)), 2) >= ECART for a, b in zip(base[champ], du_classeur[champ])):
                 points.append({"employe": e["nom"], "point": f"{quoi.capitalize()} de l'année est {_f(somme(base[champ]))} dans {page} ; ton classeur de "
@@ -170,33 +181,41 @@ def _comparer(lecture: dict, bases: dict[str, dict]) -> list[dict]:
 
 
 def _sans_classeur(annee: int) -> dict:
-    """Une année sans classeur de paie : le calcul part des pages vérifiées, le reste manque."""
+    """Une année sans classeur de paie : le calcul part des pages, le reste manque."""
     return {"sans_classeur": True, "valeurs": {"annee": annee, "employes": [], "lignes": {}, "taux": [], "manquants": list(ONGLETS), "alertes": [],
                                                "controles": []}}
 
 
 def appliquer(annee: int, lecture: dict | None) -> dict | None:
-    """La lecture avec le calcul refait, et « calcul » : {fait, a_verifier, raison, points, pages, attend}. `pages` : vrai si les salaires et l'impôt
-    viennent des pages vérifiées, faux s'ils viennent du classeur. La lecture d'origine n'est pas modifiée."""
-    taux = assurances.verifiees(annee)
-    a_verifier = [a.titre for a in assurances.ASSURANCES.values() if a.cle not in taux]
-    bases, attend = _bases_des_pages(annee) if config.SALAIRES_DEPUIS_LES_PAGES else (None, [])
+    """La lecture avec le calcul refait, et « calcul » : {fait, a_completer, raison, points, pages, remplaces}. `pages` : vrai si les chiffres viennent
+    des pages, vérifiées ou non ; `remplaces` : ce qui vient quand même du classeur. La lecture d'origine n'est pas modifiée."""
+    pages, illisible = config.SALAIRES_DEPUIS_LES_PAGES, ""
+    try:
+        taux = (assurances.du_jour if pages else assurances.verifiees)(annee)
+    except assurances.FormatInconnu as e:
+        taux, illisible = {}, str(e)
+    manquent = [a.titre for a in assurances.ASSURANCES.values() if a.cle not in taux]
+    bases, remplaces = _bases_des_pages(annee, lecture) if pages else (None, [])
     if lecture is None:
-        if a_verifier or not bases:
+        if manquent or not bases:
             return None
         lecture = _sans_classeur(annee)
-    etat = {"fait": False, "a_verifier": a_verifier, "raison": "", "points": [], "pages": bases is not None, "attend": attend}
+    etat = {"fait": False, "a_completer": manquent, "raison": illisible, "points": [], "pages": pages, "remplaces": remplaces}
     valeurs = lecture["valeurs"]
-    absents = [o for o in ("BRUT", "IS") if o in valeurs["manquants"]] if bases is None else []
-    if etat["a_verifier"]:
-        etat["raison"] = f"Assurances {annee} encore à vérifier : {', '.join(etat['a_verifier'])}"
+    absents = [o for o in ("BRUT", "IS") if o in valeurs["manquants"]] if not pages else []
+    if illisible:
+        pass
+    elif manquent:
+        etat["raison"] = f"Assurances {annee} encore à {'remplir' if pages else 'vérifier'} : {', '.join(manquent)}"
+    elif pages and not any(any(b["bruts"]) for b in bases.values()):
+        etat["raison"] = f"Aucun salaire {annee} dans 1. Employés, ni dans l'onglet BRUT du classeur de paie"
     elif absents:
         etat["raison"] = f"Onglet {', '.join(absents)} absent du classeur de paie"
     if etat["raison"]:
         return {**lecture, "calcul": etat}
     avant = valeurs["lignes"].get("DEFINITIVE", {})
     personnes, ecarts = valeurs["employes"], []
-    if bases is None:
+    if not pages:
         apres = {e["nom"]: _employe(_base_du_classeur(lecture, e["nom"]), taux, e["nom"]) for e in personnes}
     else:
         connus = {employes.cle(e["nom"]) for e in personnes}
@@ -204,13 +223,16 @@ def appliquer(annee: int, lecture: dict | None) -> dict | None:
         rien = {"bruts": [], "familiales": [], "impots": []}
         apres = {e["nom"]: _employe(bases.get(employes.cle(e["nom"]), rien), taux, e["nom"]) for e in personnes}
         ecarts = _comparer(lecture, bases)
+        if not any(any(b["impots"]) for b in bases.values()):
+            ecarts.append({"employe": "", "point": f"Aucun impôt à la source {annee}, ni dans 3. Impôt à la source, ni dans ton classeur de paie : les nets sont "
+                                                   f"comptés sans impôt."})
     etat.update(fait=True, points=ecarts + _points(avant, apres, taux))
     return {**lecture, "calcul": etat, "valeurs": {**valeurs, "employes": personnes, "lignes": {**valeurs["lignes"], "DEFINITIVE": apres},
                                                    "manquants": [o for o in valeurs["manquants"] if o != "DEFINITIVE"]}}
 
 
 def nets(lecture: dict | None) -> dict[str, float]:
-    """{employé: net de l'année} si le calcul a été refait avec les taux vérifiés, sinon rien."""
+    """{employé: net de l'année} si le calcul a été refait, sinon rien."""
     if not lecture or not lecture["calcul"]["fait"]:
         return {}
     trouves = {nom: _net(lignes) for nom, lignes in lecture["valeurs"]["lignes"]["DEFINITIVE"].items()}

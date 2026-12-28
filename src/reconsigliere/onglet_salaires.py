@@ -12,8 +12,8 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
-from . import bandeau_verification, config, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires, tableaux
-from .salaires import copie, etapes, fiche, lectures, reconciliation
+from . import bandeau_verification, chaine, config, contrats, employes, ligne_chaine, copies, installation, onglet_assurances, onglet_bruts, onglet_etapes, onglet_impot_source, salaires, tableaux
+from .salaires import bruts, copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
 ERREURS = (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuvert, salaires.PageVerrouillee)
@@ -22,6 +22,7 @@ ASSURANCES, IMPOT = "assurances", "impot_source"   # deux pages avec leurs propr
 PAGES = [(cle, {ASSURANCES: "2. Assurances", IMPOT: "3. Impôt à la source"}.get(cle) or copie.TITRES[cle]) for cle in (
     "employes", ASSURANCES, IMPOT, "odoo", "payes", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
 PAGES_PAR_LIGNE = 5
+EXCEL = "Excel de paie"   # la page n'a rien pour cette ligne : le chiffre vient du classeur
 SOURCES = {"payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
            "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
@@ -214,7 +215,7 @@ class OngletSalaires:
             self.lbl_lecture.pack_forget()
         elif not self.lbl_lecture.winfo_manager():
             self.lbl_lecture.pack(anchor="w", pady=(6, 0))
-        if annee is None:
+        if annee is None or choisie == "employes":   # 1. Employés se vérifie ligne par ligne, dans sa page
             self.bandeau.cacher()
             return
         contenu = self.bandeau.montrer(copie.page(choisie, annee), copie.titre(choisie, annee),
@@ -263,7 +264,7 @@ class OngletSalaires:
         self.affiches[cle] = contenu
         c = copies.relever(contenu) if contenu else {}
         if cle in self.etapes:
-            self.etapes[cle].afficher(c.get("vue") or VUE_VIDE)
+            self.etapes[cle].afficher(c.get("vue") or VUE_VIDE, self._signes(cle, c.get("vue")))
             if cle == "reconciliation":
                 self._afficher_autres(c.get("r"))
         elif cle == "employes":
@@ -276,6 +277,24 @@ class OngletSalaires:
             self._afficher_historique(c.get("changements"))
         else:
             self._afficher_fiduciaire(c.get("resume"), c.get("fiche_vide", False))
+
+    def _signes(self, cle: str, vue: dict | None) -> list[tuple[str, dict[str, str]]]:
+        """Pour chaque page d'où viennent les chiffres de l'étape : vérifié ou non, employé par employé."""
+        annee, etats = self._annee(), chaine.Chaine()
+        if not vue or not vue["lignes"] or annee is None:
+            return []
+        noms, trouves = [x["valeurs"][0] for x in vue["lignes"]], []
+        for source in contrats.avant(f"salaires/{cle}"):
+            if contrats.CONTRATS[source].genre == contrats.EXTERIEUR or cle != "reconciliation" and not config.SALAIRES_DEPUIS_LES_PAGES:
+                continue
+            etat = etats.etat(source, annee)
+            signes = dict.fromkeys(noms, EXCEL if etat.statut == chaine.VIDE and cle != "reconciliation" else bandeau_verification.signe_etat(etat))
+            if source == "salaires/employes":
+                pages = {n: bruts.page(employes.cle(n), annee) for n in noms}
+                connues = chaine.pages_du_jour(source, annee) if etat.statut != chaine.VIDE else {}
+                signes = {n: bandeau_verification.signe_etat(etats.etat_page(p)) if p in connues else EXCEL for n, p in pages.items()}
+            trouves.append((ligne_chaine.titre_court(source), signes))
+        return trouves
 
     @staticmethod
     def _vider(*arbres) -> None:
