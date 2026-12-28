@@ -167,7 +167,11 @@ class TestOnglet(unittest.TestCase):
         impot_source.ecrire(2026, [ligne("Employé A", [5000] * 6 + [None] * 6), ligne(long, [5000] * 12), ligne("Employé C", [5000] * 12)])
         self.addCleanup(tableaux.agrandir, self.f.tk, 0)
         self.o.actualiser()
-        self._tailler(1053)
+        # « différent » fait 65 points avec la police de Windows (mesuré sur le PC de V), 75 au plus ici : une police plus large reçoit la place en plus, pour cinq colonnes
+        tableaux.agrandir(self.f.tk, 3)
+        en_plus = max(0, tableaux._polices[tableaux.GRAS][0].measure("différent") / px(1000) * 1000 - 75)
+        tableaux.agrandir(self.f.tk, 0)
+        self._tailler(1053 + round(5 * en_plus))
         for geste in (lambda: tableaux.agrandir(self.f.tk, 3), self.o.actualiser):   # agrandir sous les yeux de V, puis rouvrir l'onglet agrandi
             geste()
             for _ in range(5):
