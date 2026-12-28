@@ -360,6 +360,7 @@ class OngletEmployes:
         self.verrouillee = etat.verrouillee or bool(erreur)   # un fichier illisible ne doit pas être remplacé
         if etat.verifiee and etat.intacte:
             lignes = {s: self.contenu[s] for s in employes.SECTIONS}
+            lignes["contrats"] = employes.avec_les_fins(lignes["contrats"], self.donnees)
             choix = {str(m): v["contrats"][0]["debut"] for m, v in enumerate(employes.vigueur(self.contenu), 1) if v and v["choisi"]}
         else:
             lignes = employes.lignes_de(self.donnees, self.annee) if self.donnees else {s: [] for s in employes.SECTIONS}
@@ -446,7 +447,7 @@ class OngletEmployes:
                 "" if v["vacances"] is None else f"{v['vacances']:.2f} j",
                 "\n".join(onglet_etapes.lisible(x["salaire"]).removesuffix(".00") for x in v["contrats"]),
                 "\n".join(employes.en_texte(x["debut"], "date") for x in v["contrats"]),
-                "\n".join(employes.en_texte(x["fin"], "date") or "sans fin" for x in v["contrats"]), onglet_etapes.lisible(self.vu["mois"]["salaire"][m - 1])]
+                "\n".join(self._fin(x) for x in v["contrats"]), onglet_etapes.lisible(self.vu["mois"]["salaire"][m - 1])]
             for x, texte in zip(self.textes_mois[m - 1][1:], textes):
                 x.configure(text=texte)
             for x in self.textes_mois[m - 1]:
@@ -456,6 +457,11 @@ class OngletEmployes:
         self.totaux_mois[3].configure(text="" if vacances is None else f"{vacances:.2f} j")
         self.totaux_mois[-1].configure(text=onglet_etapes.lisible(sum(x or 0 for x in self.vu["mois"]["salaire"])) if self.vu else "")
         self.reglage_mois.lire()
+
+    def _fin(self, contrat: dict) -> str:
+        """La fin d'un contrat. Le calcul de l'année laisse de côté une fin au 31 décembre ou plus tard : elle est alors lue dans sa case."""
+        rang = self._rang(contrat["debut"])
+        return employes.en_texte(contrat["fin"], "date") or (self.saisie["contrats"][rang]["fin"] if rang is not None else "") or "sans fin"
 
     def _partage(self, m: int) -> list[int]:
         """Les contrats qui couvrent chacun une partie du mois, selon leurs dates."""

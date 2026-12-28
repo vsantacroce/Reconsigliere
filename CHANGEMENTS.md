@@ -1,5 +1,11 @@
 # Changements
 
+## 0.28.2 — la vraie fin d'un contrat qui dépasse l'année
+
+- Données de l'employé : un contrat qui finit au 31 décembre ou plus tard affichait « sans fin » dans les douze mois. La colonne « Fin » montre maintenant sa date,
+  aussi quand la page est vérifiée. « Sans fin » veut dire que la case est vide. Aucun montant ne change.
+- Dans l'Excel d'une page vérifiée, ces mois disent « pas avant le 31.12 » au lieu de « sans fin ».
+
 ## 0.28.1 — une page de Salaires vide dit ce qui lui manque
 
 - Quand le classeur de paie est dans le dossier mais pas encore lu, les pages demandent de cliquer sur « Lire les documents », et non plus de le déposer.

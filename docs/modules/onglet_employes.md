@@ -27,6 +27,8 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 - **Les douze mois tiennent dans une fenêtre de 1440 × 800** (à 100 %) : agrandir les lignes ou les titres du tableau oblige à le faire défiler. La ligne « Année » reste visible en bas ([tableaux](tableaux.md)).
 - Quand le mois change, les chiffres s'affichent d'abord ; un PDF déjà montré n'est pas relu.
 - **La molette de la souris ne change pas le menu d'un mois** : elle fait défiler la page. Sans cela, un contrat changerait sans que tu le voies.
+- **La fin d'un contrat qui dépasse l'année** (31 décembre ou plus tard) n'est pas dans la copie vérifiée. La colonne « Fin » et la case la lisent dans le fichier :
+  sans cela, elles diraient « sans fin » ou resteraient vides. Aucun montant n'en dépend.
 - Une page vérifiée ou un fichier illisible bloque les cases.
 - Les couleurs des carrés suivent les états donnés par [employes](employes.md) : un nouvel état doit recevoir sa couleur et sa légende. Le vert vient de la chaîne ([bandeau_verification](bandeau_verification.md)).
 - `ouvrir(employé, année)` est aussi appelé par [onglet_impot_source](onglet_impot_source.md) et [onglet_bruts](onglet_bruts.md), et `choix` par [vue_chaine](vue_chaine.md).
@@ -40,7 +42,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (655 lignes)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (661 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

@@ -209,6 +209,28 @@ class TestOngletEmployes(unittest.TestCase):
         self.assertTrue(all("disabled" in x.state() for x in self.o.menus))
         self.assertEqual((self.salaire(4), self.o._modifie()), ("6'000.00", False))
 
+    def _colonne_fin(self, m):
+        return self.o.textes_mois[m - 1][5].cget("text")
+
+    def test_une_fin_apres_l_annee_est_montree(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-12-01", taux=50.0, fin="2027-02-14"), verifie=False)
+        employes.enregistrer(cle, 2027, {**employes.lignes_de(employes.lire(cle), 2027), "contrats": [
+            contrat("2026-12-01", taux=50.0, fin="2027-02-14"), contrat("2027-02-15", fin="2027-08-31")]})
+        self.o.ouvrir(cle, 2026)
+        self.assertEqual((self._colonne_fin(11), self._colonne_fin(12)), ("", "14.02.2027"))
+        verifier(cle, 2026)
+        self.o.ouvrir(cle, 2026)   # la copie vérifiée ne garde pas cette fin : elle vient du fichier
+        self.assertTrue(self.o.verrouillee)
+        self.assertEqual((self._colonne_fin(12), self.o.vars["contrats", 0, "fin"].get()), ("14.02.2027", "14.02.2027"))
+        self.assertTrue(self.o.bandeau.etat.intacte)
+
+    def test_la_fin_du_31_decembre_et_sans_fin(self):
+        cle = ajouter("Rossi Paul", 2026, contrat("2026-01-01", fin="2026-12-31"), verifie=False)
+        self.o.ouvrir(cle, 2026)
+        self.assertEqual(self._colonne_fin(12), "31.12.2026")
+        self.ecrire("contrats", 0, fin="")
+        self.assertEqual(self._colonne_fin(12), "sans fin")
+
     def test_liste_seulement_les_presents(self):
         ajouter("Rossi Paul", 2025, contrat("2025-01-01", fin="2025-12-31"), verifie=False)
         ajouter("Blanc Anne", 2026, contrat("2026-01-01"), verifie=False)

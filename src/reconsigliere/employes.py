@@ -200,6 +200,12 @@ def lignes_de(donnees: dict, annee: int) -> dict[str, list[dict]]:
     return _separer(donnees, annee)[0]
 
 
+def avec_les_fins(contrats: list[dict], donnees: dict | None) -> list[dict]:
+    """Les contrats d'une page vérifiée, avec la fin écrite dans le fichier quand la page n'en a pas (31 décembre ou plus tard)."""
+    fins = {x["debut"]: x["fin"] for x in donnees["contrats"]} if donnees else {}
+    return [{**x, "fin": x["fin"] or fins.get(x["debut"])} for x in contrats]
+
+
 def _jours_du_mois(ligne: dict, annee: int, mois: int) -> int:
     """Combien de jours du mois la ligne couvre."""
     premier, dernier = date(annee, mois, 1), date(annee, mois, monthrange(annee, mois)[1])
@@ -250,9 +256,10 @@ def vigueur(c: dict) -> list[dict | None]:
 
 
 def en_vigueur(mois: dict, champ: str) -> str:
-    """Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois."""
+    """Le texte d'un mois pour `champ` : « 80 », ou « 80 → 100 » quand deux contrats se partagent le mois.
+    La page ne garde pas une fin au 31 décembre ou plus tard (voir `contenu`) : elle ne peut pas dire « sans fin »."""
     genre = next(c.genre for c in SECTIONS["contrats"].colonnes if c.champ == champ)
-    textes = [en_texte(x[champ], genre) or ("sans fin" if champ == "fin" else "") for x in mois["contrats"]]
+    textes = [en_texte(x[champ], genre) or ("pas avant le 31.12" if champ == "fin" else "") for x in mois["contrats"]]
     return " → ".join(dict.fromkeys(textes))
 
 

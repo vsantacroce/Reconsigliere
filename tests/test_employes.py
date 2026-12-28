@@ -69,6 +69,7 @@ class TestContratDuMois(Dossier):
         self.assertEqual(c["mois"]["salaire"], [3000.0] * 5 + [4500.0] + [6000.0] * 6)   # juin : 15 jours de chaque
         self.assertEqual([len(v["contrats"]) for v in c["vigueur"]], [1] * 5 + [2] + [1] * 6)
         self.assertEqual(employes.en_vigueur(c["vigueur"][5], "salaire"), "36000 → 72000")
+        self.assertEqual(employes.en_vigueur(c["vigueur"][11], "fin"), "pas avant le 31.12")   # la page ne dit pas si le contrat finit plus tard
         self.assertFalse(any(v["choisi"] for v in c["vigueur"]))
 
     def test_un_choix_vaut_jusqu_au_prochain_contrat(self):
