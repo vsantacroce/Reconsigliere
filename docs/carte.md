@@ -421,7 +421,7 @@ flowchart LR
 |---|---|---|---|
 | [__main__](modules/__main__.md) | `src/reconsigliere/__main__.py` | 156 | fenetre |
 | [affichage](modules/affichage.md) | `src/reconsigliere/affichage.py` | 71 | annee_choisie, bandeau_verification, cadenas, fenetre, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_etapes, onglet_impot_source, onglet_salaires, onglets_societe, tableaux, vue_chaine |
-| [annee_choisie](modules/annee_choisie.md) | `src/reconsigliere/annee_choisie.py` | 113 | fenetre, onglet_assurances, onglet_banques, onglet_documents, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
+| [annee_choisie](modules/annee_choisie.md) | `src/reconsigliere/annee_choisie.py` | 119 | fenetre, onglet_assurances, onglet_banques, onglet_documents, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
 | [apercu_pdf](modules/apercu_pdf.md) | `src/reconsigliere/apercu_pdf.py` | 120 | onglet_assurances, onglet_employes |
 | [apprentissage](modules/apprentissage.md) | `src/reconsigliere/apprentissage.py` | 491 | __main__, chaine, onglet_apprentissage |
 | [assurances](modules/assurances.md) | `src/reconsigliere/assurances.py` | 270 | chaine, onglet_assurances, salaires.calcul |
@@ -444,7 +444,7 @@ flowchart LR
 | [corrections](modules/corrections.md) | `src/reconsigliere/corrections.py` | 107 | __main__, onglet_apprentissage |
 | [employes](modules/employes.md) | `src/reconsigliere/employes.py` | 513 | chaine, impot_source, onglet_bruts, onglet_employes, salaires.bruts, salaires.calcul, salaires.paiements |
 | [exercices](modules/exercices.md) | `src/reconsigliere/exercices.py` | 697 | __main__, apprentissage, chaine, fenetre, onglet_apprentissage, onglets_societe |
-| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1388 | — |
+| [fenetre](modules/fenetre.md) | `src/reconsigliere/fenetre.py` | 1391 | — |
 | [importation.banc](modules/importation/banc.md) | `src/reconsigliere/importation/banc.py` | 67 | __main__ |
 | [importation.catalogue](modules/importation/catalogue.md) | `src/reconsigliere/importation/catalogue.py` | 284 | chaine, importation.pipeline, onglet_documents |
 | [importation.classement](modules/importation/classement.md) | `src/reconsigliere/importation/classement.py` | 107 | fenetre, importation.catalogue, importation.continuite, importation.extracteurs, importation.ia, importation.pipeline, importation.sorties, onglet_documents |

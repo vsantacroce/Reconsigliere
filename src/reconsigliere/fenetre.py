@@ -443,6 +443,7 @@ class Fenetre:
             ttk.Button(b2, text="Valider et verrouiller…", command=self._valider_exercice),
             ttk.Button(b2, text="Rouvrir…", command=self._rouvrir_exercice),
         ]
+        self.btn_construire = self.boutons_exercices[4]
         for b in self.boutons_exercices:
             b.pack(side="left", padx=(0, 6))
 
@@ -506,6 +507,8 @@ class Fenetre:
         self.lbl_verrou.configure(text="" if annee else "Cette année n'est pas encore construite.")
         for b in (self.btn_verrou, self.btn_journal_exercice):
             b.state(["!disabled" if annee else "disabled"])
+        for b in self.boutons_exercices:   # une année pas encore construite peut seulement être construite
+            b.state(["!disabled" if annee or b is self.btn_construire else "disabled"])
 
     def _basculer_verrou(self) -> None:
         self._rouvrir_exercice() if exercices.est_valide(self._annee()) else self._valider_exercice()
@@ -886,7 +889,7 @@ class Fenetre:
             b.state(["!disabled" if pret else "disabled"])
         for b in self.boutons_exercices:
             b.state(["!disabled" if pret else "disabled"])
-        self._onglet_change()
+        self._onglet_change(suivre=False)   # une actualisation, par exemple après un import : l'onglet garde son année
         self._actualiser_compteurs()
 
     def _actualiser_compteurs(self) -> None:

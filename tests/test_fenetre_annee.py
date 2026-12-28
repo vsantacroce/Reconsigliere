@@ -61,6 +61,12 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
         self.clic(self.a.btn_revenir.invoke)
         self.assertEqual((self.e.annee, self.e.choix.get(), self.bande()), (2026, "2026", ""))
 
+    def test_une_actualisation_garde_l_annee_regardee(self):
+        self.onglet("documents")
+        self.choisir(self.f.documents.cb_exercice, "2025")
+        self.f._terminer_import([], [])
+        self.assertEqual(self.montree("documents"), 2025)
+
     def test_annee_vide(self):
         self.en_haut(2031)
         b, d, i = self.f.banques, self.f.documents, self.f.impot_source
@@ -85,6 +91,7 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
         self.onglet("annee")
         self.assertIn("Rien pour 2031 ici.", self.f.lbl_statut_exercice.cget("text"))
         self.assertTrue(self.f.btn_verrou.instate(["disabled"]))
+        self.assertEqual([b.cget("text") for b in self.f.boutons_exercices if b.instate(["!disabled"])], ["Construire depuis les fichiers…"])
 
     def test_une_seule_annee_pour_les_pages_de_salaires(self):
         self.onglet("salaires")
@@ -138,7 +145,11 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
         annees = [self.a.liste.entrycget(i, "label") for i in range(self.a.liste.index("end") + 1)]
         self.assertTrue({"2025", "2026", "2027"} <= set(annees))
         self.clic(lambda: self.a.liste.invoke(annees.index("2025")))
-        self.assertEqual(self.a.valeur, 2025)
+        self.assertEqual((self.a.valeur, self.a.cochee.get()), (2025, 2025))
+        self.saisir()
+        self.question.askyesno.return_value = False
+        self.clic(lambda: self.a.liste.invoke(annees.index("2026")))
+        self.assertEqual((self.a.valeur, self.a.cochee.get()), (2025, 2025))   # refusé : la marque ne bouge pas
 
     def test_les_listes_ouvertes_sont_celles_de_l_onglet(self):
         from reconsigliere import exercices
@@ -170,7 +181,8 @@ class TestAnneeChoisie(test_fenetre_retour.Gestes):
 
     def saisir(self):
         self.onglet("employes")
-        self.choisir(self.e.choix, "2025")
+        if self.e.annee != 2025:
+            self.choisir(self.e.choix, "2025")
         self.clic(lambda: self.e.ouvrir("rossi-paul"))
         self.e.vars["contrats", 0, "salaire"].set("99'000")
 

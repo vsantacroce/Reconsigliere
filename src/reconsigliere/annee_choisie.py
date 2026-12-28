@@ -43,6 +43,7 @@ class AnneeChoisie:
         self.menu_annee = tk.Menubutton(parent, font=("Segoe UI", 26, "bold"), background=BLEU, foreground="#ffffff", activebackground=BLEU,
                                         activeforeground="#ffffff", relief="flat", padx=px(16), pady=0, cursor="hand2")
         self.menu_annee.pack(side="left", padx=px(4))
+        self.cochee = tk.IntVar(value=self.valeur)   # l'année marquée dans le menu
         self.liste = tk.Menu(self.menu_annee, tearoff=False, font=("Segoe UI", 14), postcommand=self._remplir)
         self.menu_annee.configure(menu=self.liste)
         self.btn_apres = self._fleche(parent, "▶", 1)
@@ -67,8 +68,13 @@ class AnneeChoisie:
         connues = chaine.annees() if self.f.dossier else []
         an = date.today().year
         self.liste.delete(0, "end")
+        self.cochee.set(self.valeur)
         for a in range(min([*connues, an - 1, self.valeur]), max([*connues, an + 1, self.valeur]) + 1):
-            self.liste.add_command(label=str(a), command=lambda a=a: self.choisir(a))
+            self.liste.add_radiobutton(label=str(a), value=a, variable=self.cochee, command=lambda a=a: self._cliquer(a))
+
+    def _cliquer(self, annee: int) -> None:
+        self.choisir(annee)
+        self.cochee.set(self.valeur)   # V a pu refuser de quitter une saisie
 
     def _ecrire(self) -> None:
         self.menu_annee.configure(text=f"{self.valeur} ▾")

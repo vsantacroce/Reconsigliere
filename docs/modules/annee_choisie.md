@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-L'année écrite en gros en haut de la fenêtre, avec deux flèches et un menu. Tous les onglets qui ont une année la montrent : Banques, Documents, Données de l'employé,
+L'année écrite en gros en haut de la fenêtre, avec deux flèches et un menu où l'année choisie est marquée. Tous les onglets qui ont une année la montrent : Banques, Documents, Données de l'employé,
 Salaires et toutes ses pages, Plan comptable, Partenaires, Année comptable, et la vue de la chaîne.
 
 Une autre année peut être regardée dans un onglet : une bande orange le dit, avec un bouton pour revenir. L'onglet reprend l'année du haut dès qu'on en change. Une année
@@ -31,7 +31,7 @@ Le réglage `annee`, à chaque changement : l'année est la même à la prochain
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/annee_choisie.py` (113 lignes)
+- **Fichier :** `src/reconsigliere/annee_choisie.py` (119 lignes)
 - **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [installation](installation.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
