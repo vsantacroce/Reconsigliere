@@ -134,7 +134,7 @@ class TestAutres(Base):
         self.assertEqual(self.etat("impot_source").statut, chaine.A_VERIFIER)
 
     def test_l_ecart_avec_le_contrat_bloque_le_calcul_pas_l_impot(self):
-        vide, ecart = [None] * 12, "l'écart entre l'impôt à la source et le contrat (Employé A, depuis janvier)"
+        vide, ecart = [None] * 12, "l'écart entre l'impôt à la source et le contrat (Employé A, salaire)"
         impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": vide, "IS": [1] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
         cle = ajouter("Employé A", 2025, contrat("2025-01-01", 24))
         verification.verifier("impot_source/2025", impot_source.contenu(2025))

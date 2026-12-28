@@ -19,6 +19,7 @@ ONGLETS: list[tuple[str, str]] = [
     ("banques", "Banques"),
     ("documents", "Documents"),
     ("employes", "Données de l'employé"),
+    ("controle_canton", "Contrôle canton"),
     ("salaires", "Salaires"),
     ("brevets", "Brevets"),
     ("projets", "Projets"),
@@ -28,7 +29,7 @@ ONGLETS: list[tuple[str, str]] = [
     ("annee", "Année comptable"),
     ("apprentissage", "Apprentissage"),
 ]
-ONGLETS_PAR_LIGNE = 6
+ONGLETS_PAR_LIGNE = 7
 
 COLONNES_PROJETS = [("Projet", 200), ("Capitalisable", 90), ("Brevets liés", 120), ("Début", 85), ("Fin", 85),
                     ("Statut", 110), ("Montant activé CHF", 135)]

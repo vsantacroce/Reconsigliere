@@ -34,6 +34,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **Retirer une entrée** : la page pourra être vérifiée sans que sa source le soit. Le contrôle le refuse si le code lit encore cette source.
 - **`obligatoire`** : sans contenu, la source bloque quand même. Le retirer laisserait vérifier la réconciliation sans fiches Odoo.
 - **`comparaison`** : l'information est montrée à côté des chiffres de la page, sans y entrer ni bloquer son verrou. Les contrats des employés le sont pour Impôt à la source.
+- **`sans_cadenas`** : la page dépend de la source, mais n'attend pas qu'elle soit vérifiée. C'est le cas de Contrôle canton pour 6. Calcul : seul un écart bloque.
 - **`annees`** : la réconciliation des salaires utilise aussi les virements des deux années précédentes, qui doivent être vérifiés s'ils existent.
   L'année suivante est montrée mais ne bloque pas, sinon rien ne pourrait être vérifié avant la fin de l'année d'après.
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
@@ -48,7 +49,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (263 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (270 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

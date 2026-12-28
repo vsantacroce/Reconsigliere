@@ -52,6 +52,15 @@
     "Salaires 6. Calcul\n  après, entre : Salaire et bonus déclarés au canton par mois, depuis Salaires 3. Impôt à la source\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "3128de1a2a00ba708c3921af253d0349bfb39d7ee5bc1a1a88a4e5764f9a850d"
+  },
+  {
+   "le": "2026-12-28",
+   "paroles": "Oui, mais garde aussi les carrés (réponse à la carte « Construire l'onglet « Contrôle canton » avec ces contrats d'onglets ? », 28.12.2026)",
+   "changements": [
+    "Salaires 6. Calcul\n  avant, entre : Salaire et bonus déclarés au canton par mois, depuis Salaires 3. Impôt à la source\n  après, entre : Écarts entre les contrats et le canton, depuis Contrôle canton, sans attendre son cadenas\n  pages touchées ensuite : Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Contrôle canton (nouveau contrat)\n  après, entre : Salaire brut, allocations et primes dus par mois, depuis Données de l'employé, obligatoire\n  après, entre : Mois soumis à l'impôt à la source, depuis Données de l'employé, obligatoire\n  après, entre : Salaire et bonus déclarés au canton par mois, depuis Salaires 3. Impôt à la source, obligatoire\n  après, sort : Écarts entre les contrats et le canton\n  après, nom dans l'historique : controle_canton/{annee}\n  pages touchées ensuite : Salaires 6. Calcul, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "a644bdf2ba62d32022863d05d9f6718beb7756c3eb65e6838af7d270b07f1dbf"
   }
  ],
  "contrats": {
@@ -414,12 +423,13 @@
      "obligatoire": false
     },
     {
-     "de": "impot_source",
-     "quoi": "Salaire et bonus déclarés au canton par mois",
+     "de": "controle_canton",
+     "quoi": "Écarts entre les contrats et le canton",
      "annees": [
       0
      ],
-     "obligatoire": false
+     "obligatoire": false,
+     "sans_cadenas": true
     },
     {
      "de": "ext/paie",
@@ -695,6 +705,40 @@
       0
      ],
      "obligatoire": false
+    }
+   ]
+  },
+  "controle_canton": {
+   "titre": "Contrôle canton",
+   "sorties": [
+    "Écarts entre les contrats et le canton"
+   ],
+   "dossiers": [],
+   "page": "controle_canton/{annee}",
+   "entrees": [
+    {
+     "de": "employes",
+     "quoi": "Salaire brut, allocations et primes dus par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "employes",
+     "quoi": "Mois soumis à l'impôt à la source",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
+    },
+    {
+     "de": "impot_source",
+     "quoi": "Salaire et bonus déclarés au canton par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": true
     }
    ]
   },

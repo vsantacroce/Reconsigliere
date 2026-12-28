@@ -131,11 +131,21 @@ def _lire_impot(annee: int) -> dict | None:
     return impot_source.valeurs(tableau) if tableau else None
 
 
-def _ecarts_impot(annee: int) -> list[str]:
-    """Les employés dont le salaire déclaré au canton n'est pas celui du contrat."""
-    from . import impot_source
+def _controle(annee: int) -> tuple[dict | None, list[str]]:
+    """(valeurs de la page Contrôle canton, écarts entre les contrats et le canton)."""
+    from . import controle_canton
     dossiers = [config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_EMPLOYES, *(config.DOSSIER_VERIFICATIONS / v for v in ("employes", "impot_source"))]
-    return _relire("ecarts_impot", annee, dossiers, lambda: impot_source.ecarts_du_jour(annee))
+    contenu = _relire("controle_canton", annee, dossiers, lambda: controle_canton.contenu(annee))
+    return (_tableaux(contenu), controle_canton.ecarts(contenu)) if contenu else (None, [])
+
+
+def _ecarts_controle(annee: int) -> list[str]:
+    """Un fichier illisible ne donne pas d'écart : sa page le dit déjà."""
+    from . import employes, impot_source
+    try:
+        return _controle(annee)[1]
+    except (impot_source.FormatInconnu, impot_source.FichierOuvert, employes.FormatInconnu, OSError):
+        return []
 
 
 def _lire_societe(cle: str, annee: int | None) -> dict | None:
@@ -165,6 +175,8 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         return _relire(cle, annee, [r / "09_banques", config.DOSSIER_VERIFICATIONS / cle], lambda: _lire_banques(annee))
     elif cle == "impot_source":
         return {c.page.format(annee=annee): _relire(cle, annee, [config.DOSSIER_IMPOT_SOURCE], lambda: _lire_impot(annee))}
+    elif cle == "controle_canton":
+        contenu = _controle(annee)[0]
     elif cle == "employes":
         return _relire(cle, annee, [config.DOSSIER_EMPLOYES], lambda: _lire_employes(annee))
     elif cle == "reconciliation":
@@ -216,7 +228,7 @@ class Chaine:
             manquent = []
             for e in CONTRATS[cle].entrees:
                 source = CONTRATS[e.de]
-                if source.genre == EXTERIEUR or e.comparaison:
+                if source.genre == EXTERIEUR or e.comparaison or e.sans_cadenas:
                     continue
                 for a in _annees_utilisees(cle, annee, e.annees) if "{annee}" in source.page else [None]:
                     self.etat(e.de, a)
@@ -228,8 +240,8 @@ class Chaine:
                             continue
                         ou = titre + (f" {a}" if a is not None and a != annee else "")
                         manquent.append(f"{ou} ({etat.detail})" if etat.statut == A_REVOIR else ou)
-            if cle == "salaires/calcul":   # le calcul réunit l'impôt et les contrats : les salaires doivent être les mêmes
-                manquent += _ecarts_impot(annee)
+            if cle in ("controle_canton", "salaires/calcul"):   # le calcul réunit l'impôt et les contrats : ils doivent dire la même chose
+                manquent += _ecarts_controle(annee)
             self._avant[cle, annee, nom] = list(dict.fromkeys(manquent))
         return self._avant[cle, annee, nom]
 

@@ -45,9 +45,9 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (331 lignes)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (337 lignes)
 - **Dépend de :** [affichage](affichage.md), [cadenas](cadenas.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
-- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -59,6 +59,7 @@ Fonctions et classes publiques :
 - `case` : (fond, texte) d'une case de la ligne du bas : grise sans données, verte si la page et tout ce qui y entre sont vérifiés, sinon orange.
 - `badge_ensemble` : Le badge d'une page dont chaque ligne se vérifie seule. `detail` : combien le sont.
 - `couleur` : Le vert si la page est vérifiée, sinon la couleur `sinon`.
+- `egal` : Deux pages disent la même chose : bleu, et vert avec la coche seulement si V a vérifié les deux.
 - `badge_verifie` : Le badge d'une page vérifiée : vert, ou orange si ses fichiers ou ses sources ont bougé depuis.
 - `poser_bouton` : Le même bouton sur toutes les pages, Année comptable comprise. `couleur` : celle du badge, donc verte seulement si la page est vérifiée.
 - `page_tableaux` : Une page dont le contenu a ses tableaux sous « tableaux » (voir copies) : comparaison et Excel sont les mêmes pour toutes.

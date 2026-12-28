@@ -1,5 +1,14 @@
 # Changements
 
+## 0.30.0 — Contrôle canton
+
+- Nouvel onglet « Contrôle canton », entre « Données de l'employé » et « Salaires » : par employé, le salaire, le bonus, le début et la fin sont-ils les mêmes dans les contrats et sur la fiche du canton ?
+  Un clic montre les mois différents, avec les deux montants.
+- « égal » est bleu, et vert seulement quand tu as vérifié l'impôt et la page de l'employé. « différent » est rouge.
+- La fiche du canton n'a que des mois : le début et la fin sont comparés par mois, pas par jour.
+- 6. Calcul est bloqué par un écart lu dans cet onglet : aussi un début, une fin, ou une personne qui n'est que d'un côté. Les carrés d'Impôt à la source restent. Aucun montant ne change.
+- Les boutons des onglets sont sept par ligne au lieu de six.
+
 ## 0.28.5 — Impôt à la source se verrouille sans attendre les employés
 
 - Salaires 3. Impôt à la source est une page source : tu la verrouilles quand ses chiffres sont ceux du canton. Elle n'attend plus les pages des employés,

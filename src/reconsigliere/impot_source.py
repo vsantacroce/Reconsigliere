@@ -193,15 +193,6 @@ def comparer(tableau: dict) -> dict:
     return {**tableau, "controle": _controle(tableau, tableau["annee"])}
 
 
-def ecarts_du_jour(annee: int) -> list[str]:
-    """Les écarts entre le tableau qui va dans le calcul et les contrats. Un fichier illisible n'en donne pas : sa page le dit déjà."""
-    try:
-        tableau = du_jour(annee)
-        return ecarts(comparer({**tableau, "annee": annee})) if tableau else []
-    except (FormatInconnu, FichierOuvert, employes.FormatInconnu, OSError):
-        return []
-
-
 def du_jour(annee: int) -> dict | None:
     """Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour."""
     e = verification.etat(page(annee))
@@ -240,16 +231,6 @@ def debut_ecart(cases: list[str], jusqu_a: int) -> str:
     if not jusqu_a or cases[jusqu_a - 1] != ECART:
         return ""
     return MOIS_ENTIERS[max((m for m in range(jusqu_a) if cases[m] != ECART), default=-1) + 1]
-
-
-def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
-    """Ce qui empêche de vérifier le calcul : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
-    jusqu_a, trouves = dernier_mois(tableau, aujourdhui), []
-    for ligne in tableau["controle"]:
-        depuis = debut_ecart(etats(ligne, jusqu_a), jusqu_a)
-        if depuis:
-            trouves.append(f"l'écart entre l'impôt à la source et le contrat ({ligne['nom']}, depuis {depuis})")
-    return trouves
 
 
 # ------------------------------------------------------------ affichage et comparaison de deux versions

@@ -46,9 +46,9 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (455 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
-- **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/chaine.py` (467 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [controle_canton](controle_canton.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
+- **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

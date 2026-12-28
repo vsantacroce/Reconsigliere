@@ -337,9 +337,10 @@ class Reglage:
 class ReglageGrille:
     """Les mêmes gestes pour des cases posées une à une. Les cases demandent peu de place : c'est la colonne qui décide."""
 
-    def __init__(self, cadre: tk.Frame, total_en_bas: bool = False) -> None:
-        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante). `total_en_bas` : la dernière ligne reste visible."""
-        self.cadre, self.toile = cadre, cadre.master.master
+    def __init__(self, cadre: tk.Frame, total_en_bas: bool = False, total_a_droite: bool = True) -> None:
+        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante). `total_en_bas` : la dernière ligne reste visible.
+        `total_a_droite` : la dernière colonne aussi."""
+        self.cadre, self.toile, self.total_a_droite = cadre, cadre.master.master, total_a_droite
         self.fixe = tk.Frame(cadre.master, background=TRAIT)   # copie de la dernière colonne, gardée visible à droite
         self.bas = tk.Frame(self.toile, background=TRAIT) if total_en_bas else None   # copie de la dernière ligne, gardée visible en bas
         self.titres: list[tk.Label] = []
@@ -429,7 +430,8 @@ class ReglageGrille:
 
     def _fixer(self) -> None:
         self.prevu = ""
-        self._fixer_colonne()
+        if self.total_a_droite:
+            self._fixer_colonne()
         if self.bas is not None:
             self._fixer_ligne()
 

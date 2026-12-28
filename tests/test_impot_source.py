@@ -158,24 +158,20 @@ class TestControle(Dossier):
         c = impot_source.comparer(impot_source.contenu(2026))
         return "".join({"égal": "V", "écart": "R", "": "-"}[x] for x in impot_source.etats(c["controle"][employe], impot_source.dernier_mois(c, jour)))
 
-    def ecarts(self):
-        return impot_source.ecarts(impot_source.comparer(impot_source.contenu(2026)), date(2027, 1, 5))
-
     def test_tout_est_egal(self):
         employes_du_tableau()
-        self.assertEqual((self.etats(0), self.etats(1), self.ecarts()), ("V" * 12, "-" * 8 + "VVV-", []))
+        self.assertEqual((self.etats(0), self.etats(1)), ("V" * 12, "-" * 8 + "VVV-"))
 
     def test_les_totaux_divergent_a_partir_d_un_mois(self):
         employes_du_tableau()
         self.modifier("H2", 4000)   # juin
         self.assertEqual(self.etats(), "VVVVV" + "R" * 7)
-        self.assertEqual(self.ecarts(), ["l'écart entre l'impôt à la source et le contrat (Employé A, depuis juin)"])
 
     def test_un_mois_corrige_le_mois_suivant_ne_bloque_pas(self):
         employes_du_tableau()
         self.modifier("H2", 4000)
         self.modifier("I2", 6000)
-        self.assertEqual((self.etats(), self.ecarts()), ("VVVVVR" + "V" * 6, []))
+        self.assertEqual(self.etats(), "VVVVVR" + "V" * 6)
 
     def test_une_prime_rangee_dans_le_salaire_est_un_ecart(self):
         employes_du_tableau()
@@ -235,7 +231,6 @@ class TestOnglet(Dossier):
         self.assertEqual([self.couleur("employe-a", m) for m in (5, 6, 12)], ["#8fb4f0", bandeau.ROUGE, bandeau.ROUGE])
         self.assertNotIn("disabled", self.o.bandeau.btn_action.state())
         self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), [])
-        self.assertEqual(impot_source.ecarts_du_jour(2026), ["l'écart entre l'impôt à la source et le contrat (Employé A, depuis juin)"])
         self.o.ouvrir_detail("employe-a")
         self.assertIn("à partir de juin", self.o.lbl_difference.cget("text"))
         juin = self.o.arbre_detail.item(self.o.arbre_detail.get_children()[6], "values")

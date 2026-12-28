@@ -39,7 +39,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **Le nom du fichier** donne l'année ; un autre nom n'est pas trouvé.
 - **`valeurs`** nomme chaque case (employé, rubrique, mois) : c'est ce que montrent les alertes et le journal de la page.
 - **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
-- **`ecarts`** bloque la vérification de 6. Calcul dans la [chaîne](chaine.md) : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
+- **`comparer`** sert aux carrés de la page et à [Contrôle canton](controle_canton.md), qui bloque la vérification de 6. Calcul : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
 - **`COMPARES`** dit ce qui est comparé. Enlever la ligne des primes les affiche sans les comparer.
 - **La copie vérifiée** garde seulement le tableau. La comparaison est refaite avec les contrats du jour, même sur une page vérifiée. Les copies d'avant la version 0.28.5 contiennent
   aussi les contrats : ils sont ignorés, sinon un contrat modifié ferait passer la page à « À revoir ».
@@ -51,9 +51,9 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (274 lignes)
+- **Fichier :** `src/reconsigliere/impot_source.py` (255 lignes)
 - **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [onglet_impot_source](onglet_impot_source.md), [salaires.calcul](salaires/calcul.md)
+- **Utilisé par :** [chaine](chaine.md), [controle_canton](controle_canton.md), [onglet_controle](onglet_controle.md), [onglet_impot_source](onglet_impot_source.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
@@ -69,13 +69,11 @@ Fonctions et classes publiques :
 - `lire` : {employes, total, alertes} de l'année, ou None si le fichier n'existe pas.
 - `contenu` : La page de l'année : le tableau, tel que la source le donne. C'est ce que garde une vérification.
 - `comparer` : Le tableau avec sa comparaison aux contrats du jour, même s'il vient d'une copie vérifiée.
-- `ecarts_du_jour` : Les écarts entre le tableau qui va dans le calcul et les contrats. Un fichier illisible n'en donne pas : sa page le dit déjà.
 - `du_jour` : Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour.
 - `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
 - `cumuls` : Le total de janvier à chaque mois.
 - `etats` : Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a rien ce mois-là ou plus de tableau.
 - `debut_ecart` : Le mois à partir duquel les totaux sont différents jusqu'au dernier mois comparé, ou vide s'ils y sont égaux.
-- `ecarts` : Ce qui empêche de vérifier le calcul : les employés dont les totaux ne sont pas égaux au dernier mois comparé.
 - `lignes` : Lignes à afficher : le nom sur la première ligne de chaque employé, puis le total de tous les employés.
 - `valeurs` : {« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau.
 <!-- fin-auto -->

@@ -18,6 +18,7 @@ from . import cadenas, chaine, copies, installation, onglet_etapes, tableaux, ve
 TITRE = "Vérification"
 # Le vert veut dire « vérifié par V », et rien d'autre. Les autres modules passent par `signe` ou `couleur` : le contrôle le vérifie.
 VERT, GRIS, ROUGE, ORANGE = "#1f8a4c", "#667085", "#b42318", "#b35900"
+BLEU = "#1d4ed8"        # égal, mais pas encore vérifié
 INACTIF = "#b4bac4"   # le cadenas d'un bouton gris
 ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Déverrouillée", verification.REFUS: "Modification refusée"}
 
@@ -63,6 +64,11 @@ def couleur(nom: str, sinon: str = GRIS, etats: chaine.Chaine | None = None) -> 
     return VERT if signe(nom, etats)[1] == VERT else sinon
 
 
+def egal(pages: list[str], etats: chaine.Chaine | None = None) -> tuple[str, str]:
+    """Deux pages disent la même chose : bleu, et vert avec la coche seulement si V a vérifié les deux."""
+    return ("✔ égal", VERT) if all(signe(p, etats)[1] == VERT for p in pages) else ("égal", BLEU)
+
+
 def badge_verifie(le: datetime, a_revoir: bool = False) -> tuple[str, str]:
     """Le badge d'une page vérifiée : vert, ou orange si ses fichiers ou ses sources ont bougé depuis."""
     return (f"VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}, À REVOIR", ORANGE) if a_revoir else (f"✔ VÉRIFIÉ le {le:%d.%m.%Y à %H:%M}", VERT)
@@ -82,7 +88,7 @@ def _dire_avant(pages: list[str]) -> str:
 def _raison_avant(avant: list[str]) -> str:
     """Écrite à côté du bouton gris. Quand seuls des écarts restent, il n'y a plus de page à vérifier, mais un salaire à corriger."""
     if all(x.startswith("l'écart entre l'impôt") for x in avant):
-        return "Des salaires de l'impôt à la source ne sont pas ceux des contrats."
+        return "Des données du canton ne sont pas celles des contrats."
     return "Vérifie d'abord les pages d'avant."
 
 
