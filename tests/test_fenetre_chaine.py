@@ -90,6 +90,16 @@ class TestVueChaine(unittest.TestCase):
             self.attendre(lambda: self.f.ligne_chaine.toile.bbox("case")[2] <= self.f.ligne_chaine.toile.winfo_width(), cle)
             self.assertFalse([b for b in self.boutons(self.f.tk) if b.cget("text") == "Voir la chaîne"], cle)
 
+    def test_toujours_une_seule_ligne(self):
+        t = self.f.ligne_chaine.toile
+        for large in (1240, 1000, 860):
+            self.f.tk.minsize(400, 400)
+            self.f.tk.geometry(f"{large}x800")
+            self.attendre(lambda: self.f.tk.winfo_width() == large, large)
+            for cle, _onglet in self.pages():
+                self.attendre(lambda: t.bbox("case")[2] <= t.winfo_width(), (large, cle))
+                self.assertEqual(len({t.coords(i)[1] for i in t.find_withtag("case") if t.type(i) == "rectangle"}), 1, (large, cle))
+
     def attendre(self, vrai, quoi):
         """L'écran donne la largeur définitive un instant après l'affichage."""
         fin = time.monotonic() + 3

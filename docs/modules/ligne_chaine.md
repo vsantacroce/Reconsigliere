@@ -24,7 +24,8 @@ Rien.
 - **Les couleurs** ne se décident pas ici : la même règle sert au badge et à la chaîne. Une autre règle montrerait du vert sur une page qui attend.
 - **Quand elle se recalcule** : après un changement de page, d'année ou de badge (`rafraichir`), et après un geste seulement si la page ou l'année a changé (`suivre`). Recalculer à chaque
   geste relirait les dossiers sans raison.
-- Elle est cachée quand la chaîne est ouverte, et passe sur plusieurs lignes si la fenêtre est étroite.
+- Elle est cachée quand la chaîne est ouverte.
+- **Toujours une seule ligne** (décision D99) : dans une fenêtre étroite, le texte rétrécit, puis les noms sont coupés. La version du programme passe en dessous si elle gêne.
 - Les documents extérieurs n'y sont pas : ils sont dans la chaîne.
 
 ## Dépendances (automatique)
@@ -32,7 +33,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/ligne_chaine.py` (125 lignes)
+- **Fichier :** `src/reconsigliere/ligne_chaine.py` (138 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [contrats](contrats.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md), [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
@@ -40,6 +41,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 Fonctions et classes publiques :
 
 - `titre_court`
+- `court`
 - `LigneChaine`
 - `construire`
 <!-- fin-auto -->

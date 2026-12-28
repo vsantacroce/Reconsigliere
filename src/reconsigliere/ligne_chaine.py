@@ -11,16 +11,22 @@ from tkinter import ttk
 
 from . import bandeau_verification, chaine, vue_chaine
 from .affichage import px
-from .contrats import CONTRATS
+from .contrats import CONTRATS, PAGE
 
-POLICE = ("Segoe UI", 9, "bold")
-MARGE, ENTRE, FLECHE, HAUT = 9, 5, 18, 26   # valeur fixe : place autour du texte, entre deux cases, pour une flèche, et hauteur, à 100 %
+# (taille du texte, marge autour, lettres gardées dans un nom), du plus grand au plus petit : la première qui tient sur une ligne sert.
+TAILLES = [(9, 9, 99), (8, 7, 99), (8, 4, 99), (7, 3, 99), (7, 3, 14), (7, 2, 9), (6, 1, 6)]   # valeur fixe : tailles d'affichage
+ENTRE, FLECHE, HAUT, BORD = 5, 18, 26, 3   # valeur fixe : entre deux cases, pour une flèche, hauteur d'une case, et cadre de la page affichée
 ICI, TRAIT = "#1d4ed8", "#667085"
 
 
 def titre_court(cle: str) -> str:
     titre = CONTRATS[cle].titre
     return titre.removeprefix("Salaires ") if CONTRATS[cle].onglet == "salaires" else titre
+
+
+def court(cle: str, lettres: int) -> str:
+    titre = titre_court(cle)
+    return titre if len(titre) <= lettres else titre[:lettres - 1].rstrip() + "…"
 
 
 class LigneChaine:
@@ -32,9 +38,10 @@ class LigneChaine:
         self.bas = ttk.Frame(parent)   # tout le bas de la fenêtre : la ligne à gauche, la version à droite
         self.bas.pack(side="bottom", fill="x", pady=(6, 0), before=fenetre.barre_onglets)
         self.cadre = ttk.Frame(self.bas)
-        ttk.Label(self.cadre, text="Chaîne", style="Doux.TLabel").pack(side="left", padx=(0, 8))
+        mot = ttk.Label(self.cadre, text="Chaîne", style="Doux.TLabel")
+        mot.pack(side="left", padx=(0, 8))
         fond = ttk.Style(fenetre.tk).lookup("TFrame", "background") or "#f0f0f0"
-        self.toile = tk.Canvas(self.cadre, height=px(HAUT) + 6, highlightthickness=0, background=fond)
+        self.toile = tk.Canvas(self.cadre, width=1, height=px(HAUT) + 2 * BORD, highlightthickness=0, background=fond)
         self.toile.pack(side="left", fill="x", expand=True)
         self.toile.bind("<Configure>", lambda _e: self._tracer())
         self.toile.tag_bind("case", "<Enter>", lambda _e: self.toile.configure(cursor="hand2"))
@@ -42,17 +49,27 @@ class LigneChaine:
         self.toile.bind("<Destroy>", lambda _e: self.fermer())
         self.texte_pied = pied
         self.pied = ttk.Label(self.bas, text=pied, justify="right", style="Doux.TLabel")
-        self.large_pied = self.pied.winfo_reqwidth()
+        pages = [chaine.etapes(c) for c, contrat in CONTRATS.items() if contrat.genre == PAGE]
+        self.place = max(self._largeur(e, TAILLES[0]) for e in pages) + mot.winfo_reqwidth() + self.pied.winfo_reqwidth() + px(FLECHE)
         self.bas.bind("<Configure>", lambda e: self._placer(e.width))
         self._placer(self.bas.winfo_reqwidth())
 
     def _placer(self, large: int) -> None:
-        """La version à droite de la ligne, ou en dessous si elle lui prendrait plus de la moitié de la place (texte agrandi, petite fenêtre)."""
-        cote = "right" if 2 * self.large_pied <= large else "bottom"
+        """La version à droite de la ligne si la plus longue y tient aussi, sinon en dessous : elle ne bouge pas d'une page à l'autre."""
+        cote = "right" if self.place <= large else "bottom"
         if not self.pied.winfo_manager() or self.pied.pack_info()["side"] != cote:
             avant = {"before": self.cadre} if self.cadre.winfo_manager() else {}
             self.pied.configure(text=self.texte_pied if cote == "right" else self.texte_pied.replace("\n", " · "))   # en dessous : une seule ligne
             self.pied.pack(side=cote, anchor="e", padx=(12, 0), **avant)
+
+    def _largeur(self, etapes: list[list[str]], reglage: tuple[int, int, int]) -> int:
+        """La place que prennent les cases avec cette taille de texte, cette marge et cette longueur de nom."""
+        police, (_t, marge, long) = self._police(reglage), reglage
+        cases = [police.measure(court(c, long)) + 2 * px(marge) + px(ENTRE) for e in etapes for c in e]
+        return sum(cases) + px(FLECHE) * (len(etapes) - 1) + 2 * BORD
+
+    def _police(self, reglage: tuple[int, int, int]) -> tkfont.Font:
+        return tkfont.Font(root=self.toile, font=("Segoe UI", reglage[0], "bold"))
 
     def rafraichir(self) -> None:
         """Une seule fois, quand la page a fini de s'afficher."""
@@ -89,32 +106,28 @@ class LigneChaine:
         self._tracer()
 
     def _tracer(self) -> None:
-        """Les cases à la suite, sur une deuxième ligne si la fenêtre est étroite."""
+        """Toutes les cases sur une seule ligne. Si la fenêtre est étroite, le texte et les marges rétrécissent, puis les noms sont coupés."""
         t = self.toile
         t.delete("all")
         if not self.etats or self.page is None:
             return
-        police, haut, large = tkfont.Font(root=t, font=POLICE), px(HAUT), t.winfo_width()
-        x, y = 3, 3   # valeur fixe : place du cadre de la page affichée
+        reglage = next((r for r in TAILLES if self._largeur(self.etapes, r) <= t.winfo_width()), TAILLES[-1])
+        police, (_t, marge, long) = self._police(reglage), reglage
+        x, y, haut = BORD, BORD, px(HAUT)
         for rang, etape in enumerate(self.etapes):
-            for i, cle in enumerate(etape):
-                texte = titre_court(cle)
-                l = police.measure(texte) + 2 * px(MARGE)
-                fleche = px(FLECHE) if rang and i == 0 else 0
-                if x > 3 and x + fleche + l + 3 > large > 1:
-                    x, y = 3, y + haut + px(ENTRE) + 2   # valeur fixe : place du cadre
-                if fleche:
-                    t.create_line(x, y + haut // 2, x + fleche - px(ENTRE), y + haut // 2, arrow="last", fill=TRAIT, width=2)
-                    x += fleche
+            if rang:
+                t.create_line(x, y + haut // 2, x + px(FLECHE - ENTRE), y + haut // 2, arrow="last", fill=TRAIT, width=2)
+                x += px(FLECHE)
+            for cle in etape:
+                texte = court(cle, long)
+                l = police.measure(texte) + 2 * px(marge)
                 fond, encre = bandeau_verification.case(self.etats[cle])
                 tags = ("case", cle)
                 t.create_rectangle(x, y, x + l, y + haut, fill=fond, outline=ICI if cle == self.page[0] else fond, width=3 if cle == self.page[0] else 1, tags=tags)
-                t.create_text(x + l // 2, y + haut // 2, text=texte, fill=encre, font=POLICE, tags=tags)
+                t.create_text(x + l // 2, y + haut // 2, text=texte, fill=encre, font=police, tags=tags)
                 t.tag_bind(cle, "<Button-1>", lambda _e, c=cle: self.ouvrir(c))
                 x += l + px(ENTRE)
-        voulue = y + haut + 3
-        if int(t.cget("height")) != voulue:
-            t.configure(height=voulue)
+        self.police = police   # tkinter oublie une police que plus rien ne garde
 
     def ouvrir(self, cle: str) -> None:
         """La chaîne, avec la case cliquée au milieu."""
