@@ -197,7 +197,8 @@ class TestPage(Dossier):
         self.assertEqual(self.cadenas("rossi-paul"), "Contrats d'abord")
         self.cliquer("rossi-paul")
         self.assertFalse(verification.etat(bruts.page("rossi-paul", 2025)).verifiee)
-        self.assertIn("Vérifie d'abord : Rossi Paul (Données de l'employé)", self.v.bandeau.lbl_detail.cget("text"))
+        self.assertEqual(self.v.bandeau.lbl_raison.cget("text"), "Vérifie d'abord les pages d'avant.")
+        self.assertEqual(chaine.a_verifier_avant(bruts.page("rossi-paul", 2025)), ["Rossi Paul (Données de l'employé)"])
 
     def test_contrat_change_apres_le_cadenas(self):
         paul = ajouter("Rossi Paul", 2025, contrat("2025-01-01"))

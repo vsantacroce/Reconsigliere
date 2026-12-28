@@ -14,7 +14,7 @@ copie, tu vois ce qui a changé depuis la copie précédente et tu peux l'ouvrir
 Quand le bouton est gris, la raison est écrite à côté : cases pas enregistrées, contrat manquant, pages d'avant pas encore vérifiées. L'onglet donne la sienne par `bloquer`. Le bouton
 porte un cadenas ([cadenas](cadenas.md)) : ouvert, puis fermé, de la couleur du badge.
 
-Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont ; le bandeau nomme celles qui manquent. La règle vaut pour tous les
+Une page calculée depuis d'autres ne peut être vérifiée que si celles-ci le sont ; le bandeau dit seulement « Vérifie d'abord les pages d'avant. », et la [chaîne](vue_chaine.md) nomme celles qui manquent (un clic sur la case de la page, en bas). La règle vaut pour tous les
 onglets et vient des contrats, par [chaine](chaine.md). Si l'une est révoquée plus tard, la page garde son badge et une alerte le dit. Année comptable montre le même badge sur son verrou, avec un journal simple.
 
 **Le vert veut dire « vérifié par toi », et rien d'autre.** Une page vérifiée dont le fichier ou une source a bougé depuis garde ses chiffres, mais son badge passe
@@ -45,7 +45,7 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (325 lignes)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (324 lignes)
 - **Dépend de :** [affichage](affichage.md), [cadenas](cadenas.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

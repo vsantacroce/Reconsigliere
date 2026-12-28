@@ -1,5 +1,12 @@
 # Changements
 
+## 0.28.4 — moins de texte sur les pages
+
+- La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.
+- Sous le badge, la longue liste des pages à vérifier n'est plus affichée. « Vérifie d'abord les pages d'avant. » reste à côté du bouton gris.
+  La liste est dans la chaîne : un clic sur la case de la page, en bas.
+- Les totaux, les légendes de couleurs, les alertes et les erreurs ne changent pas. Aucun calcul ne change.
+
 ## 0.28.3 — déverrouiller d'un clic, sans motif
 
 - « Déverrouiller » ne demande plus de motif, dans tous les onglets et pour le cadenas de chaque employé. Un clic suffit.

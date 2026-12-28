@@ -81,6 +81,27 @@ class TestVueChaine(unittest.TestCase):
         t.event_generate("<Button-1>", x=(x0 + x1) // 2, y=(y0 + y1) // 2)
         self.f.tk.update()
 
+    def test_ce_qui_manque_est_dans_la_chaine_pas_sur_la_page(self):
+        """Demande de V : pas de liste de pages au-dessus du tableau. Un clic sur la case du bas la donne en entier."""
+        self.f.salaires.v_page.set("reconciliation")
+        self.f.salaires._afficher()
+        manquent = chaine.a_verifier_avant("salaires/reconciliation/2025")
+        self.assertEqual(manquent, ["Salaires 4. Fiches Odoo", "Salaires 5. Payé par la banque", "Salaires 6. Calcul"])
+        self.assertEqual(self.f.salaires.bandeau.lbl_detail.cget("text"), "")
+        self.assertEqual(self.f.salaires.bandeau.lbl_raison.cget("text"), "Vérifie d'abord les pages d'avant.")
+        self.c.aller((("salaires/reconciliation", 2025), "salaires/reconciliation", 2025))
+        self.assertEqual(self.c.lbl_etat.cget("text"), f"À vérifier d'abord : {', '.join(manquent)}.")
+
+    def test_pas_de_phrase_sous_le_titre_ni_en_haut_des_onglets(self):
+        def textes(w):
+            if w.winfo_class() == "TLabel":
+                yield str(w.cget("text"))
+            for enfant in w.winfo_children():
+                yield from textes(enfant)
+        tout = " ".join(textes(self.f.tk))
+        for phrase in ("consigliere de ta compta", "Ce qui est à payer ou à récupérer", "Tes familles de brevets", "Rapprocher tes transactions"):
+            self.assertNotIn(phrase, tout)
+
     def test_chaque_page_a_sa_ligne_et_plus_de_bouton(self):
         for cle, onglet in self.pages():
             self.assertEqual(self.f.ligne_chaine.page[0], cle)

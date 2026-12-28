@@ -20,7 +20,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
     ECRAN = False
 
 from employes_fictifs import ajouter, contrat  # noqa: E402
-from reconsigliere import config, employes, impot_source, installation, presence, verification  # noqa: E402
+from reconsigliere import chaine, config, employes, impot_source, installation, presence, verification  # noqa: E402
 if ECRAN:
     from reconsigliere import bandeau_verification as bandeau  # noqa: E402
 
@@ -234,7 +234,7 @@ class TestOnglet(Dossier):
         self.o.actualiser()
         self.assertEqual([self.couleur("employe-a", m) for m in (5, 6, 12)], [bandeau.VERT, bandeau.ROUGE, bandeau.ROUGE])
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
-        self.assertIn("Employé A, depuis juin", self.o.bandeau.lbl_detail.cget("text"))
+        self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), ["l'écart avec le contrat (Employé A, depuis juin)"])
         self.o.ouvrir_detail("employe-a")
         self.assertIn("à partir de juin", self.o.lbl_difference.cget("text"))
         juin = self.o.arbre_detail.item(self.o.arbre_detail.get_children()[6], "values")
@@ -253,7 +253,8 @@ class TestOnglet(Dossier):
         verification.revoquer(employes.page("employe-b", 2026))
         self.o.actualiser()
         self.assertIn("disabled", self.o.bandeau.btn_action.state())
-        self.assertIn("Employe B (Données de l'employé)", self.o.bandeau.lbl_detail.cget("text"))
+        self.assertEqual(self.o.bandeau.lbl_detail.cget("text"), "")
+        self.assertEqual(chaine.a_verifier_avant("impot_source/2026"), ["Employe B (Données de l'employé)"])
 
     def test_rien_n_est_vert_sans_la_page_de_l_employe_verifiee(self):
         self._preparer()

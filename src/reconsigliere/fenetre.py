@@ -144,10 +144,6 @@ class Fenetre:
         annee.pack(side="right", padx=(12, 0))
         self.choix_annee = annee_choisie.AnneeChoisie(annee, self)
         ttk.Label(tete, text=TITRE, style="Titre.TLabel").pack(anchor="w")
-        phrase = ttk.Label(tete, style="Doux.TLabel", justify="left",
-                           text="Le consigliere de ta compta : il rapproche tes transactions, tes factures et ta comptabilité.")
-        phrase.pack(fill="x", anchor="w")
-        self._texte_souple(phrase)
 
         barre = ttk.Frame(principal)
         barre.pack(fill="x", pady=(0, 8))
@@ -160,12 +156,6 @@ class Fenetre:
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
             page = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))
             self.onglets.add(page, text=titre)
-            entete = ttk.Frame(page)
-            entete.pack(fill="x", pady=(0, 8))
-            explication = ttk.Label(entete, text=onglets_societe.EXPLICATIONS[cle], style="Explication.TLabel",
-                                    wraplength=px(900), justify="left")
-            explication.pack(side="left", fill="x", expand=True, anchor="w")
-            explication.bind("<Configure>", lambda e: e.widget.configure(wraplength=max(200, e.width - 10)))
             cadre = ttk.Frame(page)
             cadre.pack(fill="both", expand=True)
             self.cadres[cle] = cadre

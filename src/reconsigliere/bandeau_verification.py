@@ -140,8 +140,7 @@ class Bandeau:
             alerte = ("La copie gardée par la vérification a été modifiée en dehors de Reconsigliere. La page montre le fichier actuel. "
                       "Déverrouille la page, contrôle la page, puis vérifie-la de nouveau.")
         else:
-            texte, couleur = "À VÉRIFIER", GRIS
-            detail = _dire_avant(avant)
+            texte, couleur = "À VÉRIFIER", GRIS   # les pages qui manquent sont nommées dans la chaîne, pas ici
         if e.illisibles:
             alerte = " ".join(filter(None, [alerte, "L'historique de la page n'est pas encore entièrement lisible : OneDrive n'a "
                                                     "peut-être pas fini de copier. Reviens sur cet onglet dans un instant."]))

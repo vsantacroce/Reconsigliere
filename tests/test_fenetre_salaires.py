@@ -21,7 +21,7 @@ import openpyxl  # noqa: E402
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
-from reconsigliere import config, installation, presence, salaires, verification  # noqa: E402
+from reconsigliere import chaine, config, installation, presence, salaires, verification  # noqa: E402
 from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 
 
@@ -185,7 +185,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.agir("odoo")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
-        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : Salaires 6. Calcul."))
+        self.assertEqual(chaine.a_verifier_avant("salaires/reconciliation/2025"), ["Salaires 6. Calcul"])
         self.agir("calcul")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["!disabled"]))
@@ -196,7 +196,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._afficher()
         self.montrer("calcul")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
-        self.assertTrue(self.o.bandeau.lbl_detail.cget("text").endswith("Vérifie d'abord : Accidents (LAA) (Assurances)."))
+        self.assertEqual(chaine.a_verifier_avant("salaires/calcul/2025"), ["Accidents (LAA) (Assurances)"])
         self.assertIn("calcul de Reconsigliere", self.o.etapes["calcul"].lbl_message.cget("text"))
 
     def test_une_source_revoquee_se_voit_sur_la_reconciliation(self):
@@ -224,7 +224,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.assertNotEqual(self.valeurs(self.o.etapes["reconciliation"].arbre), reconciliation)
         self.assertIn("Les documents ont changé depuis la vérification", self.o.bandeau.lbl_alerte.cget("text"))
         self.montrer("reconciliation")
-        self.assertIn("6. Calcul (ses chiffres ont changé depuis)", self.o.bandeau.lbl_detail.cget("text"))
+        self.assertIn("Salaires 6. Calcul (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
         self.o._exporter_etapes()
         ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["6 Calcul"]
         self.assertIn("Copie de la page vérifiée", ws["A2"].value)
