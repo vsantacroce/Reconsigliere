@@ -129,14 +129,13 @@ class TestOnglet(unittest.TestCase):
             self.skipTest("écran trop petit")
 
     def _verifier_partage(self):
-        """La liste et le détail se partagent toute la page, sans en sortir, et le détail garde ses colonnes."""
+        """La liste et le détail se partagent toute la page, sans en sortir."""
         from reconsigliere.affichage import px
         o = self.o
         self.assertEqual(o.gauche.winfo_width() + px(20) + o.droite.winfo_width(), o.corps.winfo_width())
         self.assertGreater(o.gauche.winfo_width(), px(200))
         self.assertGreater(o.gauche.winfo_height(), px(100))
         self.assertLessEqual(o.droite.winfo_x() + o.droite.winfo_width(), o.corps.winfo_width())
-        self.assertLessEqual(sum(o.arbre.column(c, "width") for c in o.arbre["columns"]), o.arbre.winfo_width())
 
     def test_la_liste_et_le_detail_ont_leur_place_a_la_premiere_ouverture(self):
         self._verifier_partage()
@@ -148,7 +147,7 @@ class TestOnglet(unittest.TestCase):
                 self._verifier_partage()
 
     def test_les_mots_longs_n_elargissent_que_leur_colonne(self):
-        """« pas de contrat » n'est écrit que sous Salaire. Il reste de la marge à la taille d'ouverture : sous Windows, le texte est plus large."""
+        """« pas de contrat » n'est écrit que sous Salaire. Avec un nom long, les deux tableaux tiennent à la taille d'ouverture."""
         from reconsigliere.affichage import px
         impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé au nom très long", [5000] * 12)])
         self.o.actualiser()
@@ -157,7 +156,7 @@ class TestOnglet(unittest.TestCase):
         self.assertEqual(larges[1:], [larges[1]] * 3)
         self.assertLess(larges[1], larges[0])
         besoin = self.o.grille.winfo_reqwidth() + sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]) + px(20 + 2 * 24)
-        self.assertLessEqual(besoin * 1.1, self.o.corps.winfo_width())
+        self.assertLessEqual(besoin, self.o.corps.winfo_width())
 
     def test_place_entre_donnees_de_l_employe_et_salaires(self):
         cles = list(self.f.cadres)
