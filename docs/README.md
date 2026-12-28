@@ -15,6 +15,7 @@ d'un module qui ne met pas sa page à jour (voir « Comment cette documentation 
 | Savoir quel fichier est lu ou écrit, et ses colonnes | [donnees.md](donnees.md) |
 | Savoir où le programme apprend de mes corrections | [apprentissage.md](apprentissage.md) |
 | Savoir pourquoi un choix a été fait | [decisions.md](decisions.md) |
+| Relire ce qui a été demandé, quand, et ce qui reste ouvert | [LogPose.md](LogPose.md) |
 | Voir ce qui a changé de version en version | [CHANGEMENTS.md](../CHANGEMENTS.md) |
 
 ## Les neuf parties du programme
@@ -198,3 +199,5 @@ Il est lancé par GitHub, et par Claude Code après chaque modification et avant
 `.claude/skills/contrats/SKILL.md`.
 
 Quand un choix important est fait (un seuil, un format de fichier, une règle comptable), il s'ajoute à [decisions.md](decisions.md).
+
+Chaque demande ou décision de V et chaque étape validée s'ajoute au journal, [LogPose.md](LogPose.md), au même moment que la documentation.
