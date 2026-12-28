@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
 | LP-0051 | 28.12.2026 | Ce journal |
 | LP-0050 | 28.12.2026 | Le contrôle entre les contrats et la fiche du canton |
 | LP-0049 | 28.12.2026 | Le détail en cliquant sur un chiffre |
@@ -62,6 +63,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0053 — Le relevé bancaire 2026 en francs · 28.12.2026
+
+- **Type** : mise en service (données) + demande de fusion
+- **Ce qu'on a fait** : Le relevé 2026 du compte ZKB en francs, envoyé par V en Excel, est dans l'onglet Banques. Le CSV de la banque du premier trimestre a été ajouté d'abord, car il donne les noms et les références. Le programme apprend aussi à lire cet Excel (débit et crédit séparés, détails sur une autre feuille) et à compléter les lignes connues avec un relevé plus détaillé (0.31.0, D108).
+- **Pourquoi** : L'Excel de V n'est pas l'export brut de la banque : une partie des salaires y est sans nom.
+- **Dans quel but** : Voir 2026 dans Banques tout de suite, et recevoir les noms plus tard sans compter une transaction deux fois.
+- **Preuves** : Mêmes écritures et mêmes soldes que le fichier de V, aucune rupture, solde initial égal au solde final de 2025. Fichiers relus depuis le PC, identiques. Copie datée des validations avant, aucune différence après.
+- **Non vérifié / reste à faire** : La 0.28.4 affiche cette liste mais ne sait pas la refaire depuis l'Excel : il faut la 0.31.0. V doit envoyer le CSV de la banque depuis le 01.04.2026.
 
 ## LP-0051 — Ce journal · 28.12.2026
 
@@ -543,11 +553,12 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 5. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
 6. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+- Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
 
 **Il manque un document ou une saisie**
 
 7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 (LP-0015, LP-0020).
+8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
 9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

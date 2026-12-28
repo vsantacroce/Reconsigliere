@@ -111,6 +111,30 @@ class TestLecteurs(Base):
         self.assertEqual(len(r.lignes), 3)
         self.assertIn("ligne 5", r.alertes[0])
 
+    def test_excel_debit_credit_et_groupes(self):
+        r = lecteurs.lire(rf.debit_credit(self.recus / "releve.xlsx"))[0]
+        self.assertEqual((r.compte, r.devise, r.alertes), (None, "CHF", []))
+        self.assertEqual([(l["montant"], l["solde"]) for l in r.lignes],
+                         [(-26.0, 9974.0), (-1500.1, 8473.9), (5000.0, 13473.9), (-9000.0, 4473.9)])
+        self.assertEqual([(d["contrepartie"], d["montant"]) for d in r.lignes[1]["details"]],
+                         [("Loyer Exemple SA", -1474.0), ("", -26.1)])
+        self.assertIn("Non affiché", r.lignes[1]["details"][1]["libelle"])
+        self.assertEqual(len(r.lignes[3]["details"]), 2)
+
+    def test_excel_deux_groupes_du_meme_nom_le_meme_jour(self):
+        lignes = [("2025-03-02", "Debit salary (2)", 30, None, 40), ("2025-03-02", "Debit salary (2)", 30, None, 70)]
+        g = [("2025-03-02", "Debit salary (2)", nom, m) for nom, m in (("A", 10), ("B", 20), ("C", 25), ("D", 5))]
+        r = lecteurs.lire(rf.debit_credit(self.recus / "x.xlsx", lignes, g))[0]
+        self.assertEqual([(l["solde"], [d["contrepartie"] for d in l["details"]]) for l in r.lignes],
+                         [(70.0, ["C", "D"]), (40.0, ["A", "B"])])
+
+    def test_excel_groupe_faux_ou_sans_total_signale(self):
+        g = [(*x[:3], x[3] + 1) if x[2] == "Loyer Exemple SA" else x for x in rf.GROUPES]
+        r = lecteurs.lire(rf.debit_credit(self.recus / "x.xlsx", None, [*g, ("2025-12-20", "Debit salary (3)", "Z", 1)]))[0]
+        self.assertEqual(len(r.alertes), 2)
+        self.assertIn("somme des détails", r.alertes[0])
+        self.assertIn("20.12.2025", r.alertes[1])
+
     def test_compte_absent_du_nom(self):
         self.assertIsNone(lecteurs.lire(rf.excel(self.recus / "releve.xlsx", rf.BCV))[0].compte)
 
@@ -146,6 +170,49 @@ class TestOfficiel(Base):
         self.importer_zkb()
         b = officiel.importer(rf.excel(self.recus / "ZKB CHF.xlsx", [("2025-12-10", "Autre texte", None, 5000, 13473.9)]))[0]
         self.assertEqual((b["ajoutees"], b["connues"]), (0, 1))
+
+    def test_csv_puis_excel_debit_credit_details_dans_un_autre_ordre(self):
+        self.importer_zkb()
+        f = config.DOSSIER_BANQUES / "ZKB-CHF" / "2025" / "officiel.csv"
+        avant = f.read_bytes()
+        b = officiel.importer(rf.debit_credit(self.recus / "x.xlsx"), "ZKB-CHF")[0]
+        self.assertEqual((b["ajoutees"], b["connues"], b["completees"]), (0, 4, 0))
+        self.assertEqual(f.read_bytes(), avant)
+
+    def test_releve_plus_detaille_complete_sans_compter_deux_fois(self):
+        officiel.importer(rf.debit_credit(self.recus / "x.xlsx"), "ZKB-CHF")
+        avant = officiel.lire("ZKB-CHF", 2025)
+        b = self.importer_zkb()[0]
+        self.assertEqual((b["ajoutees"], b["connues"], b["completees"]), (0, 4, 4))
+        v = officiel.lire("ZKB-CHF", 2025)
+        fixe = lambda vue: [(l["numero"], l["date"], l["montant"], l["solde"]) for l in vue["lignes"]]
+        self.assertEqual(fixe(v), fixe(avant))
+        self.assertEqual((v["entrees"], v["sorties"]), (avant["entrees"], avant["sorties"]))
+        par = {l["numero"]: l for l in v["lignes"]}
+        self.assertEqual((par["4"]["id_banque"], par["3"]["contrepartie"]), ("Z900004", "CLIENT FICTIF SA"))
+        self.assertEqual((par["4.1"]["contrepartie"], par["4.1"]["reference"]),
+                         ("Bob Modele, Rue Fictive 2, 1000 Lausanne, CH", "Salaire decembre BM"))
+        self.assertEqual(par["2.2"]["contrepartie"], "Transport Exemple SA")
+        juste = officiel.dossier("ZKB-CHF", 2025) / "officiel.csv"
+        contenu = juste.read_bytes()
+        officiel.refaire("ZKB-CHF", 2025)
+        self.assertEqual(juste.read_bytes(), contenu)
+
+    def test_groupe_sans_details_les_recoit(self):
+        officiel.importer(rf.debit_credit(self.recus / "x.xlsx", None, []), "ZKB-CHF")
+        self.importer_zkb()
+        self.assertEqual([l["numero"] for l in officiel.lire("ZKB-CHF", 2025)["lignes"]],
+                         ["1", "2", "2.1", "2.2", "3", "4", "4.1", "4.2"])
+
+    def test_devise_du_fichier_differente_du_compte(self):
+        with self.assertRaises(officiel.CompteInconnu):
+            officiel.importer(rf.debit_credit(self.recus / "x.xlsx"), "ZKB-EUR")
+
+    def test_page_verifiee_pas_completee(self):
+        officiel.importer(rf.debit_credit(self.recus / "x.xlsx"), "ZKB-CHF")
+        verification.verifier("banques/ZKB-CHF/2025", copie.relire("ZKB-CHF", 2025))
+        with self.assertRaises(verification.PageVerrouillee):
+            self.importer_zkb()
 
     def test_releve_plus_recent_garde_les_numeros(self):
         self.importer_zkb(rf.LIGNES_ZKB[3:])
@@ -541,6 +608,11 @@ class TestDepot(Base):
         self.assertIn("4 lignes ajoutées", messages[0])
         self.assertIn("3 lignes reprises", messages[1])
         self.assertEqual(travail.construire("ZKB-CHF", 2025)["comptage"]["validé"], 3)
+
+    def test_message_dit_ce_qui_est_complete(self):
+        depot.ajouter([rf.debit_credit(self.recus / "x.xlsx")], lambda _n: "ZKB-CHF")
+        self.assertIn("0 ligne ajoutée, 4 déjà connues. 4 lignes complétées (noms, références).",
+                      depot.ajouter([rf.zkb(self.recus / "zkb.csv")], lambda _n: None)[0])
 
     def test_compte_demande(self):
         f = rf.excel(self.recus / "releve.xlsx", rf.BCV)

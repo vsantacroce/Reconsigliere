@@ -444,11 +444,11 @@ flowchart LR
 | [assurances](modules/assurances.md) | `src/reconsigliere/assurances.py` | 277 | chaine, onglet_assurances, salaires.calcul |
 | [bandeau_verification](modules/bandeau_verification.md) | `src/reconsigliere/bandeau_verification.py` | 324 | fenetre, ligne_chaine, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_impot_source, onglet_salaires, onglets_societe, vue_chaine |
 | [banques.copie](modules/banques/copie.md) | `src/reconsigliere/banques/copie.py` | 88 | chaine, onglet_banques, salaires.paiements |
-| [banques.depot](modules/banques/depot.md) | `src/reconsigliere/banques/depot.py` | 74 | onglet_banques |
+| [banques.depot](modules/banques/depot.md) | `src/reconsigliere/banques/depot.py` | 76 | onglet_banques |
 | [banques.export](modules/banques/export.md) | `src/reconsigliere/banques/export.py` | 103 | banques.copie |
 | [banques.journal](modules/banques/journal.md) | `src/reconsigliere/banques/journal.py` | 53 | banques.export, banques.regles, banques.reprise, banques.travail, onglet_banques |
-| [banques.lecteurs](modules/banques/lecteurs.md) | `src/reconsigliere/banques/lecteurs.py` | 321 | banques.copie, banques.depot, banques.officiel, banques.regles, banques.reprise, banques.travail, onglet_banques, salaires.paiements |
-| [banques.officiel](modules/banques/officiel.md) | `src/reconsigliere/banques/officiel.py` | 307 | banques.copie, banques.depot, banques.journal, banques.regles, banques.reprise, banques.travail, onglet_banques |
+| [banques.lecteurs](modules/banques/lecteurs.md) | `src/reconsigliere/banques/lecteurs.py` | 366 | banques.copie, banques.depot, banques.officiel, banques.regles, banques.reprise, banques.travail, onglet_banques, salaires.paiements |
+| [banques.officiel](modules/banques/officiel.md) | `src/reconsigliere/banques/officiel.py` | 347 | banques.copie, banques.depot, banques.journal, banques.regles, banques.reprise, banques.travail, onglet_banques |
 | [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 57 | banques.depot |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
 | [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 140 | banques.copie, banques.export, banques.regles, banques.reprise, onglet_banques |

@@ -34,10 +34,12 @@ def _releve(chemin: Path, demander_compte) -> tuple[str, set]:
     for b in bilans:
         ajoutees = f"{_s(b['ajoutees'])} ajoutée{'s' if b['ajoutees'] > 1 else ''}"
         texte += f"\n{b['compte']} {b['annee']} : {ajoutees}, {b['connues']} déjà connue{'s' if b['connues'] > 1 else ''}."
+        if b["completees"]:
+            texte += f" {_s(b['completees'])} complétée{'s' if b['completees'] > 1 else ''} (noms, références)."
     alertes = list(dict.fromkeys(a for b in bilans for a in b["alertes"]))
     reparations = list(dict.fromkeys(r for b in bilans for r in b["reparations"]))
     return (texte + _liste("À vérifier :", alertes) + _liste("Montants abîmés par Excel et rétablis :", reparations),
-            {(b["compte"], b["annee"]) for b in bilans if b["ajoutees"]})
+            {(b["compte"], b["annee"]) for b in bilans if b["ajoutees"] or b["completees"]})
 
 
 def _annotee(chemin: Path) -> tuple[str, set]:

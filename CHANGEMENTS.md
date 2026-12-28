@@ -1,5 +1,14 @@
 # Changements
 
+## 0.31.0 — relevé Excel avec débit et crédit, noms complétés par un relevé plus détaillé
+
+- Banques lit un Excel avec les colonnes Date, Libellé, Débit, Crédit, Solde, et sa feuille « Détail des groupes » : chaque paiement groupé
+  reçoit ses détails. Un détail qui ne correspond à aucun paiement, ou une somme fausse, est signalé.
+- Un relevé plus détaillé ajouté après coup (le CSV de la banque) complète les lignes déjà connues : noms, références, détails des paiements groupés.
+  Aucune transaction n'est comptée deux fois ; dates, montants, soldes et numéros ne changent pas.
+- Un relevé en francs ne peut plus être rangé dans un compte en euros.
+- « Refaire la liste officielle » garde les mêmes numéros aussi quand deux relevés ont été ajoutés dans la même seconde.
+
 ## 0.28.4 — moins de texte sur les pages
 
 - La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.
