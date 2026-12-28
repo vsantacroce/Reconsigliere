@@ -1,5 +1,12 @@
 # Changements
 
+## 0.29.0 — le détail d'un chiffre, au clic
+
+- Salaires 3. Impôt à la source : un clic sur un montant ouvre une petite fenêtre à côté. Elle montre le salaire, le bonus et le total à côté du contrat, puis le barème,
+  l'impôt et les corrections. Sur la ligne « Total », elle montre chaque employé.
+- Un clic ailleurs, ✕ ou Échap la ferme. Elle ne change rien et marche aussi sur une page verrouillée.
+- Un clic sur le nom ou sur un carré fait la même chose qu'avant. Aucun calcul ne change.
+
 ## 0.28.4 — moins de texte sur les pages
 
 - La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.

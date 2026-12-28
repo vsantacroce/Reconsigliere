@@ -237,6 +237,47 @@ def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
     return trouves
 
 
+# ------------------------------------------------------------ le détail d'un montant
+
+
+def _ligne_detail(*valeurs, gras: bool = False, trait: bool = False) -> dict:
+    return {"valeurs": list(valeurs), "gras": gras, "trait": trait}
+
+
+def detail(tableau: dict, employe: str, mois: int | None) -> dict:
+    """De quoi est fait un montant de la page. `employe` vide : le total de tous ; `mois` : 0 pour janvier, None pour l'année."""
+    voulus = range(12) if mois is None else [mois]
+    quand = f"{'année' if mois is None else MOIS_ENTIERS[mois]} {tableau['annee']}"
+    lignes_de = [e for e in tableau["employes"] if not employe or employes.cle(e["nom"]) == employe]
+
+    def du_tableau(rubrique: str, sources: list[dict]) -> float:
+        return somme([e[rubrique][m] for e in sources for m in voulus])
+
+    if not employe:
+        lignes = []
+        for x in tableau["controle"]:
+            siennes = [e for e in lignes_de if employes.cle(e["nom"]) == x["employe"]]
+            salaire, impot = somme([du_tableau(r, siennes) for r in ("PBI", "PNR")]), du_tableau("IS", siennes)
+            if salaire or impot:
+                lignes.append(_ligne_detail(x["nom"], salaire, impot))
+        total = [somme([x["valeurs"][c] for x in lignes]) for c in (1, 2)]
+        return {"titre": f"Total, {quand}", "colonnes": ["", "Salaire", "Impôt"], "lignes": [*lignes, _ligne_detail("Total", *total, gras=True, trait=True)]}
+
+    x = next(x for x in tableau["controle"] if x["employe"] == employe)
+
+    def du_contrat(*champs: str) -> float | None:
+        return somme([x[c][m] for c in champs for m in voulus]) if x["connu"] else None
+
+    baremes = dict.fromkeys(b for e in lignes_de for m in voulus if (b := e[BAREME][m]))
+    return {"titre": f"{x['nom']}, {quand}", "colonnes": ["", "Tableau", "Contrat"], "lignes": [
+        _ligne_detail("Salaire et allocations", du_tableau("PBI", lignes_de), du_contrat("du")),
+        _ligne_detail("Prestation spéciale (bonus)", du_tableau("PNR", lignes_de), du_contrat("du_primes")),
+        _ligne_detail("Total", somme([du_tableau(r, lignes_de) for r in ("PBI", "PNR")]), du_contrat("du", "du_primes"), gras=True, trait=True),
+        _ligne_detail("Barème", ", ".join(baremes), None, trait=True),
+        _ligne_detail("Impôt", du_tableau("IS", lignes_de), None, gras=True),
+        _ligne_detail("Corrections", du_tableau("Cor", lignes_de), None)]}
+
+
 # ------------------------------------------------------------ affichage et comparaison de deux versions
 
 def lignes(tableau: dict) -> list[dict]:
