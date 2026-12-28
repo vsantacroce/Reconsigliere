@@ -502,7 +502,7 @@ flowchart LR
 | [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 419 | onglet_salaires |
 | [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 489 | fenetre |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 165 | onglet_salaires |
-| [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 158 | fenetre |
+| [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 159 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 305 | fenetre |
 | [onglet_employes](modules/onglet_employes.md) | `src/reconsigliere/onglet_employes.py` | 696 | fenetre |
 | [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 119 | bandeau_verification, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_impot_source, onglet_salaires, petit_detail |
