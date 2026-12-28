@@ -115,6 +115,8 @@ class TestOnglet(unittest.TestCase):
             self.skipTest("écran trop petit")
         self.assertEqual([b.cget("text") for b in self.f.barre_onglets.winfo_children() if b.winfo_width() < b.winfo_reqwidth()], [])
         self.assertFalse(self.o.reglage.fixe.winfo_ismapped())
+        self.assertLessEqual(sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]), self.o.arbre.winfo_width())   # « Différence » entière
+        self.assertLessEqual(self.o.grille.winfo_reqwidth(), self.o.gauche.winfo_width())                                         # « Fin » entière
 
     def test_place_entre_donnees_de_l_employe_et_salaires(self):
         cles = list(self.f.cadres)

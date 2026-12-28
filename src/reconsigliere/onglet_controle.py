@@ -10,6 +10,7 @@ from . import annee_choisie, bandeau_verification, chaine, controle_canton, empl
 from .bandeau_verification import ROUGE
 
 BLANC, CHOISI, FOND_TITRES = "#ffffff", "#dbeafe", "#eef1f5"
+ENTRE, BARRE = 20, 24   # valeur fixe : place entre les deux tableaux, et pour une barre de défilement
 COLONNES_DETAIL = [("Mois", "texte"), ("", "texte"), ("Contrat", "chf"), ("Canton", "chf"), ("Différence", "chf")]
 
 
@@ -23,12 +24,13 @@ class OngletControle:
             self.actualiser, "Les contrats ou la fiche du canton ont changé"))
         self.lbl_message = ttk.Label(parent, text="", wraplength=px(960), justify="left")
         self.corps = ttk.Frame(parent)
-        gauche, self.droite = ttk.Frame(self.corps), ttk.Frame(self.corps)
-        self.corps.columnconfigure(0, weight=4, uniform="moities")
-        self.corps.columnconfigure(1, weight=3, uniform="moities")
+        self.gauche, self.droite = ttk.Frame(self.corps), ttk.Frame(self.corps)
+        self.gauche.pack_propagate(False)
+        self.droite.pack_propagate(False)
+        self.corps.columnconfigure(1, weight=1)
         self.corps.rowconfigure(0, weight=1)
-        gauche.grid(row=0, column=0, sticky="nsew", padx=(0, px(20)))
-        self.grille = tk.Frame(fenetre._page_defilante(gauche, large=True), background=tableaux.TRAIT)
+        self.gauche.grid(row=0, column=0, sticky="nsew", padx=(0, px(ENTRE)))
+        self.grille = tk.Frame(fenetre._page_defilante(self.gauche, large=True), background=tableaux.TRAIT)
         self.grille.pack(anchor="nw")
         self.reglage = tableaux.ReglageGrille(self.grille, total_a_droite=False)
         haut = ttk.Frame(self.droite)
@@ -40,6 +42,14 @@ class OngletControle:
         ttk.Button(haut, text="Ouvrir l'impôt", command=self._ouvrir_impot).pack(side="left", padx=(8, 0))
         self.arbre = onglet_etapes.tableau(self.droite, 14)
         onglet_etapes.colonnes(self.arbre, COLONNES_DETAIL, etroites=True, largeurs={0: 50, 1: 64, 2: 84, 3: 84, 4: 84})
+        for w in (self.corps, self.grille):
+            w.bind("<Configure>", lambda _e: self._partager(), add="+")
+
+    def _partager(self) -> None:
+        """La liste prend la largeur de ses cases et le détail le reste. Si la fenêtre est trop étroite, la liste défile avant le détail."""
+        libre = self.corps.winfo_width() - px(ENTRE)
+        detail = sum(self.arbre.column(c, "width") for c in self.arbre["columns"]) + px(BARRE)
+        self.gauche.configure(width=max(1, min(self.grille.winfo_reqwidth() + px(BARRE), max(libre - detail, libre // 2))))
 
     # ------------------------------------------------------------ année et retour à la souris
 
