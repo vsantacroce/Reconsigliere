@@ -247,6 +247,10 @@ class OngletSalaires:
             self.lbl_point.configure(text=" : ".join(str(v) for v in self.arbre_points.item(choix[0], "values")))
 
     def _afficher(self) -> None:
+        with chaine.moment():
+            self._afficher_annee()
+
+    def _afficher_annee(self) -> None:
         annee = self.annee_lue = self._annee()
         self.actuels, self.erreur, self.du_classeur = {}, "", {}
         tenues: dict[str, dict] = {}
@@ -259,8 +263,9 @@ class OngletSalaires:
             except Exception as e:  # noqa: BLE001 - fichier abîmé ou ouvert : l'onglet reste utilisable
                 self.actuels, self.erreur = {}, str(e)
                 self.lbl_lecture.configure(text=f"Lecture impossible des documents {annee} : {e}")
+        etats = chaine.Chaine()
         for cle in copie.TITRES:
-            self._remplir(cle, tenues[cle]["contenu"] if cle in tenues else self.actuels.get(cle))
+            self._remplir(cle, tenues[cle]["contenu"] if cle in tenues else self.actuels.get(cle), etats)
         self._montrer()
 
     def _dire_lecture(self, annee: int) -> None:
@@ -273,12 +278,12 @@ class OngletSalaires:
             + (" Le classeur a été modifié ou retiré depuis : clique sur « Lire les documents »."
                if lectures.classeur_change(annee) else "")))
 
-    def _remplir(self, cle: str, contenu: dict | None) -> None:
+    def _remplir(self, cle: str, contenu: dict | None, etats: chaine.Chaine | None = None) -> None:
         """Montre le contenu d'une page, ou la vide."""
         self.affiches[cle] = contenu
         c = copies.relever(contenu) if contenu else {}
         if cle in self.etapes:
-            self.etapes[cle].afficher(c.get("vue") or VUE_VIDE, self._signes(cle, c.get("vue")))
+            self.etapes[cle].afficher(c.get("vue") or VUE_VIDE, self._signes(cle, c.get("vue"), etats or chaine.Chaine()))
             if cle == "reconciliation":
                 self._afficher_autres(c.get("r"))
         elif cle == "employes":
@@ -292,9 +297,9 @@ class OngletSalaires:
         else:
             self._afficher_fiduciaire(c.get("resume"), c.get("fiche_vide", False))
 
-    def _signes(self, cle: str, vue: dict | None) -> list[tuple[str, dict[str, str]]]:
+    def _signes(self, cle: str, vue: dict | None, etats: chaine.Chaine) -> list[tuple[str, dict[str, str]]]:
         """Pour chaque page d'où viennent les chiffres de l'étape : vérifié ou non, employé par employé."""
-        annee, etats = self._annee(), chaine.Chaine()
+        annee = self._annee()
         if not vue or not vue["lignes"] or annee is None:
             return []
         noms, trouves = [x["valeurs"][0] for x in vue["lignes"]], []

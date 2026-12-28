@@ -96,9 +96,23 @@ class TestVueChaine(unittest.TestCase):
             self.f.tk.minsize(400, 400)
             self.f.tk.geometry(f"{large}x800")
             self.attendre(lambda: self.f.tk.winfo_width() == large, large)
+            pied = self.f.ligne_chaine.pied
+            if large >= 1000:   # plus étroit que la fenêtre ne le permet à 200 %
+                self.attendre(lambda: pied.winfo_width() >= pied.winfo_reqwidth(), large)
             for cle, _onglet in self.pages():
                 self.attendre(lambda: t.bbox("case")[2] <= t.winfo_width(), (large, cle))
                 self.assertEqual(len({t.coords(i)[1] for i in t.find_withtag("case") if t.type(i) == "rectangle"}), 1, (large, cle))
+
+    def test_afficher_les_salaires_ne_parcourt_chaque_dossier_qu_une_fois(self):
+        """L'ouverture était deux à trois fois plus lente sous Windows quand chaque employé relisait les dossiers."""
+        self.remplir()
+        self.f.montrer_onglet("salaires")
+        self.f.tk.update()
+        vus = []
+        with mock.patch.object(Path, "rglob", autospec=True, side_effect=lambda d, m, vrai=Path.rglob: vus.append(d) or vrai(d, m)):
+            self.f.salaires._afficher()
+        chaines = [d for d in vus if d == config.DOSSIER_EMPLOYES]
+        self.assertEqual(len(chaines), 1)
 
     def attendre(self, vrai, quoi):
         """L'écran donne la largeur définitive un instant après l'affichage."""

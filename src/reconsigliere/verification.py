@@ -59,7 +59,7 @@ def journal(page: str) -> tuple[list[dict], list[str]]:
         if f.name.startswith("~$"):
             continue
         try:
-            lu = json.loads(f.read_text(encoding="utf-8"))
+            lu = json.loads(nuage.lire_texte(f))
             lu["le"] = datetime.fromisoformat(lu["le"]).astimezone()
             if lu["action"] not in (VERIFICATION, REVOCATION, REFUS) or (lu["action"] == VERIFICATION and "contenu" not in lu):
                 raise ValueError

@@ -28,6 +28,8 @@ contrat ferme le précédent la veille.
 `entrees/13_employes/EMPLOYE.json` et les PDF de `entrees/13_employes/documents` (forme dans [donnees.md](../donnees.md)), et l'historique des
 [vérifications](verification.md).
 
+Les fichiers sont lus par `nuage.lire_texte` : un fichier inchangé n'est pas ouvert deux fois.
+
 ## Ce qu'il écrit
 
 Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré va dans `entrees/13_employes/retires`, rien n'est effacé.

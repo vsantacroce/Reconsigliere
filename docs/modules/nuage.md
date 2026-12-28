@@ -23,6 +23,7 @@ Permet de garder les données sur le OneDrive de l'entreprise, donc de les retro
 
 ## Ce qui casse si on le change
 
+- **`lire_texte`** garde le texte des petits fichiers et ne les ouvre de nouveau que si leur date ou leur taille change : ouvrir des centaines de fichiers est lent sous Windows.
 - **Mettre les versions différentes à côté des originaux** : le programme lirait deux fois les mêmes transactions ou le même classeur.
 - **Copier une année comptable fichier par fichier** : l'empreinte d'une année validée ne correspondrait plus à son référentiel.
   `entrees/06_societe/exercices/AAAA` se copie ou se met de côté en entier.
@@ -34,7 +35,7 @@ Permet de garder les données sur le OneDrive de l'entreprise, donc de les retro
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/nuage.py` (153 lignes)
+- **Fichier :** `src/reconsigliere/nuage.py` (165 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.export](banques/export.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [copies](copies.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.pipeline](importation/pipeline.md), [importation.sorties](importation/sorties.md), [installation](installation.md), [resultats](resultats.md), [salaires.export_etapes](salaires/export_etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [sorties](sorties.md), [verification](verification.md)
 - **Bibliothèques externes :** aucune
@@ -44,6 +45,7 @@ Fonctions et classes publiques :
 - `dossier_onedrive` : Le OneDrive professionnel synchronisé sur ce PC, ou None. Jamais le OneDrive personnel.
 - `est_dans`
 - `reessayer` : Exécute action() et recommence si Windows répond que le fichier est occupé (OneDrive l'envoie).
+- `lire_texte` : Le texte d'un petit fichier. Il n'est ouvert de nouveau que si sa date ou sa taille a changé : ouvrir est lent sous Windows.
 - `ecrire_fichier` : Écrit à côté puis remplace : une écriture interrompue ne laisse pas de fichier tronqué.
 - `garder_sur_pc` : Équivaut à « Toujours conserver sur cet appareil » : les fichiers restent lisibles sans connexion.
 - `Bilan`

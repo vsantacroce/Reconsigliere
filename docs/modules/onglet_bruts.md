@@ -35,7 +35,7 @@ Rien directement : le cadenas passe par le même bandeau que les autres pages ([
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_bruts.py` (161 lignes)
+- **Fichier :** `src/reconsigliere/onglet_bruts.py` (165 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

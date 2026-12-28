@@ -6,6 +6,8 @@ Les liens viennent des contrats (contrats.py), l'état vient des badges et des f
 from __future__ import annotations
 
 import re
+import stat
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -44,9 +46,35 @@ class Vue:
 _lus: dict[tuple, tuple] = {}   # (dossier de travail, partie, année) → (état des fichiers, contenu) : relire Excel est lent
 
 
+_vus: dict[Path, tuple] | None = None   # pendant un moment : ce que contient chaque dossier déjà parcouru
+
+
+@contextmanager
+def moment(vus: dict[Path, tuple] | None = None):
+    """Le temps d'un affichage : chaque dossier n'est parcouru qu'une fois. Rien ne doit être écrit pendant ce temps, l'état serait ancien."""
+    global _vus
+    avant, _vus = _vus, _vus if _vus is not None else {} if vus is None else vus
+    try:
+        yield
+    finally:
+        _vus = avant
+
+
+def _parcourir(dossier: Path) -> tuple:
+    if _vus is not None and dossier in _vus:
+        return _vus[dossier]
+    trouves = []
+    for f in [dossier] if dossier.is_file() else dossier.rglob("*"):
+        s = f.stat()
+        if stat.S_ISREG(s.st_mode) and not f.name.startswith("~$"):
+            trouves.append((str(f), s.st_mtime_ns, s.st_size))
+    if _vus is not None:
+        _vus[dossier] = tuple(trouves)
+    return tuple(trouves)
+
+
 def _signature(dossiers: list[Path]) -> tuple:
-    fichiers = [f for d in dossiers for f in ([d] if d.is_file() else d.rglob("*")) if f.is_file() and not f.name.startswith("~$")]
-    return date.today(), tuple(sorted((str(f), f.stat().st_mtime_ns, f.stat().st_size) for f in fichiers))
+    return date.today(), tuple(sorted(x for d in dossiers for x in _parcourir(d)))
 
 
 def _relire(partie: str, annee: int | None, dossiers: list[Path], lire):

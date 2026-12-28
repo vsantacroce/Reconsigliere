@@ -95,7 +95,7 @@ def lire(employe: str) -> dict:
     `choix` : {« 2026-03 » : début du contrat que V a choisi pour ce mois}. Un fichier d'avant la version 0.26.0 n'a ni choix ni vacances."""
     f = chemin(employe)
     try:
-        lu = json.loads(nuage.reessayer(lambda: f.read_text(encoding="utf-8")))
+        lu = json.loads(nuage.reessayer(lambda: nuage.lire_texte(f)))
         donnees = {"nom": str(lu["nom"]), **{s: [dict(x) for x in lu[s]] for s in SECTIONS}, "choix": dict(lu.get("choix") or {})}
         for x in donnees["contrats"]:
             x.setdefault("vacances", None)

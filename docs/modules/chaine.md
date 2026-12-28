@@ -32,6 +32,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 - **`a_verifier_avant`** est la règle du badge de tous les onglets ([bandeau_verification](bandeau_verification.md)) et d'Année comptable : une erreur
   ici laisserait vérifier une page trop tôt, ou bloquerait tout.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
+- **`moment`** : pendant un affichage, chaque dossier n'est parcouru qu'une fois, sinon l'ouverture de Salaires devient lente sous Windows. Rien ne doit être écrit pendant ce temps.
 - **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
   dossier montrerait un état ancien. L'impôt à la source dépend aussi des données des employés et de leurs vérifications.
 - **Impôt à la source** a une condition de plus : ses totaux doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque le badge.
@@ -44,7 +45,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (426 lignes)
+- **Fichier :** `src/reconsigliere/chaine.py` (454 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
 - **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
@@ -54,6 +55,7 @@ Fonctions et classes publiques :
 - `Etat`
 - `Case`
 - `Vue`
+- `moment` : Le temps d'un affichage : chaque dossier n'est parcouru qu'une fois. Rien ne doit être écrit pendant ce temps, l'état serait ancien.
 - `pages_du_jour` : {nom de la page dans l'historique : valeurs du jour, ou None si elle est vide}.
 - `Chaine` : Les états d'un moment : chaque page n'est lue qu'une fois.
 - `contrat_de` : « salaires/calcul/2025 » → (« salaires/calcul », 2025).

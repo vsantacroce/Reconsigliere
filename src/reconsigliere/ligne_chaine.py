@@ -49,6 +49,7 @@ class LigneChaine:
         self.toile.bind("<Destroy>", lambda _e: self.fermer())
         self.texte_pied = pied
         self.pied = ttk.Label(self.bas, text=pied, justify="right", style="Doux.TLabel")
+        self.long_pied = tkfont.nametofont("TkDefaultFont", fenetre.tk).measure(pied.replace("\n", " · "))
         pages = [chaine.etapes(c) for c, contrat in CONTRATS.items() if contrat.genre == PAGE]
         self.place = max(self._largeur(e, TAILLES[0]) for e in pages) + mot.winfo_reqwidth() + self.pied.winfo_reqwidth() + px(FLECHE)
         self.bas.bind("<Configure>", lambda e: self._placer(e.width))
@@ -57,9 +58,9 @@ class LigneChaine:
     def _placer(self, large: int) -> None:
         """La version à droite de la ligne si la plus longue y tient aussi, sinon en dessous : elle ne bouge pas d'une page à l'autre."""
         cote = "right" if self.place <= large else "bottom"
+        self.pied.configure(text=self.texte_pied.replace("\n", " · ") if cote == "bottom" and self.long_pied <= large else self.texte_pied)   # jamais coupé
         if not self.pied.winfo_manager() or self.pied.pack_info()["side"] != cote:
             avant = {"before": self.cadre} if self.cadre.winfo_manager() else {}
-            self.pied.configure(text=self.texte_pied if cote == "right" else self.texte_pied.replace("\n", " · "))   # en dessous : une seule ligne
             self.pied.pack(side=cote, anchor="e", padx=(12, 0), **avant)
 
     def _largeur(self, etapes: list[list[str]], reglage: tuple[int, int, int]) -> int:
@@ -98,9 +99,10 @@ class LigneChaine:
             self.cadre.pack_forget()
             return
         cle, annee = self.page
-        etats = chaine.Chaine()
         self.etapes = chaine.etapes(cle)
-        self.etats = {c: etats.etat(c, annee) for etape in self.etapes for c in etape}
+        with chaine.moment():
+            etats = chaine.Chaine()
+            self.etats = {c: etats.etat(c, annee) for etape in self.etapes for c in etape}
         if not self.cadre.winfo_manager():
             self.cadre.pack(side="left", fill="x", expand=True)
         self._tracer()

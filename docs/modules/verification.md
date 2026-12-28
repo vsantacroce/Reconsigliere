@@ -16,6 +16,8 @@ Projets, Revenus et Apprentissage sont une seule page chacun. Année comptable g
 
 Les fichiers de `entrees/11_verifications/<page>/` (forme dans [donnees.md](../donnees.md)).
 
+Le journal est lu par `nuage.lire_texte` : un fichier inchangé n'est pas ouvert deux fois.
+
 ## Ce qu'il écrit
 
 Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucun fichier n'est modifié ni effacé.

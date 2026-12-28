@@ -54,6 +54,10 @@ class VueBruts:
         self.arbre.bind("<Motion>", lambda e: self.arbre.configure(cursor="hand2" if self._cadenas_sous(e) else ""))
 
     def afficher(self, annee: int | None, contenu: dict | None, du_classeur: dict[str, list]) -> None:
+        with chaine.moment():
+            self._afficher(annee, contenu, du_classeur)
+
+    def _afficher(self, annee: int | None, contenu: dict | None, du_classeur: dict[str, list]) -> None:
         self.arbre.delete(*self.arbre.get_children())
         if annee != self.annee or not contenu or contenu.get("vide"):
             self.employe = ""
