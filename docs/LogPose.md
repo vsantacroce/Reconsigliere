@@ -12,6 +12,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
+| LP-0052 | 28.12.2026 | L'onglet Contrôle canton est construit |
 | LP-0051 | 28.12.2026 | Ce journal |
 | LP-0050 | 28.12.2026 | Le contrôle entre les contrats et la fiche du canton |
 | LP-0049 | 28.12.2026 | Le détail en cliquant sur un chiffre |
@@ -72,6 +73,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Dans quel but** : Voir 2026 dans Banques tout de suite, et recevoir les noms plus tard sans compter une transaction deux fois.
 - **Preuves** : Mêmes écritures et mêmes soldes que le fichier de V, aucune rupture, solde initial égal au solde final de 2025. Fichiers relus depuis le PC, identiques. Copie datée des validations avant, aucune différence après.
 - **Non vérifié / reste à faire** : La 0.28.4 affiche cette liste mais ne sait pas la refaire depuis l'Excel : il faut la 0.31.0. V doit envoyer le CSV de la banque depuis le 01.04.2026.
+
+## LP-0052 — L'onglet Contrôle canton est construit · 28.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Un onglet entre Données de l'employé et Salaires dit, par employé, si le salaire, le bonus, le mois de début et le mois de fin sont les mêmes dans les contrats et sur la fiche du canton. Un clic montre les mois différents. Un écart bloque 6. Calcul (0.30.0, qui contient la 0.28.5 et la 0.29.0).
+- **Pourquoi** : Demande de V, LP-0050.
+- **Dans quel but** : Trouver un écart avant le calcul des nets, sans qu'un chiffre égal passe pour un chiffre vérifié.
+- **Preuves** : [demande 38](https://github.com/vsantacroce/reconsigliere/pull/38), essais dans `tests/test_controle_canton.py` et `tests/test_fenetre_controle.py`, aperçu sur le PC de V sur une copie des données. Décisions D106 et D107.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. La fiche du canton n'a pas de dates : les jours de début et de fin ne sont pas comparés.
+- **Décisions de V** : Les carrés d'Impôt à la source restent.
 
 ## LP-0051 — Ce journal · 28.12.2026
 
@@ -545,20 +556,17 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
-**En construction**
-
-4. Contrôle entre les contrats et la fiche du canton, accepté par V (LP-0050).
-
 **Construit, pas encore installé**
 
-5. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
-6. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
-- Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
+4. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
+5. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+6. Contrôle entre les contrats et la fiche du canton, 0.30.0 (LP-0050, LP-0052).
+7. Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+8. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

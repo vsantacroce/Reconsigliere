@@ -30,7 +30,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/onglet_etapes.py` (119 lignes)
 - **Dépend de :** [affichage](affichage.md), [tableaux](tableaux.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [petit_detail](petit_detail.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

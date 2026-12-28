@@ -15,7 +15,7 @@ import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
-from reconsigliere import assurances, chaine, config, exercices, impot_source, installation, resultats, salaires, verification  # noqa: E402
+from reconsigliere import assurances, chaine, config, employes, exercices, impot_source, installation, resultats, salaires, verification  # noqa: E402
 from reconsigliere.banques import copie as copie_banques, officiel  # noqa: E402
 from reconsigliere.contrats import CONTRATS  # noqa: E402
 from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
@@ -124,14 +124,26 @@ class TestAutres(Base):
         vide = [None] * 12
         impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": vide, "IS": [1] * 12, "Barème": vide, "Cor": vide,
                                     "annee": {"PBI": 12, "PNR": 0, "IS": 12, "Cor": 0}}])
-        self.assertEqual(self.etat("impot_source").statut, chaine.ATTEND)
-        self.assertIn("l'écart avec le contrat (Employé A, depuis janvier)", chaine.Chaine().a_verifier_avant("impot_source", 2025))
+        self.assertEqual(self.etat("impot_source").statut, chaine.A_VERIFIER)          # une source n'attend aucune autre page
+        self.assertEqual(chaine.Chaine().a_verifier_avant("impot_source", 2025), [])
         ajouter("Employé A", 2025, contrat("2025-01-01", 12))
         self.assertEqual(self.statuts("ext/contrats", "employes"), [chaine.VERIFIEE] * 2)
         verification.verifier("impot_source/2025", impot_source.contenu(2025))
         self.assertEqual(self.etat("impot_source").statut, chaine.VERIFIEE)
         verification.revoquer("impot_source/2025")
         self.assertEqual(self.etat("impot_source").statut, chaine.A_VERIFIER)
+
+    def test_l_ecart_avec_le_contrat_bloque_le_calcul_pas_l_impot(self):
+        vide, ecart = [None] * 12, "l'écart entre l'impôt à la source et le contrat (Employé A, salaire)"
+        impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [1] * 12, "PNR": vide, "IS": [1] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01", 24))
+        verification.verifier("impot_source/2025", impot_source.contenu(2025))
+        self.assertEqual(self.etat("impot_source").statut, chaine.VERIFIEE)
+        self.assertIn(ecart, chaine.Chaine().a_verifier_avant("salaires/calcul", 2025))
+        verification.revoquer(employes.page(cle, 2025))                                # le contrat corrigé ne touche pas le verrou de l'impôt
+        employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 12)]})
+        self.assertEqual(self.etat("impot_source").statut, chaine.VERIFIEE)
+        self.assertNotIn(ecart, chaine.Chaine().a_verifier_avant("salaires/calcul", 2025))
 
     def test_annee_validee_couvre_plan_et_partenaires(self):
         import_normalise(exercices.dossier_imports(2024) / "export.xlsx", 2024)

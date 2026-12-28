@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Douze onglets principaux,
+L'interface que tu utilises sous Windows (tkinter, inclus dans Python ; sous Ubuntu il faut `python3-tk`). Treize onglets principaux,
 un par élément, choisis dans une barre de boutons sur deux lignes (ordre et titres dans
 [onglets_societe](onglets_societe.md)) :
 
@@ -60,7 +60,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Onglets repérés par leur clé** : `self.cadres` (clé → cadre) et `self.actualisations` (clé → actualisation). Un nouvel onglet
   s'ajoute dans `ONGLETS` de [onglets_societe](onglets_societe.md), puis dans ces deux dictionnaires,
   et reçoit son contrat dans [contrats](contrats.md).
-- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car douze onglets ne tiennent pas
+- **Barre d'onglets** : la rangée d'onglets de tkinter est cachée (style `SansOnglets.TNotebook`) car treize onglets ne tiennent pas
   sur une ligne ; les boutons `Onglet.TRadiobutton` la remplacent. Remettre la rangée d'onglets fait disparaître ceux qui dépassent.
 - **Taille** : calculée par `onglets_societe.geometrie` selon l'agrandissement de Windows et bornée à l'écran. Les pages Réconciliation,
   La molette ne change la valeur d'aucun menu : avant la 0.28.2, faire défiler une page pouvait changer un état civil sans que tu le voies.
@@ -81,8 +81,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1380 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1383 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

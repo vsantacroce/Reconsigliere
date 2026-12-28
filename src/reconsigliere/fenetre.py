@@ -22,6 +22,7 @@ from . import (__version__, affichage, annee_choisie, bandeau_verification, chai
                societe, tableaux, verification)
 from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
+from . import onglet_controle as onglet_controle_module
 from . import onglet_documents as onglet_documents_module
 from . import ligne_chaine, navigation, onglets_societe, vue_chaine
 
@@ -164,7 +165,7 @@ class Fenetre:
                             command=lambda p=page: self.onglets.select(p)).grid(
                 row=ligne, column=colonne, sticky="nsew", padx=(0, 4), pady=(0, 4))
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
-            barre.columnconfigure(c, weight=1, uniform="onglets")
+            barre.columnconfigure(c, weight=1)   # à la largeur du titre : sept boutons égaux couperaient « Données de l'employé »
         self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._onglet_change(deja_fait=self.actualise), self.rafraichir_chaine()))
         commit = os.environ.get("RECONSIGLIERE_COMMIT", "")
         version = f"Version {__version__}" + (f" ({commit}, mise à jour automatique)" if commit else "")
@@ -175,6 +176,7 @@ class Fenetre:
         self.apprentissage = onglet_apprentissage_module.construire(self.cadres["apprentissage"], self)
         self.banques = onglet_banques_module.construire(self.cadres["banques"], self)
         self.employes = onglet_employes_module.construire(self.cadres["employes"], self)
+        self.controle_canton = onglet_controle_module.construire(self.cadres["controle_canton"], self)
         self.salaires = onglet_salaires_module.construire(self.cadres["salaires"], self)
         self.impot_source = self.salaires.impot_source   # une page de Salaires
         self.page_chaine = ttk.Frame(self.onglets, padding=(0, 4, 0, 0))   # pas d'onglet : ouverte par la ligne du bas
@@ -203,6 +205,7 @@ class Fenetre:
             "apprentissage": lambda: self.apprentissage.actualiser(),
             "banques": lambda: self.banques.actualiser(),
             "employes": lambda: self.employes.actualiser(),
+            "controle_canton": lambda: self.controle_canton.actualiser(),
             "salaires": lambda: self.salaires.actualiser(),
             "brevets": self._actualiser_societe,
             "projets": lambda: self.projets.actualiser(),

@@ -247,7 +247,7 @@ class VueChaine:
                 entre.append((f"{e.quoi} ← la même page, l'année précédente", [], "", ""))
             else:
                 etat = etats.etat(e.de, annee)
-                entre.append((f"{e.quoi} ← ", [e.de], f" ({resume(etat)})", etat.statut))
+                entre.append((f"{e.quoi} ← ", [e.de], f" ({resume(etat)}{', seulement pour comparer' if e.comparaison else ''}{', sans attendre son cadenas' if e.sans_cadenas else ''})", etat.statut))
         self._ecrire("entre", "Ce qui entre", entre or [("Fichiers déposés dans ", [cle], "", "")])
         self._ecrire("sort", "Ce qui sort et où ça va", [
             (f"{s} → " + ("" if vers else "repris par aucune autre page"), vers, "", "" if vers else "reste")

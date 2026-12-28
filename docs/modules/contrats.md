@@ -33,6 +33,8 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 
 - **Retirer une entrée** : la page pourra être vérifiée sans que sa source le soit. Le contrôle le refuse si le code lit encore cette source.
 - **`obligatoire`** : sans contenu, la source bloque quand même. Le retirer laisserait vérifier la réconciliation sans fiches Odoo.
+- **`comparaison`** : l'information est montrée à côté des chiffres de la page, sans y entrer ni bloquer son verrou. Les contrats des employés le sont pour Impôt à la source.
+- **`sans_cadenas`** : la page dépend de la source, mais n'attend pas qu'elle soit vérifiée. C'est le cas de Contrôle canton pour 6. Calcul : seul un écart bloque.
 - **`annees`** : la réconciliation des salaires utilise aussi les virements des deux années précédentes, qui doivent être vérifiés s'ils existent.
   L'année suivante est montrée mais ne bloque pas, sinon rien ne pourrait être vérifié avant la fin de l'année d'après.
 - **`page`** doit rester le nom utilisé dans `entrees/11_verifications`, sinon la chaîne ne trouve plus les badges.
@@ -41,13 +43,14 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
 - **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
+- **[petit_detail](petit_detail.md)** (détail au clic) y est aussi : il montre les lignes que la page lui donne, sans en lire aucune.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/contrats.py` (261 lignes)
+- **Fichier :** `src/reconsigliere/contrats.py` (270 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
@@ -56,12 +59,12 @@ Fonctions et classes publiques :
 
 - `Entree`
 - `Contrat`
-- `avant` : Les sources directes, sans la page elle-même (une année peut partir de l'année précédente).
+- `avant` : Les sources directes, sans la page elle-même (une année peut partir de l'année précédente), ni ce qui sert seulement à comparer.
 - `apres` : Les pages qui utilisent directement celle-ci.
 - `consequences` : Toutes les pages qui changent si celle-ci change, de proche en proche.
 - `utilisee_par` : Les pages qui reprennent cette sortie. Vide : elle s'arrête ici.
 - `niveau` : Le rang dans la chaîne : 0 pour l'extérieur, sinon un de plus que la source la plus avancée.
-- `liens` : [(source, page qui l'utilise)], sans doublon.
+- `liens` : [(source, page qui l'utilise)], sans doublon, comparaisons comprises.
 - `partie` : La partie du programme d'un module : « salaires.fiche » → « salaires ».
 - `problemes` : Ce qui rend la liste incohérente : source inconnue, information que la source n'annonce pas, page sans source, boucle.
 <!-- fin-auto -->

@@ -283,14 +283,46 @@ class TestBanquesEtImpot(Preuves):
         with self.change():
             employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
 
+    @preuve("employes", "controle_canton")
+    def test_le_contrat_change_le_controle(self):
+        impot_source.ecrire(2025, [self.declare(5000)])
+        cle = ajouter("Employé A", 2025, contrat("2025-01-01"), verifie=False)
+        with self.change():
+            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+
+    @preuve("impot_source", "controle_canton")
+    def test_le_canton_change_le_controle(self):
+        impot_source.ecrire(2025, [self.declare(5000)])
+        ajouter("Employé A", 2025, contrat("2025-01-01"))
+        with self.change():
+            impot_source.ecrire(2025, [self.declare(6000)])
+
+    @preuve("controle_canton", "salaires/calcul")
+    def test_un_ecart_bloque_le_calcul(self):
+        """Aucun montant ne passe : c'est la vérification du calcul qui change."""
+        ajouter("Employé A", 2025, contrat("2025-01-01"))
+        impot_source.ecrire(2025, [self.declare(5000)])
+        self.assertFalse([x for x in chaine.a_verifier_avant("salaires/calcul/2025") if "écart" in x])
+        impot_source.ecrire(2025, [self.declare(6000)])
+        self.assertEqual(len([x for x in chaine.a_verifier_avant("salaires/calcul/2025") if "écart" in x]), 1)
+
+    @staticmethod
+    def declare(salaire):
+        return {"nom": "Employé A", "PBI": [salaire] * 12, **{r: [None] * 12 for r in ("PNR", "IS", "Barème", "Cor")}, "annee": {}}
+
     @preuve("employes", "impot_source")
     def test_salaire_du_contrat(self):
-        self.test_tableau_de_l_impot()
+        """Le contrat est comparé, sans entrer dans les chiffres de la page : c'est la comparaison qui change."""
+        impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [5000] * 12, **{r: [None] * 12 for r in ("PNR", "IS", "Barème", "Cor")}, "annee": {}}])
         cle = ajouter("Employé A", 2025, contrat("2025-01-01"))
-        with self.change():
-            verification.revoquer(employes.page(cle, 2025))
-            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
-            verifier(cle, 2025)
+        avant = self.contenu("impot_source")
+        etats = lambda: set(impot_source.etats(impot_source.comparer(impot_source.contenu(2025))["controle"][0], 12))
+        self.assertEqual(etats(), {impot_source.EGAL})
+        verification.revoquer(employes.page(cle, 2025))
+        employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+        verifier(cle, 2025)
+        self.assertEqual(etats(), {impot_source.ECART})
+        self.assertEqual(self.contenu("impot_source"), avant)
 
 
 class TestDocuments(Preuves):

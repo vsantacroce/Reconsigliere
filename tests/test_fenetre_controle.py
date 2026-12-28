@@ -1,0 +1,127 @@
+"""Tests de l'onglet « Contrôle canton » (données fictives). Ignorés sans écran ; sous Linux : xvfb-run python -m unittest …"""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    import tkinter as tk
+    tk.Tk().destroy()
+    ECRAN = True
+except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
+    ECRAN = False
+
+from employes_fictifs import ajouter, contrat  # noqa: E402
+from reconsigliere import config, controle_canton, employes, impot_source, installation, presence, verification  # noqa: E402
+from test_controle_canton import ligne  # noqa: E402
+
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestOnglet(unittest.TestCase):
+    def setUp(self):
+        from reconsigliere import bandeau_verification, fenetre
+        self.b = bandeau_verification
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        d = Path(tmp.name).resolve()
+        self.addCleanup(config.definir_racine, config.RACINE)
+        racine = d / "Reconsigliere"
+        installation.creer_dossiers(racine)
+        config.definir_racine(racine)
+        question = mock.Mock()
+        question.askstring.return_value = ""
+        for p in (mock.patch.object(installation, "_fichier_reglages", lambda: d / "reglages.json"), mock.patch.object(Path, "home", return_value=d),
+                  mock.patch.object(presence, "nom_pc", return_value="PC1"), mock.patch.object(bandeau_verification, "messagebox", mock.Mock()),
+                  mock.patch.object(bandeau_verification, "simpledialog", question)):
+            p.start()
+            self.addCleanup(p.stop)
+        installation.memoriser(racine)
+        installation.ecrire_reglage("annee", 2026)
+        ajouter("Employé A", 2026, contrat("2025-01-01"))
+        ajouter("Employé B", 2026, contrat("2025-01-01"), verifie=False)
+        impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé B", [5000] * 11 + [4000])])
+        self.f = fenetre.Fenetre(tk.Tk())
+        self.addCleanup(self.f._fermer)
+        self.f.montrer_onglet("controle_canton")
+        self.f.tk.update()
+        self.o = self.f.controle_canton
+
+    def textes(self, employe):
+        return [(w.cget("text"), str(w.cget("foreground"))) for w in self.o.cases[employe][1:]]
+
+    def detail(self):
+        return [self.o.arbre.item(i, "values") for i in self.o.arbre.get_children()]
+
+    def test_egal_bleu_puis_vert_quand_les_deux_pages_sont_verifiees(self):
+        self.assertEqual(self.textes("employe-a")[0], ("égal", self.b.BLEU))
+        verification.verifier(impot_source.page(2026), impot_source.contenu(2026))
+        self.o.actualiser()
+        self.assertEqual(self.textes("employe-a")[0], ("✔ égal", self.b.VERT))
+        self.assertEqual(self.textes("employe-b")[0], ("différent", self.b.ROUGE))
+        self.assertEqual(self.textes("employe-b")[2], ("égal", self.b.BLEU))   # sa page n'est pas vérifiée
+
+    def test_le_detail_s_ouvre_sur_l_ecart_puis_au_clic(self):
+        self.assertEqual((self.o.employe, self.detail()), ("employe-b", [("déc.", "Salaire", "5'000.00", "4'000.00", "-1'000.00")]))
+        self.o.cases["employe-a"][1].event_generate("<Button-1>")
+        self.f.tk.update()
+        self.assertEqual((self.o.lieu(), self.detail()), ((2026, "employe-a"), []))
+
+    def test_le_cadenas_attend_les_sources_et_l_absence_d_ecart(self):
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        verification.verifier(impot_source.page(2026), impot_source.contenu(2026))
+        verification.verifier(employes.page("employe-b", 2026), employes.contenu("employe-b", employes.lire("employe-b"), 2026))
+        self.o.actualiser()
+        self.assertEqual(self.o.bandeau.lbl_raison.cget("text"), "Des données du canton ne sont pas celles des contrats.")
+        verification.revoquer(impot_source.page(2026))
+        impot_source.ecrire(2026, [ligne("Employé A", [5000] * 12), ligne("Employé B", [5000] * 12)])
+        verification.verifier(impot_source.page(2026), impot_source.contenu(2026))
+        self.o.actualiser()
+        self.o.bandeau.btn_action.invoke()
+        self.assertTrue(verification.etat(controle_canton.page(2026)).verifiee)
+        self.assertEqual({t for e in ("employe-a", "employe-b") for t, _c in self.textes(e)}, {"✔ égal", ""})
+
+    def test_annee_vide_et_retour(self):
+        ici = self.o.lieu()
+        self.f.choix_annee.choisir(2024)
+        self.f.tk.update()
+        self.assertEqual((self.o.annee_montree(), self.o.cases), (2024, {}))
+        self.assertIn("Rien pour 2024", self.o.lbl_message.cget("text"))
+        self.o.aller(ici)
+        self.assertEqual((self.o.lieu(), len(self.o.cases)), (ici, 2))
+
+    def test_fichier_illisible(self):
+        impot_source.chemin(2026).write_bytes(b"abime")
+        self.o.actualiser()
+        self.assertIn("Lecture impossible", self.o.lbl_message.cget("text"))
+
+    def test_ouvrir_les_deux_pages_comparees(self):
+        self.o.btn_contrats.invoke()
+        self.assertEqual((self.f.employes.employe, self.f.employes.annee), ("employe-b", 2026))
+        self.o._ouvrir_impot()
+        self.assertEqual(self.f.salaires.v_page.get(), "impot_source")
+
+    def test_fenetre_etroite(self):
+        """Aucun titre d'onglet coupé à la taille d'ouverture, et la dernière colonne garde ses couleurs."""
+        from reconsigliere.affichage import px
+        self.f.tk.geometry(f"{px(1040)}x{px(800)}")
+        for _ in range(3):
+            self.f.tk.update()
+        if self.f.tk.winfo_width() < px(1040):
+            self.skipTest("écran trop petit")
+        self.assertEqual([b.cget("text") for b in self.f.barre_onglets.winfo_children() if b.winfo_width() < b.winfo_reqwidth()], [])
+        self.assertFalse(self.o.reglage.fixe.winfo_ismapped())
+        self.assertLessEqual(sum(self.o.arbre.column(c, "width") for c in self.o.arbre["columns"]), self.o.arbre.winfo_width())   # « Différence » entière
+        self.assertLessEqual(self.o.grille.winfo_reqwidth(), self.o.gauche.winfo_width())                                         # « Fin » entière
+
+    def test_place_entre_donnees_de_l_employe_et_salaires(self):
+        cles = list(self.f.cadres)
+        self.assertEqual(cles[cles.index("controle_canton") - 1:cles.index("controle_canton") + 2], ["employes", "controle_canton", "salaires"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,6 +19,8 @@ class Entree:
     quoi: str                        # une des sorties annoncées par ce contrat
     annees: tuple[int, ...] = (0,)   # années utilisées : 0 = l'année de la page, −1 = la précédente, 1 = la suivante
     obligatoire: bool = False        # vrai : sans contenu, la source bloque quand même la vérification
+    comparaison: bool = False        # vrai : montré à côté des chiffres de la page, sans y entrer. La page ne l'attend pas pour être vérifiée
+    sans_cadenas: bool = False       # vrai : la page en dépend, sans attendre que la source soit vérifiée. Ce qui bloque est dans chaine.py
 
 
 @dataclass(frozen=True)
@@ -83,10 +85,10 @@ _LISTE = [
     Contrat("salaires/assurances", "Salaires 2. Assurances", ("Taux, plafonds et montants LPP",),
             (Entree("ext/polices", "Taux, plafonds et montants LPP"), Entree("ext/paie", "Employés, bruts, LPP, impôt, taux")),
             groupe="salaires", onglet="salaires", page="assurances/{detail}/{annee}", dossiers=("entrees/12_assurances",)),
-    Contrat("impot_source", "Salaires 3. Impôt à la source", ("Impôt par employé et par mois",),
-            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),
-             Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True),
-             Entree("employes", "Mois soumis à l'impôt à la source", obligatoire=True)), groupe="impot_source", onglet="salaires",
+    Contrat("impot_source", "Salaires 3. Impôt à la source", ("Impôt par employé et par mois", "Salaire et bonus déclarés au canton par mois"),
+            (Entree("ext/impot", "Salaire, bonus, impôt et barème par mois"),   # page source : elle n'attend aucune autre page
+             Entree("employes", "Salaire brut, allocations et primes dus par mois", comparaison=True),
+             Entree("employes", "Mois soumis à l'impôt à la source", comparaison=True)), groupe="impot_source", onglet="salaires",
             page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
     _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
     _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("banques", "Transactions avec partenaire, catégorie, employé et mois"),
@@ -95,6 +97,7 @@ _LISTE = [
     _salaires("calcul", "6. Calcul", ("Net calculé", "Dû aux assurances et aux impôts"),
               Entree("salaires/assurances", "Taux, plafonds et montants LPP", obligatoire=True),
               Entree("salaires/employes", "Salaires bruts, allocations et primes par mois"), Entree("impot_source", "Impôt par employé et par mois"),
+              Entree("controle_canton", "Écarts entre les contrats et le canton", sans_cadenas=True),
               Entree("ext/paie", "Employés, bruts, LPP, impôt, taux"), Entree("ext/paie", "Net définitif et charges")),
     _salaires("reconciliation", "7. Réconciliation", ("À payer ou à récupérer par employé",),
               Entree("salaires/odoo", "Net Odoo", obligatoire=True), Entree("salaires/payes", "Payé par employé", (-2, -1, 0, 1), True),
@@ -116,6 +119,11 @@ _LISTE = [
             (Entree("ext/contrats", "Contrat, impôt à la source, famille et primes"),
              Entree("ext/contrats", "Ton choix du contrat en vigueur pour chaque mois")), groupe="employes", onglet="employes",
             page="employes/{detail}/{annee}", dossiers=("entrees/13_employes",)),
+    Contrat("controle_canton", "Contrôle canton", ("Écarts entre les contrats et le canton",),
+            (Entree("employes", "Salaire brut, allocations et primes dus par mois", obligatoire=True),
+             Entree("employes", "Mois soumis à l'impôt à la source", obligatoire=True),
+             Entree("impot_source", "Salaire et bonus déclarés au canton par mois", obligatoire=True)), groupe="controle_canton",
+            onglet="controle_canton", page="controle_canton/{annee}"),
     # ------------------------------------------------------------ documents
     _document("ensemble", "vue d'ensemble", "État de chaque document"),
     _document("plan_comptable", "plan comptable", "Comptes du document"),
@@ -160,12 +168,13 @@ SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les 
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
     **dict.fromkeys(("__main__", "affichage", "annee_choisie", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "config", "contrats", "copies", "fenetre", "installation", "ligne_chaine",
-                     "navigation", "nuage", "onglet_etapes", "outils", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
+                     "navigation", "nuage", "onglet_etapes", "outils", "petit_detail", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),
     **dict.fromkeys(("importation", "onglet_documents"), "documents"),
     **dict.fromkeys(("employes", "onglet_employes"), "employes"),
+    **dict.fromkeys(("controle_canton", "onglet_controle"), "controle_canton"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
     **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_salaires", "salaires"), "salaires"),
     **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
@@ -185,8 +194,8 @@ DOSSIERS_COMMUNS = {"entrees/11_verifications", "sorties/verifications"}
 
 @cache
 def avant(cle: str) -> tuple[str, ...]:
-    """Les sources directes, sans la page elle-même (une année peut partir de l'année précédente)."""
-    return tuple(dict.fromkeys(e.de for e in CONTRATS[cle].entrees if e.de != cle))
+    """Les sources directes, sans la page elle-même (une année peut partir de l'année précédente), ni ce qui sert seulement à comparer."""
+    return tuple(dict.fromkeys(e.de for e in CONTRATS[cle].entrees if e.de != cle and not e.comparaison))
 
 
 @cache
@@ -218,8 +227,8 @@ def niveau(cle: str) -> int:
 
 
 def liens(pages_seulement: bool = False) -> list[tuple[str, str]]:
-    """[(source, page qui l'utilise)], sans doublon."""
-    return [(s, c) for c in CONTRATS for s in avant(c) if not pages_seulement or CONTRATS[s].genre == PAGE]
+    """[(source, page qui l'utilise)], sans doublon, comparaisons comprises."""
+    return [(s, c) for c in CONTRATS for s in dict.fromkeys(e.de for e in CONTRATS[c].entrees if e.de != c) if not pages_seulement or CONTRATS[s].genre == PAGE]
 
 
 def partie(module: str) -> str | None:

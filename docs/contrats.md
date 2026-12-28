@@ -33,21 +33,22 @@ flowchart LR
   c24["Salaires Excel fiduciaire"]
   c25["Banques"]
   c26["Données de l'employé"]
-  c27["Documents : vue d'ensemble"]
-  c28["Documents : plan comptable"]
-  c29["Documents : bilan"]
-  c30["Documents : compte de résultat"]
-  c31["Documents : grand livre"]
-  c32["Documents : annexe"]
-  c33["Documents : autres pages"]
-  c34["Brevets"]
-  c35["Projets"]
-  c36["Revenus"]
-  c37["Plan comptable"]
-  c38["Partenaires"]
-  c39["Année comptable"]
-  c40["Réconciliation"]
-  c41["Apprentissage"]
+  c27["Contrôle canton"]
+  c28["Documents : vue d'ensemble"]
+  c29["Documents : plan comptable"]
+  c30["Documents : bilan"]
+  c31["Documents : compte de résultat"]
+  c32["Documents : grand livre"]
+  c33["Documents : annexe"]
+  c34["Documents : autres pages"]
+  c35["Brevets"]
+  c36["Projets"]
+  c37["Revenus"]
+  c38["Plan comptable"]
+  c39["Partenaires"]
+  c40["Année comptable"]
+  c41["Réconciliation"]
+  c42["Apprentissage"]
   c26 --> c15
   c2 --> c16
   c0 --> c16
@@ -60,6 +61,7 @@ flowchart LR
   c16 --> c20
   c15 --> c20
   c17 --> c20
+  c27 --> c20
   c0 --> c20
   c18 --> c21
   c19 --> c21
@@ -79,37 +81,39 @@ flowchart LR
   c5 --> c25
   c6 --> c25
   c4 --> c26
-  c11 --> c27
+  c26 --> c27
+  c17 --> c27
   c11 --> c28
   c11 --> c29
   c11 --> c30
   c11 --> c31
   c11 --> c32
   c11 --> c33
-  c12 --> c34
-  c13 --> c35
+  c11 --> c34
+  c12 --> c35
   c13 --> c36
-  c28 --> c37
-  c31 --> c37
-  c14 --> c37
-  c31 --> c38
-  c28 --> c38
+  c13 --> c37
+  c29 --> c38
+  c32 --> c38
   c14 --> c38
-  c37 --> c39
-  c38 --> c39
-  c34 --> c39
-  c35 --> c39
-  c36 --> c39
-  c7 --> c40
-  c8 --> c40
-  c9 --> c40
-  c10 --> c40
-  c37 --> c40
+  c32 --> c39
+  c29 --> c39
+  c14 --> c39
   c38 --> c40
-  c40 --> c41
+  c39 --> c40
+  c35 --> c40
+  c36 --> c40
+  c37 --> c40
+  c7 --> c41
+  c8 --> c41
+  c9 --> c41
   c10 --> c41
-  c37 --> c41
   c38 --> c41
+  c39 --> c41
+  c41 --> c42
+  c10 --> c42
+  c38 --> c42
+  c39 --> c42
 ```
 
 ## Classeur de paie
@@ -268,12 +272,13 @@ Ce qui sort :
 Ce qui entre :
 
 - Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
-- Salaire brut, allocations et primes dus par mois ← Données de l'employé
-- Mois soumis à l'impôt à la source ← Données de l'employé
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé (seulement pour comparer)
+- Mois soumis à l'impôt à la source ← Données de l'employé (seulement pour comparer)
 
 Ce qui sort :
 
 - Impôt par employé et par mois → Salaires 6. Calcul
+- Salaire et bonus déclarés au canton par mois → Contrôle canton
 
 ## Salaires 4. Fiches Odoo
 
@@ -304,6 +309,7 @@ Ce qui entre :
 - Taux, plafonds et montants LPP ← Salaires 2. Assurances
 - Salaires bruts, allocations et primes par mois ← Salaires 1. Employés
 - Impôt par employé et par mois ← Salaires 3. Impôt à la source
+- Écarts entre les contrats et le canton ← Contrôle canton (sans attendre son cadenas)
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie
 - Net définitif et charges ← Classeur de paie
 
@@ -385,9 +391,21 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Salaire brut, allocations et primes dus par mois → Salaires 1. Employés, Salaires 3. Impôt à la source
-- Mois soumis à l'impôt à la source → Salaires 3. Impôt à la source
+- Salaire brut, allocations et primes dus par mois → Salaires 1. Employés, Salaires 3. Impôt à la source, Contrôle canton
+- Mois soumis à l'impôt à la source → Salaires 3. Impôt à la source, Contrôle canton
 - Contrat en vigueur par mois : salaire annuel, taux, vacances, début et fin → repris par aucune autre page
+
+## Contrôle canton
+
+Ce qui entre :
+
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé
+- Mois soumis à l'impôt à la source ← Données de l'employé
+- Salaire et bonus déclarés au canton par mois ← Salaires 3. Impôt à la source
+
+Ce qui sort :
+
+- Écarts entre les contrats et le canton → Salaires 6. Calcul
 
 ## Documents : vue d'ensemble
 
