@@ -196,6 +196,43 @@ class TestSansClasseur(AvecCalcul):
         self.assertIn("Aucun classeur de paie 2025 lu", " ".join(p["point"] for p in pages["points"]["points"]))
 
 
+class TestCeQuiManque(AvecCalcul):
+    """Une page vide dit ce qui lui manque vraiment."""
+
+    def message(self, cle, annee=2025):
+        return salaires.contenus(annee)[cle]["vue"]["message"]
+
+    def test_classeur_present_mais_pas_lu(self):
+        self.classeur()
+        for cle in ("odoo", "payes", "reconciliation"):
+            self.assertIn("est dans le dossier, mais pas encore lu", self.message(cle), cle)
+            self.assertNotIn("dépose-le", self.message(cle), cle)
+        self.assertIn("« Lire les documents » montre", self.message("calcul"))
+
+    def test_classeur_absent(self):
+        self.assertIn("dépose-le dans entrees › 08_salaires", self.message("odoo"))
+
+    def test_le_calcul_nomme_les_assurances_a_remplir(self):
+        ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0))
+        assurances_fictives.verifier(2025, sauf=("laa",))
+        assurances.chemin("laa", 2025).unlink()
+        self.assertIn("À remplir dans 2. Assurances : Accidents (LAA)", self.message("calcul"))
+        self.assertIn("n'est pas obligatoire", self.message("calcul"))
+        self.assertNotIn("dépose-le", self.message("calcul"))
+
+    def test_le_calcul_demande_les_contrats(self):
+        assurances_fictives.verifier(2025)
+        self.assertIn("Aucun salaire 2025 dans 1. Employés", self.message("calcul"))
+
+    def test_odoo_quand_le_calcul_se_fait_sans_classeur(self):
+        ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0))
+        assurances_fictives.verifier(2025)
+        self.assertEqual(self.message("calcul"), "")
+        self.assertIn("Aucun classeur de paie 2025", self.message("odoo"))
+        self.classeur()
+        self.assertIn("pas encore lu", self.message("odoo"))
+
+
 class TestDansLesEtapes(AvecCalcul):
     def test_la_reconciliation_part_des_nets_calcules(self):
         self.lire()

@@ -385,6 +385,7 @@ flowchart LR
   m_salaires__copie --> m_salaires__reconciliation
   m_salaires__copie --> m_verification
   m_salaires__etapes --> m_config
+  m_salaires__etapes --> m_salaires__calcul
   m_salaires__etapes --> m_salaires__lecture_etapes
   m_salaires__etapes --> m_salaires__lecture_paie
   m_salaires__etapes --> m_salaires__paiements
@@ -491,9 +492,9 @@ flowchart LR
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
 | [resultats](modules/resultats.md) | `src/reconsigliere/resultats.py` | 54 | __main__, chaine, fenetre |
 | [salaires.bruts](modules/salaires/bruts.md) | `src/reconsigliere/salaires/bruts.py` | 70 | chaine, onglet_bruts, onglet_salaires, salaires.calcul, salaires.copie, salaires.export_etapes |
-| [salaires.calcul](modules/salaires/calcul.md) | `src/reconsigliere/salaires/calcul.py` | 239 | — |
+| [salaires.calcul](modules/salaires/calcul.md) | `src/reconsigliere/salaires/calcul.py` | 254 | salaires.etapes |
 | [salaires.copie](modules/salaires/copie.md) | `src/reconsigliere/salaires/copie.py` | 141 | chaine, onglet_bruts, onglet_salaires |
-| [salaires.etapes](modules/salaires/etapes.md) | `src/reconsigliere/salaires/etapes.py` | 307 | onglet_salaires, salaires.copie, salaires.export_etapes |
+| [salaires.etapes](modules/salaires/etapes.md) | `src/reconsigliere/salaires/etapes.py` | 327 | onglet_salaires, salaires.copie, salaires.export_etapes |
 | [salaires.export_etapes](modules/salaires/export_etapes.md) | `src/reconsigliere/salaires/export_etapes.py` | 185 | — |
 | [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | banques.export, onglet_assurances, onglet_banques, onglet_salaires, salaires.export_etapes, salaires.lecture_paie, salaires.paiements, salaires.reconciliation |
 | [salaires.lecture_etapes](modules/salaires/lecture_etapes.md) | `src/reconsigliere/salaires/lecture_etapes.py` | 162 | salaires.calcul, salaires.etapes |

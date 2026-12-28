@@ -11,6 +11,8 @@ change le signe écrit à côté, pas le montant. Le classeur de paie sert à co
 Il ne remplace un chiffre que si la page n'a rien du tout : aucun tableau d'impôt pour l'année, ou un employé sans contrat. La page Calcul dit alors ce qui en vient, et
 un point nomme l'employé. Une année sans classeur de paie se calcule aussi.
 
+Quand l'année ne peut pas encore se calculer sans classeur, `ce_qui_manque` le dit à la page « Calcul » : les assurances qui ont une case vide, sinon les contrats.
+
 Pour chaque employé et chaque mois :
 
 - cotisation = salaire soumis × taux du mois, arrondie à 5 centimes, part employé et part employeur séparées ;
@@ -45,14 +47,15 @@ Rien : il rend la lecture avec son calcul remplacé. Le calcul, la réconciliati
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/calcul.py` (239 lignes)
+- **Fichier :** `src/reconsigliere/salaires/calcul.py` (254 lignes)
 - **Dépend de :** [assurances](../assurances.md), [config](../config.md), [employes](../employes.md), [impot_source](../impot_source.md), [salaires.bruts](bruts.md), [salaires.lecture_etapes](lecture_etapes.md)
-- **Utilisé par :** aucun module (point d'entrée)
+- **Utilisé par :** [salaires.etapes](etapes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
 - `arrondir` : Aux 5 centimes les plus proches, comme l'ARRONDI.AU.MULTIPLE du classeur.
+- `ce_qui_manque` : Ce qu'il faut remplir pour que l'année se calcule sans classeur de paie.
 - `appliquer` : La lecture avec le calcul refait, et « calcul » : {fait, a_completer, raison, points, pages, remplaces}. `pages` : vrai si les chiffres viennent
 - `nets` : {employé: net de l'année} si le calcul a été refait, sinon rien.
 <!-- fin-auto -->

@@ -186,15 +186,30 @@ def _sans_classeur(annee: int) -> dict:
                                                "controles": []}}
 
 
+def _taux_de_l_annee(annee: int) -> tuple[dict, list[str], str]:
+    """(taux par assurance, assurances qui manquent, pourquoi les taux sont illisibles)."""
+    try:
+        taux, illisible = (assurances.du_jour if config.SALAIRES_DEPUIS_LES_PAGES else assurances.verifiees)(annee), ""
+    except assurances.FormatInconnu as e:
+        taux, illisible = {}, str(e)
+    return taux, [a.titre for a in assurances.ASSURANCES.values() if a.cle not in taux], illisible
+
+
+def ce_qui_manque(annee: int) -> str:
+    """Ce qu'il faut remplir pour que l'année se calcule sans classeur de paie."""
+    _taux_lus, manquent, illisible = _taux_de_l_annee(annee)
+    if illisible:
+        return illisible
+    if manquent:
+        return f"À remplir dans 2. Assurances : {', '.join(manquent)}"
+    return f"Aucun salaire {annee} dans 1. Employés : ajoute les contrats dans Données de l'employé"
+
+
 def appliquer(annee: int, lecture: dict | None) -> dict | None:
     """La lecture avec le calcul refait, et « calcul » : {fait, a_completer, raison, points, pages, remplaces}. `pages` : vrai si les chiffres viennent
     des pages, vérifiées ou non ; `remplaces` : ce qui vient quand même du classeur. La lecture d'origine n'est pas modifiée."""
-    pages, illisible = config.SALAIRES_DEPUIS_LES_PAGES, ""
-    try:
-        taux = (assurances.du_jour if pages else assurances.verifiees)(annee)
-    except assurances.FormatInconnu as e:
-        taux, illisible = {}, str(e)
-    manquent = [a.titre for a in assurances.ASSURANCES.values() if a.cle not in taux]
+    pages = config.SALAIRES_DEPUIS_LES_PAGES
+    taux, manquent, illisible = _taux_de_l_annee(annee)
     bases, remplaces = _bases_des_pages(annee, lecture) if pages else (None, [])
     if lecture is None:
         if manquent or not bases:

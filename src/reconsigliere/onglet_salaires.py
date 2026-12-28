@@ -271,7 +271,7 @@ class OngletSalaires:
     def _dire_lecture(self, annee: int) -> None:
         lecture = lectures.derniere(annee)
         if lecture is None:
-            self.lbl_lecture.configure(text=AIDE if annee in self.connues else f"{annee_choisie.rien(annee, self.connues)} {AIDE}")
+            self.lbl_lecture.configure(text=self.actuels["odoo"]["vue"]["message"] if annee in self.connues else f"{annee_choisie.rien(annee, self.connues)} {AIDE}")
             return
         self.lbl_lecture.configure(text=(
             f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."

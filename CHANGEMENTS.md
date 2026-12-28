@@ -1,5 +1,10 @@
 # Changements
 
+## 0.28.1 — une page de Salaires vide dit ce qui lui manque
+
+- Quand le classeur de paie est dans le dossier mais pas encore lu, les pages demandent de cliquer sur « Lire les documents », et non plus de le déposer.
+- 6. Calcul vide nomme les assurances à remplir, ou demande les contrats. Il rappelle que l'Excel de paie n'est pas obligatoire. Aucun calcul ne change.
+
 ## 0.28.0 — toute la chaîne en bas de chaque page, et un cadenas par employé
 
 - En bas de chaque page, une ligne de cases montre les étapes des données : grise sans données, orange si une donnée n'est pas vérifiée, verte si toutes le sont.

@@ -9,9 +9,9 @@ from __future__ import annotations
 from datetime import datetime
 
 from .. import config
-from . import paiements, reconciliation
+from . import calcul, paiements, reconciliation
 from .lecture_etapes import somme
-from .lecture_paie import MOIS
+from .lecture_paie import MOIS, trouver_classeur
 
 SEUIL = config.SEUIL_EN_ORDRE
 # Clé (nom dans l'historique des vérifications, ne jamais la changer) → titre. 2 et 3 sont Assurances et Impôt à la source : onglet_salaires.
@@ -205,10 +205,26 @@ def _vue(cle: str, source: str, colonnes: list, colonnes_detail: list) -> dict:
             "lignes": [], "detail": {}, "message": ""}
 
 
-def _message(annee: int, lecture: dict | None, onglets: tuple) -> str:
-    if lecture is None:
-        return (f"Aucun classeur de paie {annee} lu : dépose-le dans entrees › 08_salaires, puis clique sur "
-                f"« Lire les documents ».")
+def _pas_lu(annee: int, present: bool) -> str:
+    """Le classeur de paie de l'année attend d'être lu, ou il n'est pas dans le dossier : ce n'est pas la même chose à faire."""
+    if present:
+        return f"Le classeur de paie {annee} est dans le dossier, mais pas encore lu : clique sur « Lire les documents »."
+    return f"Aucun classeur de paie {annee} : dépose-le dans entrees › 08_salaires, puis clique sur « Lire les documents »."
+
+
+def _calcul_vide(annee: int, present: bool) -> str:
+    """Le calcul n'a besoin que des pages : dire laquelle remplir, pas de déposer un classeur."""
+    if not config.SALAIRES_DEPUIS_LES_PAGES:
+        return _pas_lu(annee, present)
+    suite = ("En attendant, « Lire les documents » montre le calcul de ton classeur de paie." if present
+             else "L'Excel de paie n'est pas obligatoire : il sert à comparer.")
+    return f"Pas encore de calcul {annee}. {calcul.ce_qui_manque(annee).rstrip('.')}. {suite}"
+
+
+def _message(lecture: dict | None, onglets: tuple, pas_lu: str) -> str:
+    """Pourquoi la page est vide. `pas_lu` : ce qu'elle dit tant que le classeur n'est pas lu."""
+    if lecture is None or lecture.get("sans_classeur") and any(o in lecture["valeurs"]["manquants"] for o in onglets):
+        return pas_lu
     absents = [o for o in onglets if o in lecture["valeurs"]["manquants"]]
     return f"Onglet {', '.join(absents)} absent du classeur de paie : ajoute-le, puis relis les documents." if absents else ""
 
@@ -219,7 +235,7 @@ def bruts_du_classeur(lecture: dict | None) -> dict[str, list]:
     return {nom: mois for nom, mois in lus.items() if mois}
 
 
-def _vue_payes(annee: int, fiches: dict) -> dict:
+def _vue_payes(annee: int, fiches: dict, pas_lu: str = "") -> dict:
     v = _vue("payes", paiements.source(annee, fiches["n"]),
              [("Employé", "texte"), (f"Salaire {annee}", "chf"), ("Autres années, bonus", "chf"), ("Frais", "chf"),
               ("Prêts", "chf"), ("Total viré", "chf")],
@@ -227,8 +243,8 @@ def _vue_payes(annee: int, fiches: dict) -> dict:
               ("Type", "texte"), ("Imputation", "texte")])
     virements = _virements(fiches)
     if not virements:
-        v["message"] = (f"Aucun virement {annee} : dépose le classeur de paie avec son onglet Bank Transactions dans "
-                        f"entrees › 08_salaires, puis clique sur « Lire les documents ».")
+        v["message"] = pas_lu or (f"Aucun virement {annee} : dépose le classeur de paie avec son onglet Bank Transactions dans "
+                                  f"entrees › 08_salaires, puis clique sur « Lire les documents ».")
     noms = [d["employe"] for d in fiches["n"]["du"]] if fiches["n"] else []
     for nom in noms + sorted({x["employe"] for x in virements} - set(noms)):
         miens = sorted((x for x in virements if x["employe"] == nom), key=lambda x: x["date"] or datetime.max)
@@ -260,10 +276,11 @@ def _source_du_calcul(annee: int, lecture: dict | None) -> str:
     return "calcul de ton classeur de paie (DEFINITIVE)" + (f". {c['raison']}" if c.get("raison") else "")
 
 
-def _vue_nets(annee: int, lecture: dict | None, cle: str, onglet: str, code_brut: str, code_net: str, employeur: bool) -> dict:
+def _vue_nets(lecture: dict | None, cle: str, onglet: str, code_brut: str, code_net: str, employeur: bool,
+              pas_lu: str) -> dict:
     colonnes = [("Employé", "texte"), ("Brut", "chf"), ("Retenues", "chf"), ("Net", "chf")]
     v = _vue(cle, onglet, colonnes + ([("Part employeur", "chf")] if employeur else []), COLONNES_MOIS)
-    v["message"] = _message(annee, lecture, (onglet,))
+    v["message"] = _message(lecture, (onglet,), pas_lu)
     if v["message"]:
         return v
     for e in lecture["valeurs"]["employes"]:
@@ -277,13 +294,13 @@ def _vue_nets(annee: int, lecture: dict | None, cle: str, onglet: str, code_brut
     return v
 
 
-def _vue_reconciliation(annee: int, lecture: dict | None, r: dict) -> dict:
+def _vue_reconciliation(lecture: dict | None, r: dict, pas_lu: str) -> dict:
     v = _vue("reconciliation", "Calcul, fiches Odoo et banque",
              [("Employé", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé", "chf"), ("Écart de calcul", "chf"),
               ("Écart de paiement", "chf"), ("Résultat", "chf"), ("État", "texte")],
              [("Mois", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé (onglet PAYé)", "chf"),
               ("Écart de calcul", "chf"), ("Écart de paiement", "chf")])
-    v["message"] = _message(annee, lecture, ())
+    v["message"] = _message(lecture, (), pas_lu)
     if lecture is None:
         return v
     for x in r["lignes"]:
@@ -301,7 +318,10 @@ def _vue_reconciliation(annee: int, lecture: dict | None, r: dict) -> dict:
 def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) -> list[dict]:
     """Une vue par étape : titre, source, colonnes, lignes par employé, détail d'un employé, message si l'étape est vide."""
     r = r or reconcilier(annee, lecture, fiches)
-    calcul = _vue_nets(annee, lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True)
-    calcul["source"] = _source_du_calcul(annee, lecture)
-    return [_vue_nets(annee, lecture, "odoo", "ODOO", "5000", "ODOO NET", False),
-            _vue_payes(annee, fiches), calcul, _vue_reconciliation(annee, lecture, r)]
+    sans_lecture = lecture is None or bool(lecture.get("sans_classeur"))
+    present = sans_lecture and trouver_classeur(annee) is not None
+    pas_lu = _pas_lu(annee, present) if sans_lecture else ""
+    nets = _vue_nets(lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True, _calcul_vide(annee, present) if lecture is None else "")
+    nets["source"] = _source_du_calcul(annee, lecture) if lecture else ""
+    return [_vue_nets(lecture, "odoo", "ODOO", "5000", "ODOO NET", False, pas_lu),
+            _vue_payes(annee, fiches, pas_lu if present else ""), nets, _vue_reconciliation(lecture, r, pas_lu)]

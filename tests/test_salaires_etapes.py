@@ -320,7 +320,7 @@ class TestVues(AvecLecture):
         vues = etapes.vues(2026, None, {"n": None, "prec": None, "suiv": None, "prec2": None})
         for v in vues:
             self.assertEqual(v["lignes"], [])
-            self.assertIn("08_salaires", v["message"])
+            self.assertIn("2. Assurances" if v["cle"] == "calcul" else "08_salaires", v["message"])   # le calcul se fait sans classeur
 
     def test_onglet_absent_le_dit_dans_sa_vue(self):
         self.lire(sans=("ODOO",))
