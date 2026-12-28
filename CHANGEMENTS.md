@@ -1,5 +1,12 @@
 # Changements
 
+## 0.28.5 — Impôt à la source se verrouille sans attendre les employés
+
+- Salaires 3. Impôt à la source est une page source : tu la verrouilles quand ses chiffres sont ceux du canton. Elle n'attend plus les pages des employés,
+  et un écart avec un contrat ne bloque plus son verrou. Un contrat modifié ensuite ne la touche plus.
+- Les écarts restent en rouge sur la page. Ils bloquent maintenant 6. Calcul, qui réunit l'impôt et les contrats ; la raison est écrite à côté du bouton.
+- Un carré est vert si les montants sont égaux et que tu as vérifié les deux pages, l'impôt et l'employé. Aucun montant ne change.
+
 ## 0.28.4 — moins de texte sur les pages
 
 - La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.

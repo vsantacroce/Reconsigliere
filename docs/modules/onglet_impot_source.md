@@ -6,7 +6,7 @@ Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'ann�
 
 - **Contrôle** (à l'ouverture) : un tableau quadrillé avec, par employé, trois lignes : le salaire de chaque mois, l'impôt de chaque mois, et un petit carré de contrôle.
   Le total de l'année est à droite, après décembre, et reste visible quand les mois défilent ; celui de tous les employés en bas. Gris : rien ce mois-là, par exemple après un départ. Bleu : totaux depuis janvier égaux à ceux du
-  contrat. Vert : égaux, et tu as vérifié la page de l'employé. Rouge : différents. Un clic sur le nom ouvre les contrats, un clic sur un carré ouvre le détail.
+  contrat. Vert : égaux, et tu as vérifié cette page et celle de l'employé. Rouge : différents. Un clic sur le nom ouvre les contrats, un clic sur un carré ouvre le détail.
 - **Détail**, en cliquant sur une case : mois par mois et depuis janvier, le contrat, l'impôt et l'écart ; une phrase dit à partir de quel mois les totaux sont
   différents, et pourquoi rien n'est vert. Un bouton ouvre ses contrats.
 - **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année après décembre, toujours visible, et celui de tous les employés.
@@ -16,7 +16,7 @@ Excel de l'année et son dossier.
 
 ## Ce qu'il lit
 
-Le tableau préparé par [impot_source](impot_source.md), et l'état de la page de chaque employé ([chaine](chaine.md)). Si la page est vérifiée (« Déverrouiller » pour la modifier), il affiche la copie gardée par la vérification, pas le fichier.
+Le tableau préparé par [impot_source](impot_source.md), et l'état de la page de chaque employé ([chaine](chaine.md)). Si la page est vérifiée (« Déverrouiller » pour la modifier), il affiche la copie gardée par la vérification, pas le fichier ; la comparaison suit les contrats du jour.
 
 ## Ce qu'il écrit
 
@@ -37,7 +37,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (294 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (297 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

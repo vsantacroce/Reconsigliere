@@ -34,8 +34,9 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
 - **`moment`** : pendant un affichage, chaque dossier n'est parcouru qu'une fois, sinon l'ouverture de Salaires devient lente sous Windows. Rien ne doit être écrit pendant ce temps.
 - **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
-  dossier montrerait un état ancien. L'impôt à la source dépend aussi des données des employés et de leurs vérifications.
-- **Impôt à la source** a une condition de plus : ses totaux doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque le badge.
+  dossier montrerait un état ancien. Les écarts entre l'impôt et les contrats dépendent aussi des vérifications de ces deux pages.
+- **6. Calcul** a une condition de plus : les salaires de l'impôt à la source doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque son badge.
+- **Une entrée « seulement pour comparer »** ne bloque pas la page et ne la place pas après sa source : Impôt à la source est au début de la chaîne.
 - La réconciliation attend les années comptables qui couvrent les dates de ses transactions ; l'apprentissage attend la dernière année ouverte.
 - Un classeur posé à la main dans `entrees/06_societe/imports`, sans passer par l'onglet Documents, remplit l'année comptable mais n'a pas de page
   Documents : la chaîne ne peut pas le montrer.
@@ -45,7 +46,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/chaine.py` (454 lignes)
+- **Fichier :** `src/reconsigliere/chaine.py` (455 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [impot_source](impot_source.md), [onglets_societe](onglets_societe.md), [resultats](resultats.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [verification](verification.md)
 - **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_bruts](onglet_bruts.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune

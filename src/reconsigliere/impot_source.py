@@ -1,6 +1,7 @@
 """Impôt à la source : le tableau d'une année, un fichier Excel par année, de la même forme que le tableau du programme de paie.
 
-Les salaires et les primes du tableau sont comparés à ceux des contrats (employes.py) : l'impôt en dépend.
+Le tableau est une source : il se vérifie contre la page du canton, sans attendre une autre page. Ses salaires et ses primes sont comparés à ceux
+des contrats (employes.py) ; un écart se voit sur la page et bloque seulement la vérification du calcul.
 Quatre montants par employé et par mois (PBI, PNR, IS, Cor) et le barème. Une case vide veut dire « rien ce mois-là », pas zéro.
 """
 
@@ -182,9 +183,23 @@ def _controle(tableau: dict, annee: int) -> list[dict]:
 
 
 def contenu(annee: int) -> dict | None:
-    """La page de l'année : le tableau, et sa comparaison avec les données des employés."""
+    """La page de l'année : le tableau, tel que la source le donne. C'est ce que garde une vérification."""
     tableau = lire(annee)
-    return {**tableau, "annee": annee, "controle": _controle(tableau, annee)} if tableau else None
+    return {**tableau, "annee": annee} if tableau else None
+
+
+def comparer(tableau: dict) -> dict:
+    """Le tableau avec sa comparaison aux contrats du jour, même s'il vient d'une copie vérifiée."""
+    return {**tableau, "controle": _controle(tableau, tableau["annee"])}
+
+
+def ecarts_du_jour(annee: int) -> list[str]:
+    """Les écarts entre le tableau qui va dans le calcul et les contrats. Un fichier illisible n'en donne pas : sa page le dit déjà."""
+    try:
+        tableau = du_jour(annee)
+        return ecarts(comparer({**tableau, "annee": annee})) if tableau else []
+    except (FormatInconnu, FichierOuvert, employes.FormatInconnu, OSError):
+        return []
 
 
 def du_jour(annee: int) -> dict | None:
@@ -228,12 +243,12 @@ def debut_ecart(cases: list[str], jusqu_a: int) -> str:
 
 
 def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
-    """Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
+    """Ce qui empêche de vérifier le calcul : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
     jusqu_a, trouves = dernier_mois(tableau, aujourdhui), []
     for ligne in tableau["controle"]:
         depuis = debut_ecart(etats(ligne, jusqu_a), jusqu_a)
         if depuis:
-            trouves.append(f"l'écart avec le contrat ({ligne['nom']}, depuis {depuis})")
+            trouves.append(f"l'écart entre l'impôt à la source et le contrat ({ligne['nom']}, depuis {depuis})")
     return trouves
 
 
@@ -255,7 +270,5 @@ def lignes(tableau: dict) -> list[dict]:
 
 def valeurs(tableau: dict) -> dict:
     """{« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau."""
-    trouvees = {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}
-    # Une copie vérifiée avant la version 0.21.0 n'a pas de comparaison avec les contrats.
-    return trouvees | {f"{x['nom']}, {titre} selon le contrat, {m}": v for x in tableau.get("controle", [])
-                       for titre, champ, _impot in COMPARES for m, v in zip(MOIS, x[champ])}
+    # Une copie vérifiée de la version 0.21.0 à la 0.28.4 garde aussi les contrats : ils ne sont pas les chiffres de la page.
+    return {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}

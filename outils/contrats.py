@@ -197,7 +197,8 @@ def _controler_preuves(racine: Path, c) -> list[str]:
 def _photo(c) -> dict[str, dict]:
     """Ce à quoi V donne son accord : ce qui entre, ce qui sort, où sont les fichiers, le nom dans l'historique. Pas les titres."""
     return {x.cle: {"titre": x.titre, "sorties": list(x.sorties), "dossiers": list(x.dossiers), "page": getattr(x, "page", ""),
-                    "entrees": [{"de": e.de, "quoi": e.quoi, "annees": list(e.annees), "obligatoire": getattr(e, "obligatoire", False)}
+                    "entrees": [{"de": e.de, "quoi": e.quoi, "annees": list(e.annees), "obligatoire": getattr(e, "obligatoire", False),
+                                 **({"comparaison": True} if getattr(e, "comparaison", False) else {})}
                                 for e in x.entrees]} for x in c.CONTRATS.values()}
 
 
@@ -218,7 +219,8 @@ def _phrases(contrat: dict | None, titres: dict[str, str]) -> list[str]:
     entrees = []
     for e in contrat["entrees"]:
         annees = "" if e["annees"] == [0] else f" ({', '.join(noms[a] for a in e['annees'])})"
-        entrees.append(f"entre : {e['quoi']}, depuis {titres.get(e['de'], e['de'])}{annees}{', obligatoire' if e['obligatoire'] else ''}")
+        entrees.append(f"entre : {e['quoi']}, depuis {titres.get(e['de'], e['de'])}{annees}{', obligatoire' if e['obligatoire'] else ''}"
+                       f"{', seulement pour comparer' if e.get('comparaison') else ''}")
     return [*entrees, *(f"sort : {s}" for s in contrat["sorties"]), *(f"dossier : {d}" for d in contrat["dossiers"]),
             *([f"nom dans l'historique : {contrat['page']}"] if contrat["page"] else [])]
 
@@ -310,7 +312,7 @@ def page(c) -> str:
             lignes.append("Vient de l'extérieur : " + ", ".join(f"`{d}`" for d in x.dossiers) + ".")
         else:
             lignes.append("Ce qui entre :")
-            lignes += ["", *(f"- {e.quoi} ← {c.CONTRATS[e.de].titre}{_annees(e)}" for e in x.entrees)]
+            lignes += ["", *(f"- {e.quoi} ← {c.CONTRATS[e.de].titre}{_annees(e)}{' (seulement pour comparer)' if getattr(e, 'comparaison', False) else ''}" for e in x.entrees)]
         lignes += ["", "Ce qui sort :", ""]
         for s in x.sorties:
             vers = [c.CONTRATS[p].titre for p in c.utilisee_par(x.cle, s)]

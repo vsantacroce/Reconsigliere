@@ -285,12 +285,16 @@ class TestBanquesEtImpot(Preuves):
 
     @preuve("employes", "impot_source")
     def test_salaire_du_contrat(self):
-        self.test_tableau_de_l_impot()
+        """Le contrat est comparé, sans entrer dans les chiffres de la page : c'est la comparaison qui change."""
+        impot_source.ecrire(2025, [{"nom": "Employé A", "PBI": [5000] * 12, **{r: [None] * 12 for r in ("PNR", "IS", "Barème", "Cor")}, "annee": {}}])
         cle = ajouter("Employé A", 2025, contrat("2025-01-01"))
-        with self.change():
-            verification.revoquer(employes.page(cle, 2025))
-            employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
-            verifier(cle, 2025)
+        avant = self.contenu("impot_source")
+        self.assertEqual(impot_source.ecarts_du_jour(2025), [])
+        verification.revoquer(employes.page(cle, 2025))
+        employes.enregistrer(cle, 2025, {**employes.lignes_de(employes.lire(cle), 2025), "contrats": [contrat("2025-01-01", 72000)]})
+        verifier(cle, 2025)
+        self.assertEqual(len(impot_source.ecarts_du_jour(2025)), 1)
+        self.assertEqual(self.contenu("impot_source"), avant)
 
 
 class TestDocuments(Preuves):

@@ -268,12 +268,13 @@ Ce qui sort :
 Ce qui entre :
 
 - Salaire, bonus, impôt et barème par mois ← Tableau de l'impôt à la source
-- Salaire brut, allocations et primes dus par mois ← Données de l'employé
-- Mois soumis à l'impôt à la source ← Données de l'employé
+- Salaire brut, allocations et primes dus par mois ← Données de l'employé (seulement pour comparer)
+- Mois soumis à l'impôt à la source ← Données de l'employé (seulement pour comparer)
 
 Ce qui sort :
 
 - Impôt par employé et par mois → Salaires 6. Calcul
+- Salaire et bonus déclarés au canton par mois → Salaires 6. Calcul
 
 ## Salaires 4. Fiches Odoo
 
@@ -304,6 +305,7 @@ Ce qui entre :
 - Taux, plafonds et montants LPP ← Salaires 2. Assurances
 - Salaires bruts, allocations et primes par mois ← Salaires 1. Employés
 - Impôt par employé et par mois ← Salaires 3. Impôt à la source
+- Salaire et bonus déclarés au canton par mois ← Salaires 3. Impôt à la source
 - Employés, bruts, LPP, impôt, taux ← Classeur de paie
 - Net définitif et charges ← Classeur de paie
 
