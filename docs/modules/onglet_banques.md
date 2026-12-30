@@ -7,6 +7,7 @@ Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : s
 - **Relevé bancaire** : une ligne par mois ([banques.releve](banques/releve.md)) et, dessous, les écritures du mois choisi, avec les libellés de la banque. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
 - **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les versements aux employés ont un fond vert, les autres lignes d'un mois pas encore verrouillé un fond orange.
 - **Par employé**, dans Travail : à gauche les employés avec le nombre et le total des versements, à droite tous les versements de la personne choisie, avec leur nature et l'origine du nom ([banques.par_employe](banques/par_employe.md)). Cette vue réunit tous les comptes de l'année, donc sans le badge, qui vaut pour un seul compte.
+- **Les filtres** de Travail sont à côté des boutons « Toutes les écritures » et « Par employé » si la fenêtre est assez large, sinon dessous. Le tableau gagne ainsi une rangée.
 - **La colonne « Employé »** de Travail montre aussi le nom lu dans la sous-catégorie ou chez la banque. Ce nom n'est pas écrit dans le journal.
 - **Les deux tableaux de « Relevé bancaire »** se partagent la hauteur. Les douze mois passent d'abord : à 200 % avec des tableaux à 130 %, ils se voient tous en plein écran. Dans une fenêtre plus petite, la liste commence à janvier et les écritures du mois gardent quelques lignes. Un essai le vérifie aux tailles du PC de V.
 - **Les colonnes de « Relevé bancaire »** tiennent dans la fenêtre à sa taille d'ouverture. Dans « Tous les comptes », « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
@@ -44,7 +45,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (773 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (793 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

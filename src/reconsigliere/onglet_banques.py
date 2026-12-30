@@ -6,7 +6,7 @@ relu toutes les 3 secondes tant que l'onglet est affiché.
 
 from __future__ import annotations
 
-from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
+from tkinter import StringVar, filedialog, font, messagebox, simpledialog, ttk
 
 from .affichage import px
 from . import annee_choisie, bandeau_verification, cadenas, chaine, config, onglet_etapes, tableaux, verification
@@ -18,6 +18,7 @@ TITRE = "Banques"
 TOUS = "Tous les comptes"
 TOUS_ETATS = "Toutes les lignes"
 SURVEILLER_MS = 3000
+A_LA_SUITE = "   |   "   # le détail d'une ligne de Travail tient sur moins de rangées
 EMPLOYES = "employes"   # dans Travail : les versements réunis par employé
 VUES = [("ecritures", "Toutes les écritures"), (EMPLOYES, "Par employé")]
 PAGES = [("releve", "Relevé bancaire"), ("travail", "Travail"), ("historique", "Historique")]
@@ -132,9 +133,15 @@ class OngletBanques:
         self.v_vue = StringVar(value=VUES[0][0])
         self.choix_vue = ttk.Frame(self.pages["travail"])
         self.choix_vue.pack(fill="x", pady=(0, 6))
+        style = ttk.Style(parent)
+        normale, grasse = (font.Font(root=parent, font=style.lookup("Onglet.TRadiobutton", "font", etat)) for etat in ([], ["selected"]))
+        self.boutons_vue = []
         for cle, titre in VUES:
-            ttk.Radiobutton(self.choix_vue, text=titre, value=cle, variable=self.v_vue, style="Onglet.TRadiobutton",
-                            command=self._montrer_page).pack(side="left", padx=(0, 4), ipadx=px(10))   # le bouton choisi est en gras, donc plus large
+            de_plus = max(0, grasse.measure(titre) - normale.measure(titre))   # le bouton choisi est en gras, donc plus large
+            self.boutons_vue.append(ttk.Radiobutton(self.choix_vue, text=titre, value=cle, variable=self.v_vue, style="Onglet.TRadiobutton",
+                            command=self._montrer_page))
+            self.boutons_vue[-1].pack(side="left", padx=(0, 4), ipadx=px(8) + de_plus // 2)
+        self.pages["travail"].bind("<Configure>", lambda _e: self._ranger_filtres())
         self.lbl_versements = ttk.Label(self.choix_vue, style="Chemin.TLabel", text="")
         self.lbl_versements.pack(side="right")
         self.vues = {cle: ttk.Frame(self.pages["travail"]) for cle, _titre in VUES}
@@ -295,11 +302,24 @@ class OngletBanques:
         self._remplir_employes()
         if self.v_page.get() != "releve" and not self._par_employe():   # le relevé se verrouille mois par mois ; « Par employé » réunit tous les comptes
             self.bandeau.place.pack(fill="x", after=self.barre)
-        if self.v_page.get() == "travail" and not self._par_employe():
-            self.filtres.pack(in_=self.vues["ecritures"], fill="x", pady=(0, 6), before=self.arbre_travail.master)
+        self._ranger_filtres()
         self.pages[self.v_page.get()].pack(fill="both", expand=True)
         self._detailler("")
         self._dire_message()
+
+    def _ranger_filtres(self) -> None:
+        """À côté des boutons quand la fenêtre est assez large, sinon dessous : une rangée de moins laisse voir plus de lignes."""
+        if self.v_page.get() != "travail" or self._par_employe():
+            return
+        boutons = sum(b.winfo_reqwidth() + px(8) for b in self.boutons_vue)
+        a_cote = boutons + self.filtres.winfo_reqwidth() + px(20) <= self.pages["travail"].winfo_width()
+        cadre = self.choix_vue if a_cote else self.vues["ecritures"]
+        if self.filtres.winfo_manager() and self.filtres.pack_info()["in"] == cadre:
+            return
+        if a_cote:
+            self.filtres.pack(in_=cadre, side="left", fill="x", expand=True, padx=(px(12), 0), pady=0)
+        else:
+            self.filtres.pack(in_=cadre, side="top", fill="x", expand=False, padx=0, pady=(0, 6), before=self.arbre_travail.master)
 
     # ------------------------------------------------------------ lecture
 
@@ -602,7 +622,7 @@ class OngletBanques:
         l = next((l for g in self.employes.values() for l in g["lignes"] if choix and f"{l['banque']} {l['numero']}" == choix[0]), None)
         if l:
             textes = [f"{l['banque']}, n° {l['numero']}", f"Nom {l['origine']} : {l['raison']}" if l["raison"] else "", l["contrepartie"]]
-            self._detailler("\n".join(t for t in textes if t))
+            self._detailler(A_LA_SUITE.join(t for t in textes if t))
 
     # ------------------------------------------------------------ travail et historique
 
@@ -663,7 +683,7 @@ class OngletBanques:
         for titre, valeur in (("Libellé corrigé", l.get("libelle_corrige", "")), ("Contrepartie", l["contrepartie"]), ("IBAN", l["iban"]), ("Référence", l["reference"]), ("Note", l["note"])):
             if valeur and valeur != l["libelle"]:
                 morceaux.append(f"{titre} : {valeur}")
-        self._detailler("\n".join(morceaux))
+        self._detailler(A_LA_SUITE.join(morceaux))
 
     def _changement(self) -> dict | None:
         choix = self.arbre_historique.selection()
