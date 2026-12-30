@@ -428,7 +428,7 @@ class Banques(Cas):
 
     def test_redemander_le_meme_mois_remonte_a_son_premier_jour(self):
         b = self.f.banques
-        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.f.tk.geometry(f"{px(1440)}x{px(560)}")   # basse : les écritures du mois dépassent, quelle que soit la police
         self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
         self.attendre()
         b.arbre_ecritures.yview_moveto(1)
