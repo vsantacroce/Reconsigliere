@@ -9,7 +9,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font
 
 from .. import config, copies, nuage
-from . import bruts, etapes
+from . import bruts, etapes, paye
 from .fiche import FichierOuvert
 from .reconciliation import _SOUS_TITRE, CHF, _entetes, _titre, _total
 
@@ -139,6 +139,33 @@ def _feuille_reconciliation(ws, vue: dict, r_: dict, source: str) -> None:
     ws.column_dimensions["C"].width = 24
 
 
+def chemin_paye(annee: int) -> Path:
+    return config.DOSSIER_SORTIES_SALAIRES / f"Fiches_et_paye_{annee}.xlsx"
+
+
+def ecrire_paye(annee: int, contenu: dict, verifiee: dict | None = None) -> Path:
+    """Le document de « Fiches et payé » : ce qui a été payé, avec les explications. `contenu` : ce que montre la page."""
+    vue, wb = copies.relever(contenu)["vue"], openpyxl.Workbook()
+    wb.remove(wb.active)
+    source = f"Source : {vue['source']}." + (f" Copie de la page vérifiée le {verifiee['le']:%d.%m.%Y à %H:%M}." if verifiee else " Page pas encore vérifiée.")
+    par_mois = [[nom, *x] for nom, lignes in vue["detail"].items() for x in lignes]
+    for titre, colonnes, lignes in ((f"Payé {annee}", vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
+                                    ("Par mois", [("Employé", "texte"), *vue["colonnes_detail"]], par_mois),
+                                    ("Versements", paye.COLONNES_VERSEMENTS, paye.versements(vue))):
+        ws, genres = wb.create_sheet(titre), [g for _t, g in colonnes]
+        _titre(ws, f"{etapes.TITRES['paye']} {annee}" if titre.startswith("Payé") else titre, source)
+        _entetes(ws, 4, [t for t, _g in colonnes])
+        for r, x in enumerate(lignes, 5):
+            _ecrire_ligne(ws, r, x, genres)
+        _total(ws, 5 + len(lignes), 5, 4 + len(lignes), [c for c, g in enumerate(genres, 1) if g == "chf"], len(genres))
+        _largeurs(ws, colonnes)
+        ws.freeze_panes = "B5"
+        for c, (t, _g) in enumerate(colonnes, 1):
+            if t in ("Explication", "Imputation", "Libellé de la banque"):
+                ws.column_dimensions[ws.cell(1, c).column_letter].width = 70
+    return _enregistrer(wb, chemin_paye(annee))
+
+
 def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict], verifiees: dict[str, dict] | None = None) -> Path:
     """`verifiees` : {étape: vérification en cours}. Une page vérifiée est écrite d'après sa copie, comme à l'écran."""
     tenues = {cle: copies.relever(x["contenu"]) for cle, x in (verifiees or {}).items()}
@@ -176,7 +203,10 @@ def ecrire(annee: int, lecture: dict | None, fiches: dict, historique: list[dict
         _ecrire_ligne(ws, i, [datetime.fromisoformat(x["le"]), x["onglet"], x["employe"], x["libelle"], x["mois"], x["avant"],
                               x["apres"]], ["date", *["texte"] * 4, "nombre", "nombre"])
 
-    chemin = chemin_sortie(annee)
+    return _enregistrer(wb, chemin_sortie(annee))
+
+
+def _enregistrer(wb, chemin: Path) -> Path:
     chemin.parent.mkdir(parents=True, exist_ok=True)
     try:
         nuage.reessayer(lambda: wb.save(chemin))

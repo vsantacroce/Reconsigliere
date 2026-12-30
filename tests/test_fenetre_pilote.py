@@ -7,8 +7,8 @@ from unittest import mock
 from datetime import datetime, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 import assurances_fictives  # noqa: E402
 import banques_fictives  # noqa: E402
@@ -415,7 +415,7 @@ class Banques(Cas):
 
     def test_un_mois_s_ouvre_a_son_premier_jour(self):
         b = self.f.banques
-        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.f.tk.geometry(f"{px(1440)}x{px(560)}")   # basse : les écritures du mois dépassent, quelle que soit la police
         self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
         self.attendre()
         b.arbre_ecritures.yview_moveto(1)

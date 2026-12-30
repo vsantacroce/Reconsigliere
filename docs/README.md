@@ -57,6 +57,7 @@ flowchart LR
     VER["11_verifications<br/>copies vérifiées, journal"]
     ASS["12_assurances<br/>taux et PDF par année"]
     EMP["13_employes<br/>contrats et situation"]
+    FOD["14_fiches_odoo<br/>fiches de salaire, Excel ou PDF"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end
@@ -143,6 +144,7 @@ flowchart LR
   FIC --> RS
   RS --> OUT4["sorties/salaires/<br/>Reconciliation_salaires_AAAA.xlsx"]
   F08 --> LE
+  FOD --> ET
   LE --> LEC
   LEC --> CAL
   ASS -- "Vérifier" --> VER
@@ -167,6 +169,8 @@ Le lanceur Windows ([modules/windows/demarrer.md](modules/windows/demarrer.md)) 
 - Tes **données** sont dans le dossier de travail (`Reconsigliere` dans le OneDrive de l'entreprise, sinon `Documents\Reconsigliere`), jamais dans le dépôt GitHub.
 - Les **réglages** (dossier choisi, clé API, modèle d'IA) sont dans `%APPDATA%\Reconsigliere\reglages.json`.
 - Les **tests** sont dans `tests/`, sur des données fictives ; ils tournent sur GitHub à chaque envoi.
+  `tests/isolement.py` les enferme dans un dossier temporaire et arrête la série à la première écriture ailleurs. Chaque fichier de tests l'importe
+  avant le programme ; un test le contrôle.
 
 ## Comment cette documentation reste à jour
 

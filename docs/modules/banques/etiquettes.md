@@ -29,20 +29,22 @@ Rien. Une étiquette dictée est une correction de la note, déposée dans le jo
 - **Bonus** : jamais déduit d'un montant élevé. Un salaire de plus de 5 % au-dessus des salaires voisins est « À préciser ».
 - **Même mois écrit deux fois** par la banque pour une personne : la fiche de paie jointe tranche, avec un « ? ».
 - **`dans_la_note`** sert à la télécommande ([pilote](../pilote.md)) : elle remplace seulement la partie « Étiquettes : … ». Remplacer toute la note effacerait le nom de la fiche de paie.
-- **La note plutôt que la sous-catégorie** pour tes étiquettes : la sous-catégorie change le calcul de Salaires 5. Payé par la banque, la note non.
+- **La note plutôt que la sous-catégorie** pour tes étiquettes : la sous-catégorie change le calcul de Salaires 4. Fiches et payé, la note non. Un mois écrit dans une étiquette dit en revanche quelle fiche le versement règle.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/etiquettes.py` (123 lignes)
+- **Fichier :** `src/reconsigliere/banques/etiquettes.py` (129 lignes)
 - **Dépend de :** [banques.releve](releve.md), [banques.travail](travail.md), [config](../config.md)
-- **Utilisé par :** [banques.par_employe](par_employe.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
+- **Utilisé par :** [banques.par_employe](par_employe.md), [chaine](../chaine.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md), [salaires.paiements](../salaires/paiements.md), [salaires.paye](../salaires/paye.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
+- `mois_ecrit` : Le mois nommé dans une étiquette : « Salaire février » → 2.
+- `mois_de_la_date` : Un salaire part en fin de mois, ou au début du mois suivant. Entre les deux, rien n'est deviné.
 - `de` : ([(étiquette, sûre)], raison) de chaque versement d'une personne, dans l'ordre des dates. `personne` faux : les versements sans nom.
 - `dans_la_note` : La note avec ces étiquettes à la place des anciennes : « Salaire juin, Bonus » ou « Salaire juin + Bonus ». Le reste de la note est gardé.
 - `texte` : « Salaire mai ? + Remboursement » : le point d'interrogation dit que l'étiquette est proposée.

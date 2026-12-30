@@ -1,5 +1,33 @@
 # Changements
 
+## 0.39.0 — Banques s'ouvre sur une liste de transactions
+
+- En haut, une carte par compte : son nom, son solde, son nombre de transactions. Un clic l'ouvre, la carte choisie est en bleu.
+- « Tous les comptes » montre toutes les transactions de l'année, mois par mois, la plus récente en haut. Un clic mène au relevé du compte et du mois.
+- Les entrées et les sorties ont chacune leur colonne, comme sur un relevé de banque.
+- Relevé bancaire : les mois à gauche, les transactions du mois à droite, avec les quatre totaux du mois au-dessus. Les totaux des autres mois se voient en faisant défiler la liste des mois.
+- Les étapes sont dans l'ordre : 1. Relevé bancaire, 2. Travail, 3. Par employé, puis Historique. Elles se voient dès l'ouverture, « Par employé » compris. Sans compte choisi, Travail montre les soldes et ce qui reste à compléter par compte.
+
+## 0.38.0 — ce qui a été payé et la fiche, sur une seule page
+
+- Salaires, 4. Fiches et payé remplace Fiches Odoo et Payé par la banque. Calcul devient 5, Réconciliation 6.
+- Par employé et par mois : payé par la banque, date, fiche d'Odoo, écart et explication, puis les postes de la fiche. Ce que la banque a payé est en haut, sur fond violet, séparé du reste par une ligne vide. La case de l'écart est verte à 0, sinon orange.
+- Sous la date, l'étiquette donnée dans Banques : Travail (salaire, bonus…). « À comparer » : elle ne dit pas la même chose que la fiche ; un clic dit quoi.
+- La chaîne de Fiches et payé montre ses deux documents de départ, avec leur contenu : les transactions bancaires et les fiches de paie Odoo. « Ouvrir le dossier » mène aux fichiers.
+- Un versement va au mois de la fiche qu'il règle, même payé en retard ou en deux fois. Sans nom certain, il reste visible sous « Sans nom ».
+- Un clic sur une case montre ses versements et le détail de sa fiche.
+- « Sortir le document » écrit un Excel : un total par employé, une ligne par mois avec l'explication, et tous les versements.
+- Les versements de salaire pas encore classés dans Banques sont comptés, avec le nom écrit par la banque quand il ne peut désigner qu'une personne.
+
+## 0.36.0 — les fiches de salaire d'Odoo, par employé et par mois
+
+- Salaires, 4. Fiches Odoo lit le relevé Excel des fiches d'Odoo, ou des fiches PDF.
+- Un clic sur un employé montre son année, par mois et par poste, avec le total. Les noms restent à gauche.
+- Les postes sont toujours les mêmes, avec 0 quand la fiche ne les a pas et « – » quand il n'y a pas de fiche. La case et le mois choisis sont en bleu. Les douze mois et le total tiennent dans l'écran.
+- Un mois qui a deux fiches a deux colonnes. Un mois qui a un PDF s'ouvre à côté de ses montants.
+- Le classeur de paie sert à comparer. Il reste la source d'un employé qui n'a aucune fiche dans l'année.
+- Une fiche illisible, mal rangée ou dont les lignes ne font pas le total est signalée dans « À vérifier ».
+
 ## 0.35.0 — Claude modifie Banques et Assurances par la télécommande
 
 - Banques, page Travail : tu dictes une correction, Claude la fait devant toi, sur la bonne ligne. Tu peux aussi lui faire ajouter un relevé.

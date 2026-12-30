@@ -6,7 +6,7 @@ Le contenu d'une page a tout ce que l'onglet montre et tout ce que l'Excel des �
 from __future__ import annotations
 
 from .. import copies, verification
-from . import bruts, etapes, reconciliation
+from . import bruts, etapes, paye, reconciliation
 from .etapes import TITRES
 
 ONGLET = "salaires"
@@ -72,8 +72,11 @@ def _tableaux_etape(contenu: dict) -> list[dict]:
     detail = [[employe, *ligne] for employe, lignes in vue["detail"].items() if employe for ligne in lignes]
     # Le titre du jour, pas celui de la copie : un numéro d'étape qui change n'est pas un chiffre qui change.
     trouves = [copies.tableau(TITRES[vue["cle"]], vue["colonnes"], [x["valeurs"] for x in vue["lignes"]]),
-               # Des virements n'ont pas de nom : la ligne entière est comparée. Ailleurs, l'employé et la rubrique nomment la ligne.
-               copies.tableau("Détail", [*_MOIS, *vue["colonnes_detail"]], detail, None if vue["cle"] == "payes" else 2)]
+               # L'employé et la rubrique nomment la ligne. Des versements n'ont pas de nom : la ligne entière est comparée.
+               copies.tableau("Détail", [*_MOIS, *vue["colonnes_detail"]], detail, 2)]
+    if vue["cle"] == "paye":
+        trouves += [copies.tableau("Versements", paye.COLONNES_VERSEMENTS, paye.versements(vue), None),
+                    copies.tableau("Postes des fiches", [*_MOIS, ("Mois", "texte"), ("Poste", "texte"), ("Montant", "chf")], paye.postes(vue), 3)]
     if "r" in contenu:
         r = contenu["r"]
         autres = [[f"Frais remboursés en {r['annee']}", x["employe"], x["du"], x["paye"], x["ecart"], ""] for x in r["frais"]]
@@ -128,7 +131,7 @@ def verifiees(annee: int) -> dict[str, dict]:
 def exiger_fiche_modifiable(annee: int, fiches: dict, nouvelle: dict) -> None:
     """Refuse de réécrire la fiche quand cela changerait une page vérifiée. Relire un classeur inchangé reste possible."""
     avant, apres = fiches, {**fiches, "n": nouvelle}
-    for cle, montre in (("payes", lambda f: etapes._vue_payes(annee, f)), ("fiduciaire", lambda f: _resume(annee, f))):
+    for cle, montre in (("paye", lambda f: etapes._vue_paye(annee, None, f)), ("fiduciaire", lambda f: _resume(annee, f))):
         if copies.figer(montre(avant)) != copies.figer(montre(apres)):
             verification.exiger_modifiable(page(cle, annee), "Mise à jour de la fiche depuis le classeur de paie", titre(cle, annee))
 

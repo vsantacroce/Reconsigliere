@@ -50,12 +50,13 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/calcul.py` (254 lignes)
 - **Dépend de :** [assurances](../assurances.md), [config](../config.md), [employes](../employes.md), [impot_source](../impot_source.md), [salaires.bruts](bruts.md), [salaires.lecture_etapes](lecture_etapes.md)
-- **Utilisé par :** [salaires.etapes](etapes.md)
+- **Utilisé par :** [salaires.etapes](etapes.md), [salaires.fiches_odoo](fiches_odoo.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
 - `arrondir` : Aux 5 centimes les plus proches, comme l'ARRONDI.AU.MULTIPLE du classeur.
+- `sans_classeur` : Une année sans classeur de paie : le calcul part des pages, le reste manque.
 - `ce_qui_manque` : Ce qu'il faut remplir pour que l'année se calcule sans classeur de paie.
 - `appliquer` : La lecture avec le calcul refait, et « calcul » : {fait, a_completer, raison, points, pages, remplaces}. `pages` : vrai si les chiffres viennent
 - `nets` : {employé: net de l'année} si le calcul a été refait, sinon rien.

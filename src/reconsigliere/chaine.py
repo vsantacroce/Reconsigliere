@@ -16,6 +16,8 @@ from . import config, verification
 from .contrats import CONTRATS, EXTERIEUR, apres, avant, niveau
 
 VERIFIEE, A_VERIFIER, ATTEND, A_REVOIR, VIDE, HORS = "vérifié", "à vérifier", "attend", "à revoir", "rien à vérifier", "extérieur"
+# demandé par V le 30.12.2026 : les documents de départ montrés avec une page, même loin avant elle. Toujours des liens de contrats.py
+DEPARTS = {"salaires/paye": ("ext/releves", "ext/fiches_odoo")}
 SAUTS = 2   # nombre de colonnes de chaque côté de la page choisie
 
 
@@ -33,6 +35,7 @@ class Case:
     etat: Etat
     colonne: int
     ligne: float = 0.0
+    note: str = ""   # ce que contient un document de départ
 
 
 @dataclass
@@ -171,7 +174,7 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         dossiers = [config.DOSSIER_EMPLOYES, *(config.DOSSIER_VERIFICATIONS / v for v in ("employes", "salaires/employes"))]
         return _relire(cle, annee, dossiers, lambda: _lire_bruts(annee))
     if c.groupe == "salaires":   # une vérification d'une page avant elle change aussi les chiffres
-        dossiers = [r / "08_salaires", r / "09_banques", config.DOSSIER_ASSURANCES, config.DOSSIER_EMPLOYES, config.DOSSIER_IMPOT_SOURCE,
+        dossiers = [r / "08_salaires", r / "09_banques", config.DOSSIER_ASSURANCES, config.DOSSIER_EMPLOYES, config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_FICHES_ODOO,
                     *(config.DOSSIER_VERIFICATIONS / v for v in ("assurances", "employes", "banques", "impot_source", "salaires/employes"))]
         contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":
@@ -195,6 +198,27 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
     else:
         contenu = _relire(cle, annee, [r / "06_societe"], lambda: _lire_societe(cle, annee))
     return {c.page.format(annee=annee): contenu}
+
+
+def contenu_depart(cle: str, annee: int | None) -> str:
+    """Ce que contient un document de départ : « 116 fiches, Fiches_2026.xlsx » ou « 117 versements aux employés ». Vide sans données."""
+    if annee is None:
+        return ""
+    try:
+        if cle == "ext/fiches_odoo":
+            from .salaires import fiches_odoo
+            lues = fiches_odoo.lire(annee)[0]
+            n = sum(len(mois) for douze in lues.values() for mois in douze)
+            return f"{n} fiche{'s' if n > 1 else ''}, {fiches_odoo.source(annee, lues)}" if n else ""
+        if not any(v for v in pages_du_jour("releve_bancaire", annee).values()):
+            return ""
+        page = pages_du_jour("salaires/paye", annee)[f"salaires/paye/{annee}"]
+        n = sum(int(v) for k, v in (page or {}).items() if k.endswith(", Versements") and str(v).isdigit())
+        from .banques.etiquettes import HORS_TRAVAIL
+        hors = sum(k.startswith("Versements, ") and HORS_TRAVAIL in k for k in page or {})
+        return f"{n - hors} versement{'s' if n - hors > 1 else ''}" + (f", {hors} non classé{'s' if hors > 1 else ''}" if hors else " aux employés")
+    except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la chaîne reste lisible et le dit
+        return f"lecture impossible : {e}"
 
 
 # ---------------------------------------------------------------- état d'une page
@@ -273,6 +297,8 @@ class Chaine:
 
     def _exterieur(self, cle: str, annee: int | None) -> Etat:
         """Un document extérieur est vérifié quand toutes les pages qui le lisent le sont."""
+        if annee is not None and cle in DEPARTS["salaires/paye"] and not contenu_depart(cle, annee):
+            return Etat(VIDE)
         etats = [e for c in apres(cle) if (e := self.etat(c, annee)).statut != VIDE]
         return Etat(VERIFIEE if etats and all(e.statut == VERIFIEE for e in etats) else HORS)
 
@@ -426,11 +452,11 @@ def _ranger(colonnes: dict[int, list[str]], liens: list[tuple[str, str]]) -> dic
     return {cle: l - haut for cle, l in lignes.items()}
 
 
-def _composer(colonnes: dict[int, list[str]], annee: int | None) -> Vue:
+def _composer(colonnes: dict[int, list[str]], annee: int | None, notes: dict[str, str] = {}) -> Vue:  # noqa: B006 - jamais modifié
     place = {cle: c for c, cles in colonnes.items() for cle in cles}
     liens = [(s, p) for p in place for s in avant(p) if s in place and place[s] < place[p]]
     chaine, lignes = Chaine(), _ranger(colonnes, liens)
-    return Vue([Case(cle, CONTRATS[cle].titre, chaine.etat(cle, annee), c, lignes[cle]) for cle, c in place.items()], liens)
+    return Vue([Case(cle, CONTRATS[cle].titre, chaine.etat(cle, annee), c, lignes[cle], notes.get(cle, "")) for cle, c in place.items()], liens)
 
 
 def vue(cle: str, annee: int | None) -> Vue:
@@ -443,13 +469,17 @@ def vue(cle: str, annee: int | None) -> Vue:
             if suivantes:
                 colonnes[sens * saut] = suivantes
                 vues |= set(suivantes)
-    v = _composer(dict(sorted(colonnes.items())), annee)
+    for d in DEPARTS.get(cle, ()):   # une colonne avant la page qui le lit
+        if d not in vues:
+            colonnes.setdefault(min(n for n, cles in colonnes.items() if set(cles) & set(apres(d))) - 1, []).append(d)
+    v = _composer(dict(sorted(colonnes.items())), annee, {d: contenu_depart(d, annee) for d in (*DEPARTS.get(cle, ()), *(d for siens in DEPARTS.values() for d in siens if d == cle))})
     place = {c.cle: c.colonne for c in v.cases}   # un lien qui saute par-dessus la page du milieu ne la concerne pas
     return Vue(v.cases, [(s, p) for s, p in v.liens if place[s] >= 0 or place[p] <= 0])
 
 
 def etapes(cle: str) -> list[list[str]]:
-    """Les pages de la ligne du bas, étape par étape : tout ce qui mène à cette page, elle-même, puis celles qui l'utilisent directement."""
+    """Les pages de la ligne du bas, étape par étape : tout ce qui mène à cette page, elle-même, puis celles qui l'utilisent directement.
+    Les documents extérieurs n'y sont pas, sauf ceux de DEPARTS."""
     vues, reste = {cle}, [cle]
     while reste:
         nouvelles = [s for s in avant(reste.pop()) if s not in vues and CONTRATS[s].genre != EXTERIEUR]
@@ -459,6 +489,8 @@ def etapes(cle: str) -> list[list[str]]:
     for c in CONTRATS:
         if c in vues:
             rangs.setdefault(niveau(c), []).append(c)
+    for d in DEPARTS.get(cle, ()):
+        rangs.setdefault(min(niveau(p) for p in apres(d) if p in vues) - 1, []).append(d)
     suite = [c for c in apres(cle) if c not in vues]
     return [*(rangs[n] for n in sorted(rangs)), *([suite] if suite else [])]
 

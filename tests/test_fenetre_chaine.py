@@ -8,8 +8,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 try:
     import tkinter as tk
@@ -20,7 +20,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
-from reconsigliere import (bandeau_verification, chaine, config, employes, impot_source, installation, ligne_chaine, onglet_salaires, onglets_societe, presence, salaires,  # noqa: E402
+from reconsigliere import (bandeau_verification, chaine, config, employes, impot_source, installation, ligne_chaine, onglet_fiches, onglet_salaires, onglets_societe, presence, salaires,  # noqa: E402
                            verification)
 from reconsigliere.contrats import CONTRATS, PAGE, apres, avant  # noqa: E402
 from reconsigliere.vue_chaine import montrer_page, page_affichee  # noqa: E402
@@ -86,7 +86,7 @@ class TestVueChaine(unittest.TestCase):
         self.f.salaires.v_page.set("reconciliation")
         self.f.salaires._afficher()
         manquent = chaine.a_verifier_avant("salaires/reconciliation/2025")
-        self.assertEqual(manquent, ["Salaires 4. Fiches Odoo", "Salaires 5. Payé par la banque", "Salaires 6. Calcul"])
+        self.assertEqual(manquent, ["Salaires 4. Fiches et payé", "Salaires 5. Calcul"])
         self.assertEqual(self.f.salaires.bandeau.lbl_detail.cget("text"), "")
         self.assertEqual(self.f.salaires.bandeau.lbl_raison.cget("text"), "Vérifie d'abord les pages d'avant.")
         self.c.aller((("salaires/reconciliation", 2025), "salaires/reconciliation", 2025))
@@ -110,6 +110,20 @@ class TestVueChaine(unittest.TestCase):
             self.assertEqual(montrees, {c for etape in chaine.etapes(cle) for c in etape})
             self.attendre(lambda: self.f.ligne_chaine.toile.bbox("case")[2] <= self.f.ligne_chaine.toile.winfo_width(), cle)
             self.assertFalse([b for b in self.boutons(self.f.tk) if b.cget("text") == "Voir la chaîne"], cle)
+
+    def test_fiches_et_paye_montre_ses_deux_documents_de_depart(self):
+        self.assertEqual(chaine.etapes("salaires/paye")[:3], [["ext/releves"], ["releve_bancaire"], ["banques", "ext/fiches_odoo"]])
+        self.assertFalse([c for e in chaine.etapes("salaires/calcul") for c in e if c.startswith("ext/")])
+        self.f.montrer_onglet("salaires")
+        self.f.salaires.v_page.set("paye")
+        self.f.chaine.depuis("salaires")
+        colonnes = {c.cle: c.colonne for c in self.f.chaine.vue.cases}
+        self.assertEqual((colonnes["ext/releves"], colonnes["ext/fiches_odoo"]), (-3, -1))
+        self.f.chaine.montrer("ext/fiches_odoo")
+        self.assertEqual(self.f.chaine.btn_ouvrir.cget("text"), "Ouvrir le dossier")
+        with mock.patch.object(self.f, "_ouvrir") as ouvrir:
+            self.f.chaine.btn_ouvrir.invoke()
+        ouvrir.assert_called_once_with(config.RACINE / "entrees/14_fiches_odoo")
 
     def test_toujours_une_seule_ligne(self):
         t = self.f.ligne_chaine.toile
@@ -221,9 +235,9 @@ class TestVueChaine(unittest.TestCase):
 
     def test_pages_de_salaires_dans_l_ordre_voulu_et_contrats_au_meme_nom(self):
         titres = [titre for _cle, titre in onglet_salaires.PAGES]
-        self.assertEqual(titres[:7], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches Odoo", "5. Payé par la banque",
-                                      "6. Calcul", "7. Réconciliation"])
-        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 5)
+        self.assertEqual(titres[:6], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches et payé",
+                                      "5. Calcul", "6. Réconciliation"])
+        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 4)
         self.assertEqual([c.titre for c in CONTRATS.values() if c.onglet == "salaires"], [f"Salaires {t}" for t in titres])
 
     def test_impot_a_la_source_suit_l_annee_de_salaires(self):
@@ -278,7 +292,7 @@ class TestVueChaine(unittest.TestCase):
         self.c.depuis("salaires")
         textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
         self.assertIn("Taux, plafonds et montants LPP ← Salaires 2. Assurances (✔ vérifié)", textes["entre"])
-        self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
+        self.assertIn("Net calculé → Salaires 6. Réconciliation", textes["sort"])
         self.assertIn("Salaires Excel fiduciaire", textes["change"])
         self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))
 
@@ -323,6 +337,8 @@ class TestVueChaine(unittest.TestCase):
         self.remplir()
         for cle, onglet in self.pages():
             for quoi, option, couleur in self.couleurs(self.f.cadres[onglet].master):
+                if (onglet, option, couleur) == ("salaires", "background", onglet_fiches.ECART_NUL):
+                    continue   # un écart de 0, seule exception demandée par V (D128)
                 rgb = [v // 256 for v in self.f.tk.winfo_rgb(couleur)] if couleur else [0, 0, 0]
                 self.assertFalse(rgb[1] >= rgb[0] + 12 and rgb[1] >= rgb[2] + 12, (cle, quoi, option, couleur))
 

@@ -7,6 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
+
 _chemin = Path(__file__).resolve().parents[1] / "outils" / "docs.py"
 _spec = importlib.util.spec_from_file_location("outils_docs", _chemin)
 docs = importlib.util.module_from_spec(_spec)

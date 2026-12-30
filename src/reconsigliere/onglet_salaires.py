@@ -13,7 +13,7 @@ from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
 from . import (annee_choisie, bandeau_verification, chaine, config, contrats, copies, employes, installation, ligne_chaine, onglet_assurances, onglet_bruts,
-               onglet_etapes, onglet_impot_source, salaires, tableaux)
+               onglet_etapes, onglet_fiches, onglet_impot_source, salaires, tableaux)
 from .salaires import bruts, copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
@@ -21,11 +21,10 @@ ERREURS = (salaires.ClasseurAbsent, salaires.FormatInconnu, salaires.FichierOuve
 ASSURANCES, IMPOT = "assurances", "impot_source"   # deux pages avec leurs propres années et leur propre badge
 # Ordre voulu par V : ce qui sert au salaire sur la première ligne, le calcul et la réconciliation en dessous.
 PAGES = [(cle, {ASSURANCES: "2. Assurances", IMPOT: "3. Impôt à la source"}.get(cle) or copie.TITRES[cle]) for cle in (
-    "employes", ASSURANCES, IMPOT, "odoo", "payes", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
+    "employes", ASSURANCES, IMPOT, "paye", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
 PAGES_PAR_LIGNE = 5
 EXCEL = "Excel de paie"   # la page n'a rien pour cette ligne : le chiffre vient du classeur
-SOURCES = {"payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
-           "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
+SOURCES = {"calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
         "« Lire les documents ».")
 COLONNES = [("employe", "Employé", 220), ("du", "Dû", 110), ("paye", "Payé dans l'année", 120),
@@ -86,7 +85,7 @@ class OngletSalaires:
             barre.columnconfigure(c, weight=1, uniform="etapes")
 
         self.bruts = onglet_bruts.VueBruts(self.pages["employes"], fenetre)
-        parents = {cle: self.pages[cle] for cle in ("payes", "odoo", "calcul")}
+        parents = {cle: self.pages[cle] for cle in ("paye", "calcul")}
         parents["reconciliation"] = fenetre._page_defilante(self.pages["reconciliation"])
         self.lbl_total = ttk.Label(parents["reconciliation"], style="Chemin.TLabel", text="", wraplength=px(880), justify="left")
         self.lbl_total.pack(anchor="w", pady=(0, 6))
@@ -94,7 +93,9 @@ class OngletSalaires:
         for cle, parent_etape in parents.items():
             cadre = ttk.Frame(parent_etape)
             cadre.pack(fill="both", expand=True, pady=(0, 10))
-            self.etapes[cle] = onglet_etapes.VueEtape(cadre, lambda c=cle: self._ouvrir_source(c), SOURCES[cle])
+            ouvrir = lambda c=cle: self._ouvrir_source(c)  # noqa: E731
+            self.etapes[cle] = (onglet_fiches.VueFiches(cadre, ouvrir, installation.ouvrir, self._ouvrir_fiche, self._sortir_paye) if cle == "paye" else
+                                onglet_etapes.VueEtape(cadre, ouvrir, SOURCES[cle]))
         cadre = fenetre._section(parents["reconciliation"], "Frais, années précédentes, bonus et organismes", extensible=True)
         self.arbre_autres = onglet_etapes.tableau(cadre, 14)
         onglet_etapes.colonnes(self.arbre_autres, [("Rubrique", "texte"), ("Dû", "chf"), ("Payé", "chf"), ("Écart", "chf"),
@@ -241,6 +242,8 @@ class OngletSalaires:
             return
         contenu = self.bandeau.montrer(copie.page(choisie, annee), copie.titre(choisie, annee),
                                        copie.a_verifier(self.actuels.get(choisie)), self.erreur) or self.actuels.get(choisie)
+        if choisie == "paye" and ((contenu or {}).get("vue") or {}).get("fiches"):   # le classeur de paie n'y sert plus : la place va au tableau
+            self.section_annee.pack_forget()
         if contenu != self.affiches.get(choisie):   # vérifiée ou révoquée ailleurs depuis l'affichage
             self._remplir(choisie, contenu)
 
@@ -278,7 +281,7 @@ class OngletSalaires:
     def _dire_lecture(self, annee: int) -> None:
         lecture = lectures.derniere(annee)
         if lecture is None:
-            self.lbl_lecture.configure(text=self.actuels["odoo"]["vue"]["message"] if annee in self.connues else f"{annee_choisie.rien(annee, self.connues)} {AIDE}")
+            self.lbl_lecture.configure(text=self.actuels["paye"]["vue"]["message"] if annee in self.connues else f"{annee_choisie.rien(annee, self.connues)} {AIDE}")
             return
         self.lbl_lecture.configure(text=(
             f"{lecture['classeur']}, lu le {datetime.fromisoformat(lecture['le']):%d.%m.%Y à %H:%M}."
@@ -443,13 +446,25 @@ class OngletSalaires:
         self._afficher()
         installation.ouvrir(chemin)
 
-    def _ouvrir_source(self, cle: str) -> None:
-        """Fiches Odoo et calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
+    def _sortir_paye(self) -> None:
         annee = self._exige()
         if annee is None:
             return
-        if cle == "payes" and fiche.chemin_fiche(annee).exists():
-            installation.ouvrir(fiche.chemin_fiche(annee))
+        try:
+            chemin = salaires.exporter_paye(annee)
+        except ERREURS as e:
+            messagebox.showerror(TITRE, str(e), parent=self.f.tk)
+            return
+        installation.ouvrir(chemin)
+
+    def _ouvrir_source(self, cle: str) -> None:
+        """Fiches et payé : le dossier des fiches ; calcul : le classeur de paie ; réconciliation : l'Excel."""
+        annee = self._exige()
+        if annee is None:
+            return
+        if cle == "paye":
+            dossier = config.DOSSIER_FICHES_ODOO / str(annee)
+            self.f._ouvrir(dossier if dossier.is_dir() else config.DOSSIER_FICHES_ODOO)
         elif cle == "reconciliation":
             self._exporter_etapes()
         elif (lecture := lectures.derniere(annee)) is not None:

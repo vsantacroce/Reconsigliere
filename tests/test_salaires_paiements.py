@@ -1,12 +1,12 @@
-"""Payé par la banque : les virements viennent de Banques, vérifiés ou non (données fictives)."""
+"""Fiches et payé : les virements viennent de Banques, vérifiés ou non (données fictives)."""
 
 import sys
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 import openpyxl  # noqa: E402
 
@@ -26,7 +26,7 @@ class AvecBanques(AvecDossier):
         salaires.lire_documents(2025)
 
     def payes(self):
-        return salaires.contenus(2025)["payes"]["vue"]
+        return salaires.contenus(2025)["paye"]["vue"]
 
     def montants(self):
         return {x["valeurs"][0]: x["valeurs"][1:] for x in self.payes()["lignes"]}
@@ -76,7 +76,7 @@ class TestVirements(AvecBanques):
         self.assertEqual(len(numeros), len(banques_fictives.paie_fictive.VIREMENTS))
         banques_fictives.verifier()
         attendu = list(avant["Durand Alice"])
-        attendu[2], attendu[4] = round(attendu[2] - 110.8, 2), round(attendu[4] - 110.8, 2)
+        attendu[0], attendu[2], attendu[5] = round(attendu[0] - 110.8, 2), round(attendu[2] - 110.8, 2), "7"
         self.assertEqual(self.montants(), {**avant, "Durand Alice": attendu})
         self.assertTrue(any("110.80 du 02.04.2025" in p and "« Charges 2024 »" in p for p in self.points()))
 
@@ -110,7 +110,7 @@ class TestVirements(AvecBanques):
         avant = fiche.lire(2025)
         banques_fictives.deposer(self.recus, sauf=("BNK/2025/00002",))
         page = self.payes()
-        verification.verifier("salaires/payes/2025", salaires.contenus(2025)["payes"])
+        verification.verifier("salaires/paye/2025", salaires.contenus(2025)["paye"])
         salaires.lire_documents(2025)
         self.assertEqual((fiche.lire(2025), self.payes()), (avant, page))
 
@@ -137,7 +137,7 @@ class TestNouveauxVirements(AvecBanques):
         lus = self.seul(("2025-01-20", "Meier Bruno", 10.0, "Remboursement de frais - Meier"), ("2025-01-21", "Meier Bruno", 20.0, "Prêt - Meier"),
                         ("2025-01-22", "Meier Bruno", 30.0, "Bonus - Meier"))
         self.assertEqual([(v["part_salaire"], v["exercice"]) for v in lus], [(0.0, 2025), (0.0, 2025), (30.0, 2024)])
-        self.assertEqual(self.montants()["Meier Bruno"], [0.0, 30.0, 10.0, 20.0, 60.0])
+        self.assertEqual(self.montants()["Meier Bruno"], [60.0, 9771.0, 30.0, 30.0, -9771.0, "3", "Excel de paie", ""])
 
     def test_employe_nomme_dans_banques(self):
         [v] = self.seul(("2025-12-24", "SALAIRE", 100.0, ""), employe="Rossi Carla")

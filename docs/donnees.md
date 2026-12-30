@@ -32,6 +32,8 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/13_employes/EMPLOYE.json` | Toutes les années d'un employé (forme ci-dessous). `EMPLOYE` : son nom sans accent, avec des tirets | [employes](modules/employes.md) (fenêtre), Claude si aucune année n'est vérifiée | [employes](modules/employes.md) |
 | `entrees/13_employes/documents/*.pdf` | Les contrats signés, nommés par leur empreinte. Jamais remplacés | [employes](modules/employes.md), Claude | [employes](modules/employes.md), [apercu_pdf](modules/apercu_pdf.md) |
 | `entrees/13_employes/retires/*.json` | Les employés retirés de la liste | [employes](modules/employes.md) | — |
+| `entrees/14_fiches_odoo/AAAA/*.xlsx` | Le relevé Excel des fiches d'Odoo : un onglet par mois, colonnes Employé, Fiche n°, Ligne, Code Odoo, Total (CHF). Il passe avant les PDF | Claude, avec l'accord de V, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
+| `entrees/14_fiches_odoo/AAAA/NOM/AAAA-MM.pdf` | Les fiches de salaire d'Odoo, une par fichier ; `AAAA-MM_2.pdf` pour une deuxième fiche du même mois. `NOM` : le nom de Données de l'employé | Claude, avec `outils/ranger_fiches_odoo.py`, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 
@@ -128,7 +130,8 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 | `sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du tableau, rouverte depuis « Journal de la page » | [impot_source](modules/impot_source.md) |
 | `sorties/verifications/PAGE_verifie_DATE.xlsx` | Une copie vérifiée d'une autre page, une feuille par tableau | [copies](modules/copies.md) |
 | `sorties/salaires/Reconciliation_salaires_AAAA.xlsx` | Feuilles `Synthèse` (formules SOMME.SI.ENS), `Dû AAAA`, `Reste AAAA−2` (si les fiches AAAA−2 et AAAA−1 existent), `Reste AAAA−1` (si la fiche précédente existe), `Bonus AAAA−1` (si la fiche précédente a des bonus), `Payé en AAAA`, `Payé en AAAA+1`, `Points à vérifier` | [salaires.reconciliation](modules/salaires/reconciliation.md) |
-| `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `7 Réconciliation` (écarts et totaux en formules), `1 Employés`, `4 Fiches Odoo`, `5 Payé par la banque`, `6 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
+| `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `6 Réconciliation` (écarts et totaux en formules), `1 Employés`, `4 Fiches et payé`, `5 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
+| `sorties/salaires/Fiches_et_paye_AAAA.xlsx` | Feuilles `Payé AAAA` (un total par employé), `Par mois` (payé, date, étiquette, fiche, écart, explication) et `Versements` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
 | `sorties/imports/index.json` | Documents déjà importés (empreinte → chemin du classeur relatif au dossier de travail) | [importation.pipeline](modules/importation/pipeline.md) |
 
 ## Télécommande

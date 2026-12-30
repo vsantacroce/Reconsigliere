@@ -8,8 +8,8 @@ from unittest import mock
 
 import openpyxl
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
@@ -21,7 +21,7 @@ from reconsigliere.contrats import CONTRATS  # noqa: E402
 from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 from test_exercices import import_normalise  # noqa: E402
 
-ETAPES = ("employes", "payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire")
+ETAPES = ("employes", "paye", "calcul", "reconciliation", "points", "historique", "fiduciaire")
 
 
 class Base(unittest.TestCase):
@@ -63,10 +63,10 @@ class TestSalaires(Base):
 
     def test_du_document_au_bout_de_la_chaine(self):
         self.lire()
-        self.assertEqual(self.statuts("salaires/payes", "salaires/calcul", "salaires/reconciliation"),
+        self.assertEqual(self.statuts("salaires/paye", "salaires/calcul", "salaires/reconciliation"),
                          [chaine.A_VERIFIER, chaine.ATTEND, chaine.ATTEND])
         self.assertEqual(self.etat("salaires/reconciliation").attend,
-                         ["Salaires 4. Fiches Odoo", "Salaires 5. Payé par la banque", "Salaires 6. Calcul"])
+                         ["Salaires 4. Fiches et payé", "Salaires 5. Calcul"])
         self.assertEqual(self.etat("salaires/calcul").attend, ["Salaires 2. Assurances"])
         assurances_fictives.verifier(2025, sauf=("laa",))
         self.assertEqual(self.etat("salaires/calcul").attend, ["Accidents (LAA) (Assurances)"])
@@ -88,21 +88,21 @@ class TestSalaires(Base):
         verification.revoquer(assurances.page("ac", 2025))
         calcul, fin = self.etat("salaires/calcul"), self.etat("salaires/reconciliation")
         self.assertEqual((calcul.statut, fin.statut), (chaine.A_REVOIR, chaine.A_REVOIR))
-        self.assertIn("Salaires 6. Calcul", " ".join(fin.attend))
-        self.assertEqual(self.etat("salaires/odoo").statut, chaine.VERIFIEE)
+        self.assertIn("Salaires 5. Calcul", " ".join(fin.attend))
+        self.assertEqual(self.etat("salaires/paye").statut, chaine.VERIFIEE)
 
     def test_fichier_change_apres_la_verification(self):
         self.tout_verifier()
         wb = openpyxl.load_workbook(fiche.chemin_fiche(2025))
         wb["virements"].cell(4, [c.value for c in wb["virements"][1]].index("part_salaire") + 1, 1.0)
         wb.save(fiche.chemin_fiche(2025))
-        self.assertEqual(self.etat("salaires/payes").detail, "ses chiffres ont changé depuis")
-        self.assertIn("Salaires 5. Payé par la banque (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
+        self.assertEqual(self.etat("salaires/paye").detail, "ses chiffres ont changé depuis")
+        self.assertIn("Salaires 4. Fiches et payé (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
 
     def test_fichier_illisible(self):
         self.lire()
         fiche.chemin_fiche(2025).write_bytes(b"abime")
-        e = self.etat("salaires/payes")
+        e = self.etat("salaires/paye")
         self.assertEqual(e.statut, chaine.A_REVOIR)
         self.assertIn("lecture impossible", e.detail)
 
@@ -181,6 +181,13 @@ class TestImage(Base):
         self.assertEqual({c for c, n in colonnes.items() if n > 0}, {"salaires/reconciliation", "salaires/points", "salaires/fiduciaire"})
         self.assertIn(("salaires/assurances", "salaires/calcul"), v.liens)
         self.assertNotIn(("ext/paie", "salaires/reconciliation"), v.liens)   # il passerait sous la page du milieu
+
+    def test_un_document_de_depart_dit_ce_qu_il_contient(self):
+        cases = {c.cle: c for c in chaine.vue("salaires/paye", 2025).cases}
+        self.assertEqual((cases["ext/fiches_odoo"].etat.statut, cases["ext/fiches_odoo"].note), (chaine.VIDE, ""))
+        with mock.patch("reconsigliere.salaires.fiches_odoo.lire", return_value=({"Employé A": [[{"fichier": "2025/releve.xlsx"}] * 2] + [[]] * 11}, [])):
+            cases = {c.cle: c for c in chaine.vue("salaires/paye", 2025).cases}
+        self.assertEqual((cases["ext/fiches_odoo"].etat.statut, cases["ext/fiches_odoo"].note), (chaine.HORS, "2 fiches, releve.xlsx"))
 
     def test_aucune_case_sur_une_autre(self):
         for cle in (None, *CONTRATS):

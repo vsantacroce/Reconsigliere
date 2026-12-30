@@ -152,6 +152,7 @@ class Reglage:
 
     def __init__(self, t: ttk.Treeview) -> None:
         self.t, self.traits, self.prevu = t, [], ""   # prevu : le dessin du quadrillage déjà demandé
+        self.apres: Callable[[], None] | None = None  # à refaire après chaque dessin, comme les cases choisies
         self.fixe: ttk.Treeview | None = None         # la dernière colonne, quand elle doit rester visible à droite
         self.lire()
         t.bindtags(("Reglage", *t.bindtags()))
@@ -194,6 +195,11 @@ class Reglage:
             if self.t.column(c, "width") != w:
                 self.t.column(c, width=w)
         self.prevoir()
+
+    def fixer(self, larges: dict[str, int]) -> None:
+        """Des largeurs calculées par la page, en points d'écran."""
+        self.largeurs = {c: w / _unite() for c, w in larges.items()}
+        self.appliquer()
 
     def ajuster(self, colonne: str) -> None:
         """La colonne prend la largeur de son plus long texte, sauf si elle a été réglée à la souris."""
@@ -259,6 +265,8 @@ class Reglage:
             trait.lift()
         for trait in self.traits[len(places):]:
             trait.place_forget()
+        if self.apres:
+            self.apres()
 
     def fermer(self) -> None:
         if self.prevu:
@@ -309,6 +317,7 @@ class Reglage:
                 f.bind(geste, lambda e, geste=geste: t.event_generate(geste, x=1, y=e.y, delta=e.delta if isinstance(e.delta, int) else 0))
             t.bind("<<TreeviewSelect>>", lambda _e: self._choisir_fixe(), add="+")
         f, derniere, large = self.fixe, self.colonnes[-1], self._large_fixe()
+        f.configure(style=t.cget("style"))   # la même hauteur de ligne, sinon les totaux ne sont plus en face
         f.heading("0", text=t.heading(derniere, "text"))
         f.column("0", width=large - 2, minwidth=px(MINIMUM), stretch=False, anchor=t.column(derniere, "anchor"))  # valeur fixe : bords du tableau
         for tag in {tag for i in t.get_children() for tag in t.item(i, "tags")}:
