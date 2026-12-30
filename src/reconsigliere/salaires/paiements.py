@@ -11,7 +11,7 @@ from datetime import datetime
 
 from .. import config, employes
 from ..banques import copie as banques
-from ..banques import par_employe
+from ..banques import etiquettes, par_employe
 from ..banques.lecteurs import normaliser
 from . import fiche, fiches_odoo
 
@@ -124,7 +124,7 @@ def _depuis_banques(annee: int, f: dict, contenus: dict[str, dict]) -> tuple[lis
     for compte, devise, l in sorted(lignes, key=lambda x: (x[1] != config.DEVISE, x[2]["date"])):
         le, montant, nom = datetime.fromisoformat(l["date"]), -(l["montant"] or 0) + 0.0, _qui(l, noms)
         verse = versements.get((compte, l["numero"]))
-        dit = {"numero": l["numero"], "etiquettes": (verse or {}).get("etiquettes", []), "propose": bool(verse) and verse["origine"] == par_employe.PROPOSE}
+        dit = {"numero": l["numero"], "etiquettes": verse["etiquettes"] if verse else [(etiquettes.HORS_TRAVAIL, True)], "propose": bool(verse) and verse["origine"] == par_employe.PROPOSE}
         nom = qui(nom) if nom else connu_de_la_banque(verse)
         quoi = f"Virement de {_f(montant)} {devise} du {le:%d.%m.%Y} ({compte}, n° {l['numero']})"
         if not _est_salaire(l) and not verse:   # classé ailleurs dans Banques : gardé seulement si c'est un paiement à un employé que la fiche connaît aussi

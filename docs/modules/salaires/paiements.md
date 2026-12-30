@@ -39,7 +39,7 @@ Rien. La fiche sur le disque n'est pas modifiée : elle est complétée à l'aff
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
 - **Fichier :** `src/reconsigliere/salaires/paiements.py` (196 lignes)
-- **Dépend de :** [banques.copie](../banques/copie.md), [banques.lecteurs](../banques/lecteurs.md), [banques.par_employe](../banques/par_employe.md), [config](../config.md), [employes](../employes.md), [salaires.fiche](fiche.md), [salaires.fiches_odoo](fiches_odoo.md)
+- **Dépend de :** [banques.copie](../banques/copie.md), [banques.etiquettes](../banques/etiquettes.md), [banques.lecteurs](../banques/lecteurs.md), [banques.par_employe](../banques/par_employe.md), [config](../config.md), [employes](../employes.md), [salaires.fiche](fiche.md), [salaires.fiches_odoo](fiches_odoo.md)
 - **Utilisé par :** [salaires.etapes](etapes.md)
 - **Bibliothèques externes :** aucune
 

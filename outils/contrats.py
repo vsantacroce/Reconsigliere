@@ -92,7 +92,7 @@ _COCHES = re.compile("[✔✓]")
 VERT_PERMIS = {"bandeau_verification", "vue_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
 FONDS_ACCEPTES = {("onglet_banques", "#c9efd3")}   # choisi par V le 30.12.2026 : fond des versements aux employés, jamais une couleur de texte (D115)
 
-TEXTES_ACCEPTES = {("onglet_fiches", "#15803d")}   # demandé par V le 30.12.2026 : un écart de 0 dans Fiches et payé, sans coche (D128)
+ECARTS_ACCEPTES = {("onglet_fiches", "#a6e9b8")}   # demandé par V le 30.12.2026 : la case d'un écart de 0 dans Fiches et payé, sans coche (D128)
 
 
 def _verte(code: str) -> bool:
@@ -117,7 +117,7 @@ def _vert_accepte(f: Path, ligne: int, couleur: str) -> bool:
     """Les seuls verts choisis par V, chacun dans sa page et pour son usage."""
     texte = f.read_text(encoding="utf-8").splitlines()[ligne - 1]
     return ((f.stem, couleur) in FONDS_ACCEPTES and f'background="{couleur}"' in texte
-            or (f.stem, couleur) in TEXTES_ACCEPTES and texte.startswith(f'ECART_NUL = "{couleur}"'))
+            or (f.stem, couleur) in ECARTS_ACCEPTES and texte.startswith(f'ECART_NUL = "{couleur}"'))
 
 
 def _controler_verts(racine: Path) -> list[str]:

@@ -143,14 +143,14 @@ def problemes(): return []
         self.ecrire("src/reconsigliere/b.py", 'from . import a\nc = dict(background="#c9efd3")\n')
         self.signale("b.py:2 : « #c9efd3 »")
 
-    def test_seul_texte_vert_accepte_par_v(self):
+    def test_seul_ecart_vert_accepte_par_v(self):
         """Un écart de 0 dans Fiches et payé, demandé par V. La même couleur ailleurs reste refusée."""
-        self.ecrire("src/reconsigliere/onglet_fiches.py", 'ECART_NUL = "#15803d"\n')
-        self.assertFalse([p for p in controle.verifier(self.d) if "#15803d" in p])
-        self.ecrire("src/reconsigliere/onglet_fiches.py", 'AUTRE = "#15803d"\n')
-        self.signale("onglet_fiches.py:1 : « #15803d »")
-        self.ecrire("src/reconsigliere/b.py", 'from . import a\nECART_NUL = "#15803d"\n')
-        self.signale("b.py:2 : « #15803d »")
+        self.ecrire("src/reconsigliere/onglet_fiches.py", 'ECART_NUL = "#a6e9b8"\n')
+        self.assertFalse([p for p in controle.verifier(self.d) if "#a6e9b8" in p])
+        self.ecrire("src/reconsigliere/onglet_fiches.py", 'AUTRE = "#a6e9b8"\n')
+        self.signale("onglet_fiches.py:1 : « #a6e9b8 »")
+        self.ecrire("src/reconsigliere/b.py", 'from . import a\nECART_NUL = "#a6e9b8"\n')
+        self.signale("b.py:2 : « #a6e9b8 »")
 
     def test_contrat_change_sans_accord(self):
         self.ecrire("src/reconsigliere/contrats.py", self.CONTRATS.replace('sorties=("x",)', 'sorties=("x", "y")'))

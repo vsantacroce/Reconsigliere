@@ -214,7 +214,9 @@ def contenu_depart(cle: str, annee: int | None) -> str:
             return ""
         page = pages_du_jour("salaires/paye", annee)[f"salaires/paye/{annee}"]
         n = sum(int(v) for k, v in (page or {}).items() if k.endswith(", Versements") and str(v).isdigit())
-        return f"{n} versement{'s' if n > 1 else ''} aux employés"
+        from .banques.etiquettes import HORS_TRAVAIL
+        hors = sum(k.startswith("Versements, ") and HORS_TRAVAIL in k for k in page or {})
+        return f"{n - hors} versement{'s' if n - hors > 1 else ''}" + (f", {hors} non classé{'s' if hors > 1 else ''}" if hors else " aux employés")
     except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la chaîne reste lisible et le dit
         return f"lecture impossible : {e}"
 
@@ -470,7 +472,7 @@ def vue(cle: str, annee: int | None) -> Vue:
     for d in DEPARTS.get(cle, ()):   # une colonne avant la page qui le lit
         if d not in vues:
             colonnes.setdefault(min(n for n, cles in colonnes.items() if set(cles) & set(apres(d))) - 1, []).append(d)
-    v = _composer(dict(sorted(colonnes.items())), annee, {d: contenu_depart(d, annee) for d in DEPARTS.get(cle, ())})
+    v = _composer(dict(sorted(colonnes.items())), annee, {d: contenu_depart(d, annee) for d in (*DEPARTS.get(cle, ()), *(d for siens in DEPARTS.values() for d in siens if d == cle))})
     place = {c.cle: c.colonne for c in v.cases}   # un lien qui saute par-dessus la page du milieu ne la concerne pas
     return Vue(v.cases, [(s, p) for s, p in v.liens if place[s] >= 0 or place[p] <= 0])
 

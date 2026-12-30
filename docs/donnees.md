@@ -131,7 +131,7 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 | `sorties/verifications/PAGE_verifie_DATE.xlsx` | Une copie vérifiée d'une autre page, une feuille par tableau | [copies](modules/copies.md) |
 | `sorties/salaires/Reconciliation_salaires_AAAA.xlsx` | Feuilles `Synthèse` (formules SOMME.SI.ENS), `Dû AAAA`, `Reste AAAA−2` (si les fiches AAAA−2 et AAAA−1 existent), `Reste AAAA−1` (si la fiche précédente existe), `Bonus AAAA−1` (si la fiche précédente a des bonus), `Payé en AAAA`, `Payé en AAAA+1`, `Points à vérifier` | [salaires.reconciliation](modules/salaires/reconciliation.md) |
 | `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `6 Réconciliation` (écarts et totaux en formules), `1 Employés`, `4 Fiches et payé`, `5 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
-| `sorties/salaires/Fiches_et_paye_AAAA.xlsx` | Feuilles `Payé AAAA` (un total par employé), `Par mois` (payé, date, fiche, écart, explication) et `Versements` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
+| `sorties/salaires/Fiches_et_paye_AAAA.xlsx` | Feuilles `Payé AAAA` (un total par employé), `Par mois` (payé, date, étiquette, fiche, écart, explication) et `Versements` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
 | `sorties/imports/index.json` | Documents déjà importés (empreinte → chemin du classeur relatif au dossier de travail) | [importation.pipeline](modules/importation/pipeline.md) |
 
 ## Télécommande

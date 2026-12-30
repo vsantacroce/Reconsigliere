@@ -14,15 +14,17 @@ from . import fiches_odoo
 from .lecture_paie import MOIS
 
 SANS_NOM, AUTRE_ANNEE = "Sans nom", "Autre année"
-BANQUE, JOUR, FICHE, AUTRES, ECART, POURQUOI = "BANQUE", "JOUR", "FICHE", "AUTRES", "ECART", "POURQUOI"
+BANQUE, JOUR, ETIQUETTE, FICHE, AUTRES, ECART, POURQUOI = "BANQUE", "JOUR", "ETIQUETTE", "FICHE", "AUTRES", "ECART", "POURQUOI"
 # Les lignes toujours en tête du tableau d'un employé.
-TETE = ((BANQUE, "Payé par la banque"), (JOUR, "Date de la banque"), (FICHE, "Fiche Odoo"), (AUTRES, "Hors fiche : frais, prêts"), (ECART, "Écart"), (POURQUOI, "Explication"))
+TETE = ((BANQUE, "Payé par la banque"), (JOUR, "Date de la banque"), (ETIQUETTE, "Étiquette de Travail"), (FICHE, "Fiche Odoo"), (AUTRES, "Hors fiche : frais, prêts"), (ECART, "Écart"), (POURQUOI, "Explication"))
 # Ce qui, dans une fiche, explique un montant différent du salaire habituel.
 _RAISONS = (("1130", "prime"), ("1204", "bonus"), ("1210", "bonus"), ("1001", "correction"), ("6000", "frais"), ("6001", "arriérés"), ("5061", "impôt"))
 _ENTIERS = {"prime": "prime d'engagement", "correction": "correction de salaire", "frais": "notes de frais", "arriérés": "arriérés nets",
             "impôt": "correction de l'impôt à la source"}
 _DE_LA_BANQUE = {"Bonus": "bonus", "Remboursement": "frais", "Allocations": "allocations", "Prêt": "prêt"}
-COLONNES = [("Mois", "texte"), ("Fiche n°", "texte"), ("Payé par la banque", "chf"), ("Date de la banque", "texte"), ("Fiche Odoo", "chf"),
+# Ce que dit une étiquette, et les postes qui le disent dans une fiche.
+_COMPARES = (("Bonus", "bonus", ("1130", "1204", "1210")), ("Remboursement", "frais", ("6000",)))
+COLONNES = [("Mois", "texte"), ("Fiche n°", "texte"), ("Payé par la banque", "chf"), ("Date de la banque", "texte"), ("Étiquette", "texte"), ("Fiche Odoo", "chf"),
             ("Hors fiche : frais, prêts", "chf"), ("Écart", "chf"), ("Explication", "texte")]
 
 
@@ -99,6 +101,36 @@ def _hors_fiche(entree: dict | None, versements: list[dict]) -> float:
     return _r(sum(v["montant"] - (v["part_salaire"] or 0) for v in versements if v.get("part_salaire") is not None))
 
 
+def _etiquettes(versements: list[dict], mois: int | None) -> list[str]:
+    """Les étiquettes données dans Banques : Travail, « ? » si elles sont déduites. « Salaire » sans son mois quand c'est celui de la colonne."""
+    trouvees = []
+    for v in versements:
+        for texte, sure in v.get("etiquettes") or []:
+            if texte.startswith(etiquettes.SALAIRE) and not re.search(r"20\d\d", texte) and etiquettes.mois_ecrit(texte) == mois:
+                texte = etiquettes.SALAIRE
+            trouvees.append(etiquettes.texte([(texte, sure)]))
+    return list(dict.fromkeys(trouvees))
+
+
+def _desaccords(mois: int, fiche: dict, versements: list[dict]) -> list[str]:
+    """Ce que l'étiquette et la fiche ne disent pas de la même façon : le mois, un bonus, des frais, un prêt."""
+    donnees = [(t, sure) for v in versements for t, sure in v.get("etiquettes") or []]
+    if not donnees:
+        return []
+    trouves = [f"étiquette « {t} », fiche de {etiquettes.MOIS[mois - 1].lower()}" for t, sure in donnees
+               if sure and t.startswith(etiquettes.SALAIRE) and (dit := etiquettes.mois_ecrit(t)) and dit != mois]
+    for etiquette, mot, codes in _COMPARES:
+        montant = _r(sum(x["montant"] for x in fiche["lignes"] if x["code"] in codes))
+        dite = any(t.startswith(etiquette) for t, _sure in donnees)
+        if dite and not montant:
+            trouves.append(f"étiquette « {etiquette} », la fiche n'en a pas")
+        elif montant and not dite:
+            trouves.append(f"{mot} de {_f(montant)} dans la fiche, pas dans l'étiquette")
+    if any(t.startswith("Prêt") for t, _sure in donnees):
+        trouves.append("étiquette « Prêt », la fiche n'en a pas")
+    return list(dict.fromkeys(trouves))
+
+
 def _explique(annee: int, mois: int, entree: dict | None, versements: list[dict], lus: bool) -> tuple[list[str], str]:
     """(un mot par raison pour la case, tout en une phrase pour le détail et le document)."""
     courts, longs = [], []
@@ -141,7 +173,7 @@ def _explique(annee: int, mois: int, entree: dict | None, versements: list[dict]
     if len(versements) > 1:
         longs.append(f"en {len(versements)} versements")
     long = ", ".join(longs)
-    return [x[0].upper() + x[1:] for x in courts or ["salaire"]], long[0].upper() + long[1:]
+    return [x[0].upper() + x[1:] for x in courts or ([] if _etiquettes(versements, mois) else ["salaire"])], long[0].upper() + long[1:]
 
 
 def _case(annee: int, mois: int | None, titre: str, entree: dict | None, versements: list[dict], seule: bool = False,
@@ -157,12 +189,15 @@ def _case(annee: int, mois: int | None, titre: str, entree: dict | None, verseme
     else:
         courts, long = _explique(annee, mois, entree, versements, lus)
     net, hors = entree["net"] if entree else None, _hors_fiche(entree, versements) if mois and not seule else 0.0
+    desaccords = _desaccords(mois, entree["fiche"], versements) if entree and entree["fiche"] else []
+    if desaccords:
+        courts = [*courts, "À comparer"]
     return {"mois": mois, "titre": titre, "numero": entree["numero"] if entree else "", "rang": entree["rang"] if entree else 0, "paye": paye, "net": net,
             "ecart": None if paye is None or mois is None or seule else _r(paye - (net or 0) - hors),
             "hors": hors,
-            "fiche": entree["fiche"] if entree else None, "courts": courts, "long": long, "versements": [
+            "fiche": entree["fiche"] if entree else None, "courts": courts, "long": long, "desaccords": desaccords, "etiquettes": _etiquettes(versements, mois), "versements": [
                 {"date": v["date"], "banque": v["banque"], "numero": v.get("numero", ""), "montant": v["montant"], "part_salaire": v.get("part_salaire"), "exercice": v.get("exercice"),
-                 "libelle": v.get("libelle") or "",
+                 "libelle": v.get("libelle") or "", "etiquette": etiquettes.texte(v.get("etiquettes") or []),
                  "propose": bool(v.get("propose")), "type": v.get("type") or "", "imputation": v.get("imputation") or ""} for v in versements]}
 
 
@@ -197,7 +232,7 @@ def dates(case: dict) -> str:
 
 def lignes_detail(les_cases: list[dict]) -> list[list]:
     """Une ligne par case qui a quelque chose, dans l'ordre de COLONNES."""
-    return [[c["titre"], c["numero"], c["paye"], dates(c), c["net"], c["hors"], c["ecart"], c["long"]] for c in les_cases if c["long"]]
+    return [[c["titre"], c["numero"], c["paye"], dates(c), " / ".join(c["etiquettes"]), c["net"], c["hors"], c["ecart"], " ; ".join([c["long"], *c["desaccords"]])] for c in les_cases if c["long"]]
 
 
 def tableau(vue: dict, employe: str) -> tuple[list[str], list[dict]]:
@@ -207,6 +242,9 @@ def tableau(vue: dict, employe: str) -> tuple[list[str], list[dict]]:
                ECART: [c["ecart"] for c in les_cases]}
     lignes = [{"code": code, "libelle": libelle, "mois": valeurs[code]} for code, libelle in TETE
               if code in valeurs and (code != AUTRES or any(valeurs[AUTRES]))]   # ne sert que sans fiche d'Odoo
+    combien = max((len(c["etiquettes"]) for siennes in vue["cases"].values() for c in siennes), default=0)
+    lignes[2:2] = [{"code": ETIQUETTE if i == 0 else f"{ETIQUETTE}{i + 1}", "libelle": dict(TETE)[ETIQUETTE] if i == 0 else "",   # valeur fixe : après la banque et sa date
+                    "mois": [c["etiquettes"][i] if i < len(c["etiquettes"]) else "" for c in les_cases]} for i in range(combien)]
     # Une raison par ligne : la colonne d'un mois reste étroite. Autant de lignes pour tous les employés, le tableau ne bouge pas de l'un à l'autre.
     for i in range(max((len(c["courts"]) for siennes in vue["cases"].values() for c in siennes), default=1)):
         lignes.append({"code": POURQUOI if i == 0 else f"{POURQUOI}{i + 1}", "libelle": dict(TETE)[POURQUOI] if i == 0 else "",
@@ -225,12 +263,12 @@ def tableau(vue: dict, employe: str) -> tuple[list[str], list[dict]]:
 def versements(vue: dict) -> list[list]:
     """Tous les versements de l'année, avec le mois de la fiche qu'ils règlent."""
     return [[nom, v["date"], v["banque"], str(v["numero"]), v["montant"], c["titre"], c["numero"], v["part_salaire"], str(v["exercice"] or ""),
-             "proposé" if v["propose"] else "", v["type"], v["imputation"], v["libelle"]]
+             "proposé" if v["propose"] else "", v["etiquette"], v["type"], v["imputation"], v["libelle"]]
             for nom, siennes in vue["cases"].items() for c in siennes for v in c["versements"]]
 
 
 COLONNES_VERSEMENTS = [("Employé", "texte"), ("Date", "date"), ("Compte", "texte"), ("N°", "texte"), ("Montant", "chf"), ("Mois réglé", "texte"),
-                       ("Fiche n°", "texte"), ("Part salaire", "chf"), ("Année", "texte"), ("Nom", "texte"), ("Type", "texte"),
+                       ("Fiche n°", "texte"), ("Part salaire", "chf"), ("Année", "texte"), ("Nom", "texte"), ("Étiquette", "texte"), ("Type", "texte"),
                        ("Imputation", "texte"), ("Libellé de la banque", "texte")]
 
 
@@ -247,7 +285,7 @@ def postes(vue: dict) -> list[list]:
 def detail(case: dict) -> list[dict]:
     """Les lignes de la petite fenêtre d'une case : les versements, la fiche, l'écart."""
     ligne = lambda *valeurs, gras=False, trait=False: {"valeurs": list(valeurs), "gras": gras, "trait": trait}  # noqa: E731
-    lignes = [ligne(f"{v['banque']}, n° {v['numero']}" + (", nom proposé" if v["propose"] else ""), v["date"], v["montant"]) for v in case["versements"]]
+    lignes = [ligne(f"{v['banque']}, n° {v['numero']}" + (f", {v['etiquette']}" if v["etiquette"] else "") + (", nom proposé" if v["propose"] else ""), v["date"], v["montant"]) for v in case["versements"]]
     lignes.append(ligne("Payé par la banque", "", case["paye"], gras=True, trait=bool(lignes)))
     if case["fiche"]:
         lues = [x for x in case["fiche"]["lignes"] if x["code"] not in (fiches_odoo.BRUT, fiches_odoo.NET) and x["montant"]]
@@ -258,6 +296,7 @@ def detail(case: dict) -> list[dict]:
         lignes.append(ligne("Hors fiche : frais, prêts", "", case["hors"]))
     if case["ecart"] is not None:
         lignes.append(ligne("Écart", "", case["ecart"], gras=True, trait=True))
+    lignes += [ligne(x[0].upper() + x[1:], "", None, trait=i == 0) for i, x in enumerate(case["desaccords"])]
     return lignes
 
 
