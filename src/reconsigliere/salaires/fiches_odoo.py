@@ -28,9 +28,9 @@ LIBELLES = {"1000": "Salaire mensuel", "3000": "Allocations enfants", BRUT: "Sal
 # Les rubriques du relevé Excel qui font le net, sous le numéro des fiches PDF. Les bases, plafonds et parts de l'employeur n'en font pas partie.
 RUBRIQUES = {"GROSS_SALARY": BRUT, "AVS": "5010", "AC": "5020", "AANP": "5040", "LAAC1": "5041", "LPP": "5050", "IS": "5060",
              "IS_MANUAL_CORR": "5061", "CAF": "5070", "EXPENSES": "6000", "EXP6000": "6001", "NET": NET}
-TOTAL_FICHE = "Total de la fiche, frais compris"
+TOTAL_FICHE = "Total de la fiche"
 LIBELLES_RELEVE = {"1001": "Correction de salaire", "1130": "Prime d'engagement", "1204": "Bonus", "1210": "Bonus", "1301": "Salaire en cas de maladie",
-                   "5041": "LAA complémentaire", "5061": "Correction de l'impôt à la source", "6001": "Arriérés nets"}
+                   "5041": "LAA complémentaire", "5061": "Correction impôt source", "6001": "Arriérés nets"}
 MEME_POSTE = {"1210": "1204"}   # deux codes d'Odoo pour un bonus
 # Les postes toujours montrés, dans cet ordre, pour chaque employé. Un poste nouveau dans Odoo s'y ajoute de lui-même.
 POSTES = ("1000", "1001", "1130", "1204", "1301", "3000", BRUT, "5010", "5020", "5040", "5041", "5050", "5060", "5061", "5070", "ODOO NET",

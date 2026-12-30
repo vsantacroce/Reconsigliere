@@ -82,7 +82,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Dans quel but** : Contrôler les montants sur le document lui-même, puis les comparer au calcul et à la banque.
 - **Preuves** : Essais dans `tests/test_fiches_odoo.py`, `tests/test_fenetre_salaires.py` et `tests/test_chaine_preuves.py`, sur des fiches inventées.
 - **Non vérifié / reste à faire** : L'accord de V sur les contrats et pour installer, puis le dépôt dans ses données. Décembre 2026 manque.
-- **Décisions de V** : « Tu vas mettre ces fiches de salaire dans l'onglet Fiches Odoo, par employé. » Puis, avec le fichier : « Tu peux les mettre sur Reconsigliere. »
+- **Décisions de V** : « Tu vas mettre ces fiches de salaire dans l'onglet Fiches Odoo, par employé. » Puis, avec le fichier : « Tu peux les mettre sur Reconsigliere. » Puis, devant l'aperçu : l'année par mois et par poste, des postes fixes avec 0, la case et le mois choisis en bleu, et « ok c'est parfait » pour l'affichage.
 
 ## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
 

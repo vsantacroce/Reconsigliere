@@ -379,6 +379,7 @@ flowchart LR
   m_onglet_fiches --> m_onglet_etapes
   m_onglet_fiches --> m_salaires__fiches_odoo
   m_onglet_fiches --> m_salaires__lecture_paie
+  m_onglet_fiches --> m_tableaux
   m_onglet_impot_source --> m_affichage
   m_onglet_impot_source --> m_annee_choisie
   m_onglet_impot_source --> m_bandeau_verification
@@ -586,7 +587,7 @@ flowchart LR
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 305 | fenetre |
 | [onglet_employes](modules/onglet_employes.md) | `src/reconsigliere/onglet_employes.py` | 744 | fenetre |
 | [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 147 | bandeau_verification, onglet_assurances, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_fiches, onglet_impot_source, onglet_salaires, petit_detail, pilote |
-| [onglet_fiches](modules/onglet_fiches.md) | `src/reconsigliere/onglet_fiches.py` | 138 | onglet_salaires |
+| [onglet_fiches](modules/onglet_fiches.md) | `src/reconsigliere/onglet_fiches.py` | 242 | onglet_salaires |
 | [onglet_impot_source](modules/onglet_impot_source.md) | `src/reconsigliere/onglet_impot_source.py` | 320 | onglet_salaires, pilote |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 513 | fenetre |
 | [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 266 | chaine, fenetre |
@@ -605,7 +606,7 @@ flowchart LR
 | [salaires.etapes](modules/salaires/etapes.md) | `src/reconsigliere/salaires/etapes.py` | 344 | onglet_salaires, salaires.copie, salaires.export_etapes |
 | [salaires.export_etapes](modules/salaires/export_etapes.md) | `src/reconsigliere/salaires/export_etapes.py` | 185 | — |
 | [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | banques.export, onglet_assurances, onglet_banques, onglet_salaires, salaires.export_etapes, salaires.lecture_paie, salaires.paiements, salaires.reconciliation |
-| [salaires.fiches_odoo](modules/salaires/fiches_odoo.md) | `src/reconsigliere/salaires/fiches_odoo.py` | 351 | onglet_fiches, salaires.etapes |
+| [salaires.fiches_odoo](modules/salaires/fiches_odoo.md) | `src/reconsigliere/salaires/fiches_odoo.py` | 373 | onglet_fiches, salaires.etapes |
 | [salaires.lecture_etapes](modules/salaires/lecture_etapes.md) | `src/reconsigliere/salaires/lecture_etapes.py` | 162 | salaires.calcul, salaires.etapes |
 | [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | onglet_fiches, salaires.etapes, salaires.fiches_odoo, salaires.lecture_etapes, salaires.lectures |
 | [salaires.lectures](modules/salaires/lectures.md) | `src/reconsigliere/salaires/lectures.py` | 99 | onglet_assurances, onglet_salaires |
@@ -613,7 +614,7 @@ flowchart LR
 | [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | banques.export, onglet_salaires, salaires.copie, salaires.etapes, salaires.export_etapes |
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
-| [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 490 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_etapes, onglet_impot_source, onglet_salaires, onglets_societe, petit_detail, pilote |
+| [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 499 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_etapes, onglet_fiches, onglet_impot_source, onglet_salaires, onglets_societe, petit_detail, pilote |
 | [telecommande](modules/telecommande.md) | `src/reconsigliere/telecommande.py` | 187 | onglet_assurances, pilote, saisie_employe |
 | [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 150 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, chaine, corrections, employes, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglets_societe, pilote, salaires.bruts, salaires.copie |
 | [vue_chaine](modules/vue_chaine.md) | `src/reconsigliere/vue_chaine.py` | 307 | fenetre, ligne_chaine, pilote |

@@ -137,6 +137,17 @@ class TestReleve(Dossier):
         self.assertEqual([x[1:3] for x in v["detail"]["Durand Alice Marie"] if x[0].startswith("Total de la fiche")], [[4785.0, 4665.0]])
         self.assertEqual(self.points(), [])
 
+    def test_les_memes_postes_pour_tous(self):
+        deposer_releve(2025, [("Mars", "Alice Durand", 1, [("Bonus", "WT_1210", 10.0), ("Nouveau", "WT_1999", 5.0), *fiche_du_releve(net=1.0)]),
+                              ("Avril", "Bruno Meier", 2, fiche_du_releve())])
+        par_nom = fiches_odoo.lire(2025)[0]
+        (mois, alice), (_m, bruno) = (fiches_odoo.par_poste(par_nom, n) for n in ("Alice Durand", "Bruno Meier"))
+        self.assertEqual([x["libelle"] for x in alice], [x["libelle"] for x in bruno])
+        self.assertEqual({x["code"] for x in bruno}, {*fiches_odoo.POSTES, "1999"})
+        valeur = {x["code"]: x["mois"][2:4] for x in alice}
+        self.assertEqual((valeur["1204"], valeur["5050"], valeur["1999"]), ([10.0, None], [0.0, None], [5.0, None]))
+        self.assertEqual(mois[2], "mars")
+
     def test_deux_fiches_dont_une_sans_brut(self):
         deposer_releve(2025, [("Novembre", "Alice Durand", 1, fiche_du_releve()),
                               ("Novembre", "Alice Durand", 2, fiche_du_releve(brut=0.0, avs=0.0, correction=70.0))])

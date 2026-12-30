@@ -42,7 +42,7 @@ Fonctions et classes publiques :
 - `tableau` : Tableau avec défilement dans les deux sens.
 - `colonnes` : `largeurs` : {rang de la colonne : largeur à 100 %}, à la place de celle de son genre.
 - `VueEtape` : Deux pages au même endroit : la liste des employés, puis le détail de celui sur lequel on clique.
-- `defilement_discret` : La barre du bas ne prend de la place que si des colonnes dépassent.
+- `defilement_discret` : La barre du bas ne prend de la place que si des colonnes dépassent ; celle de droite (« vertical »), que si des lignes dépassent.
 - `entourer` : Un cadre bleu autour d'une case que Claude vient de changer ; il disparaît au prochain changement de la page.
 - `faire_voir` : Fait défiler la page (`interieur` : voir Fenetre._page_defilante) jusqu'à cette case.
 <!-- fin-auto -->

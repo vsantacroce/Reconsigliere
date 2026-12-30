@@ -22,7 +22,7 @@ import assurances_fictives  # noqa: E402
 import fiches_odoo_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
-from reconsigliere import chaine, config, installation, presence, salaires, verification  # noqa: E402
+from reconsigliere import chaine, config, installation, onglet_fiches, presence, salaires, verification  # noqa: E402
 from reconsigliere.salaires import bruts, copie, fiche  # noqa: E402
 
 
@@ -118,12 +118,22 @@ class TestOngletSalaires(unittest.TestCase):
         vue.montrer_detail("Durand Alice")
         self.assertEqual([vue.arbre_detail.heading(c, "text") for c in vue.arbre_detail["columns"]][3:6], ["mars n° 7", "mars n° 8", "avr"])
         net = next(v for v in self.valeurs(vue.arbre_detail) if v[0] == "Salaire net")
-        self.assertEqual((net[3], net[4], net[5], net[-1]), ("4'735.00", "735.00", "", "5'470.00"))
+        self.assertEqual((net[3], net[4], net[5], net[-1]), ("4'735.00", "735.00", "–", "5'470.00"))
+        self.assertIn(("Allocations enfants", "–", "–", "0", "0"), [v[:5] for v in self.valeurs(vue.arbre_detail)])   # un poste à 0 garde sa ligne
         self.assertFalse(vue.barre_mois.winfo_manager())
         self.assertFalse(self.o.section_annee.winfo_manager())
         self.tk.update()
         self.assertTrue(vue.page_liste.winfo_manager())   # les noms restent à gauche
         self.assertEqual(vue.arbre.item(vue.arbre.selection()[0], "values")[0], "Durand Alice")
+        self.o.pages["odoo"].winfo_toplevel().deiconify()
+        vue.choisir_case("5010", "mars n° 8")
+        self.tk.update()
+        bleues = [w.cget("text") for w in vue.etiquettes if w.winfo_manager() and w.cget("background") == onglet_fiches.BLEU]
+        if vue.arbre_detail.winfo_viewable():
+            self.assertEqual(bleues, ["mars n° 8", "-265.00"])
+            self.assertTrue(vue.arbre_detail.bbox("VERSE"))   # le total de la fiche se voit sans défiler
+        vue.montrer_detail("Meier Bruno")
+        self.assertEqual(vue.postes, [])   # ses chiffres viennent de l'Excel de paie
         vue.montrer_liste()
         self.assertFalse(vue.page_detail.winfo_manager())
 

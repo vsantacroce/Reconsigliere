@@ -19,14 +19,17 @@ Rien.
 - Un employé dont les chiffres viennent encore du classeur de paie n'a pas de boutons de mois : il n'y a pas de fiche à montrer.
 - Les libellés de la fiche ouverte sont ceux du PDF, en anglais si la fiche est en anglais. Le tableau des douze mois les donne en français.
 - La liste et le tableau des mois viennent de [onglet_etapes](onglet_etapes.md) : un changement là-bas change aussi cette page.
+- **Les postes sont fixes** ([salaires.fiches_odoo](salaires/fiches_odoo.md), `POSTES`) : 0 veut dire que la fiche n'a pas ce poste, « – » qu'il n'y a pas de fiche ce mois-là.
+- **La case et le mois choisis sont en bleu** par des étiquettes posées sur le tableau. Bleu veut dire choisi, jamais vérifié.
+- Colonnes, lignes et texte de ce tableau se resserrent selon la fenêtre, pour que les douze mois, le total et la dernière ligne se voient sans défiler. Une largeur réglée à la souris est gardée.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_fiches.py` (138 lignes)
-- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.lecture_paie](salaires/lecture_paie.md)
+- **Fichier :** `src/reconsigliere/onglet_fiches.py` (242 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.lecture_paie](salaires/lecture_paie.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

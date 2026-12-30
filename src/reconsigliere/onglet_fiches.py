@@ -13,6 +13,7 @@ from .salaires import fiches_odoo
 from .salaires.lecture_paie import MOIS
 
 BLEU, CLAIR, NOIR = "#1d4ed8", "#dbeafe", "#111827"
+TAILLES = 4   # valeur fixe : du texte des autres tableaux à trois tailles de moins
 STYLE, STYLE_NOMS = "Fiches.Treeview", "Noms.Treeview"
 
 
@@ -65,7 +66,13 @@ class VueFiches(onglet_etapes.VueEtape):
         ttk.Style(parent).map(STYLE, background=[("selected", BLEU)], foreground=[("selected", "white")])
         self.arbre.configure(style=STYLE_NOMS)
         ttk.Style(parent).map(STYLE_NOMS, background=[("selected", BLEU)], foreground=[("selected", "white")])
+        self.polices = [tkfont.Font(root=parent, **tkfont.nametofont(modele, root=parent).actual()) for modele in (tableaux.NORMAL, tableaux.GRAS)]
+        ttk.Style(parent).configure(STYLE, font=self.polices[0])
+        ttk.Style(parent).configure(f"{STYLE}.Heading", font=self.polices[1])
+        self.arbre_detail.tag_configure("titre", font=self.polices[1])
         self.arbre_detail.configure(style=STYLE, height=5)   # valeur fixe : hauteur demandée ; le tableau prend toute la place libre
+        onglet_etapes.defilement_discret(self.arbre, "vertical")
+        self.defilement = next(w for w in self.arbre_detail.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "vertical")
         self.arbre_detail.bind("<ButtonPress-1>", self._cliquer)
         self.arbre_detail.bind("<<TreeviewSelect>>", lambda _e: self._cliquer_total(), add="+")
         self.arbre_detail.bind("<Configure>", lambda _e: self._serrer() if self.postes else None, add="+")
@@ -95,6 +102,7 @@ class VueFiches(onglet_etapes.VueEtape):
         """La liste des noms reste à gauche ; à droite, l'année de l'employé : un poste par ligne, un mois par colonne."""
         super().montrer_detail(employe)
         self.arbre.configure(displaycolumns=("0",))
+        self.arbre.reglage.ajuster("0")
         self.arbre.selection_set([str(i) for i, x in enumerate(self.vue["lignes"]) if x["valeurs"][0] == employe])
         self.btn_liste.pack(side="right", padx=(0, 8))
         self.page_detail.pack_forget()
@@ -102,6 +110,7 @@ class VueFiches(onglet_etapes.VueEtape):
         self.page_detail.pack(side="left", fill="both", expand=True)
         douze = self.vue.get("fiches", {}).get(employe)
         self.postes = []
+        self.defilement.grid()
         if douze:
             self._tableau_de_l_annee()
         else:   # une année de l'Excel de paie
@@ -117,7 +126,9 @@ class VueFiches(onglet_etapes.VueEtape):
     def _tableau_de_l_annee(self) -> None:
         mois, self.postes = fiches_odoo.par_poste(self.vue["fiches"], self.employe)
         titres = [("Poste", "texte"), *((titre, "chf") for titre in mois), ("Total", "chf")]
-        onglet_etapes.colonnes(self.arbre_detail, titres, largeurs={0: 215, **{i: 76 if " " not in x else 90 for i, x in enumerate(mois, 1)}, len(mois) + 1: 88})
+        largeurs = {0: 215, **{i: 76 if " " not in x else 90 for i, x in enumerate(mois, 1)}, len(mois) + 1: 88}
+        self.larges = {str(i): x for i, x in largeurs.items()}
+        onglet_etapes.colonnes(self.arbre_detail, titres, largeurs=largeurs)
         self.arbre_detail.reglage.apres = self._colorer
         self.arbre_detail.delete(*self.arbre_detail.get_children())
         for x in self.postes:
@@ -131,15 +142,37 @@ class VueFiches(onglet_etapes.VueEtape):
     # -------- toutes les lignes visibles, et la case choisie en bleu
 
     def _serrer(self) -> None:
-        """Les lignes prennent la hauteur qui les montre toutes, jusqu'au total de la fiche, sans descendre sous celle du texte."""
-        lignes, police = self.arbre_detail.get_children(), tkfont.nametofont(tableaux.NORMAL, root=self.arbre_detail)
-        texte, style = police.metrics("linespace"), ttk.Style(self.arbre_detail)
-        entete = next((b[1] for x in lignes if (b := self.arbre_detail.bbox(x))), 2 * texte)
-        voulu = (self.arbre_detail.winfo_height() - entete - 2) // max(1, len(lignes))   # valeur fixe : bord du tableau
-        hauteur = max(texte, min(round(texte * 1.35), voulu))  # valeur fixe : hauteur des lignes des autres tableaux
+        """Les douze mois, le total et toutes les lignes tiennent dans la place donnée : colonnes et lignes plus serrées d'abord, puis le texte
+        de ce tableau un peu plus petit. Dans une fenêtre trop petite, les barres de défilement reviennent."""
+        t, style, vides = self.arbre_detail, ttk.Style(self.arbre_detail), self.arbre_detail.get_children()
+        place, haut = t.winfo_width() - 4, t.winfo_height() - 2   # valeur fixe : bords du tableau
+        if not vides or place < px(200):   # valeur fixe : le tableau n'est pas encore dessiné
+            return
+        for moins in range(TAILLES):
+            essai = []
+            for modele in (tableaux.NORMAL, tableaux.GRAS):
+                voulu = tkfont.nametofont(modele, root=t).actual()
+                taille = tkfont.nametofont(modele, root=t).cget("size")
+                essai.append(tkfont.Font(root=t, **{**voulu, "size": taille - moins if taille > 0 else taille + moins}))
+            texte = essai[0].metrics("linespace")
+            mini = {c: max(map(essai[1].measure, [t.heading(c, "text"), *(t.set(x, c) for x in vides)])) + px(8) for c in t["columns"]}   # valeur fixe : marge
+            entete = essai[1].metrics("linespace") + px(12)   # valeur fixe : marge du titre
+            tient = entete + texte * len(vides) <= haut
+            if tient and sum(mini.values()) <= place:
+                break
+        for police, choisie in zip(self.polices, essai):
+            if police.cget("size") != choisie.cget("size"):
+                police.configure(size=choisie.cget("size"))
+        hauteur = max(texte, min(round(texte * 1.35), (haut - entete) // len(vides)))  # valeur fixe : hauteur des lignes des autres tableaux
         if style.lookup(STYLE, "rowheight") != hauteur:
             style.configure(STYLE, rowheight=hauteur)
-        self.arbre_detail.reglage.prevoir()
+        self.defilement.grid_remove() if tient else self.defilement.grid()
+        if not t.reglage.choisies:   # une largeur réglée à la souris est respectée
+            voulu = {c: max(mini[c], tableaux.cote(self.larges[c])) for c in mini}
+            trop = sum(voulu.values()) - sum(mini.values())
+            part = min(1, max(0, place - sum(mini.values())) / trop) if trop else 0
+            t.reglage.fixer({c: int(mini[c] + (voulu[c] - mini[c]) * part) for c in mini})
+        t.reglage.prevoir()
 
     def _cliquer(self, e) -> str | None:
         t, colonne = self.arbre_detail, self.arbre_detail.identify_column(e.x)[1:]
@@ -176,7 +209,7 @@ class VueFiches(onglet_etapes.VueEtape):
             self.etiquettes.append(tk.Label(t, padx=px(3), pady=0, borderwidth=0))
         for w, (texte, fond, encre, cote, (x, y, large, haut), p) in zip(self.etiquettes, poses):
             gras = p is None and cote == "center" or p == self.choisie[0] or bool(p and t.item(p, "tags"))
-            w.configure(text=texte, background=fond, foreground=encre, anchor=cote, font=tableaux.GRAS if gras else tableaux.NORMAL)
+            w.configure(text=texte, background=fond, foreground=encre, anchor=cote, font=self.polices[1] if gras else self.polices[0])
             w.bind("<Button-1>", lambda _e, p=p, mois=self.choisie[1]: self.choisir_case(p, mois) if p else None)
             w.place(x=x, y=y, width=large - 1, height=haut - 1)   # le quadrillage reste visible
             w.lift()

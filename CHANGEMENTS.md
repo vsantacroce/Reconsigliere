@@ -4,6 +4,7 @@
 
 - Salaires, 4. Fiches Odoo lit le relevé Excel des fiches d'Odoo, ou des fiches PDF.
 - Un clic sur un employé montre son année, par mois et par poste, avec le total. Les noms restent à gauche.
+- Les postes sont toujours les mêmes, avec 0 quand la fiche ne les a pas et « – » quand il n'y a pas de fiche. La case et le mois choisis sont en bleu. Les douze mois et le total tiennent dans l'écran.
 - Un mois qui a deux fiches a deux colonnes. Un mois qui a un PDF s'ouvre à côté de ses montants.
 - Le classeur de paie sert à comparer. Il reste la source d'un employé qui n'a aucune fiche dans l'année.
 - Une fiche illisible, mal rangée ou dont les lignes ne font pas le total est signalée dans « À vérifier ».

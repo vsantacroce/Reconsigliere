@@ -196,6 +196,11 @@ class Reglage:
                 self.t.column(c, width=w)
         self.prevoir()
 
+    def fixer(self, larges: dict[str, int]) -> None:
+        """Des largeurs calculées par la page, en points d'écran."""
+        self.largeurs = {c: w / _unite() for c, w in larges.items()}
+        self.appliquer()
+
     def ajuster(self, colonne: str) -> None:
         """La colonne prend la largeur de son plus long texte, sauf si elle a été réglée à la souris."""
         if self.choisies:
