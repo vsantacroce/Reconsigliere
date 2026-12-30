@@ -1,5 +1,13 @@
 # Changements
 
+## 0.41.0 — la LPP par année, employé par employé
+
+- Salaires, 2. Assurances, LPP : l'année en haut à la place de « Valable dès », et une ligne par employé. Si ses mois sont différents, la ligne montre le plus récent, en orange.
+- Un clic sur un nom ouvre ses douze mois. Chaque mois se modifie et se verrouille ; un bouton verrouille tous ses mois remplis.
+- « ↓ recopier » remplit les mois suivants qui sont vides, et demande avant de remplacer un autre montant.
+- Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
+- Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
+
 ## 0.39.0 — Banques s'ouvre sur une liste de transactions
 
 - En haut, une carte par compte : son nom, son solde, son nombre de transactions. Un clic l'ouvre, la carte choisie est en bleu.

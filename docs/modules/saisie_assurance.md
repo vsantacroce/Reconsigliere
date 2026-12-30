@@ -26,7 +26,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/saisie_assurance.py` (114 lignes)
 - **Dépend de :** [assurances](assurances.md), [changements](changements.md)
-- **Utilisé par :** [onglet_assurances](onglet_assurances.md)
+- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

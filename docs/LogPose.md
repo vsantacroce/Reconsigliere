@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
 | LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
@@ -76,6 +77,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0069 — La LPP par année, employé par employé · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : La page LPP montre l'année et une ligne par employé (0.41.0, D133). Un clic ouvre ses douze mois, à modifier et à verrouiller un par un.
+- **Pourquoi** : La page montrait « Valable dès janvier » et les montants d'un seul mois. Un employé qui cotise depuis février y était à 0.
+- **Dans quel but** : Voir d'un coup d'œil la LPP de l'année, repérer les changements et valider chaque mois dès que sa facture est là.
+- **Preuves** : Essais dans `tests/test_lpp.py` et `tests/test_fenetre_assurances.py`, sur des employés inventés. Aperçu ouvert sur le PC de V, sur une copie ; ses défauts ont été corrigés.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu et son accord pour installer. Ouvrir un employé de la LPP par la télécommande.
+- **Décisions de V** : En haut, l'année à la place de « Valable dès ». Si tous les mois sont identiques, c'est bon ; s'il y a des différences, « il faut mettre le plus récent », en orange. « Quand je clique sur un nom, j'ai le détail » pour la personne, « et je peux verrouiller chaque mois ».
 
 ## LP-0067 — L'onglet Banques montre des transactions · 30.12.2026
 
@@ -684,20 +695,21 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
+5. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
 
 **À faire par V dans la fenêtre**
 
-5. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
-6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
+7. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+8. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-10. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
+11. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

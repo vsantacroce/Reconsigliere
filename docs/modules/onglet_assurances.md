@@ -11,7 +11,8 @@ Le tableau croisé (assurances en lignes, années en colonnes) avec un bouton pa
 | À remplir (gris clair) | Il manque des taux |
 | Copie modifiée ou Illisible (rouge) | Un fichier a été touché en dehors du programme |
 
-Sur la page : « Valable dès » choisit la série de taux, « + Taux changé dès… » en ajoute une, « Retirer » l'enlève ; les totaux se calculent seuls. Pour la LPP, « Ajouter un employé… ». Le badge est
+Sur la page : « Valable dès » choisit la série de taux, « + Taux changé dès… » en ajoute une, « Retirer » l'enlève ; les totaux se calculent seuls.
+La LPP n'a pas de « Valable dès » : la page montre l'année, une ligne par employé, puis ses douze mois ([vue_lpp](vue_lpp.md)). Son badge compte les mois verrouillés. Le badge est
 celui de tous les onglets ([bandeau_verification](bandeau_verification.md)).
 
 ## Ce qu'il lit
@@ -28,6 +29,7 @@ Rien lui-même : l'enregistrement passe par [assurances](assurances.md), la vér
 - **Seul ce qui est enregistré peut être vérifié** : tant qu'une case a changé, le bouton « Vérifier » reste éteint.
 - **Une proposition n'est pas une saisie** (`saisie_en_attente`) : tant que V n'a rien écrit, les taux repris du classeur de paie se quittent sans question (retour, autre année, croix de la fenêtre) et ne font pas attendre Claude.
 - **`modifier`** écrit ce que V a demandé à Claude ([saisie_assurance](saisie_assurance.md)), enregistre comme le bouton, puis entoure de bleu les cases changées. Une case ou un PDF refusé : rien n'est enregistré.
+- **`_placer_boutons`** met « Enregistrer » sur la ligne du titre pour la LPP : en bas, il cachait les derniers mois.
 - **Une actualisation ne doit pas effacer la saisie** : la fenêtre se relit souvent, les cases modifiées sont gardées.
 - Une page vérifiée montre sa copie, pas le fichier. Un fichier illisible bloque la saisie pour ne pas être écrasé.
 - Vérifier ou révoquer une page recalcule tout de suite les étapes de [onglet_salaires](onglet_salaires.md).
@@ -40,8 +42,8 @@ Rien lui-même : l'enregistrement passe par [assurances](assurances.md), la vér
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_assurances.py` (447 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [saisie_assurance](saisie_assurance.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [telecommande](telecommande.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_assurances.py` (505 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [installation](installation.md), [lpp](lpp.md), [onglet_etapes](onglet_etapes.md), [saisie_assurance](saisie_assurance.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [telecommande](telecommande.md), [verification](verification.md), [vue_lpp](vue_lpp.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 
