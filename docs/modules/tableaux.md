@@ -30,6 +30,7 @@ tailles.
 - **Lignes serrées** (`SERRE`) : pour un tableau dont toutes les lignes doivent se voir ensemble, comme les douze mois de Banques. Même texte, lignes un peu moins hautes.
 - **Tout nouveau tableau** passe par `regler`, une fois ses colonnes et ses défilements posés. Sinon il ne suit ni la souris, ni la molette, et n'a pas de quadrillage.
 - **Une police dans un tableau** est `NORMAL` ou `GRAS`, jamais une taille écrite en nombre : elle ne suivrait pas la molette.
+- **`apres`** est appelé après chaque dessin d'un tableau : 4. Fiches et payé y pose ses cases bleues. La copie du total prend le même style que le tableau, sinon ses lignes ne sont plus en face.
 - La colonne gardée à droite est reconnue par son titre, « Total » ou « Année », en dernière position : un autre titre ou une autre place, et elle défile avec le reste.
 - Un tableau est reconnu par ses titres sans les années : les renommer fait oublier ses largeurs, sans autre effet.
 - Les largeurs sont gardées à 100 % : elles restent justes si l'agrandissement de Windows change.
@@ -39,9 +40,9 @@ tailles.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/tableaux.py` (490 lignes)
+- **Fichier :** `src/reconsigliere/tableaux.py` (499 lignes)
 - **Dépend de :** [affichage](affichage.md), [installation](installation.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [petit_detail](petit_detail.md), [pilote](pilote.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [petit_detail](petit_detail.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

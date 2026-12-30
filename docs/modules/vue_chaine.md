@@ -7,7 +7,7 @@ La vue qui dessine d'où vient chaque information et où elle va, avec l'état d
 Ce n'est pas un onglet : un clic dans la ligne de cases en bas de la page ([ligne_chaine](ligne_chaine.md)) l'ouvre à la place de la page. La case cliquée se met au milieu, encadrée en bleu : à gauche ce qui entre, à droite où
 ça va. Un clic sur une autre case la place au milieu. **Voir toute la chaîne** montre toutes les pages ; **Revenir à…** rouvre la page de départ,
 comme un clic sur l'onglet resté surligné ;
-**Ouvrir cette page** va à la page du milieu.
+**Ouvrir cette page** va à la page du milieu ; pour un document extérieur, **Ouvrir le dossier** montre ses fichiers. Vue depuis 4. Fiches et payé, la case d'un document de départ dit ce qu'elle contient.
 
 En bas, le contrat de la page du milieu : ce qui entre et combien de pages sont vérifiées, ce qui sort et où, et tout ce qui changera si tu modifies cette page.
 Un clic sur un nom en bleu ouvre la page, ou le dossier d'un document extérieur.
@@ -37,7 +37,7 @@ Rien. On ne vérifie rien dans cette vue : la vérification se fait dans chaque 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_chaine.py` (307 lignes)
+- **Fichier :** `src/reconsigliere/vue_chaine.py` (321 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
 - **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

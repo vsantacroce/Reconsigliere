@@ -118,6 +118,7 @@ class TestTailles(Onglet):
         self.assertEqual(self.entieres(self.o.arbre_mois), [str(m) for m in range(1, 13)])
         self.assertTrue(self.entieres(self.o.arbre_ecritures))
         self.o.choix_compte.set("Tous les comptes")
+        self.o.montrer_page("travail")
         self.o._changer()
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes)
@@ -149,7 +150,7 @@ class TestTailles(Onglet):
                     for c in colonnes:   # chaque texte se lit en entier, quelle que soit la police
                         self.assertLess(police.measure(arbre.set(i, c)), arbre.column(c, "width"), arbre.set(i, c))
             gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
-            for bouton in self.o.choix_vue.winfo_children()[:2]:
+            for bouton in self.o.barre.winfo_children():
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
 
     def test_sous_la_bande_de_claude_les_ecritures_gardent_des_lignes_entieres(self):
@@ -167,17 +168,14 @@ class TestTailles(Onglet):
         self.tk.update()
         self.assertEqual(len(self.entieres(self.o.arbre_mois)), 12)   # sans la bande, les douze mois passent d'abord
 
-    def test_les_filtres_a_cote_des_boutons_si_la_place_suffit(self):
+    def test_filtres_entiers_au_dessus_de_la_liste(self):
         self.ouvrir_zkb()
         self.o.montrer_page("travail")
-        hauteurs = []
-        for largeur, a_cote in ((2880, True), (2000, False), (2880, True)):
+        for largeur in (2880, 2000):
             self.taille_du_pc(largeur, 1500)
-            self.assertEqual(self.o.filtres.winfo_rooty() < self.o.choix_vue.winfo_rooty() + self.o.choix_vue.winfo_height(), a_cote, largeur)
             self.assertTrue(self.o.filtres.winfo_viewable())
             self.assertLessEqual(self.o.filtres.winfo_reqwidth(), self.o.filtres.winfo_width())
-            hauteurs.append(self.o.arbre_travail.winfo_height())
-        self.assertGreater(hauteurs[0], hauteurs[1])
+            self.assertLess(self.o.filtres.winfo_rooty(), self.o.arbre_travail.winfo_rooty())
 
     def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
         from tkinter import font
@@ -186,12 +184,13 @@ class TestTailles(Onglet):
         self.taille_du_pc(2106, 1500)
         self.assertEqual(self.entieres(self.o.arbre_mois)[0], "1")
         self.assertTrue(self.entieres(self.o.arbre_ecritures))
-        for arbre in (self.o.arbre_mois, self.o.arbre_ecritures):
-            self.assert_colonnes_entieres(arbre)
+        self.assert_colonnes_entieres(self.o.arbre_mois, 2)   # le mois et son état ; les totaux sont au-dessus des transactions
+        self.assert_colonnes_entieres(self.o.arbre_ecritures)
         police = font.nametofont(tableaux.NORMAL, root=self.tk)
         for texte in ("En cours, jusqu'au 30.12", "Le relevé s'arrête au 30.12", "Il manque des écritures", "Verrouillé le 28.12.2026"):
-            self.assertLess(police.measure(texte), self.o.arbre_mois.column("6", "width"), texte)
+            self.assertLess(police.measure(texte), self.o.arbre_mois.column("1", "width"), texte)
         self.o.choix_compte.set("Tous les comptes")
+        self.o.montrer_page("travail")
         self.o._changer()
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes, 2)   # « Verrouillé jusqu'à » se voit sans défiler
@@ -211,6 +210,59 @@ class TestOngletBanques(Onglet):
         self.o.arbre_comptes.selection_set("ZKB-CHF")
         self.tk.update()
         self.assertEqual(self.o.choix_compte.get(), "ZKB-CHF")
+
+    def test_a_l_ouverture_toutes_les_transactions_puis_un_clic_mene_au_releve(self):
+        self.ajouter()
+        lignes = self.valeurs(self.o.arbre_toutes)
+        self.assertEqual(lignes[0][:3], ("Décembre", "", "4 transactions"))
+        self.assertEqual(lignes[1], ("24.12.2025", "ZKB-CHF", "Debit salary (2)", "", "-9'000.00", "4'473.90"))
+        self.assertEqual(lignes[4][3:5], ("5'000.00", ""))          # une entrée
+        self.assertEqual([l[1] for l in lignes if l[1]], ["ZKB-CHF"] * 4 + ["BCV-CHF"] * 3)   # la plus récente en haut
+        self.o.arbre_toutes.selection_set("ZKB-CHF 3")
+        self.tk.update()
+        self.assertEqual((self.o.lieu(), self.o.mois_choisi), (("ZKB-CHF", 2025, "releve"), 12))
+        self.assertEqual(self.o.arbre_ecritures.selection(), ("3",))
+        self.assertEqual(self.o.lbl_mois.cget("text"), "Décembre 2025 : 4 transactions")
+
+    def test_les_etapes_se_voient_des_l_ouverture(self):
+        self.f.montrer_onglet("banques")
+        self.ajouter()
+        self.tk.update()
+        o = self.o
+        self.assertIsNone(o._compte())
+        self.assertTrue(all(b.winfo_viewable() for b in o.boutons.values()))
+        self.assertEqual((o.v_etape.get(), o.arbre_toutes.winfo_viewable(), o.arbre_comptes.winfo_viewable()), ("releve", 1, 0))
+        self.assertTrue(o.boutons["historique"].instate(["disabled"]))
+        for etape, arbre in (("employes", o.arbre_versements), ("travail", o.arbre_comptes), ("releve", o.arbre_toutes)):
+            o.boutons[etape].invoke()
+            self.tk.update()
+            self.assertTrue(arbre.winfo_viewable() and arbre.get_children(), etape)
+        o.boutons["employes"].invoke()
+        lieu = o.lieu()
+        o._choisir_compte("ZKB-CHF")
+        o.montrer_page("historique")
+        o._choisir_compte("Tous les comptes")   # l'historique vaut pour un seul compte
+        self.assertEqual((o.v_etape.get(), o.lieu()), ("releve", (None, 2025, "")))
+        o.aller(lieu)
+        self.assertEqual((o.v_etape.get(), o.lieu()), ("employes", (None, 2025, "employes")))
+
+    def test_une_carte_par_compte(self):
+        self.ajouter()
+        textes = lambda c: [w.cget("text") for w in self.o.cartes[c].winfo_children()]  # noqa: E731
+        self.assertEqual(textes("Tous les comptes"), ["Tous les comptes", "2 comptes", "7 transactions"])
+        self.assertEqual(textes("ZKB-CHF"), ["ZKB-CHF", "4'473.90 CHF", "4 transactions"])
+        self.o._choisir_compte("ZKB-CHF")
+        self.assertEqual(self.o.choix_compte.get(), "ZKB-CHF")
+        fonds = {c: str(w.cget("background")) for c, w in self.o.cartes.items()}
+        self.assertEqual([c for c, f in fonds.items() if f != "#ffffff"], ["ZKB-CHF"])
+
+    def test_par_employe_a_son_bouton(self):
+        self.ouvrir_zkb()
+        self.o.v_etape.set("employes")
+        self.o._changer_etape()
+        self.assertEqual(self.o.lieu(), ("ZKB-CHF", 2025, "employes"))
+        self.o.montrer_page("travail")
+        self.assertEqual((self.o.v_etape.get(), self.o.lieu()[2]), ("travail", "travail"))
 
     def test_listes_et_totaux(self):
         self.ouvrir_zkb()
@@ -259,9 +311,9 @@ class TestOngletBanques(Onglet):
         self.assertEqual(self.o.v_page.get(), "releve")
         self.assertFalse(self.o.bandeau.place.winfo_manager())
         self.assertEqual(self.o.btn_verrouiller.cget("text"), "Verrouiller jusqu'à novembre")   # décembre : rien ne prouve sa fin
-        self.assertEqual(self.valeurs(self.o.arbre_mois)[11][5:], ("4", "Le relevé s'arrête au 24.12"))
+        self.assertEqual(self.valeurs(self.o.arbre_mois)[11][1:3], ("Le relevé s'arrête au 24.12", "4"))
         self.o.btn_verrouiller.invoke()
-        etats = [l[6] for l in self.valeurs(self.o.arbre_mois)]
+        etats = [l[1] for l in self.valeurs(self.o.arbre_mois)]
         self.assertTrue(all(e.startswith("Verrouillé le") for e in etats[:11]))
         self.assertFalse(etats[11].startswith("Verrouillé"))
         self.boite.showwarning.assert_not_called()
@@ -270,7 +322,7 @@ class TestOngletBanques(Onglet):
         self.assertTrue(self.o.btn_verrouiller.instate(["disabled"]))
         self.o.btn_ouvrir_mois.invoke()
         self.tk.update()
-        self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[6] == "Complet"], [3])
+        self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[1] == "Complet"], [3])
         self.assertEqual(self.o.arbre_mois.selection(), ("3",))
 
     def test_decembre_se_verrouille_si_v_le_choisit(self):
@@ -278,7 +330,7 @@ class TestOngletBanques(Onglet):
         self.o.arbre_mois.selection_set("12")
         self.tk.update()
         self.assertEqual(len(self.o.arbre_ecritures.get_children()), 8)
-        self.assertEqual(self.o.arbre_ecritures.item("4", "values")[1:], ("Debit salary (2)", "-9'000.00", "4'473.90"))
+        self.assertEqual(self.o.arbre_ecritures.item("4", "values")[1:], ("Debit salary (2)", "", "-9'000.00", "4'473.90"))
         self.o.btn_verrouiller.invoke()
         self.assertTrue(verification.etat(releve.page("ZKB-CHF", 2025, 12)).verifiee)
         self.o.choix_compte.set("Tous les comptes")

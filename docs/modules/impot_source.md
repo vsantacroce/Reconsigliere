@@ -18,7 +18,7 @@ mois, il le signale : c'est le moyen de voir un chiffre mal recopié. Il ne calc
 Il compare le tableau avec les contrats ([employes](employes.md)) : le salaire avec allocations d'un côté et PBI de l'autre, les primes d'un côté et PNR de l'autre,
 pour les seuls mois où la personne est soumise à l'impôt à la source. La comparaison porte sur **les totaux de janvier au mois**, pas sur le mois seul : une erreur
 corrigée le mois suivant redevient égale, et le premier mois rouge dit où l'écart commence. Des totaux différents au dernier mois comparé
-ne bloquent pas cette page, qui se vérifie contre la page du canton : ils bloquent 6. Calcul. L'année finie se compare jusqu'en décembre, l'année en cours jusqu'au dernier mois rempli dans le tableau.
+ne bloquent pas cette page, qui se vérifie contre la page du canton : ils bloquent 5. Calcul. L'année finie se compare jusqu'en décembre, l'année en cours jusqu'au dernier mois rempli dans le tableau.
 
 `detail` dit de quoi est fait un montant de la page, pour un employé ou pour tous, un mois ou l'année : c'est ce que montre un clic sur un chiffre.
 
@@ -41,7 +41,7 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **Le nom du fichier** donne l'année ; un autre nom n'est pas trouvé.
 - **`valeurs`** nomme chaque case (employé, rubrique, mois) : c'est ce que montrent les alertes et le journal de la page.
 - **La forme rendue par `lire`** est aussi celle des copies vérifiées : une ancienne copie doit rester affichable.
-- **`comparer`** sert aux carrés de la page et à [Contrôle canton](controle_canton.md), qui bloque la vérification de 6. Calcul : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
+- **`comparer`** sert aux carrés de la page et à [Contrôle canton](controle_canton.md), qui bloque la vérification de 5. Calcul : une tolérance plus large laisserait passer un impôt calculé sur un mauvais salaire.
 - **`COMPARES`** dit ce qui est comparé. Enlever la ligne des primes les affiche sans les comparer.
 - **`detail`** ajoute les lignes d'une même personne, comme la page : sinon le détail ne donnerait pas le montant cliqué.
 - **La copie vérifiée** garde seulement le tableau. La comparaison est refaite avec les contrats du jour, même sur une page vérifiée. Les copies d'avant la version 0.28.5 contiennent

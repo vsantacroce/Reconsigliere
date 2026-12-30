@@ -92,6 +92,8 @@ _COCHES = re.compile("[✔✓]")
 VERT_PERMIS = {"bandeau_verification", "vue_chaine"}   # ils ne le posent que d'après l'état donné par la chaîne
 FONDS_ACCEPTES = {("onglet_banques", "#c9efd3")}   # choisi par V le 30.12.2026 : fond des versements aux employés, jamais une couleur de texte (D115)
 
+ECARTS_ACCEPTES = {("onglet_fiches", "#a6e9b8")}   # demandé par V le 30.12.2026 : la case d'un écart de 0 dans Fiches et payé, sans coche (D128)
+
 
 def _verte(code: str) -> bool:
     r, v, b = (int(code[i:i + 2], 16) for i in (0, 2, 4))
@@ -111,15 +113,18 @@ def verts(texte: str) -> list[tuple[int, str]]:
 
 # ---------------------------------------------------------------- contrôles
 
-def _fond_accepte(f: Path, ligne: int, couleur: str) -> bool:
-    return (f.stem, couleur) in FONDS_ACCEPTES and f'background="{couleur}"' in f.read_text(encoding="utf-8").splitlines()[ligne - 1]
+def _vert_accepte(f: Path, ligne: int, couleur: str) -> bool:
+    """Les seuls verts choisis par V, chacun dans sa page et pour son usage."""
+    texte = f.read_text(encoding="utf-8").splitlines()[ligne - 1]
+    return ((f.stem, couleur) in FONDS_ACCEPTES and f'background="{couleur}"' in texte
+            or (f.stem, couleur) in ECARTS_ACCEPTES and texte.startswith(f'ECART_NUL = "{couleur}"'))
 
 
 def _controler_verts(racine: Path) -> list[str]:
     """Le vert veut dire « vérifié par V » : seuls les modules qui suivent la chaîne peuvent l'écrire."""
     return [f"{f.relative_to(racine).as_posix()}:{n} : « {quoi} » veut dire « vérifié » ; passe par bandeau_verification.signe ou couleur, "
             "ou prends une autre couleur" for f in sorted((racine / docs.PAQUET).rglob("*")) if f.suffix in (".py", ".html")
-            and f.stem not in VERT_PERMIS for n, quoi in verts(f.read_text(encoding="utf-8")) if not _fond_accepte(f, n, quoi)]
+            and f.stem not in VERT_PERMIS for n, quoi in verts(f.read_text(encoding="utf-8")) if not _vert_accepte(f, n, quoi)]
 
 
 def _controler_modules(racine: Path, c, connus: dict[str, str]) -> list[str]:

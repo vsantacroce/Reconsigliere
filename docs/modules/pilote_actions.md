@@ -30,7 +30,7 @@ Rien directement : chaque demande appelle la fonction du bouton ([salaires](sala
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/pilote_actions.py` (338 lignes)
+- **Fichier :** `src/reconsigliere/pilote_actions.py` (343 lignes)
 - **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [config](config.md), [contrats](contrats.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [telecommande](telecommande.md)
 - **Utilisé par :** [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

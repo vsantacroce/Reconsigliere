@@ -2,15 +2,18 @@
 
 ## À quoi il sert
 
-Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : soldes, entrées, sorties, contrôle, jusqu'à quel mois le relevé est verrouillé, lignes à compléter. Un clic ouvre le compte, avec trois pages :
+Affiche l'onglet Banques. En haut, une carte par compte : nom, solde, nombre de transactions. La carte choisie est en bleu, un clic en ouvre une autre.
 
-- **Relevé bancaire** : une ligne par mois ([banques.releve](banques/releve.md)) et, dessous, les écritures du mois choisi, avec les libellés de la banque. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
-- **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les versements aux employés ont un fond vert, les autres lignes d'un mois pas encore verrouillé un fond orange.
-- **Par employé**, dans Travail : à gauche les employés avec le nombre et le total des versements, à droite tous les versements de la personne choisie, avec leurs étiquettes ([banques.etiquettes](banques/etiquettes.md)), leur nature et l'origine du nom. Le nom et le total de chaque employé se lisent en entier ([banques.par_employe](banques/par_employe.md)). Cette vue réunit tous les comptes de l'année, donc sans le badge, qui vaut pour un seul compte.
-- **Les filtres** de Travail sont à côté des boutons « Toutes les écritures » et « Par employé » si la fenêtre est assez large, sinon dessous. Le tableau gagne ainsi une rangée.
+« Tous les comptes » montre toutes les transactions de l'année, mois par mois, la plus récente en haut. Un mois verrouillé y montre sa copie. Un clic sur une transaction ouvre le relevé de son compte, à son mois. L'étape « 2. Travail » y montre « Soldes par compte » : soldes, entrées, sorties, contrôle, jusqu'à quel mois le relevé est verrouillé, lignes à compléter.
+
+Les boutons sont dans l'ordre du travail et se voient dès l'ouverture. « Historique » attend qu'un compte soit choisi, car il y en a un par compte :
+
+- **1. Relevé bancaire** : à gauche les mois ([banques.releve](banques/releve.md)), à droite les transactions du mois choisi, avec les libellés de la banque, une colonne pour les entrées et une pour les sorties. Les quatre totaux du mois sont au-dessus. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
+- **2. Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les versements aux employés ont un fond vert, les autres lignes d'un mois pas encore verrouillé un fond orange.
+- **3. Par employé** : à gauche les employés avec le nombre et le total des versements, à droite tous les versements de la personne choisie, avec leurs étiquettes ([banques.etiquettes](banques/etiquettes.md)), leur nature et l'origine du nom. Le nom et le total de chaque employé se lisent en entier ([banques.par_employe](banques/par_employe.md)). Cette vue fait partie de Travail : même contrat, même case de la chaîne. Elle réunit tous les comptes de l'année, donc sans le badge, qui vaut pour un seul compte.
 - **La colonne « Employé »** de Travail montre aussi le nom lu dans la sous-catégorie ou chez la banque. Ce nom n'est pas écrit dans le journal.
-- **Les deux tableaux de « Relevé bancaire »** se partagent la hauteur. Les douze mois passent d'abord : à 200 % avec des tableaux à 130 %, ils se voient tous en plein écran. Dans une fenêtre plus petite, la liste commence à janvier et les écritures du mois gardent quelques lignes. Un essai le vérifie aux tailles du PC de V.
-- **Les colonnes de « Relevé bancaire »** tiennent dans la fenêtre à sa taille d'ouverture. Dans « Tous les comptes », « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
+- **La liste des mois** montre toujours le mois et son état, et le nombre de transactions si la fenêtre est large. Les totaux de tous les mois se voient en la faisant défiler. Les transactions prennent le reste de la largeur. Un essai le vérifie aux tailles du PC de V.
+- **Dans « Soldes par compte »**, « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
 - **Le mois proposé** par le bouton est le dernier mois complet, ou le mois choisi. Un mois pas terminé grise le bouton.
 - **Le vert d'un mois** vient de son verrou, jamais du calcul : un mois complet mais ouvert est bleu.
 - **Le fond vert** ne colore que le fond. Le texte vert et ✔ restent réservés à ce que tu as vérifié. Une correction qui vient d'arriver garde son fond jaune.
@@ -31,7 +34,10 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 ## Ce qui casse si on le change
 
 - **`montrer_lignes`** sert à la télécommande : elle choisit la ligne corrigée ou demandée, dans Travail ou dans le relevé, et retire un filtre qui la cacherait. L'affichage des lignes ne change pas.
-- **`partager`** : sous la bande de Claude, les écritures du mois gardent cinq lignes entières et ce sont les mois qui défilent. Sans la bande, les douze mois passent d'abord. Le détail de l'écriture choisie tient sur une ligne pour la même raison.
+- **`_partager_largeur`** donne aux mois la place de leurs premières colonnes. Changer l'ordre des colonnes change ce qui se voit sans défiler.
+- **`_cadre_voulu`** dit quelle page va avec l'étape et le compte choisis.
+- **La barre des étapes** suit `v_page` et `v_vue` : « Par employé » est `v_page` = travail et `v_vue` = employes. Le retour à la souris et la télécommande passent par eux.
+- **Les couleurs** : une entrée d'argent n'est pas en vert, car le texte vert veut dire « vérifié ».
 - **`choisir_employe`** sert à la télécommande : elle ouvre « Par employé » sur une personne. Son nom s'écrit en haut, à côté de l'année (`employe_montre`).
 - **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
@@ -48,7 +54,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (882 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (1031 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

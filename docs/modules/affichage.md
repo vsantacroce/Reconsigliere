@@ -30,7 +30,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/affichage.py` (71 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [petit_detail](petit_detail.md), [pilote](pilote.md), [tableaux](tableaux.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_etapes](onglet_etapes.md), [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [petit_detail](petit_detail.md), [pilote](pilote.md), [tableaux](tableaux.md), [vue_chaine](vue_chaine.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

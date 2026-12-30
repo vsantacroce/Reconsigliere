@@ -49,7 +49,7 @@ class Cas(CasPilote):
 class Lancer(Cas):
     def test_les_chiffres_de_salaires(self):
         r = self.lancer("lire_documents", annee=2025)
-        self.assertEqual((r["etat"], r["montre"]["page"], r["montre"]["annee"]), ("faite", "salaires/odoo", 2025))
+        self.assertEqual((r["etat"], r["montre"]["page"], r["montre"]["annee"]), ("faite", "salaires/calcul", 2025))
         self.assertIn("paie_2025.xlsx, lu le", r["message"])
         self.assertIn("paie_2025.xlsx", self.bande())
         self.assertNotIn("Annuler", self.boutons())
@@ -58,6 +58,11 @@ class Lancer(Cas):
         r = self.lancer("exporter_etapes", annee=2025)
         self.assertEqual(r["etat"], "faite")
         self.assertTrue(self.ouvert.call_args.args[0].is_file())
+        etapes = self.ouvert.call_args.args[0]
+        r = self.lancer("sortir_paye", annee=2025)
+        self.assertEqual((r["etat"], r["montre"]["page"]), ("faite", "salaires/paye"))
+        self.assertTrue(self.ouvert.call_args.args[0].is_file())
+        self.assertNotEqual(self.ouvert.call_args.args[0], etapes)
 
     def test_une_annee_sans_classeur_est_refusee_sans_petite_fenetre(self):
         r = self.lancer("lire_documents", annee=2023)

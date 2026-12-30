@@ -20,7 +20,7 @@ import openpyxl  # noqa: E402
 
 import paie_fictive  # noqa: E402
 from reconsigliere import config, salaires  # noqa: E402
-from reconsigliere.salaires import copie, etapes, export_etapes, fiche, lecture_etapes, lectures  # noqa: E402
+from reconsigliere.salaires import copie, etapes, export_etapes, fiche, lecture_etapes, lectures, paye  # noqa: E402
 
 
 class AvecDossier(unittest.TestCase):
@@ -281,7 +281,7 @@ class TestVues(AvecLecture):
     def test_les_etapes_dans_l_ordre(self):
         self.lire()
         self.assertEqual([v["titre"] for v in etapes.vues(2025, lectures.derniere(2025), salaires.fiches(2025))],
-                         ["4. Fiches Odoo", "5. Payé par la banque", "6. Calcul", "7. Réconciliation"])
+                         ["4. Fiches et payé", "5. Calcul", "6. Réconciliation"])
 
     def test_un_numero_d_etape_change_sans_que_les_chiffres_changent(self):
         """Une page vérifiée quand « Calcul » portait le numéro 4 ne doit pas signaler de changement."""
@@ -302,19 +302,20 @@ class TestVues(AvecLecture):
 
     def test_detail_odoo_par_mois_avec_total(self):
         self.lire()
-        net = next(x for x in self.vues()["odoo"]["detail"]["Durand Alice"] if x[0].startswith("Salaire NET"))
-        self.assertEqual(net, ["Salaire NET selon la fiche", *[9449.85] * 4, *[None] * 8, 37799.4])
+        _titres, lignes = paye.tableau(self.vues()["paye"], "Durand Alice")
+        net = next(x["mois"] for x in lignes if x["libelle"].startswith("Salaire NET"))
+        self.assertEqual(net[:12], [*[9449.85] * 4, *[None] * 8])
 
     def test_payes_par_employe_et_virements(self):
         self.lire()
-        v = self.vues()["payes"]
-        self.assertEqual(v["lignes"][0]["valeurs"], ["Durand Alice", 37799.4, 5000.0, 2380.56, 5000.0, 50179.96])
+        v = self.vues()["paye"]
+        self.assertEqual(v["lignes"][0]["valeurs"], ["Durand Alice", 50179.96, 37799.4, 7380.56, 5000.0, 0.0, "8", "Excel de paie", ""])
         self.assertEqual(len(v["detail"]["Meier Bruno"]), 3)
 
     def test_virement_de_bonus_compte_a_part_du_salaire(self):
         self.lire()
-        meier = next(x for x in self.vues()["payes"]["lignes"] if x["valeurs"][0] == "Meier Bruno")
-        self.assertEqual(meier["valeurs"][1:3], [9771.0, 1200.0])
+        meier = next(x for x in self.vues()["paye"]["lignes"] if x["valeurs"][0] == "Meier Bruno")
+        self.assertEqual(meier["valeurs"][1:6], [11509.95, 9771.0, 538.95, 1200.0, 0.0])
 
     def test_sans_lecture_chaque_vue_dit_quoi_deposer(self):
         vues = etapes.vues(2026, None, {"n": None, "prec": None, "suiv": None, "prec2": None})
@@ -324,7 +325,7 @@ class TestVues(AvecLecture):
 
     def test_onglet_absent_le_dit_dans_sa_vue(self):
         self.lire(sans=("ODOO",))
-        self.assertIn("ODOO", self.vues()["odoo"]["message"])
+        self.assertIn("ODOO", self.vues()["paye"]["message"])
         self.assertEqual(self.vues()["calcul"]["message"], "")
 
 
@@ -337,12 +338,12 @@ class TestExport(AvecLecture):
         chemin = self.ecrire()
         self.assertEqual(chemin.name, "Etapes_salaires_2025.xlsx")
         wb = openpyxl.load_workbook(chemin)
-        self.assertEqual(wb.sheetnames, ["7 Réconciliation", "1 Employés", "4 Fiches Odoo", "5 Payé par la banque", "6 Calcul",
+        self.assertEqual(wb.sheetnames, ["6 Réconciliation", "1 Employés", "4 Fiches et payé", "5 Calcul",
                                          "À vérifier", "Historique"])
         self.assertIn("sans nom", " ".join(str(c.value) for c in wb["À vérifier"]["B"]))
 
     def test_ecarts_en_formules(self):
-        ws = openpyxl.load_workbook(self.ecrire())["7 Réconciliation"]
+        ws = openpyxl.load_workbook(self.ecrire())["6 Réconciliation"]
         ligne = next(r for r in ws.iter_rows() if r[0].value == "Durand Alice")
         n = ligne[0].row
         self.assertEqual([c.value for c in ligne[4:7]], [f"=ROUND(B{n}-C{n},2)", f"=ROUND(C{n}-D{n},2)", f"=ROUND(B{n}-D{n},2)"])
@@ -353,7 +354,7 @@ class TestExport(AvecLecture):
         sortie = Path(self.tmp.name) / "recalcul"
         subprocess.run(["soffice", "--headless", "--convert-to", "xlsx", "--outdir", str(sortie), str(chemin)],
                        check=True, capture_output=True, timeout=180)
-        ws = openpyxl.load_workbook(sortie / chemin.name, data_only=True)["7 Réconciliation"]
+        ws = openpyxl.load_workbook(sortie / chemin.name, data_only=True)["6 Réconciliation"]
         valeurs = {}
         for r in ws.iter_rows(values_only=True):
             valeurs.setdefault(r[0], r)   # le premier tableau, avant les blocs de frais

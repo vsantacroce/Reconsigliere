@@ -21,6 +21,7 @@ import isolement  # noqa: E402
 
 import assurances_fictives  # noqa: E402
 import banques_fictives  # noqa: E402
+import fiches_odoo_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
 from employes_fictifs import ajouter, contrat, verifier  # noqa: E402
@@ -97,7 +98,7 @@ class TestSalaires(Preuves):
         wb[feuille].cell(ligne, entete.index(colonne) + 1, valeur)
         wb.save(f)
 
-    @preuve("ext/paie", "salaires/odoo", "salaires/calcul", "salaires/reconciliation", "salaires/points",
+    @preuve("ext/paie", "salaires/paye", "salaires/calcul", "salaires/reconciliation", "salaires/points",
             "salaires/historique", "salaires/fiduciaire")
     def test_classeur_de_paie(self):
         self.paie(facteur=1.05)          # l'historique ne montre que des changements : il en faut un premier
@@ -109,7 +110,15 @@ class TestSalaires(Preuves):
             self.cellule(f, "ANNEE", "Durand Alice", 49, 1234.0)
             salaires.lire_documents(2025)
 
-    @preuve("ext/paie", "salaires/payes")
+    @preuve("ext/fiches_odoo", "salaires/paye")
+    def test_les_fiches_odoo(self):
+        fiches_odoo_fictives.deposer("Durand Alice", 2025, 1)
+        with self.change():
+            fiches_odoo_fictives.deposer("Durand Alice", 2025, 2)
+        with self.change():
+            fiches_odoo_fictives.deposer_releve(2025, [("Mars", "Alice Durand", 1, fiches_odoo_fictives.fiche_du_releve())])
+
+    @preuve("ext/paie", "salaires/paye")
     def test_virement_du_classeur_de_paie(self):
         self.paie()
         salaires.lire_documents(2025)
@@ -208,14 +217,14 @@ class TestSalaires(Preuves):
             impot_source.ecrire(2025, [{"nom": "Durand Alice", "PBI": vide, "PNR": vide, "IS": [500] * 12, "Barème": vide, "Cor": vide, "annee": {}}])
             verification.verifier("impot_source/2025", impot_source.contenu(2025))
 
-    @preuve("banques", "salaires/payes")
+    @preuve("banques", "salaires/paye")
     def test_les_virements_de_la_banque(self):
         self.paie()
         salaires.lire_documents(2025)
         with self.change():
             banques_fictives.deposer(self.recus, sauf=("BNK/2025/00010",))
 
-    @preuve("salaires/odoo", "salaires/reconciliation", "salaires/points")
+    @preuve("salaires/paye", "salaires/reconciliation", "salaires/points")
     def test_net_odoo(self):
         self.paie()
         salaires.lire_documents(2025)
@@ -223,11 +232,11 @@ class TestSalaires(Preuves):
             self.paie(odoo={"Meier Bruno": 77.0})
             salaires.lire_documents(2025)
 
-    @preuve("ext/fiche", "salaires/payes", "salaires/reconciliation", "salaires/points", "salaires/fiduciaire")
+    @preuve("ext/fiche", "salaires/paye", "salaires/reconciliation", "salaires/points", "salaires/fiduciaire")
     def test_correction_d_un_virement(self):
         self.payes_changent()
 
-    @preuve("salaires/payes", "salaires/reconciliation", "salaires/points", "salaires/fiduciaire")
+    @preuve("salaires/paye", "salaires/reconciliation", "salaires/points", "salaires/fiduciaire")
     def test_paye_par_employe(self):
         self.payes_changent()
 

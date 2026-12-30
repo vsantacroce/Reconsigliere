@@ -71,6 +71,20 @@
     "Banques : Relevé bancaire (nouveau contrat)\n  après, entre : Transactions et soldes, depuis Relevés de la banque\n  après, sort : Transactions et soldes de chaque mois\n  après, dossier : entrees/09_banques\n  après, dossier : sorties/banques\n  après, nom dans l'historique : releve_bancaire/{detail}/{annee}\n  pages touchées ensuite : Banques : Travail, Salaires 5. Payé par la banque, Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
    ],
    "empreinte": "ab8b70f0dc7d5b1bcb4ab519439b77cc1252d05ebed2fac6cc757a24ab4806e4"
+  },
+  {
+   "le": "2026-12-30",
+   "paroles": "ok cest bien. Mainntet, je veux qeu tu mes les écar de 0 en vert. et oui j'accpete sles hcngment",
+   "changements": [
+    "Salaires 4. Fiches Odoo (contrat retiré)\n  avant, entre : Fiches de paie Odoo, depuis Classeur de paie\n  avant, sort : Net Odoo\n  avant, dossier : entrees/08_salaires\n  avant, dossier : sorties/salaires\n  avant, nom dans l'historique : salaires/odoo/{annee}\n  pages touchées ensuite : aucune",
+    "Salaires 5. Payé par la banque (contrat retiré)\n  avant, entre : Transactions avec partenaire, catégorie, employé et mois, depuis Banques : Travail\n  avant, entre : Virements aux employés, depuis Classeur de paie\n  avant, entre : Année et part de salaire d'un virement, depuis Tes corrections de la fiche de salaires\n  avant, sort : Payé par employé\n  avant, dossier : entrees/08_salaires\n  avant, dossier : sorties/salaires\n  avant, nom dans l'historique : salaires/payes/{annee}\n  pages touchées ensuite : aucune",
+    "Salaires 6. Réconciliation\n  avant, entre : Net Odoo, depuis Salaires 4. Fiches Odoo, obligatoire\n  avant, entre : Payé par employé, depuis Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante), obligatoire\n  après, entre : Net Odoo, depuis Salaires 4. Fiches et payé, obligatoire\n  après, entre : Payé par employé, depuis Salaires 4. Fiches et payé (deux ans avant, l'année précédente, la même année, l'année suivante), obligatoire\n  pages touchées ensuite : aucune",
+    "Salaires À vérifier\n  avant, entre : Payé par employé, depuis Salaires 5. Payé par la banque, obligatoire\n  avant, entre : Net Odoo, depuis Salaires 4. Fiches Odoo, obligatoire\n  après, entre : Payé par employé, depuis Salaires 4. Fiches et payé, obligatoire\n  après, entre : Net Odoo, depuis Salaires 4. Fiches et payé, obligatoire\n  pages touchées ensuite : aucune",
+    "Salaires Excel fiduciaire\n  avant, entre : Payé par employé, depuis Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante), obligatoire\n  après, entre : Payé par employé, depuis Salaires 4. Fiches et payé (deux ans avant, l'année précédente, la même année, l'année suivante), obligatoire\n  pages touchées ensuite : aucune",
+    "Fiches de salaire Odoo (relevé Excel ou PDF) (nouveau contrat)\n  après, sort : Montants de chaque fiche, par employé et par mois\n  après, dossier : entrees/14_fiches_odoo\n  pages touchées ensuite : Salaires 4. Fiches et payé, Salaires 6. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire",
+    "Salaires 4. Fiches et payé (nouveau contrat)\n  après, entre : Transactions avec partenaire, catégorie, employé et mois, depuis Banques : Travail\n  après, entre : Montants de chaque fiche, par employé et par mois, depuis Fiches de salaire Odoo (relevé Excel ou PDF)\n  après, entre : Fiches de paie Odoo, depuis Classeur de paie\n  après, entre : Virements aux employés, depuis Classeur de paie\n  après, entre : Année et part de salaire d'un virement, depuis Tes corrections de la fiche de salaires\n  après, sort : Net Odoo\n  après, sort : Payé par employé\n  après, dossier : entrees/08_salaires\n  après, dossier : sorties/salaires\n  après, nom dans l'historique : salaires/paye/{annee}\n  pages touchées ensuite : Salaires 6. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire"
+   ],
+   "empreinte": "d89d2b3f60214f7723ea0f5f17e582079d060636bbc2b468b999144998b248fc"
   }
  ],
  "contrats": {
@@ -86,6 +100,17 @@
    ],
    "dossiers": [
     "entrees/08_salaires"
+   ],
+   "page": "",
+   "entrees": []
+  },
+  "ext/fiches_odoo": {
+   "titre": "Fiches de salaire Odoo (relevé Excel ou PDF)",
+   "sorties": [
+    "Montants de chaque fiche, par employé et par mois"
+   ],
+   "dossiers": [
+    "entrees/14_fiches_odoo"
    ],
    "page": "",
    "entrees": []
@@ -339,41 +364,37 @@
     }
    ]
   },
-  "salaires/odoo": {
-   "titre": "Salaires 4. Fiches Odoo",
+  "salaires/paye": {
+   "titre": "Salaires 4. Fiches et payé",
    "sorties": [
-    "Net Odoo"
-   ],
-   "dossiers": [
-    "entrees/08_salaires",
-    "sorties/salaires"
-   ],
-   "page": "salaires/odoo/{annee}",
-   "entrees": [
-    {
-     "de": "ext/paie",
-     "quoi": "Fiches de paie Odoo",
-     "annees": [
-      0
-     ],
-     "obligatoire": false
-    }
-   ]
-  },
-  "salaires/payes": {
-   "titre": "Salaires 5. Payé par la banque",
-   "sorties": [
+    "Net Odoo",
     "Payé par employé"
    ],
    "dossiers": [
     "entrees/08_salaires",
     "sorties/salaires"
    ],
-   "page": "salaires/payes/{annee}",
+   "page": "salaires/paye/{annee}",
    "entrees": [
     {
      "de": "banques",
      "quoi": "Transactions avec partenaire, catégorie, employé et mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/fiches_odoo",
+     "quoi": "Montants de chaque fiche, par employé et par mois",
+     "annees": [
+      0
+     ],
+     "obligatoire": false
+    },
+    {
+     "de": "ext/paie",
+     "quoi": "Fiches de paie Odoo",
      "annees": [
       0
      ],
@@ -398,7 +419,7 @@
    ]
   },
   "salaires/calcul": {
-   "titre": "Salaires 6. Calcul",
+   "titre": "Salaires 5. Calcul",
    "sorties": [
     "Net calculé",
     "Dû aux assurances et aux impôts"
@@ -461,7 +482,7 @@
    ]
   },
   "salaires/reconciliation": {
-   "titre": "Salaires 7. Réconciliation",
+   "titre": "Salaires 6. Réconciliation",
    "sorties": [
     "À payer ou à récupérer par employé"
    ],
@@ -472,7 +493,7 @@
    "page": "salaires/reconciliation/{annee}",
    "entrees": [
     {
-     "de": "salaires/odoo",
+     "de": "salaires/paye",
      "quoi": "Net Odoo",
      "annees": [
       0
@@ -480,7 +501,7 @@
      "obligatoire": true
     },
     {
-     "de": "salaires/payes",
+     "de": "salaires/paye",
      "quoi": "Payé par employé",
      "annees": [
       -2,
@@ -546,7 +567,7 @@
    "page": "salaires/points/{annee}",
    "entrees": [
     {
-     "de": "salaires/payes",
+     "de": "salaires/paye",
      "quoi": "Payé par employé",
      "annees": [
       0
@@ -554,7 +575,7 @@
      "obligatoire": true
     },
     {
-     "de": "salaires/odoo",
+     "de": "salaires/paye",
      "quoi": "Net Odoo",
      "annees": [
       0
@@ -622,7 +643,7 @@
    "page": "salaires/fiduciaire/{annee}",
    "entrees": [
     {
-     "de": "salaires/payes",
+     "de": "salaires/paye",
      "quoi": "Payé par employé",
      "annees": [
       -2,

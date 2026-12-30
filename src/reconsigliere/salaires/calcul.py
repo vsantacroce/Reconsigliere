@@ -180,7 +180,7 @@ def _comparer(lecture: dict, bases: dict[str, dict]) -> list[dict]:
     return points
 
 
-def _sans_classeur(annee: int) -> dict:
+def sans_classeur(annee: int) -> dict:
     """Une année sans classeur de paie : le calcul part des pages, le reste manque."""
     return {"sans_classeur": True, "valeurs": {"annee": annee, "employes": [], "lignes": {}, "taux": [], "manquants": list(ONGLETS), "alertes": [],
                                                "controles": []}}
@@ -214,7 +214,7 @@ def appliquer(annee: int, lecture: dict | None) -> dict | None:
     if lecture is None:
         if manquent or not bases:
             return None
-        lecture = _sans_classeur(annee)
+        lecture = sans_classeur(annee)
     etat = {"fait": False, "a_completer": manquent, "raison": illisible, "points": [], "pages": pages, "remplaces": remplaces}
     valeurs = lecture["valeurs"]
     absents = [o for o in ("BRUT", "IS") if o in valeurs["manquants"]] if not pages else []

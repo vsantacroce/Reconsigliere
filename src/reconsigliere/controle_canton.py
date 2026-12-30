@@ -1,6 +1,6 @@
 """Contrôle canton : les contrats et la fiche du canton disent-ils la même chose ? Salaires, bonus, mois de début et de fin, par employé.
 
-La page ne donne aucun montant aux autres : elle nomme les écarts, et un écart bloque la vérification de 6. Calcul.
+La page ne donne aucun montant aux autres : elle nomme les écarts, et un écart bloque la vérification de 5. Calcul.
 « Égal » ne veut pas dire vérifié : le vert est décidé par la fenêtre, avec les badges des deux pages comparées.
 """
 

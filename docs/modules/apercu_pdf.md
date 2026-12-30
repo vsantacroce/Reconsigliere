@@ -18,15 +18,16 @@ Rien.
   message le dit, et « Ouvrir le PDF » marche toujours.
 - **La largeur** : la page est redessinée quand la fenêtre change de taille, après une courte pause pour ne pas ralentir.
 - Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
+- **`sans_marge`** : la page s'ouvre sur sa première ligne écrite. Les fiches d'Odoo ont un grand blanc en haut ; sans ce réglage, on ne voit que lui.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/apercu_pdf.py` (120 lignes)
+- **Fichier :** `src/reconsigliere/apercu_pdf.py` (133 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md)
+- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_fiches](onglet_fiches.md)
 - **Bibliothèques externes :** pypdfium2
 
 Fonctions et classes publiques :

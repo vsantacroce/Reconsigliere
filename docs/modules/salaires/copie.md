@@ -19,10 +19,12 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 ## Ce qui casse si on le change
 
 - **Un virement changé dans Banques** ne modifie pas une page déjà vérifiée : elle garde sa copie et son badge passe à « À revoir ».
-- **Les refus** : la fiche n'est pas réécrite si cela change une page vérifiée (Payé par la banque, Excel fiduciaire), et l'Excel de la
+- **Les refus** : la fiche n'est pas réécrite si cela change une page vérifiée (Fiches et payé, Excel fiduciaire), et l'Excel de la
   fiduciaire n'est pas généré s'il contredit sa page vérifiée. Relire un classeur inchangé reste possible.
 - **Les noms des étapes** sont ceux des dossiers de l'historique : les changer fait perdre les badges. Leurs titres et numéros, eux, peuvent changer : la
-  comparaison prend toujours le titre du jour, donc une page vérifiée sous « 4. Calcul » ne signale pas de changement sous « 6. Calcul ».
+  comparaison prend toujours le titre du jour, donc une page vérifiée sous « 4. Calcul » ne signale pas de changement sous « 5. Calcul ».
+- **Fiches et payé** se compare avec tous ses versements et tous les postes des fiches, pas seulement les totaux : une fiche corrigée au même net se voit.
+- Les anciennes pages Fiches Odoo et Payé par la banque gardent leur historique sur le disque, mais aucune page ne le montre plus.
 - **La forme de la copie** : les copies déjà gardées doivent rester affichables par [onglet_salaires](../onglet_salaires.md).
 
 ## Dépendances (automatique)
@@ -30,8 +32,8 @@ Rien lui-même : l'Excel d'une copie passe par [copies](../copies.md), les refus
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/copie.py` (141 lignes)
-- **Dépend de :** [copies](../copies.md), [salaires.bruts](bruts.md), [salaires.etapes](etapes.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
+- **Fichier :** `src/reconsigliere/salaires/copie.py` (144 lignes)
+- **Dépend de :** [copies](../copies.md), [salaires.bruts](bruts.md), [salaires.etapes](etapes.md), [salaires.paye](paye.md), [salaires.reconciliation](reconciliation.md), [verification](../verification.md)
 - **Utilisé par :** [chaine](../chaine.md), [onglet_bruts](../onglet_bruts.md), [onglet_salaires](../onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

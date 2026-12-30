@@ -108,7 +108,7 @@ Envoie à Claude l'image du tableau de l'année. Les chiffres sont déposés dan
 montre, par employé et par mois, le salaire (PBI), les prestations spéciales (PNR), l'impôt (IS), le barème et les corrections (Cor).
 
 Sous le salaire de chaque mois, une case compare les totaux depuis janvier avec les données de l'employé : bleue s'ils sont égaux, verte si tu as aussi vérifié les deux pages, rouge sinon. Un clic montre
-le détail et le mois où l'écart commence. Tu verrouilles la page quand ses chiffres sont ceux du canton ; elle n'attend aucune autre page. Un écart avec un contrat bloque seulement 6. Calcul.
+le détail et le mois où l'écart commence. Tu verrouilles la page quand ses chiffres sont ceux du canton ; elle n'attend aucune autre page. Un écart avec un contrat bloque seulement 5. Calcul.
 
 ## Pages vérifiées (badge)
 
@@ -118,7 +118,7 @@ année (Impôt à la source, Plan comptable, Partenaires, Année comptable) ou l
 1. Contrôle la page, puis clique sur « Vérifier et verrouiller… ». Le badge devient vert et une copie de la page est gardée.
 2. Une page vérifiée ne change plus. Si le fichier d'origine est modifié ailleurs, la page garde ses chiffres et affiche une alerte.
 3. « Déverrouiller » la rend de nouveau modifiable. Un clic suffit, rien ne t'est demandé.
-4. Dans Salaires, 1. Employés a un cadenas par employé, et la page est vérifiée quand tous le sont. Calcul demande les assurances de l'année et des salaires égaux entre le canton et les contrats, et Réconciliation demande que Fiches Odoo, Payé par la banque et Calcul soient vérifiés d'abord.
+4. Dans Salaires, 1. Employés a un cadenas par employé, et la page est vérifiée quand tous le sont. Calcul demande les assurances de l'année et des salaires égaux entre le canton et les contrats, et Réconciliation demande que Fiches et payé et Calcul soient vérifiés d'abord.
 5. « Journal de la page » montre les vérifications, les révocations, les modifications refusées et ce qui a changé entre deux copies.
 
 ## Brevets, projets, revenus (onglets Brevets, Projets, Revenus)

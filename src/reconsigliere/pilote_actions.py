@@ -18,16 +18,17 @@ from .importation.classement import LIBELLES
 from .salaires import fiche, lectures, reconciliation
 from .telecommande import Refus
 
-RECONCILIATION, IMPORT, LECTURE, FIDUCIAIRE, ETAPES, REFAIRE, EXPORT_BANQUE, TABLEAU_DE_BORD, CONSTRUIRE = (
-    "reconciliation", "import_documents", "lire_documents", "fiche_fiduciaire", "exporter_etapes", "refaire_releve", "exporter_banque",
-    "tableau_de_bord", "construire_annee")
+RECONCILIATION, IMPORT, LECTURE, FIDUCIAIRE, ETAPES, PAYE, REFAIRE, EXPORT_BANQUE, TABLEAU_DE_BORD, CONSTRUIRE = (
+    "reconciliation", "import_documents", "lire_documents", "fiche_fiduciaire", "exporter_etapes", "sortir_paye", "refaire_releve",
+    "exporter_banque", "tableau_de_bord", "construire_annee")
 # Pour chaque traitement : (la page montrée, ce qu'il lui faut, ce qu'il peut avoir).
 TRAITEMENTS = {
     RECONCILIATION: ("reconciliation", (), ()),
     IMPORT: ("documents/ensemble", (), ("types",)),
-    LECTURE: ("salaires/odoo", ("annee",), ()),
+    LECTURE: ("salaires/calcul", ("annee",), ()),
     FIDUCIAIRE: ("salaires/fiduciaire", ("annee",), ()),
     ETAPES: ("salaires/reconciliation", ("annee",), ()),
+    PAYE: ("salaires/paye", ("annee",), ()),
     REFAIRE: ("releve_bancaire", ("annee", "compte"), ()),
     EXPORT_BANQUE: ("banques", ("annee", "compte"), ()),
     TABLEAU_DE_BORD: ("brevets", (), ()),
@@ -142,6 +143,10 @@ class Actions:
 
     def _exporter_etapes(self, demande: dict) -> tuple[str, Path]:
         chemin = salaires.exporter_etapes(demande["annee"])
+        return f"{chemin.name} écrit et ouvert.", chemin
+
+    def _sortir_paye(self, demande: dict) -> tuple[str, Path]:
+        chemin = salaires.exporter_paye(demande["annee"])
         return f"{chemin.name} écrit et ouvert.", chemin
 
     def _refaire_releve(self, demande: dict) -> tuple[str, None]:

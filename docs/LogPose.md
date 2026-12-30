@@ -11,9 +11,12 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
+| LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
 | LP-0064 | 30.12.2026 | La télécommande dans tous les onglets |
 | LP-0063 | 30.12.2026 | La version 0.35.0 est en service |
+| LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo, par employé et par mois |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
@@ -76,6 +79,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
 
+## LP-0067 — L'onglet Banques montre des transactions · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : L'onglet Banques a un nouvel aspect (0.39.0, D132) : une carte par compte, la liste de toutes les transactions à l'ouverture, les mois à côté des transactions, et « Par employé » dans la barre des étapes.
+- **Pourquoi** : Demande de V : « Quand je clique sur l'onglet Banques, je veux que ce soit plus clair qu'il y a des listes de transactions. Comme c'est fait maintenant, on dirait que c'est juste une ligne Excel. Refais un peu la DA de cet onglet. »
+- **Dans quel but** : Reconnaître un relevé de banque du premier coup d'œil, et trouver tout ce qui a été versé à un employé.
+- **Preuves** : Essais dans `tests/test_fenetre_banques.py`, aux tailles de l'écran de V, sur des données inventées. Aucun contrat de page ne change.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
+
 ## LP-0066 — Les tests ne peuvent plus écrire dans les vrais dossiers · 30.12.2026
 
 - **Type** : commit
@@ -85,10 +97,20 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Preuves** : `tests/test_isolement.py` refait l'incident avec un faux OneDrive, et onze façons d'écrire sont arrêtées. Série complète verte avec un faux OneDrive présent, sans un fichier écrit dedans. Décision D129.
 - **Non vérifié / reste à faire** : Pas encore lancé sous Windows. Les programmes extérieurs lancés par un test (git, LibreOffice) ne sont pas surveillés.
 
+## LP-0065 — Une seule page pour la fiche et ce qui a été payé · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : Salaires, 4. Fiches et payé réunit Fiches Odoo et Payé par la banque (0.38.0, D125 à D127) : par employé et par mois, ce que la banque a payé, la fiche, l'écart et son explication, un détail au clic et un document à sortir.
+- **Pourquoi** : Demande de V : l'important est ce qui a été payé face à ce qui devait l'être. Odoo donne seulement les raisons.
+- **Dans quel but** : Sortir un document de ce qui a été payé, avec les explications, à comparer ensuite avec le calcul.
+- **Preuves** : Essais dans `tests/test_salaires_paye.py`, sur des données inventées. Aperçu préparé sur une copie.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. Les noms proposés pour les versements sans nom ne sont pas dans ses données. Dans Réconciliation, les frais versés avec le salaire de 2026 comptent encore comme payé en trop.
+- **Décisions de V** : « Je veux juste la case des écarts en couleur : verte si c'est 0, orange s'il y a un écart » (D128). « Toutes les sorties d'argent de la banque vers un employé, avec les étiquettes bonus, salaire, etc., sont ensuite envoyées dans Salaires et comparées aux fiches d'Odoo » (D131). « Les dossiers qui viennent des fiches de paie d'Odoo et les transactions prises dans les transactions bancaires, je ne vois pas ces trucs dans la chaîne quand je l'ouvre » : les deux documents de départ y sont (D130). Contrats acceptés et écarts de 0 en vert (D128) : « OK, c'est bien. Maintenant je veux que tu mettes les écarts de 0 en vert. Et oui, j'accepte les changements. » Avant : « Oui, un seul onglet Payé », puis « Payslip et payé ? Le nom du nouvel onglet ? » : le nom « Fiches et payé » est montré en aperçu, V peut encore le changer. Devant l'aperçu : « pour payé par la banque, j'ai besoin d'une autre couleur, voir séparé et mis en haut, laisser une ligne vide pour bien voir la différence ».
+
 ## LP-0064 — La télécommande dans tous les onglets · 30.12.2026
 
 - **Type** : commit
-- **Ce qu'on a fait** : Claude peut lancer les traitements, ouvrir un Excel ou un PDF à l'écran, écrire dans le journal de la société, modifier l'année comptable, changer une règle apprise et préparer le cadenas d'une année, que V valide d'un clic (0.37.0). Avec quatre corrections : la fenêtre se rouvre à sa place, deux changements de suite s'annulent, le mois redemandé remonte à son premier jour, un nom long se lit en entier.
+- **Ce qu'on a fait** : Claude peut lancer les traitements, ouvrir un Excel ou un PDF à l'écran, écrire dans le journal de la société, modifier l'année comptable, changer une règle apprise et préparer le cadenas d'une année, que V valide d'un clic (0.40.0). Avec quatre corrections : la fenêtre se rouvre à sa place, deux changements de suite s'annulent, le mois redemandé remonte à son premier jour, un nom long se lit en entier.
 - **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
 - **Dans quel but** : Ne plus chercher le bouton : V le dit, Claude le fait devant V.
 - **Preuves** : Essais dans `tests/test_fenetre_pilote_actions.py`, `tests/test_place_fenetre.py` et `tests/test_banques.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D123 et D124.
@@ -101,8 +123,18 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Pourquoi** : V a accepté l'installation après les aperçus sur son PC.
 - **Dans quel but** : Dicter les corrections de banque et les taux, et voir ce que chaque employé a reçu.
 - **Preuves** : [demande 42](https://github.com/vsantacroce/reconsigliere/pull/42), qui contient la [demande 43](https://github.com/vsantacroce/reconsigliere/pull/43), commit f4ce265. Copie datée faite avant. Après l'installation, validations identiques ; seules la présence du PC et une réponse de la télécommande diffèrent. « Par employé » affiché par la télécommande dans le vrai programme.
-- **Non vérifié / reste à faire** : Avec l'ancien lanceur, la mise à jour a échoué deux fois (« Accès refusé ») et la version d'avant a été effacée : le programme ne s'ouvrait plus de 12:32 à 12:35. Le lanceur corrigé (LP-0059) a été copié à la main, puis la mise à jour a réussi. La cause du blocage reste inconnue ; l'antivirus est une supposition. La fenêtre s'est rouverte plus petite et sur l'autre écran : corrigé dans la 0.37.0, à installer.
+- **Non vérifié / reste à faire** : Avec l'ancien lanceur, la mise à jour a échoué deux fois (« Accès refusé ») et la version d'avant a été effacée : le programme ne s'ouvrait plus de 12:32 à 12:35. Le lanceur corrigé (LP-0059) a été copié à la main, puis la mise à jour a réussi. La cause du blocage reste inconnue ; l'antivirus est une supposition. La fenêtre s'est rouverte plus petite et sur l'autre écran : corrigé dans la 0.40.0, à installer.
 - **Décisions de V** : « Oui, installer. »
+
+## LP-0062 — Les fiches de salaire d'Odoo, par employé et par mois · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Salaires, 4. Fiches Odoo lit le relevé Excel des fiches d'Odoo, ou des PDF, par employé et par mois (0.36.0, D120 à D122). Un outil range un PDF qui contient plusieurs fiches.
+- **Pourquoi** : V a donné ses fiches de janvier à novembre 2026, et la page ne lisait que l'Excel de paie.
+- **Dans quel but** : Contrôler les montants sur le document lui-même, puis les comparer au calcul et à la banque.
+- **Preuves** : Essais dans `tests/test_fiches_odoo.py`, `tests/test_fenetre_salaires.py` et `tests/test_chaine_preuves.py`, sur des fiches inventées.
+- **Non vérifié / reste à faire** : L'accord de V sur les contrats et pour installer, puis le dépôt dans ses données. Décembre 2026 manque.
+- **Décisions de V** : « Tu vas mettre ces fiches de salaire dans l'onglet Fiches Odoo, par employé. » Puis, avec le fichier : « Tu peux les mettre sur Reconsigliere. » Puis, devant l'aperçu : l'année par mois et par poste, des postes fixes avec 0, la case et le mois choisis en bleu, et « ok c'est parfait » pour l'affichage.
 
 ## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
 
@@ -671,19 +703,20 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Revenus attendus : dire d'où ils viennent (LP-0010).
+3. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
 
 **À faire par V dans la fenêtre**
 
-3. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
-4. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-5. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-6. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+5. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+6. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+7. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-7. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
+8. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

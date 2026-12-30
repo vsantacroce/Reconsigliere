@@ -121,9 +121,9 @@ class VueEtape:
         self.page_detail.pack(fill="both", expand=True)
 
 
-def defilement_discret(t: ttk.Treeview) -> None:
-    """La barre du bas ne prend de la place que si des colonnes dépassent."""
-    barre = next(w for w in t.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "horizontal")
+def defilement_discret(t: ttk.Treeview, sens: str = "horizontal") -> None:
+    """La barre du bas ne prend de la place que si des colonnes dépassent ; celle de droite (« vertical »), que si des lignes dépassent."""
+    barre = next(w for w in t.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == sens)
 
     def placer(debut: str, fin: str) -> None:
         barre.set(debut, fin)
@@ -131,7 +131,7 @@ def defilement_discret(t: ttk.Treeview) -> None:
             barre.grid_remove()
         else:
             barre.grid()
-    t.configure(xscrollcommand=placer)
+    t.configure(**{"xscrollcommand" if sens == "horizontal" else "yscrollcommand": placer})
 
 
 def entourer(case) -> None:

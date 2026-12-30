@@ -14,7 +14,7 @@ Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA, anné
 
 ## Ce qu'il écrit
 
-- Les dossiers `entrees/01_factures` à `entrees/13_employes`, `entrees/06_societe/imports`, `entrees/08_salaires/fiches`, `sorties`, et un `LISEZMOI.md`
+- Les dossiers `entrees/01_factures` à `entrees/14_fiches_odoo`, `entrees/06_societe/imports`, `entrees/08_salaires/fiches`, `sorties`, et un `LISEZMOI.md`
   dans chacun, sans jamais écraser un fichier existant.
 - `reglages.json` (`ecrire_reglage` change une clé sans effacer les autres).
 
@@ -35,7 +35,7 @@ Il garde aussi les réglages personnels : dossier, clé API, modèle d'IA, anné
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/installation.py` (194 lignes)
+- **Fichier :** `src/reconsigliere/installation.py` (198 lignes)
 - **Dépend de :** [nuage](nuage.md)
 - **Utilisé par :** [__main__](__main__.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [importation.ia](importation/ia.md), [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [pilote_actions](pilote_actions.md), [place_fenetre](place_fenetre.md), [societe](societe.md), [tableaux](tableaux.md)
 - **Bibliothèques externes :** aucune

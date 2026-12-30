@@ -27,7 +27,7 @@ BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5
 # Ce qu'on peut ouvrir dans une page, en plus de son année.
 ETIQUETTES = "etiquettes"   # se corrige comme un champ de Banques, et s'écrit dans la note de la ligne
 DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": "employe", "banques": "compte", "releve_bancaire": "compte",
-           "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "odoo", "payes", "calcul", "reconciliation")}}
+           "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "paye", "calcul", "reconciliation")}}
 LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
 ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError,
            assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible)
@@ -692,12 +692,10 @@ class Pilote:
         for b in self.boutons:
             b.pack(side="left", padx=px(4))
         self.bande.pack(fill="x", pady=(0, 2), before=self.place)
-        self.f.banques.partager(True)
         self.lieu_bande = navigation.lieu(self.f)
 
     def cacher(self) -> None:
         self.bande.pack_forget()
-        self.f.banques.partager(False)
         self.lieu_bande = None
 
 
