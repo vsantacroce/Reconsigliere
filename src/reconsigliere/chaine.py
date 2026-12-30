@@ -288,6 +288,8 @@ class Chaine:
     def etat_page(self, nom: str) -> Etat:
         """L'état d'une page par son nom dans l'historique : une seule assurance, un seul compte, un seul employé."""
         cle, annee = contrat_de(nom)
+        if cle == "impot_source" and (mois := _mois_impot(nom)):
+            return self._mois_de_l_impot(annee, nom, mois)
         if "{detail}" not in CONTRATS[cle].page:
             return self.etat(cle, annee)
         try:
@@ -296,6 +298,15 @@ class Chaine:
                 return self._une(cle, annee, nom, lpp.du_fichier(annee, nom))
             return self._une(cle, annee, nom, pages_du_jour(cle, annee).get(nom))
         except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la page n'est pas sûre, donc pas verte
+            return Etat(A_REVOIR, f"lecture impossible : {e}")
+
+    def _mois_de_l_impot(self, annee: int, nom: str, mois: int) -> Etat:
+        """Un seul mois de l'impôt à la source, comparé au tableau du jour."""
+        from . import impot_source
+        try:
+            lues = pages_du_jour("impot_source", annee)[impot_source.page(annee)]
+            return self._une("impot_source", annee, nom, None if lues is None else impot_source.extraire_mois(lues, mois))
+        except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : le mois n'est pas sûr, donc pas vert
             return Etat(A_REVOIR, f"lecture impossible : {e}")
 
     def _exterieur(self, cle: str, annee: int | None) -> Etat:
@@ -332,6 +343,11 @@ class Chaine:
         if not e.verifiee:
             if e.illisibles:
                 return Etat(A_REVOIR, "historique pas encore lisible")
+            if nom == f"impot_source/{annee}":   # elle peut aussi être vérifiée mois par mois
+                from . import impot_source
+                faits, change = impot_source.avancement(annee, valeurs)
+                if change or faits == len(impot_source.MOIS):
+                    return Etat(A_REVOIR, "un mois verrouillé a changé depuis") if change else Etat(VERIFIEE)
             if valeurs is None:
                 return Etat(VIDE)
             if nom == f"assurances/lpp/{annee}":   # elle peut aussi être vérifiée mois par mois, employé par employé
@@ -369,6 +385,12 @@ def _mois_lpp(nom: str) -> bool:
     """Un seul mois d'un employé de la LPP, et non l'année entière."""
     from . import lpp
     return nom.startswith(f"assurances/{lpp.PREFIXE}")
+
+
+def _mois_impot(nom: str) -> int | None:
+    """Le mois, si c'est un seul mois de l'impôt à la source et non l'année entière."""
+    from . import impot_source
+    return impot_source.mois_de(nom)
 
 
 def _seule(cle: str, nom: str) -> str:
@@ -425,7 +447,7 @@ def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
         return employes.valeurs(contenu)
     if cle == "impot_source":
         from . import impot_source
-        return impot_source.valeurs(contenu)
+        return impot_source.valeurs_du_mois(contenu) if "mois" in contenu else impot_source.valeurs(contenu)
     return _tableaux(contenu)
 
 
@@ -435,6 +457,8 @@ def contrat_de(page: str) -> tuple[str, int | None]:
         motif = re.escape(c.page).replace(r"\{annee\}", r"(?P<annee>\d{4})").replace(r"\{detail\}", "[^/]+")
         if c.page and (m := re.fullmatch(motif, page)):
             return c.cle, int(m["annee"]) if "annee" in m.groupdict() else None
+    if _mois_impot(page):
+        return "impot_source", int(page.rsplit("/", 1)[1])
     raise KeyError(f"La page « {page} » n'a pas de contrat.")
 
 
