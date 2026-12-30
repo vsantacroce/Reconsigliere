@@ -291,6 +291,9 @@ class Chaine:
         if "{detail}" not in CONTRATS[cle].page:
             return self.etat(cle, annee)
         try:
+            if _mois_lpp(nom):
+                from . import lpp
+                return self._une(cle, annee, nom, lpp.du_fichier(annee, nom))
             return self._une(cle, annee, nom, pages_du_jour(cle, annee).get(nom))
         except Exception as e:  # noqa: BLE001 - fichier ouvert ou abîmé : la page n'est pas sûre, donc pas verte
             return Etat(A_REVOIR, f"lecture impossible : {e}")
@@ -331,6 +334,11 @@ class Chaine:
                 return Etat(A_REVOIR, "historique pas encore lisible")
             if valeurs is None:
                 return Etat(VIDE)
+            if nom == f"assurances/lpp/{annee}":   # elle peut aussi être vérifiée mois par mois, employé par employé
+                from . import lpp
+                faits, total, change = lpp.avancement(annee)
+                if change or faits == total:
+                    return Etat(A_REVOIR, "un mois verrouillé a changé depuis") if change else Etat(VERIFIEE)
             attend = self.a_verifier_avant(cle, annee, _seule(cle, nom))
             return Etat(ATTEND, attend=attend) if attend else Etat(A_VERIFIER)
         if not e.intacte:
@@ -355,6 +363,12 @@ class Chaine:
             return Etat(VERIFIEE) if self._annee_validee(annee) else Etat(A_REVOIR, "son fichier a changé depuis")
         attend = self.a_verifier_avant("annee", annee)
         return Etat(ATTEND, attend=attend) if attend else Etat(A_VERIFIER)
+
+
+def _mois_lpp(nom: str) -> bool:
+    """Un seul mois d'un employé de la LPP, et non l'année entière."""
+    from . import lpp
+    return nom.startswith(f"assurances/{lpp.PREFIXE}")
 
 
 def _seule(cle: str, nom: str) -> str:
@@ -395,8 +409,8 @@ def _titre_detail(nom: str) -> str:
 
 def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
     if cle == "salaires/assurances":
-        from . import assurances
-        return assurances.valeurs(contenu)
+        from . import assurances, lpp
+        return lpp.valeurs(contenu) if "mois" in contenu else assurances.valeurs(contenu)
     if cle.startswith("salaires/"):
         from .salaires import copie
         return copie.valeurs(contenu)

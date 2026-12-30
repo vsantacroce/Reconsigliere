@@ -19,7 +19,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import pdf_fictif  # noqa: E402
-from reconsigliere import apercu_pdf, assurances, config, installation, presence, verification  # noqa: E402
+from reconsigliere import apercu_pdf, assurances, config, installation, lpp, presence, verification, vue_lpp  # noqa: E402
 
 try:
     import pypdfium2  # noqa: F401
@@ -174,9 +174,67 @@ class TestOngletAssurances(unittest.TestCase):
         self.o.ouvrir("lpp", 2025)
         self.demande.askstring.return_value = "Durand Alice"
         self.o._ajouter_employe()
-        self.assertEqual(set(self.o.vars), set(assurances.codes_lpp("Durand Alice")))
+        self.assertEqual(lpp.noms(self.o.saisie), ["Durand Alice"])
         self.o._retirer_employe("Durand Alice")
-        self.assertFalse(self.o.vars)
+        self.assertEqual(lpp.noms(self.o.saisie), [])
+
+    def textes(self):
+        return [w.cget("text") for w in self.o.cases.winfo_children() if isinstance(w, tk.Label)]
+
+    def ouvrir_lpp(self):
+        a, b = assurances.codes_lpp("Durand Alice"), assurances.codes_lpp("Blanc Luc")
+        fixe = dict.fromkeys(b, 50.0)
+        assurances.enregistrer("lpp", 2025, [{"des": 1, "valeurs": {**dict.fromkeys(a, 100.0), **fixe}}, {"des": 3, "valeurs": {**dict.fromkeys(a, 120.0), **fixe}},
+                                             {"des": 7, "valeurs": dict.fromkeys((*a, *b))}])
+        self.o.ouvrir("lpp", 2025)
+
+    def test_la_liste_lpp_montre_l_annee_et_le_mois_le_plus_recent_en_orange(self):
+        self.ouvrir_lpp()
+        self.assertEqual((self.o.lbl_annee.cget("text"), self.o.lbl_annee.winfo_manager(), self.o.ligne_serie.winfo_manager()), ("2025", "pack", ""))
+        fonds = {w.cget("text"): w.cget("background") for w in self.o.cases.winfo_children() if isinstance(w, tk.Label)}
+        self.assertEqual((fonds["120.00"], fonds["50.00"]), (vue_lpp.FOND_ORANGE, self.o.lpp.fond))
+        self.assertIn("janvier à juin", self.textes())
+        self.o.ouvrir("ac", 2025)
+        self.assertEqual((self.o.lbl_annee.winfo_manager(), self.o.ligne_serie.winfo_manager()), ("", "pack"))
+
+    def test_un_mois_se_modifie_se_recopie_et_se_verrouille(self):
+        self.ouvrir_lpp()
+        code = assurances.codes_lpp("Durand Alice")[0]
+        self.o.lpp.ouvrir("Durand Alice")
+        self.assertEqual(self.s.employe_montre(), "Durand Alice")
+        self.o.lpp.vars[f"6|{code}"].set("130")
+        self.assertEqual([lpp.du_mois(self.o.saisie, m)[code] for m in (5, 6, 7)], ["120", "130", ""])
+        self.o.lpp._recopier(6)
+        self.o.lpp._verrouiller([6])          # enregistre d'abord ce qui est à l'écran
+        self.assertEqual(assurances.lire("lpp", 2025)["periodes"][-1]["valeurs"][code], 130.0)
+        self.assertNotIn(f"6|{code}", self.o.lpp.entrees)
+        self.assertIn(" Verrouillé", self.textes())
+        self.assertIn("1 MOIS SUR 24", self.o.bandeau.badge.cget("text").upper())
+        self.o.lpp._recopier(5)               # saute le mois verrouillé
+        self.assertEqual([lpp.du_mois(self.o.saisie, m)[code] for m in (6, 7)], ["130", "120"])
+        self.o.lpp._deverrouiller(6)
+        self.assertIn(f"6|{code}", self.o.lpp.entrees)
+
+    def test_de_la_liste_a_un_employe_la_saisie_reste(self):
+        self.ouvrir_lpp()
+        self.o.lpp.ouvrir("Durand Alice")
+        code = assurances.codes_lpp("Durand Alice")[0]
+        self.o.lpp.vars[f"2|{code}"].set("77")
+        ici = self.o.lieu()
+        self.assertTrue(self.o.laisser(("lpp", 2025)))
+        self.o.aller(("lpp", 2025))
+        self.assertEqual((self.o.lieu(), lpp.du_mois(self.o.saisie, 2)[code]), (("lpp", 2025), "77"))
+        self.o.aller(ici)
+        self.assertEqual(self.o.lieu(), ("lpp", 2025, "Durand Alice"))
+
+    def test_tous_les_mois_verrouilles_rendent_la_case_verte(self):
+        assurances.enregistrer("lpp", 2025, [{"des": 1, "valeurs": dict.fromkeys(assurances.codes_lpp("Durand Alice"), 100.0)}])
+        lpp.verrouiller(2025, "Durand Alice", list(range(1, 13)))
+        self.o.ouvrir("lpp", 2025)
+        self.assertIn("VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.o.fermer()
+        self.assertEqual(self.case("lpp"), "✔ Vérifié")
 
     @unittest.skipUnless(LECTEUR, "pypdfium2 absent")
     def test_le_pdf_est_garde_et_affiche(self):

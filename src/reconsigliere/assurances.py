@@ -166,7 +166,11 @@ def enregistrer(cle: str, annee: int, periodes: list[dict]) -> None:
     if not mois or min(mois) != 1 or len(set(mois)) != len(mois):
         raise SaisieInvalide("Il faut une série de taux valable dès janvier, et une seule par mois de départ.")
     verification.exiger_modifiable(page(cle, annee), "Enregistrement de nouveaux taux", titre(cle, annee))
-    _ecrire(cle, annee, sorted(periodes, key=lambda p: p["des"]), _fichier(cle, annee).get("document"))
+    ancien, series = _fichier(cle, annee), sorted(periodes, key=lambda p: p["des"])
+    if cle == "lpp":
+        from . import lpp
+        lpp.exiger_ouverts(annee, ancien.get("periodes", []), series)
+    _ecrire(cle, annee, series, ancien.get("document"))
 
 
 # ------------------------------------------------------------ PDF de la caisse
@@ -231,6 +235,9 @@ def remettre(annee: int, avant: dict[str, dict | None], apres: dict[str, dict | 
             raise SaisieInvalide(f"{titre(cle, annee)} a encore changé depuis : annuler effacerait aussi ce changement.")
     for cle in avant:
         verification.exiger_modifiable(page(cle, annee), "Annulation d'une modification", titre(cle, annee))
+        if cle == "lpp":
+            from . import lpp
+            lpp.exiger_ouverts(annee, *((x or {}).get("periodes", []) for x in (apres[cle], avant[cle])))
     for cle, contenu in avant.items():
         if contenu is None:
             nuage.reessayer(lambda: chemin(cle, annee).unlink(missing_ok=True))
@@ -278,8 +285,16 @@ def verifiees(annee: int) -> dict[str, dict]:
 def du_jour(annee: int) -> dict[str, dict]:
     """{assurance: contenu} des pages remplies : la copie vérifiée, sinon les taux du jour. Une page qui a une case vide n'y est pas."""
     tenues = verifiees(annee)
-    lus = {cle: tenues.get(cle) or a_verifier(lire(cle, annee)) for cle in ASSURANCES}
+    lus = {cle: tenues.get(cle) or a_verifier(_du_jour(cle, annee)) for cle in ASSURANCES}
     return {cle: c for cle, c in lus.items() if c}
+
+
+def _du_jour(cle: str, annee: int) -> dict | None:
+    lu = lire(cle, annee)
+    if cle != "lpp" or not (lu and lu["periodes"]):
+        return lu
+    from . import lpp
+    return lpp.tenir(lu)
 
 
 def valeurs_du_mois(contenu: dict, mois: int) -> dict:

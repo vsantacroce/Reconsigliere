@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import StringVar, messagebox, ttk
 
 from .affichage import px
-from . import assurances, bandeau_verification, cadenas, lpp, saisie_assurance, tableaux, verification
+from . import assurances, bandeau_verification, cadenas, chaine, lpp, saisie_assurance, tableaux, verification
 from .assurances import MOIS
 
 CADENAS = 17                 # valeur fixe : hauteur du cadenas dans une ligne, à 100 %
@@ -45,13 +45,18 @@ class VueLpp:
                 return assurances.nombre(t or "", "CHF")
             except assurances.SaisieInvalide:
                 return None
-        return [tuple(lu(t) for t in paire) for paire in lpp.douze(self.o.saisie, nom)]
+        mois = [tuple(lu(t) for t in paire) for paire in lpp.douze(self.o.saisie, nom)]
+        for m, _nom in enumerate(MOIS, 1):   # un mois verrouillé montre sa copie
+            e = self.fermes.get(lpp.page(nom, self.o.annee, m))
+            if e and e.verifiee and e.intacte:
+                mois[m - 1] = (e.evenement["contenu"]["sal"], e.evenement["contenu"]["emp"])
+        return mois
 
     def montrer(self) -> None:
         for w in self.parent.winfo_children():
             w.destroy()
         self.vars, self.entrees = {}, {}
-        self.fermes = lpp.verrous(self.o.annee)
+        self.fermes, self.etats = {} if self.o.verrouillee else lpp.verrous(self.o.annee), chaine.Chaine()
         if self.employe not in lpp.noms(self.o.saisie):
             self.employe = ""
         self.o.montrer_annee(not self.employe)
@@ -77,8 +82,8 @@ class VueLpp:
             pages = [lpp.page(nom, self.o.annee, m) for m, _t in enumerate(MOIS, 1)]
             n = sum(p in self.fermes for p in pages)
             if n:
-                juste = all(self._intact(nom, m) for m, p in enumerate(pages, 1) if p in self.fermes)
-                ton = bandeau_verification.VERT if juste and n == len(pages) else bandeau_verification.GRIS if juste else bandeau_verification.ORANGE
+                tons = {self._ton(nom, m) for m, p in enumerate(pages, 1) if p in self.fermes}
+                ton = bandeau_verification.ORANGE if bandeau_verification.ORANGE in tons else tons.pop() if n == len(pages) else bandeau_verification.GRIS
                 verrou = self._texte(r, 5, f" {n}/{len(MOIS)}", couleur=ton, colle="w")
                 verrou.configure(image=cadenas.image(verrou, True, ton, CADENAS), compound="left")
                 ligne.append(verrou)
@@ -93,13 +98,9 @@ class VueLpp:
 
     # ------------------------------------------------------------ un employé
 
-    def _intact(self, nom: str, m: int) -> bool:
-        """Le mois verrouillé dit encore la même chose que sa copie."""
-        e = self.fermes[lpp.page(nom, self.o.annee, m)]
-        if not (e.verifiee and e.intacte):
-            return False
-        c = e.evenement["contenu"]
-        return (c["sal"], c["emp"]) == self._nombres(nom)[m - 1]
+    def _ton(self, nom: str, m: int) -> str:
+        """La couleur du cadenas fermé d'un mois, d'après la chaîne : orange s'il n'est plus comme sa copie."""
+        return bandeau_verification.couleur(lpp.page(nom, self.o.annee, m), bandeau_verification.ORANGE, self.etats)
 
     def _detail(self) -> None:
         nom, annee = self.employe, self.o.annee
@@ -148,10 +149,10 @@ class VueLpp:
         self._peindre()
 
     def _cadenas(self, r: int, m: int, ferme: bool) -> None:
-        juste = ferme and self._intact(self.employe, m)
-        ton = bandeau_verification.VERT if juste else bandeau_verification.ORANGE if ferme else CREUX
+        ton = self._ton(self.employe, m) if ferme else CREUX
+        texte = "" if not ferme else " À revoir" if ton == bandeau_verification.ORANGE else " Verrouillé"
         b = tk.Label(self.parent, image=cadenas.image(self.parent, ferme, ton, CADENAS), compound="left", cursor="hand2", foreground=ton, background=self.fond,
-                     font=tableaux.NORMAL, text=(" Verrouillé" if juste else " À revoir") if ferme else "")
+                     font=tableaux.NORMAL, text=texte)
         b.grid(row=r, column=4, sticky="w", padx=(6, 0))
         b.bind("<Button-1>", lambda _e: self._deverrouiller(m) if ferme else self._verrouiller([m]))
 

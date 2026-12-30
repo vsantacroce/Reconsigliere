@@ -111,6 +111,52 @@ def verrous(annee: int) -> dict[str, verification.Etat]:
     return {nom: e for nom in sorted(trouves) if (e := verification.etat(nom)).verrouillee}
 
 
+def du_fichier(annee: int, nom_page: str) -> dict | None:
+    """Les valeurs du jour d'un mois verrouillé, lues dans le fichier de la LPP. None si l'employé ou un montant n'y est plus."""
+    e, lu = verification.etat(nom_page), assurances.lire("lpp", annee)
+    if not (e.verifiee and lu and lu["periodes"]):
+        return None
+    c = e.evenement["contenu"]
+    paire = douze(lu["periodes"], c["employe"], "valeurs")[c["mois"] - 1]
+    return None if None in paire else valeurs({**c, "sal": paire[0], "emp": paire[1]})
+
+
+def avancement(annee: int) -> tuple[int, int, bool]:
+    """(mois verrouillés, mois à verrouiller, un mois verrouillé n'est plus comme sa copie)."""
+    lu = assurances.lire("lpp", annee)
+    employes_ = noms(lu["periodes"], "valeurs") if lu else []
+    attendus = {page(nom, annee, m) for nom in employes_ for m, _nom in enumerate(MOIS, 1)}
+    fermes = verrous(annee)
+    change = any(not (e.verifiee and e.intacte) or valeurs(e.evenement["contenu"]) != du_fichier(annee, nom) for nom, e in fermes.items())
+    return len(attendus & set(fermes)), len(attendus), change
+
+
+def tenir(contenu_annee: dict) -> dict:
+    """La page de l'année, avec les montants de la copie pour chaque mois verrouillé."""
+    series = contenu_annee["periodes"]
+    copies = [e.evenement["contenu"] for e in verrous(contenu_annee["annee"]).values() if e.verifiee and e.intacte]
+    if not copies:
+        return contenu_annee
+    par_mois = [dict(du_mois(series, m, "valeurs")) for m, _nom in enumerate(MOIS, 1)]
+    for c in copies:
+        par_mois[c["mois"] - 1].update(zip(assurances.codes_lpp(c["employe"]), (c["sal"], c["emp"])))
+    reunies = _reunir([{"des": m, "textes": v} for m, v in enumerate(par_mois, 1)])
+    tenues = [{"des": p["des"], "valeurs": p["textes"]} for p in reunies]
+    return {**contenu_annee, "periodes": tenues, "lignes": assurances.lignes("lpp", tenues)}
+
+
+def exiger_ouverts(annee: int, avant: list[dict], apres: list[dict]) -> None:
+    """À appeler avant d'écrire : refuse de changer ou de retirer un mois verrouillé."""
+    for nom_page, e in verrous(annee).items():
+        if not e.verifiee:
+            verification.exiger_modifiable(nom_page, "Changement d'un montant LPP", "LPP")
+        c = e.evenement["contenu"]
+        m, codes = c["mois"], assurances.codes_lpp(c["employe"])
+        paires = [[du_mois(s, m, "valeurs").get(code) for code in codes] if s else None for s in (avant, apres)]
+        if paires[0] != paires[1]:
+            verification.exiger_modifiable(nom_page, "Changement d'un montant LPP", f"LPP, {c['employe']}, {MOIS[m - 1]}")
+
+
 def verrouiller(annee: int, nom: str, les_mois: list[int]) -> None:
     """Verrouille ces mois d'un employé, tels qu'ils sont enregistrés."""
     lu = assurances.lire("lpp", annee)

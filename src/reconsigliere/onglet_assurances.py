@@ -10,7 +10,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, installation, onglet_etapes, lpp, saisie_assurance, telecommande, verification, vue_lpp
+from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, chaine, installation, onglet_etapes, lpp, saisie_assurance, telecommande, verification, vue_lpp
 from .bandeau_verification import GRIS, ROUGE
 from .salaires import fiche, lectures
 
@@ -148,17 +148,21 @@ class OngletAssurances:
         e = verification.etat(page)
         if e.verifiee:
             return bandeau_verification.signe(page) if e.intacte else ("Copie modifiée", ROUGE)
+        if cle == "lpp" and lpp.verrous(annee):   # vérifiée mois par mois, ou un mois a changé
+            texte, couleur = bandeau_verification.signe(page)
+            if couleur != GRIS:
+                return texte, couleur
         try:
             return ("À vérifier", GRIS) if assurances.a_verifier(assurances.lire(cle, annee)) else ("À remplir", VIDE)
         except assurances.FormatInconnu:
             return "Illisible", ROUGE
 
-    def ouvrir(self, cle: str, annee: int) -> None:
+    def ouvrir(self, cle: str, annee: int, employe: str = "") -> None:
         self.cle, self.annee, self.serie, self.saisie, self.enregistre = cle, annee, 0, [], []
         self.lbl_titre.configure(text=assurances.titre(cle, annee))
         self.lbl_aide.configure(text=assurances.ASSURANCES[cle].aide)
         self.btn_enregistrer.configure(text="Enregistrer les montants" if cle == "lpp" else "Enregistrer les taux")
-        self.lpp.employe = ""
+        self.lpp.employe = employe
         self.gauche.configure(width=px(LARGEUR_LPP if cle == "lpp" else LARGEUR_TAUX))
         self.lbl_aide.pack_forget()
         if assurances.ASSURANCES[cle].aide:
@@ -185,15 +189,19 @@ class OngletAssurances:
         """L'assurance ouverte passe à cette année. Une saisie pas enregistrée garde la page et son année."""
         self.choisie = annee
         if self.cle and annee != self.annee and not self.saisie_en_attente():
-            self.ouvrir(self.cle, annee)
+            self.ouvrir(self.cle, annee, self.employe_montre())
+
+    def employe_montre(self) -> str:
+        """L'employé dont les douze mois sont affichés."""
+        return self.lpp.employe if self.cle == "lpp" else ""
 
     def lieu(self) -> tuple:
-        """Ce que montre la page, pour y revenir avec la souris : (assurance, année), ou vide pour le tableau."""
-        return (self.cle, self.annee) if self.cle else ()
+        """Ce que montre la page, pour y revenir avec la souris : (assurance, année, et l'employé ouvert), ou vide pour le tableau."""
+        return (self.cle, self.annee, *filter(None, [self.employe_montre()])) if self.cle else ()
 
     def laisser(self, lieu: tuple) -> bool:
         """Avant d'aller à `lieu` : demande s'il faut quitter des cases pas enregistrées. Faux : V veut rester."""
-        if lieu == self.lieu():
+        if lieu[:2] == self.lieu()[:2]:   # de la liste LPP à un employé, la saisie reste
             return True
         if not self._quitter():
             return False
@@ -202,6 +210,9 @@ class OngletAssurances:
 
     def aller(self, lieu: tuple) -> None:
         if lieu == self.lieu():
+            return
+        if lieu and lieu[:2] == self.lieu()[:2]:
+            self.lpp.ouvrir("".join(lieu[2:]))
             return
         if self.cle:
             self.fermer()
@@ -259,8 +270,18 @@ class OngletAssurances:
             self.depart = copy.deepcopy(self.saisie)
         self._montrer_serie(min(self.serie, len(self.saisie) - 1))
         self._montrer_pdf(contenu)
+        self._montrer_avancement()
         if erreur:
             self.lbl_etat.configure(text=erreur, foreground=ROUGE)
+
+    def _montrer_avancement(self) -> None:
+        """LPP : le badge compte les mois verrouillés, employé par employé."""
+        faits, total, _change = lpp.avancement(self.annee) if self.cle == "lpp" and not self.verrouillee else (0, 0, False)
+        if faits:
+            etat = chaine.Chaine().etat_page(assurances.page("lpp", self.annee))
+            bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{faits} mois sur {total}"))
+            if faits == total:
+                self.bandeau.bloquer("Chaque mois est déjà verrouillé.")
 
     def _proposition(self) -> list[dict]:
         lecture = lectures.derniere(self.annee)
@@ -394,6 +415,13 @@ class OngletAssurances:
         self._charger()
         if faits.cases:
             des = faits.cases[0][0]
+            if self.cle == "lpp":   # ouvrir l'employé touché ; ses cases sont rangées par mois
+                self.lpp.ouvrir(faits.cases[0][1].rsplit("|", 1)[0])
+                self.entourees = [x for d, c in faits.cases if (x := f"{d}|{c}") in self.lpp.entrees]
+                self.entrees = self.lpp.entrees
+                for x in self.entourees:
+                    onglet_etapes.entourer(self.entrees[x])
+        if faits.cases and self.cle != "lpp":
             self._montrer_serie(next(i for i, p in enumerate(self.saisie) if p["des"] == des))
             self.entourees = [c for d, c in faits.cases if d == des and c in self.entrees]
             for c in self.entourees:

@@ -177,6 +177,8 @@ class OngletSalaires:
         page = self.v_page.get()
         if page in self.etapes:
             return self.etapes[page].employe
+        if page == ASSURANCES:
+            return self.assurances.employe_montre()
         return {"employes": self.bruts, IMPOT: self.impot_source}[page].employe_montre() if page in ("employes", IMPOT) else ""
 
     def lieu(self) -> tuple:

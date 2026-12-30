@@ -182,7 +182,7 @@ MODULES = {
     **dict.fromkeys(("employes", "onglet_employes", "saisie_employe"), "employes"),
     **dict.fromkeys(("controle_canton", "onglet_controle"), "controle_canton"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
-    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_fiches", "onglet_salaires", "saisie_assurance", "salaires"), "salaires"),
+    **dict.fromkeys(("assurances", "onglet_assurances", "lpp", "onglet_bruts", "onglet_fiches", "onglet_salaires", "saisie_assurance", "salaires", "vue_lpp"), "salaires"),
     **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
 }
 # Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.
