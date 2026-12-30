@@ -19,7 +19,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 import assurances_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import pdf_fictif  # noqa: E402
-from reconsigliere import apercu_pdf, assurances, config, installation, presence, verification  # noqa: E402
+from reconsigliere import apercu_pdf, assurances, config, installation, lpp, presence, verification, vue_lpp  # noqa: E402
 
 try:
     import pypdfium2  # noqa: F401
@@ -40,7 +40,7 @@ class TestOngletAssurances(unittest.TestCase):
         installation.creer_dossiers(racine)
         config.definir_racine(racine)
         self.boite, self.demande, self.fichiers = mock.Mock(), mock.Mock(), mock.Mock()
-        self.badge_boite, self.badge_demande = mock.Mock(), mock.Mock()
+        self.badge_boite, self.badge_demande, self.lpp_boite = mock.Mock(), mock.Mock(), mock.Mock()
         for p in (mock.patch.object(installation, "_fichier_reglages", lambda: self.tmp / "reglages.json"),
                   mock.patch.object(Path, "home", return_value=self.tmp),
                   mock.patch.object(installation, "ouvrir", mock.Mock()),
@@ -48,6 +48,7 @@ class TestOngletAssurances(unittest.TestCase):
                   mock.patch.object(fenetre, "messagebox", mock.Mock()),
                   mock.patch.object(onglet_salaires, "messagebox", mock.Mock()),
                   mock.patch.object(onglet_assurances, "messagebox", self.boite),
+                  mock.patch.object(vue_lpp, "messagebox", self.lpp_boite),
                   mock.patch.object(onglet_assurances, "simpledialog", self.demande),
                   mock.patch.object(onglet_assurances, "filedialog", self.fichiers),
                   mock.patch.object(bandeau_verification, "messagebox", self.badge_boite),
@@ -174,9 +175,107 @@ class TestOngletAssurances(unittest.TestCase):
         self.o.ouvrir("lpp", 2025)
         self.demande.askstring.return_value = "Durand Alice"
         self.o._ajouter_employe()
-        self.assertEqual(set(self.o.vars), set(assurances.codes_lpp("Durand Alice")))
+        self.assertEqual(lpp.noms(self.o.saisie), ["Durand Alice"])
         self.o._retirer_employe("Durand Alice")
-        self.assertFalse(self.o.vars)
+        self.assertEqual(lpp.noms(self.o.saisie), [])
+
+    def textes(self):
+        return [w.cget("text") for w in self.o.lpp.parent.winfo_children() if isinstance(w, tk.Label)]
+
+    def ouvrir_lpp(self):
+        a, b = assurances.codes_lpp("Durand Alice"), assurances.codes_lpp("Blanc Luc")
+        fixe = dict.fromkeys(b, 50.0)
+        assurances.enregistrer("lpp", 2025, [{"des": 1, "valeurs": {**dict.fromkeys(a, 100.0), **fixe}}, {"des": 3, "valeurs": {**dict.fromkeys(a, 120.0), **fixe}},
+                                             {"des": 7, "valeurs": dict.fromkeys((*a, *b))}])
+        self.o.ouvrir("lpp", 2025)
+
+    def test_la_liste_lpp_montre_l_annee_et_le_mois_le_plus_recent_en_orange(self):
+        self.ouvrir_lpp()
+        self.assertEqual((self.o.lpp.lbl_annee.cget("text"), self.o.ligne_serie.winfo_manager()), ("2025", ""))
+        fonds = {w.cget("text"): w.cget("background") for w in self.o.lpp.parent.winfo_children() if isinstance(w, tk.Label)}
+        self.assertEqual((fonds["120.00"], fonds["50.00"]), (vue_lpp.FOND_ORANGE, self.o.lpp.fond))
+        self.assertIn("janvier à juin", self.textes())
+        self.o.ouvrir("ac", 2025)
+        self.assertEqual(self.o.ligne_serie.winfo_manager(), "pack")
+
+    def test_un_mois_se_modifie_se_recopie_et_se_verrouille(self):
+        self.ouvrir_lpp()
+        code = assurances.codes_lpp("Durand Alice")[0]
+        self.o.lpp.ouvrir("Durand Alice")
+        self.assertEqual(self.s.employe_montre(), "Durand Alice")
+        self.o.lpp.vars[f"6|{code}"].set("130")
+        self.assertEqual([lpp.du_mois(self.o.saisie, m)[code] for m in (5, 6, 7)], ["120", "130", ""])
+        self.o.lpp._recopier(6)               # juillet à décembre sont vides : aucune question
+        self.lpp_boite.askyesnocancel.assert_not_called()
+        self.o.lpp._verrouiller([6])          # enregistre d'abord ce qui est à l'écran
+        self.assertEqual(assurances.lire("lpp", 2025)["periodes"][-1]["valeurs"][code], 130.0)
+        self.assertNotIn(f"6|{code}", self.o.lpp.entrees)
+        self.assertIn(" Verrouillé", self.textes())
+        self.assertIn("1 MOIS VERROUILLÉ SUR 24", self.o.bandeau.badge.cget("text").upper())
+        for reponse, attendu in ((None, "130"), (False, "130"), (True, "120")):   # un montant déjà écrit : V décide ; un mois verrouillé : jamais
+            self.lpp_boite.askyesnocancel.return_value = reponse
+            self.o.lpp._recopier(5)
+            self.assertEqual([lpp.du_mois(self.o.saisie, m)[code] for m in (6, 7)], ["130", attendu])
+        self.o.lpp._deverrouiller(6)
+        self.assertIn(f"6|{code}", self.o.lpp.entrees)
+
+    def test_treize_employes_ou_douze_mois_et_leur_total_tiennent_dans_la_fenetre(self):
+        from reconsigliere.affichage import px
+        noms = [f"Employé Numéro {i}" for i in range(13)]
+        assurances.enregistrer("lpp", 2025, [{"des": 1, "valeurs": {c: 1234.5 for n in noms for c in assurances.codes_lpp(n)}}])
+        self.f.montrer_onglet("salaires")
+        self.s.v_page.set("assurances")
+        self.s._montrer()
+        self.o.ouvrir("lpp", 2025)
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        for nom in ("", noms[0]):
+            self.o.lpp.ouvrir(nom)
+            self.f.tk.update()
+            if self.f.tk.winfo_width() < px(1440) or self.f.tk.winfo_height() < px(800):
+                self.skipTest("écran trop petit")
+            cases = self.o.lpp.parent
+            self.assertLessEqual(cases.winfo_reqheight(), cases.master.master.winfo_height(), nom)
+            self.assertLessEqual(cases.winfo_reqwidth(), cases.master.winfo_width(), nom)
+        self.f.tk.geometry(f"{px(1100)}x{px(600)}")   # petite fenêtre : le total reste au bord du bas
+        for nom, total in (("", "16'048.50"), (noms[0], "14'814.00")):
+            self.o.lpp.ouvrir(nom)
+            self.f.tk.update()
+            self.f.tk.update()
+            self.assertTrue(self.o.lpp.reglage.bas.winfo_ismapped(), nom)
+            self.assertIn(total, [w.cget("text") for w in self.o.lpp.reglage.bas.winfo_children()])
+        self.o.ouvrir("ac", 2025)
+        self.f.tk.update()
+        self.assertFalse(self.o.lpp.reglage.bas.winfo_ismapped())
+
+    def test_un_seul_cadenas_a_la_fois(self):
+        """Dans la liste : tous les employés. Chez un employé : ses mois."""
+        self.ouvrir_lpp()
+        self.assertIn("tous les employés", self.o.bandeau.btn_action.cget("text"))
+        self.o.lpp.ouvrir("Durand Alice")
+        self.assertEqual(self.o.bandeau.btn_action.winfo_manager(), "")
+        self.o.ouvrir("ac", 2025)
+        self.assertEqual((self.o.bandeau.btn_action.cget("text"), self.o.bandeau.btn_action.winfo_manager()), ("Vérifier et verrouiller…", "pack"))
+
+    def test_de_la_liste_a_un_employe_la_saisie_reste(self):
+        self.ouvrir_lpp()
+        self.o.lpp.ouvrir("Durand Alice")
+        code = assurances.codes_lpp("Durand Alice")[0]
+        self.o.lpp.vars[f"2|{code}"].set("77")
+        ici = self.o.lieu()
+        self.assertTrue(self.o.laisser(("lpp", 2025)))
+        self.o.aller(("lpp", 2025))
+        self.assertEqual((self.o.lieu(), lpp.du_mois(self.o.saisie, 2)[code]), (("lpp", 2025), "77"))
+        self.o.aller(ici)
+        self.assertEqual(self.o.lieu(), ("lpp", 2025, "Durand Alice"))
+
+    def test_tous_les_mois_verrouilles_rendent_la_case_verte(self):
+        assurances.enregistrer("lpp", 2025, [{"des": 1, "valeurs": dict.fromkeys(assurances.codes_lpp("Durand Alice"), 100.0)}])
+        lpp.verrouiller(2025, "Durand Alice", list(range(1, 13)))
+        self.o.ouvrir("lpp", 2025)
+        self.assertIn("VÉRIFIÉ", self.o.bandeau.badge.cget("text"))
+        self.assertIn("disabled", self.o.bandeau.btn_action.state())
+        self.o.fermer()
+        self.assertEqual(self.case("lpp"), "✔ Vérifié")
 
     @unittest.skipUnless(LECTEUR, "pypdfium2 absent")
     def test_le_pdf_est_garde_et_affiche(self):

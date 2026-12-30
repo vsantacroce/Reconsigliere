@@ -31,6 +31,8 @@ Rien directement : les vérifications passent par [verification](verification.md
 
 ## Ce qui casse si on le change
 
+- **`dire_action`** écrit dans les journaux qui a posé le verrou. Un verrou de Claude, sur ordre de V, est vert comme les autres, et la page le dit à côté du badge.
+- **`nommer`** dit ce que verrouille le bouton, ou le cache, quand la page a d'autres cadenas (LPP). Il s'appelle après `montrer`.
 - **`deja_demande`** saute la question du bouton, seulement quand V vient d'y répondre dans la bande de Claude ([pilote](pilote.md)). Tous les contrôles restent. `fenetre.bandeaux` garde chaque badge pour le retrouver.
 - **Une seule exception**, choisie par V : le fond vert clair des versements aux employés dans Banques. Le contrôle l'accepte comme fond, dans cette page seulement.
 - **`VERT` ne s'utilise pas ailleurs** : `outils/contrats.py` refuse une couleur verte ou une coche écrite dans un autre module. Deux chiffres égaux, un contrôle
@@ -47,13 +49,14 @@ Rien directement : les vérifications passent par [verification](verification.md
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/bandeau_verification.py` (339 lignes)
+- **Fichier :** `src/reconsigliere/bandeau_verification.py` (357 lignes)
 - **Dépend de :** [affichage](affichage.md), [cadenas](cadenas.md), [chaine](chaine.md), [copies](copies.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
-- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [vue_chaine](vue_chaine.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
+- `dire_action` : Ce que montre le journal. Un verrou posé par Claude ne se lit jamais comme un clic de V.
 - `Page`
 - `poser_badge`
 - `signe` : (texte, couleur) d'une page d'après la chaîne : verte si sa copie est intacte, ses chiffres inchangés et ses sources vérifiées.

@@ -21,6 +21,9 @@ COMMENCEE, ATTENTE = "commencée", "en attente"   # pas encore finies
 MONTRER, LIRE, MODIFIER, NOUVEAU, RETIRER, ANNULER, VERROUILLER, DEVERROUILLER = (
     "montrer", "lire", "modifier_employe", "nouvel_employe", "retirer_employe", "annuler", "verrouiller", "deverrouiller")
 CORRIGER, RELEVE, ASSURANCE = "corriger_banque", "ajouter_releve", "modifier_assurance"
+LANCER, OUVRIR, JOURNAL, ANNEE, REGLE = "lancer", "ouvrir", "ajouter_journal", "changer_annee_comptable", "changer_regle"
+NOTER, MODIFIER_NOTE, EFFACER_NOTE = "noter", "modifier_note", "effacer_note"
+SANS_TRACE = (MONTRER, LIRE, OUVRIR)   # ne modifient rien
 _ENDROIT = {"annee": int, "employe": str, "compte": str, "assurance": str, "mois": int}
 # Pour chaque demande : (ce qu'elle doit contenir, ce qu'elle peut contenir). Toute autre information la fait refuser.
 ACTIONS = {
@@ -31,9 +34,17 @@ ACTIONS = {
     CORRIGER: ({"compte": str, "annee": int, "changements": list, "mots": str}, {}),
     RELEVE: ({"fichier": str, "mots": str}, {"compte": str}),
     ASSURANCE: ({"assurance": str, "annee": int, "changements": list, "mots": str}, {}),
+    LANCER: ({"quoi": str, "mots": str}, {"annee": int, "compte": str, "types": dict, "effacer_changements": bool}),
+    OUVRIR: ({"quoi": str}, {"annee": int, "employe": str, "ligne": str, "assurance": str, "document": str}),
+    JOURNAL: ({"date": str, "evenement": str, "mots": str}, {"categorie": str, "lien": str, "montant": str}),
+    ANNEE: ({"annee": int, "changements": list, "mots": str}, {"date": str}),
+    REGLE: ({"faire": str, "partenaire": str, "compte": str, "mots": str}, {}),
     RETIRER: ({"employe": str, "mots": str}, {}),
+    NOTER: ({"texte": str, "mots": str}, {"etat": str, "employe": str, "page": str, "annee": int}),
+    MODIFIER_NOTE: ({"note": str, "mots": str}, {"texte": str, "etat": str, "employe": str, "page": str, "annee": int}),
+    EFFACER_NOTE: ({"note": str, "mots": str}, {}),
     ANNULER: ({"demande": str, "mots": str}, {}),
-    VERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
+    VERROUILLER: ({"page": str, "mots": str, "ordre_le": str}, _ENDROIT),   # « mots » : la phrase où V l'ordonne ; « ordre_le » : quand V l'a écrite
     DEVERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
 }
 _COMMUN = {"id": str, "pc": str, "le": str, "action": str}
@@ -101,6 +112,20 @@ def _age(demande: dict, maintenant: datetime) -> float:
         raise Refus("La date « le » manque ou n'est pas lisible.") from None
 
 
+def date_de_l_ordre(demande: dict, maintenant: datetime | None = None) -> datetime:
+    """Quand V a ordonné ce verrou. Refuse une date illisible, à venir, ou trop ancienne pour valoir encore."""
+    maintenant = maintenant or datetime.now().astimezone()
+    try:
+        le = datetime.fromisoformat(demande["ordre_le"]).astimezone()
+    except (KeyError, TypeError, ValueError):
+        raise Refus("« ordre_le » doit dire quand V a donné l'ordre, par exemple 2026-12-30T14:51:00+01:00.") from None
+    if le > maintenant + timedelta(seconds=config.TELECOMMANDE_VALABLE):
+        raise Refus("« ordre_le » est dans le futur.")
+    if maintenant - le > timedelta(hours=config.TELECOMMANDE_ORDRE):
+        raise Refus(f"L'ordre de V date de plus de {config.TELECOMMANDE_ORDRE} heures : V doit le redonner.")
+    return le
+
+
 def a_faire(pc: str, maintenant: datetime | None = None) -> list[dict]:
     """Les demandes pour ce PC, de la plus ancienne à la plus récente. Celles qui ne peuvent pas être acceptées reçoivent tout de suite leur réponse."""
     maintenant, bonnes = maintenant or datetime.now().astimezone(), []
@@ -117,6 +142,8 @@ def a_faire(pc: str, maintenant: datetime | None = None) -> list[dict]:
                 raise Refus("Le numéro « id » doit être le nom du fichier : lettres, chiffres et tirets.")
             age = _age(demande, maintenant)
             controler(demande)
+            if demande["action"] == VERROUILLER:
+                date_de_l_ordre(demande, maintenant)
             if abs(age) > config.TELECOMMANDE_VALABLE:
                 raise Refus(f"Demande trop vieille ou mal datée ({age:.0f} secondes d'écart avec l'heure du PC). Dépose-la de nouveau.")
         except Refus as e:
@@ -157,7 +184,7 @@ def fermer_les_interrompues(pc: str, maintenant: datetime | None = None) -> None
             etat, message = ((INTERROMPUE, "Le programme s'est arrêté pendant la demande : elle est peut-être faite à moitié. Lis la page avant de recommencer.")
                              if lu["etat"] == COMMENCEE else (ABANDONNEE, "Le programme a été fermé avant que la demande commence."))
             demande = _lire(_dossier("demandes") / f.name)
-            if demande and demande.get("action") not in (MONTRER, LIRE):
+            if demande and demande.get("action") not in SANS_TRACE:
                 noter(demande, pc, etat, message)
             repondre(f.stem, pc, etat, message)
         elif maintenant - datetime.fromisoformat(lu["le"]) > _GARDER:

@@ -11,9 +11,19 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0075 | 30.12.2026 | Claude verrouille quand V l'ordonne |
+| LP-0074 | 30.12.2026 | Des notes et des choses à faire dans le programme |
+| LP-0073 | 30.12.2026 | Journal privé |
+| LP-0072 | 30.12.2026 | L'impôt à la source verrouillé par mois |
+| LP-0071 | 30.12.2026 | Journal privé |
+| LP-0070 | 30.12.2026 | Journal privé |
+| LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
+| LP-0068 | 30.12.2026 | La version 0.39.0 est en service |
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
 | LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
+| LP-0064 | 30.12.2026 | La télécommande dans tous les onglets |
+| LP-0063 | 30.12.2026 | La version 0.35.0 est en service |
 | LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo, par employé et par mois |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
@@ -77,6 +87,56 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
 
+## LP-0075 — Claude verrouille quand V l'ordonne · 30.12.2026
+
+- **Type** : décision + commit
+- **Ce qu'on a fait** : Quand V ordonne un verrou dans la discussion, la télécommande le pose tout de suite, pour une page ou un mois (0.42.0, D135). L'historique dit « par Claude, sur ordre de V », avec la phrase et sa date.
+- **Pourquoi** : Claude demandait encore un clic à V après son ordre.
+- **Dans quel but** : V donne un ordre, il est exécuté.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote.py` : sans ordre, avec une date fausse ou un ordre trop ancien, rien n'est verrouillé.
+- **Non vérifié / reste à faire** : L'installation. Déverrouiller demande encore un clic de V.
+- **Décisions de V** : V ne clique pas sur « Verrouiller » après l'avoir ordonné ; c'est à Claude de le faire.
+
+## LP-0074 — Des notes et des choses à faire dans le programme · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Un bouton « Notes », une bande jaune au-dessus des pages et une petite fenêtre pour écrire (0.43.0, D136 à D138). Trois demandes de plus pour la télécommande. Une note peut être à faire, puis faite.
+- **Pourquoi** : Ce que V dit dans la discussion sur un employé ou une page ne se voyait nulle part dans le programme.
+- **Dans quel but** : Retrouver l'explication à l'endroit du chiffre, et la liste de ce qui reste à corriger.
+- **Preuves** : Essais dans `tests/test_notes.py`, sur des employés inventés : écrire, modifier, effacer, cocher, annuler, page verrouillée inchangée. Aperçu ouvert sur le PC de V, sur une copie. Les notes ne changent aucun contrat.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. Puis écrire les vraies notes, gardées hors du dépôt.
+- **Décisions de V** : « Rajoute aussi un endroit Notes dans le programme. Je te demande de noter des trucs et tu les mets directement dedans. » Puis : « OK. Note ces trucs à corriger dans les notes. »
+
+## LP-0072 — L'impôt à la source verrouillé par mois · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Dans Salaires, 3. Impôt à la source, chaque mois a son cadenas, pour tous les employés du tableau (0.42.0, D134). Un bouton verrouille d'un coup les mois terminés, jusqu'à celui choisi. Une question de la télécommande se ferme quand V verrouille avec le bouton de la page.
+- **Pourquoi** : Le verrou prenait toute l'année, donc aussi décembre, qui n'était pas terminé.
+- **Dans quel but** : Verrouiller janvier à novembre, et laisser décembre ouvert.
+- **Preuves** : Essais dans `tests/test_impot_source.py` et `tests/test_fenetre_pilote.py`, sur des employés inventés. Aucun contrat de page ne change.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
+- **Décisions de V** : « Oui, cadenas par mois. »
+
+## LP-0069 — La LPP par année, employé par employé · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : La page LPP montre l'année et une ligne par employé (0.41.0, D133). Un clic ouvre ses douze mois, à modifier et à verrouiller un par un.
+- **Pourquoi** : La page montrait « Valable dès janvier » et les montants d'un seul mois. Un employé qui cotise depuis février y était à 0.
+- **Dans quel but** : Voir d'un coup d'œil la LPP de l'année, repérer les changements et valider chaque mois dès que sa facture est là.
+- **Preuves** : Essais dans `tests/test_lpp.py` et `tests/test_fenetre_assurances.py`, sur des employés inventés. Aperçu ouvert sur le PC de V, sur une copie ; ses défauts ont été corrigés. Télécommande : ouvrir un employé et proposer le verrou d'un mois, que V valide d'un clic (`tests/test_fenetre_pilote.py`). Corrigé au passage : « ouvrir le PDF d'une assurance » (LP-0064) échouait toujours.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu et son accord pour installer.
+- **Décisions de V** : En haut, l'année à la place de « Valable dès ». Si tous les mois sont identiques, c'est bon ; s'il y a des différences, « il faut mettre le plus récent », en orange. « Quand je clique sur un nom, j'ai le détail » pour la personne, « et je peux verrouiller chaque mois ».
+
+## LP-0068 — La version 0.39.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation du nouvel onglet Banques (LP-0067), de « Fiches et payé » (LP-0062, LP-0065) et de la protection des tests (LP-0066).
+- **Pourquoi** : V a accepté l'installation après l'aperçu sur son PC.
+- **Dans quel but** : Que V voie ses transactions dès l'ouverture de Banques, et compare ce qui a été payé avec les fiches d'Odoo.
+- **Preuves** : [demande 47](https://github.com/vsantacroce/reconsigliere/pull/47), qui contient la 46, commit 8cb9018, contrôles GitHub verts. Copie datée faite avant ; après l'installation, 153 fichiers de données sur 153 identiques, validations inchangées et aucune erreur au journal du programme.
+- **Non vérifié / reste à faire** : Le LISEZMOI du dossier des fiches d'Odoo, déjà créé sur le PC, ne parle que des PDF : corrigé pour les nouveaux dossiers dans la 0.39.1, à remplacer à la main sur le PC.
+- **Décisions de V** : « Oui. »
+
 ## LP-0067 — L'onglet Banques montre des transactions · 30.12.2026
 
 - **Type** : demande + commit
@@ -104,6 +164,26 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Preuves** : Essais dans `tests/test_salaires_paye.py`, sur des données inventées. Aperçu préparé sur une copie.
 - **Non vérifié / reste à faire** : L'accord de V pour installer. Les noms proposés pour les versements sans nom ne sont pas dans ses données. Dans Réconciliation, les frais versés avec le salaire de 2026 comptent encore comme payé en trop.
 - **Décisions de V** : « Je veux juste la case des écarts en couleur : verte si c'est 0, orange s'il y a un écart » (D128). « Toutes les sorties d'argent de la banque vers un employé, avec les étiquettes bonus, salaire, etc., sont ensuite envoyées dans Salaires et comparées aux fiches d'Odoo » (D131). « Les dossiers qui viennent des fiches de paie d'Odoo et les transactions prises dans les transactions bancaires, je ne vois pas ces trucs dans la chaîne quand je l'ouvre » : les deux documents de départ y sont (D130). Contrats acceptés et écarts de 0 en vert (D128) : « OK, c'est bien. Maintenant je veux que tu mettes les écarts de 0 en vert. Et oui, j'accepte les changements. » Avant : « Oui, un seul onglet Payé », puis « Payslip et payé ? Le nom du nouvel onglet ? » : le nom « Fiches et payé » est montré en aperçu, V peut encore le changer. Devant l'aperçu : « pour payé par la banque, j'ai besoin d'une autre couleur, voir séparé et mis en haut, laisser une ligne vide pour bien voir la différence ».
+
+## LP-0064 — La télécommande dans tous les onglets · 30.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Claude peut lancer les traitements, ouvrir un Excel ou un PDF à l'écran, écrire dans le journal de la société, modifier l'année comptable, changer une règle apprise et préparer le cadenas d'une année, que V valide d'un clic (0.40.0). Avec quatre corrections : la fenêtre se rouvre à sa place, deux changements de suite s'annulent, le mois redemandé remonte à son premier jour, un nom long se lit en entier.
+- **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
+- **Dans quel but** : Ne plus chercher le bouton : V le dit, Claude le fait devant V.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote_actions.py`, `tests/test_place_fenetre.py` et `tests/test_banques.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D123 et D124.
+- **Aperçu sous Windows** : fait le 30.12.2026 sur une copie, sans défaut bloquant, fenêtre rouverte à sa place comprise. Corrigé ensuite : dans « Par employé », le nom en haut pouvait rester celui de la personne d'avant ; deux refus de la télécommande montraient un nom interne ou un chemin.
+- **Non vérifié / reste à faire** : L'ouverture réelle d'Excel et la croix de la fenêtre, puis l'accord de V pour installer. Le dossier de travail et la clé de l'IA restent hors de la télécommande, comme prévu dans la conception.
+
+## LP-0063 — La version 0.35.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation en une fois de la télécommande pour Banques et Assurances (LP-0061), des versements sur fond vert et par employé (LP-0060) et de la mise à jour plus sûre (LP-0059).
+- **Pourquoi** : V a accepté l'installation après les aperçus sur son PC.
+- **Dans quel but** : Dicter les corrections de banque et les taux, et voir ce que chaque employé a reçu.
+- **Preuves** : [demande 42](https://github.com/vsantacroce/reconsigliere/pull/42), qui contient la [demande 43](https://github.com/vsantacroce/reconsigliere/pull/43), commit f4ce265. Copie datée faite avant. Après l'installation, validations identiques ; seules la présence du PC et une réponse de la télécommande diffèrent. « Par employé » affiché par la télécommande dans le vrai programme.
+- **Non vérifié / reste à faire** : Avec l'ancien lanceur, la mise à jour a échoué deux fois (« Accès refusé ») et la version d'avant a été effacée : le programme ne s'ouvrait plus de 12:32 à 12:35. Le lanceur corrigé (LP-0059) a été copié à la main, puis la mise à jour a réussi. La cause du blocage reste inconnue ; l'antivirus est une supposition. La fenêtre s'est rouverte plus petite et sur l'autre écran : corrigé dans la 0.40.0, à installer.
+- **Décisions de V** : « Oui, installer. »
 
 ## LP-0062 — Les fiches de salaire d'Odoo, par employé et par mois · 30.12.2026
 
@@ -681,23 +761,24 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
-3. Revenus attendus : dire d'où ils viennent (LP-0010).
-4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
+2. Revenus attendus : dire d'où ils viennent (LP-0010).
+3. « Fiches et payé » et nouvel aspect de Banques, installés dans la 0.39.0 : dire ce qui est à changer (LP-0065, LP-0067, LP-0068).
+4. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
+5. Impôt à la source par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0072, LP-0075).
+6. Notes : dire si l'endroit convient, puis accepter l'installation (LP-0074).
 
 **À faire par V dans la fenêtre**
 
-5. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
-6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+7. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Claude peut aussi le faire sur ordre de V (LP-0075).
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+8. Assurances : perte de gain 2025, LPP 2026 de juillet à décembre, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-10. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
+11. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

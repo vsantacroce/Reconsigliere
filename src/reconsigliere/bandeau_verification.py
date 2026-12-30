@@ -23,6 +23,12 @@ INACTIF = "#b4bac4"   # le cadenas d'un bouton gris
 ACTIONS = {verification.VERIFICATION: "Vérifiée", verification.REVOCATION: "Déverrouillée", verification.REFUS: "Modification refusée"}
 
 
+def dire_action(evenement: dict) -> str:
+    """Ce que montre le journal. Un verrou posé par Claude ne se lit jamais comme un clic de V."""
+    par = f" par {evenement['par']}" if evenement.get("par") else ""
+    return ACTIONS[evenement["action"]] + par
+
+
 @dataclass
 class Page:
     relire: Callable[[], dict | None]          # le contenu actuel, lu dans les fichiers d'origine
@@ -119,7 +125,8 @@ class Bandeau:
         self.empeche = ""   # pourquoi la page ne peut pas être verrouillée, quelle que soit la saisie
         self.lbl_raison = ttk.Label(ligne, foreground=ORANGE, text="")
         self.lbl_raison.pack(side="left", padx=(8, 0))
-        ttk.Button(ligne, text="Journal de la page", command=self._journal).pack(side="left", padx=(8, 0))
+        self.btn_journal = ttk.Button(ligne, text="Journal de la page", command=self._journal)
+        self.btn_journal.pack(side="left", padx=(8, 0))
         self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=px(960), justify="left")
         self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=px(960), justify="left")
 
@@ -144,7 +151,8 @@ class Bandeau:
         detail, alerte = "", ""
         avant = self._avant() if self.affiche is not None else []
         if certifiee:
-            detail = f"Commentaire : {e.evenement['explication']}" if e.evenement["explication"] else ""
+            commentaire = e.evenement["explication"]
+            detail = commentaire if e.evenement.get("par") or not commentaire else f"Commentaire : {commentaire}"
             alerte = self._ecart(actuel, erreur)
             if avant:
                 alerte = " ".join(filter(None, [alerte, f"Cette page est calculée depuis des pages qui ne sont plus vérifiées : {', '.join(avant)}."]))
@@ -177,6 +185,16 @@ class Bandeau:
         raison = "" if self.etat.verifiee else raison or self.empeche
         self.lbl_raison.configure(text=raison)
         self.btn_action.state(["disabled" if raison else "!disabled"])
+
+    def nommer(self, texte: str, cacher: bool = False) -> None:
+        """Après `montrer` : ce que verrouille ce bouton, quand la page a aussi d'autres cadenas. `cacher` : seulement les autres."""
+        if texte:
+            self.btn_action.configure(text=texte)
+        for w in (self.btn_action, self.lbl_raison):
+            w.pack_forget()
+        if not cacher:
+            self.btn_action.pack(side="left", padx=(12, 0), before=self.btn_journal)
+            self.lbl_raison.pack(side="left", padx=(8, 0), before=self.btn_journal)
 
     def _avant(self) -> list[str]:
         """Les pages à vérifier avant celle-ci, d'après les contrats."""
@@ -285,13 +303,13 @@ class Journal:
         self.btn_copie.pack(side="left")
         ttk.Button(bas, text="Fermer", command=self.fenetre.destroy).pack(side="right")
 
-        self.arbre = _tableau(corps, 7, [("Quand", 140), ("Action", 160), ("PC", 150), ("Explication", 440)])
+        self.arbre = _tableau(corps, 7, [("Quand", 140), ("Action", 220), ("PC", 150), ("Explication", 440)])
         self.lbl = ttk.Label(corps, text="", wraplength=px(900), justify="left")
         self.lbl.pack(anchor="w", pady=(8, 4))
         self.changements = _tableau(corps, 8, [("Valeur", 460), ("Avant", 210), ("Après", 210)])
         for i, x in enumerate(self.evenements):
             self.arbre.insert("", "end", iid=str(i), tags=(x["action"],), values=[
-                f"{x['le']:%d.%m.%Y %H:%M}", ACTIONS[x["action"]], x["pc"], x["explication"]])
+                f"{x['le']:%d.%m.%Y %H:%M}", dire_action(x), x["pc"], x["explication"]])
         self.arbre.tag_configure(verification.VERIFICATION, foreground=VERT)
         self.arbre.tag_configure(verification.REFUS, foreground=ROUGE)
         self.arbre.bind("<<TreeviewSelect>>", lambda _e: self._choisir())

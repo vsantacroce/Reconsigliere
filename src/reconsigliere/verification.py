@@ -16,6 +16,7 @@ from pathlib import Path
 from . import config, nuage, presence
 
 VERIFICATION, REVOCATION, REFUS = "verification", "revocation", "refus"
+PAR_CLAUDE = "Claude, sur ordre de V"   # sans cette mention, c'est V qui a cliqué
 
 
 class PageVerrouillee(Exception):
@@ -122,6 +123,27 @@ def refus_ailleurs():
         _refus_notes = True
 
 
+_ordre: dict | None = None
+
+
+@contextmanager
+def sur_ordre(mots: str, le: datetime):
+    """Pendant que Claude verrouille ce que V a demandé dans la discussion : l'historique le dit, avec la phrase de V et sa date."""
+    global _ordre
+    _ordre = {"mots": mots.strip(), "le": le.astimezone().isoformat()}
+    try:
+        yield
+    finally:
+        _ordre = None
+
+
+def explication_de_l_ordre() -> str:
+    """Vide quand c'est V qui clique."""
+    if _ordre is None:
+        return ""
+    return f"Verrouillé par Claude, sur ordre de V du {datetime.fromisoformat(_ordre['le']):%d.%m.%Y à %H:%M} : « {_ordre['mots']} »"
+
+
 def exiger_modifiable(page: str, demande: str, titre: str = "") -> None:
     """À appeler avant toute écriture. Le refus est noté dans le journal de la page. `titre` : la page, si le message ne suffit pas à la dire."""
     e = etat(page)
@@ -136,7 +158,8 @@ def verifier(page: str, contenu, commentaire: str = "") -> None:
     e = etat(page)
     if e.verrouillee:
         raise PageVerrouillee(_raison(e))
-    _noter(page, VERIFICATION, commentaire, empreinte=_empreinte(contenu), contenu=contenu)
+    suite = {"par": PAR_CLAUDE, "ordre": _ordre} if _ordre else {}
+    _noter(page, VERIFICATION, " ".join(filter(None, [explication_de_l_ordre(), commentaire])), empreinte=_empreinte(contenu), contenu=contenu, **suite)
 
 
 def revoquer(page: str) -> None:

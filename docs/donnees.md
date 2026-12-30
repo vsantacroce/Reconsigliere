@@ -27,6 +27,8 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/09_banques/COMPTE/AAAA/journal/*.json` | Un lot de corrections par fichier (forme ci-dessous) | Claude (corrections dictées), [banques.travail](modules/banques/travail.md) (annulations), [banques.regles](modules/banques/regles.md), [banques.reprise](modules/banques/reprise.md) | [banques.journal](modules/banques/journal.md) |
 | `entrees/10_impot_source/impot_source_AAAA.xlsx` | Onglet `tableau` : `Employé`, `Rubrique` (PBI, PNR, IS, Barème, Cor), `janv.` à `déc.`, `Année` (total donné par la source, contrôlé). Case vide : rien ce mois-là | Claude (depuis l'image de V), ou toi | [impot_source](modules/impot_source.md) |
 | `entrees/11_verifications/PAGE/*.json` | Historique d'une page vérifiée, un fichier par événement (forme ci-dessous) | [verification](modules/verification.md) seulement | [verification](modules/verification.md) |
+| `entrees/11_verifications/impot_source/mois_MM/AAAA/*.json` | Le verrou d'un mois de l'impôt à la source, pour tous les employés. Copie : `annee`, `mois`, `employes` (`nom`, PBI, PNR, IS, Barème, Cor de ce mois) | [impot_source](modules/impot_source.md), sur un clic de V | [impot_source](modules/impot_source.md), [chaine](modules/chaine.md) |
+| `entrees/11_verifications/assurances/lpp_EMPLOYE_MM/AAAA/*.json` | Le verrou d'un employé pour un mois de LPP. Copie : `employe`, `annee`, `mois`, `sal`, `emp`, `document` | [lpp](modules/lpp.md), sur un clic de V | [lpp](modules/lpp.md), [chaine](modules/chaine.md) |
 | `entrees/12_assurances/AAAA/ASSURANCE.json` | Les taux d'une assurance et d'une année (forme ci-dessous). `ASSURANCE` : `avs`, `ac`, `fcf` (PC Familles), `af`, `laa`, `pgm`, `lpp` | [assurances](modules/assurances.md) (fenêtre), Claude si la page n'est pas vérifiée | [assurances](modules/assurances.md) |
 | `entrees/12_assurances/documents/*.pdf` | Les PDF des caisses, nommés par leur empreinte. Jamais remplacés | [assurances](modules/assurances.md), Claude | [assurances](modules/assurances.md), [apercu_pdf](modules/apercu_pdf.md) |
 | `entrees/13_employes/EMPLOYE.json` | Toutes les années d'un employé (forme ci-dessous). `EMPLOYE` : son nom sans accent, avec des tirets | [employes](modules/employes.md) (fenêtre), Claude si aucune année n'est vérifiée | [employes](modules/employes.md) |
@@ -34,6 +36,7 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/13_employes/retires/*.json` | Les employés retirés de la liste | [employes](modules/employes.md) | — |
 | `entrees/14_fiches_odoo/AAAA/*.xlsx` | Le relevé Excel des fiches d'Odoo : un onglet par mois, colonnes Employé, Fiche n°, Ligne, Code Odoo, Total (CHF). Il passe avant les PDF | Claude, avec l'accord de V, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
 | `entrees/14_fiches_odoo/AAAA/NOM/AAAA-MM.pdf` | Les fiches de salaire d'Odoo, une par fichier ; `AAAA-MM_2.pdf` pour une deuxième fiche du même mois. `NOM` : le nom de Données de l'employé | Claude, avec `outils/ranger_fiches_odoo.py`, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
+| `entrees/15_notes/DATE-HEURE.json` | Une note : `texte`, `etat` (`note`, `a_faire`, `fait`), `employe` (clé ou vide), `page` (nom du contrat ou vide), `annee` (vide pour toutes), `le`, `par` (V ou Claude), `effacee`, `versions` (les textes d'avant) | [notes](modules/notes.md) | [vue_notes](modules/vue_notes.md), [pilote](modules/pilote.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 
@@ -102,14 +105,15 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`, `controle_canton/2026`, `banques/ZKB-CHF/2025` (page Travail), `releve_bancaire/ZKB-CHF_03/2026` (le mois de mars du relevé), `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
+`PAGE` : `impot_source/2026`, `impot_source/mois_03/2026` (le mois de mars), `controle_canton/2026`, `banques/ZKB-CHF/2025` (page Travail), `releve_bancaire/ZKB-CHF_03/2026` (le mois de mars du relevé), `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
 `fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire de la vérification, ou ce qui a été refusé ; vide pour un déverrouillage depuis la 0.28.3, les anciens motifs restent).
 - Vérification : `contenu` (copie complète de la page) et `empreinte` (SHA-256 de cette copie).
+- Verrou posé par Claude : `par` (« Claude, sur ordre de V ») et `ordre` (`mots` : la phrase de V, `le` : sa date). Sans `par`, c'est V qui a cliqué.
 
-Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : seule V vérifie ou révoque, dans la fenêtre. Avant de déposer un
+Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : V clique dans la fenêtre, ou ordonne un verrou que le programme pose par la télécommande. Avant de déposer un
 nouveau tableau ou une correction, Claude lit ce dossier ; si la dernière vérification n'a pas été révoquée, il ne dépose rien et le dit à V.
 
 Une correction de Banques déposée quand même pendant que la page est vérifiée est refusée. Elle le reste après la révocation : il faut la redonner.
@@ -149,16 +153,27 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `employe` avec `salaires/assurances` et `assurance` = `lpp` : ses douze mois ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
 | `retirer_employe` | `employe`, `mots` | |
+| `noter` | `texte`, `mots` | `etat` (`note` sinon, `a_faire`, `fait`), `employe`, `page`, `annee` (toutes les années sinon). La réponse donne `note`, son numéro |
+| `modifier_note` | `note` (numéro), `mots` | ce qui change : `texte`, `etat`, `employe`, `page`, `annee` |
+| `effacer_note` | `note` (numéro), `mots` | |
 | `corriger_banque` | `compte`, `annee`, `changements`, `mots` | |
 | `ajouter_releve` | `fichier`, `mots` | `compte` (`BCV-CHF`), si le fichier ne le dit pas |
 | `modifier_assurance` | `assurance`, `annee`, `changements`, `mots` | |
+| `lancer` | `quoi`, `mots` | selon `quoi`, voir plus bas |
+| `ouvrir` | `quoi` | selon `quoi`, voir plus bas |
+| `ajouter_journal` | `date` (`15.03.2026`), `evenement`, `mots` | `categorie` (« Autre » sinon), `lien`, `montant` |
+| `changer_annee_comptable` | `annee`, `changements`, `mots` (gardés comme motif) | `date` (aujourd'hui sinon) |
+| `changer_regle` | `faire` (`annuler`, `retablir`, `reporter`), `partenaire`, `compte`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
-| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
+| `verrouiller` | `page`, `mots` (la phrase de V), `ordre_le` (quand V l'a écrite) | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : prend aussi les mois ouverts d'avant. `impot_source` exige `mois`, avec la même règle. `salaires/assurances` avec `assurance` = `lpp`, `employe` et `mois` : un mois d'un employé ; sans `employe`, toute l'année |
+| `deverrouiller` | `page`, `mots` | comme `verrouiller`, mais un seul mois à la fois. `impot_source` sans `mois` : une année verrouillée en entier |
+
+La réponse à `lire` contient aussi `notes` : toutes les notes avec leur numéro.
 
 Un changement d'employé dit quoi `faire` :
 
@@ -181,7 +196,30 @@ Un changement d'assurance dit quoi `faire`. `des` est le premier mois de la sér
 | `employe`, `retirer_employe` | `nom` (LPP seulement) |
 | `pdf` | `fichier` |
 
-La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
+`lancer` accepte dans `quoi` :
+
+| `quoi` | Il faut aussi | Peut avoir |
+|---|---|---|
+| `reconciliation`, `tableau_de_bord` | | |
+| `import_documents` | | `types` : `{"divers.pdf p.1": "annexe"}` pour les pages que la réponse précédente a citées |
+| `lire_documents`, `fiche_fiduciaire`, `exporter_etapes`, `sortir_paye` (Salaires ; `sortir_paye` = « Sortir le document » de Fiches et payé) | `annee` | |
+| `refaire_releve`, `exporter_banque` | `annee`, `compte` | |
+| `construire_annee` | `annee` | `effacer_changements` (`true`) si l'année existe déjà |
+
+La réconciliation et l'import répondent d'abord `commencée`, puis `faite` ou `refusée` à la fin.
+
+`ouvrir` accepte dans `quoi` : `rapport`, `rapport_excel`, `pieces_a_comptabiliser`, `pieces_renommees`, `corrections`, `apprentissage`, `societe` ; avec `annee` : `classeur_paie`, `fiche_salaires`, `fiche_fiduciaire`, `listes_annee` ; `contrat` avec `annee`, `employe` et `ligne` (numéro du contrat) ; `assurance` avec `annee` et `assurance` ; `document_source`, `document_classeur`, `document_page` avec `document` (nom du fichier importé).
+
+Un changement de l'année comptable a `faire`, `liste` (`PlanComptable`, `Partenaires`, `Brevets`, `Projets`, `Revenus`) et `element` (code, nom ou identifiant), puis :
+
+| `faire` | Contient aussi |
+|---|---|
+| `modification` | `champ`, `avant`, `apres` |
+| `ajout` | `valeurs` (champ et texte) |
+| `retrait` | |
+| `suggestion` | `champ` (vide pour un ajout ou un retrait) : applique ce que `lire` donne dans `suggestions` sur la page `annee` |
+
+La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`. Pour la LPP, `mois_verrouilles` donne les mois verrouillés de chaque employé.
 La trace garde en plus la demande entière et de quoi annuler : les données d'un employé ou d'une assurance avant et après, ou le lot du journal de Banques : c'est ce qui permet d'annuler.
 
 ## Partage entre plusieurs PC
@@ -195,7 +233,7 @@ La trace garde en plus la demande entière et de quoi annuler : les données d'u
 
 | Chemin | Contenu | Module |
 |---|---|---|
-| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
+| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `fenetre` (place et taille de la fenêtre, écrites par [place_fenetre](modules/place_fenetre.md)), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
 | `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `app.ancien/` (version d'avant, pendant une mise à jour), `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société

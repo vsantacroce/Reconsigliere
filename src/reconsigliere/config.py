@@ -13,7 +13,7 @@ def definir_racine(racine) -> None:
     global DOSSIER_SORTIES, DOSSIER_PDF_RENOMMES, DOSSIER_A_COMPTABILISER
     global DOSSIER_SALAIRES, DOSSIER_FICHES_SALAIRES, DOSSIER_LECTURES_SALAIRES, DOSSIER_SORTIES_SALAIRES
     global DOSSIER_BANQUES, DOSSIER_SORTIES_BANQUES, DOSSIER_IMPOT_SOURCE
-    global DOSSIER_VERIFICATIONS, DOSSIER_SORTIES_VERIFICATIONS, DOSSIER_ASSURANCES, DOSSIER_EMPLOYES, DOSSIER_FICHES_ODOO
+    global DOSSIER_VERIFICATIONS, DOSSIER_SORTIES_VERIFICATIONS, DOSSIER_ASSURANCES, DOSSIER_EMPLOYES, DOSSIER_FICHES_ODOO, DOSSIER_NOTES
     RACINE = Path(racine).resolve()
     DOSSIER_FACTURES = RACINE / "entrees" / "01_factures"
     DOSSIER_TRANSACTIONS = RACINE / "entrees" / "02_transactions_a_reconcilier"
@@ -35,6 +35,7 @@ def definir_racine(racine) -> None:
     DOSSIER_ASSURANCES = RACINE / "entrees" / "12_assurances"
     DOSSIER_EMPLOYES = RACINE / "entrees" / "13_employes"
     DOSSIER_FICHES_ODOO = RACINE / "entrees" / "14_fiches_odoo"
+    DOSSIER_NOTES = RACINE / "entrees" / "15_notes"
     DOSSIER_SORTIES_VERIFICATIONS = DOSSIER_SORTIES / "verifications"
 
 
@@ -80,6 +81,7 @@ SEUIL_REGLE = 3
 # Télécommande : les demandes de Claude, déposées dans le dossier « telecommande » (voir docs/modules/telecommande.md).
 TELECOMMANDE_LECTURE = 1           # secondes entre deux regards sur les demandes
 TELECOMMANDE_VALABLE = 120         # secondes : une demande plus vieille n'est pas commencée
+TELECOMMANDE_ORDRE = 24             # heures : un ordre de verrouiller plus ancien doit être redonné par V
 TELECOMMANDE_ATTENTE = 600         # secondes : ensuite, une demande qui attend V est abandonnée
 
 # Noms de colonnes reconnus dans les Excel (en minuscules, sans accents).

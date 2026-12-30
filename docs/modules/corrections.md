@@ -43,7 +43,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/corrections.py` (107 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [outils](outils.md), [verification](verification.md)
-- **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md)
+- **Utilisé par :** [__main__](__main__.md), [onglet_apprentissage](onglet_apprentissage.md), [pilote_actions](pilote_actions.md)
 - **Bibliothèques externes :** openpyxl, pandas
 
 Fonctions et classes publiques :

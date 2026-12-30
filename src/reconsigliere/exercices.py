@@ -29,6 +29,7 @@ import re
 import shutil
 import stat
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -457,6 +458,19 @@ def demander_changement(annee: int, action: str, liste: str, cle: str, valeurs: 
     return nouvelles
 
 
+@contextmanager
+def tout_ou_rien(annee: int):
+    """Si un changement de la série est refusé, l'année redevient ce qu'elle était."""
+    f = fichier_referentiel(annee)
+    avant = f.read_bytes()
+    try:
+        yield
+    except Exception:
+        if f.read_bytes() != avant:
+            nuage.ecrire_fichier(f, avant)
+        raise
+
+
 # ---------------------------------------------------------------- écarts entre deux exercices
 
 @dataclass
@@ -557,7 +571,8 @@ def valider(annee: int, ouvrir_suivant: bool = True) -> int | None:
     etat.update({"exercice": annee, "statut": VALIDE, "valide_le": _maintenant(),
                  "empreinte": empreinte(chemin)})
     etat.setdefault("historique", []).append(
-        {"le": etat["valide_le"], "action": "validé et verrouillé", "changements": nb_changements})
+        {"le": etat["valide_le"], "action": "validé et verrouillé", "changements": nb_changements,
+         **({"par": verification.PAR_CLAUDE, "motif": ordre} if (ordre := verification.explication_de_l_ordre()) else {})})
     _ecrire_etat(annee, etat)
     _rendre_lecture_seule(chemin)
     _rendre_lecture_seule(_fichier_etat(annee))

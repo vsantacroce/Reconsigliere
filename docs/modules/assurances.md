@@ -11,7 +11,7 @@ allocations familiales, accidents (LAA), perte de gain maladie (PGM) et LPP. Une
 - La première fois, les cases reprennent les taux du classeur de paie de l'année ; rien n'est enregistré sans toi.
 - Les quatre assurances de la caisse AVS partagent la même notice : choisir le PDF sur l'une l'ajoute aux autres qui n'en ont pas.
 
-`du_jour(annee)` est la porte par laquelle le calcul reçoit les taux : la copie d'une page vérifiée, sinon les taux enregistrés si aucune case n'est vide. `verifiees(annee)` ne rend
+`du_jour(annee)` est la porte par laquelle le calcul reçoit les taux : la copie d'une page vérifiée, sinon les taux enregistrés si aucune case n'est vide (pour la LPP, avec la copie des mois verrouillés). `verifiees(annee)` ne rend
 que les copies vérifiées et intactes.
 
 ## Ce qu'il lit
@@ -24,7 +24,7 @@ que les copies vérifiées et intactes.
 ## Ce qu'il écrit
 
 Les deux mêmes endroits, après « Enregistrer les taux » ou « Choisir le PDF… ». Un PDF n'est jamais remplacé : un nouveau s'ajoute à côté.
-Rien n'est écrit si la page est vérifiée ; l'essai est noté dans le journal de la page.
+Rien n'est écrit si la page est vérifiée, ou si un mois verrouillé de la LPP changerait ([lpp](lpp.md)) ; l'essai est noté dans le journal de la page.
 
 Pour annuler une modification demandée à Claude, `remettre` remet le contenu d'avant (`brutes`) de chaque assurance touchée, à l'identique.
 
@@ -45,9 +45,9 @@ Pour annuler une modification demandée à Claude, `remettre` remet le contenu d
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/assurances.py` (310 lignes)
-- **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [saisie_assurance](saisie_assurance.md), [salaires.calcul](salaires/calcul.md)
+- **Fichier :** `src/reconsigliere/assurances.py` (325 lignes)
+- **Dépend de :** [config](config.md), [copies](copies.md), [lpp](lpp.md), [nuage](nuage.md), [verification](verification.md)
+- **Utilisé par :** [chaine](chaine.md), [lpp](lpp.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md), [saisie_assurance](saisie_assurance.md), [salaires.calcul](salaires/calcul.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

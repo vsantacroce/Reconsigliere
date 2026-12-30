@@ -5,7 +5,7 @@
 L'onglet « Salaires » de la fenêtre. En haut : l'année, **Lire les documents** (lit le classeur de paie, met la fiche à jour et garde la lecture), **Exporter les étapes en Excel**, **Ouvrir le dossier**. En dessous, neuf pages, dans l'ordre du travail. Sur la première ligne :
 
 1. Employés : salaires, allocations et primes par mois, calculés depuis « Données de l'employé » ([onglet_bruts](onglet_bruts.md)) ;
-2. Assurances : les taux de chaque année, avec leur PDF ([onglet_assurances](onglet_assurances.md)). Elle montre toutes les années, celle choisie en bleu : le choix de l'année est caché ;
+2. Assurances : les taux de chaque année, avec leur PDF ([onglet_assurances](onglet_assurances.md)). Le nom de l'employé ouvert dans la LPP est en haut de la fenêtre. Elle montre toutes les années, celle choisie en bleu : le choix de l'année est caché ;
 3. Impôt à la source : le tableau de l'année ([onglet_impot_source](onglet_impot_source.md)). Elle partage l'année des autres pages ;
 4. Fiches et payé : ce que la banque a payé face à la fiche d'Odoo, par employé et par mois, avec l'écart, son explication et un document à sortir ([onglet_fiches](onglet_fiches.md)).
 
@@ -55,7 +55,7 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (522 lignes)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (527 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

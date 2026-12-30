@@ -26,6 +26,7 @@ Le réglage `annee`, à chaque changement : l'année est la même à la prochain
   `laisser_annee` et `saisie_en_attente`.
 - **Une saisie pas enregistrée** garde sa page et son année, et la bande orange le dit. Changer l'année du haut pose la question seulement pour la page affichée.
 - **Le nom de l'employé** vient de `employe_montre`, que chaque page peut avoir. Une nouvelle page qui ouvre un employé doit l'avoir, sinon le haut n'affiche rien.
+- **Les notes** ([vue_notes](vue_notes.md)) suivent la page par `montrer_bande` : un changement de page qui ne l'appelle pas laisserait les notes de la page d'avant.
 - `montrer_bande` passe après chaque geste et chaque changement d'onglet : elle doit rester rapide.
 - Les onglets ne doivent plus remplacer une année vide par une autre : c'était la cause des onglets affichés sur des années différentes.
 
@@ -34,9 +35,9 @@ Le réglage `annee`, à chaque changement : l'année est la même à la prochain
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/annee_choisie.py` (155 lignes)
+- **Fichier :** `src/reconsigliere/annee_choisie.py` (157 lignes)
 - **Dépend de :** [affichage](affichage.md), [chaine](chaine.md), [installation](installation.md)
-- **Utilisé par :** [fenetre](fenetre.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [fenetre](fenetre.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [vue_chaine](vue_chaine.md), [vue_notes](vue_notes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

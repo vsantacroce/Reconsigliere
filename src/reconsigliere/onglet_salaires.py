@@ -177,6 +177,8 @@ class OngletSalaires:
         page = self.v_page.get()
         if page in self.etapes:
             return self.etapes[page].employe
+        if page == ASSURANCES:
+            return self.assurances.employe_montre()
         return {"employes": self.bruts, IMPOT: self.impot_source}[page].employe_montre() if page in ("employes", IMPOT) else ""
 
     def lieu(self) -> tuple:
@@ -420,10 +422,13 @@ class OngletSalaires:
         if annee is None:
             return
         try:
-            b = salaires.lire_documents(annee)
+            self.lire_annee(annee)
         except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
-            return
+
+    def lire_annee(self, annee: int) -> None:
+        """Lit le classeur de paie de l'année et dit ce qui a changé, à l'écran."""
+        b = salaires.lire_documents(annee)
         self._afficher()
         if b["virements_illisibles"]:
             texte = f" Virements non mis à jour. {b['virements_illisibles']}"

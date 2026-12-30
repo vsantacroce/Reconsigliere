@@ -28,7 +28,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/importation/catalogue.py` (284 lignes)
 - **Dépend de :** [config](../config.md), [copies](../copies.md), [importation.classement](classement.md), [importation.sorties](sorties.md), [outils](../outils.md), [verification](../verification.md)
-- **Utilisé par :** [chaine](../chaine.md), [importation.pipeline](pipeline.md), [onglet_documents](../onglet_documents.md)
+- **Utilisé par :** [chaine](../chaine.md), [importation.pipeline](pipeline.md), [onglet_documents](../onglet_documents.md), [pilote_actions](../pilote_actions.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

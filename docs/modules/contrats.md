@@ -43,9 +43,10 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
   qu'un compte existe pour l'année, « Payé par la banque » attend qu'il soit vérifié.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
-- **[changements](changements.md)** (phrases de la télécommande) y est aussi ; [saisie_assurance](saisie_assurance.md) est rangé avec Salaires, comme la page Assurances.
+- **[changements](changements.md)** (phrases de la télécommande) y est aussi ; [saisie_assurance](saisie_assurance.md) est rangé avec Salaires, comme la page Assurances. [lpp](lpp.md) et [vue_lpp](vue_lpp.md) aussi.
 - **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
 - **[petit_detail](petit_detail.md)** (détail au clic) y est aussi : il montre les lignes que la page lui donne, sans en lire aucune.
+- **[notes](notes.md)** et **[vue_notes](vue_notes.md)** y sont aussi, et `entrees/15_notes` est un dossier commun : une note est un texte, aucune page n'en tire un chiffre (décision D136).
 
 ## Dépendances (automatique)
 
@@ -54,7 +55,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/contrats.py` (276 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [onglet_salaires](onglet_salaires.md), [pilote](pilote.md), [telecommande](telecommande.md), [vue_chaine](vue_chaine.md)
+- **Utilisé par :** [chaine](chaine.md), [ligne_chaine](ligne_chaine.md), [notes](notes.md), [onglet_salaires](onglet_salaires.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md), [telecommande](telecommande.md), [vue_chaine](vue_chaine.md), [vue_notes](vue_notes.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

@@ -14,12 +14,14 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
+from . import (annee_choisie, assurances, bandeau_verification, config, employes, exercices, impot_source, lpp, navigation, notes, onglet_etapes, presence, tableaux,
+               telecommande, verification, vue_chaine, vue_notes)
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
 from .onglet_banques import EMPLOYES
 from .onglet_impot_source import DETAIL
+from .pilote_actions import Actions
 from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
 
 BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5"
@@ -27,10 +29,9 @@ BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5
 ETIQUETTES = "etiquettes"   # se corrige comme un champ de Banques, et s'écrit dans la note de la ligne
 DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": "employe", "banques": "compte", "releve_bancaire": "compte",
            "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "paye", "calcul", "reconciliation")}}
-SANS_BANDEAU = ("annee",)   # son cadenas ne passe pas encore par la télécommande
 LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
 ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError,
-           assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible)
+           assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible, notes.NoteInvalide)
 
 
 @dataclass
@@ -41,6 +42,7 @@ class Cadenas:
     verifiee: Callable[[], bool]
     empeche: Callable[[], str]   # pourquoi le bouton est gris ; vide : V peut cliquer
     agir: Callable[[], None]
+    bilan: str = ""   # ce que V doit savoir du verrou
 
 
 class Pilote:
@@ -54,6 +56,7 @@ class Pilote:
         self.occupe = False
         self.lieu_bande: tuple | None = None                 # la bande disparaît quand V va ailleurs
         self.liste: Liste | None = None
+        self.actions = Actions(self)
         self.bande = tk.Frame(parent, highlightthickness=1)
         self.lbl = tk.Label(self.bande, font=("Segoe UI", 12, "bold"), justify="left", anchor="w")
         self.cadre_boutons = tk.Frame(self.bande)
@@ -92,6 +95,10 @@ class Pilote:
             self.occupe = False
 
     def _suivre(self, maintenant: datetime) -> None:
+        if self.question and not self.question["cadenas"].verifiee():   # V a répondu avec le bouton de la page
+            q, self.question = self.question, None
+            self.cacher()
+            self._dire_ouvert(q, "Déverrouillé par V avec le bouton de la page.")
         if self.lieu_bande is not None and navigation.lieu(self.f) != self.lieu_bande and not self.attente:
             if self.question:
                 self._abandonner_question("V est allé sur une autre page.")
@@ -135,9 +142,9 @@ class Pilote:
             return "ta saisie n'est pas enregistrée"
         if self.f.en_cours:
             return "un traitement est en cours"
-        liste = self.liste.fenetre if self.liste else None
+        listes = [x.fenetre for x in (self.liste, self.f.notes.liste) if x]   # elles montrent, V n'y écrit pas
         if self.f.tk.tk.call("grab", "current") or self._bloquee_par_windows() or any(
-                isinstance(w, tk.Toplevel) and w is not liste and w.winfo_viewable() for w in self.f.tk.winfo_children()):
+                isinstance(w, tk.Toplevel) and w not in listes and w.winfo_viewable() for w in self.f.tk.winfo_children()):
             return "une petite fenêtre est ouverte"
         return ""
 
@@ -155,9 +162,12 @@ class Pilote:
         faire = {telecommande.MONTRER: self._montrer, telecommande.LIRE: self._lire, telecommande.MODIFIER: self._modifier,
                  telecommande.NOUVEAU: self._nouvel_employe, telecommande.RETIRER: self._retirer_employe, telecommande.ANNULER: self._annuler,
                  telecommande.CORRIGER: self._corriger_banque, telecommande.RELEVE: self._ajouter_releve, telecommande.ASSURANCE: self._modifier_assurance,
-                 telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
+                 telecommande.LANCER: self.actions.lancer, telecommande.OUVRIR: self.actions.ouvrir, telecommande.JOURNAL: self.actions.ajouter_journal,
+                 telecommande.ANNEE: self.actions.changer_annee, telecommande.REGLE: self.actions.changer_regle,
+                 telecommande.NOTER: self._ecrire_note, telecommande.MODIFIER_NOTE: self._ecrire_note, telecommande.EFFACER_NOTE: self._ecrire_note,
+                 telecommande.VERROUILLER: self._verrouiller, telecommande.DEVERROUILLER: self._demander_ouverture}[action]
         try:
-            if action not in (telecommande.MONTRER, telecommande.LIRE):
+            if action not in telecommande.SANS_TRACE:
                 telecommande.repondre(demande["id"], self.pc, COMMENCEE)   # si cette ligne échoue, rien n'est commencé
             with verification.refus_ailleurs():
                 suite = faire(demande)
@@ -166,7 +176,7 @@ class Pilote:
         except Exception as e:  # noqa: BLE001 - une demande ne doit jamais arrêter le programme de V
             self._finir(demande, REFUSEE, f"Erreur inattendue ({type(e).__name__} : {e}). Lis la page avant de recommencer.")
         else:
-            if suite is not None:   # None : la question est posée à V
+            if suite is not None:   # None : la question est posée à V, ou un traitement tourne encore
                 self._finir(demande, FAITE, **suite)
 
     # ------------------------------------------------------------ répondre
@@ -187,7 +197,7 @@ class Pilote:
         self._essayer(lambda: telecommande.repondre(demande["id"], self.pc, etat, message, montre=montre, **suite))
 
     def _finir(self, demande: dict, etat: str, message: str = "", changements: list[dict] = (), donnees: dict | None = None, annule: str = "", **suite) -> None:
-        if demande["action"] not in (telecommande.MONTRER, telecommande.LIRE):   # la trace d'abord : la réponse retire la demande
+        if demande["action"] not in telecommande.SANS_TRACE:   # la trace d'abord : la réponse retire la demande
             self._essayer(lambda: telecommande.noter(demande, self.pc, etat, message, changements, donnees, annule))
         self._repondre(demande, etat, message, **({"changements": list(changements)} if changements else {}), **suite)
 
@@ -206,6 +216,8 @@ class Pilote:
                   "verifiee": bandeau.etat.verifiee if bandeau else None, "saisie_en_attente": self._en_saisie() is not None}
         if page == "releve_bancaire" and self.f.banques.mois:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
+        if page == "impot_source" and self.f.impot_source.fermes:
+            trouve["mois_verrouilles"] = list(self.f.impot_source.fermes)
         if onglet == "banques" and trouve["compte"]:
             trouve["lignes"] = self.f.banques.lignes_choisies() or ""
             if self.f.banques.lieu()[2] == EMPLOYES:
@@ -228,10 +240,13 @@ class Pilote:
         genre = DETAILS.get(page, "")
         if "vue" in demande or (page == "banques" and "employe" in demande):
             return self._controler_par_employe(page, annee, demande)
-        if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
+        lpp_employe = page == "salaires/assurances" and demande.get("assurance") == "lpp" and "employe" in demande
+        if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre and not (lpp_employe and c == "employe")), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
-        if "mois" in demande and not (page == "releve_bancaire" and "compte" in demande and 1 <= demande["mois"] <= len(releve.MOIS)):
-            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte.")
+        verrou_impot = page == "impot_source" and "employe" not in demande and demande.get("action") in (telecommande.VERROUILLER, telecommande.DEVERROUILLER)
+        if "mois" in demande and not ((lpp_employe or verrou_impot or (page in ("releve_bancaire", "impot_source") and genre in demande))
+                                      and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte, à l'impôt à la source et à un employé de la LPP.")
         voulu = demande.get(genre, "")
         if not voulu:
             return ""
@@ -281,6 +296,8 @@ class Pilote:
             ouvert = f.employes.employe
         elif page == "salaires/assurances":
             f.salaires.assurances.aller((voulu, annee) if voulu else ())
+            if "employe" in demande:
+                self._ouvrir_lpp(demande["employe"], annee)
         elif page == "banques" and ("vue" in demande or "employe" in demande):
             f.banques.aller((voulu, annee, EMPLOYES))
             if nom := self._versements(annee, demande):
@@ -294,6 +311,9 @@ class Pilote:
                     f.banques.choisir_mois(int(lignes[0]["date"][5:7]))
                 if not f.banques.montrer_lignes([l["numero"] for l in lignes]):
                     raise Refus("La page est ouverte, mais cette ligne n'y est pas.")
+        elif voulu and "mois" in demande:   # le petit détail d'un chiffre, ouvert après la bande
+            if (voulu, demande["mois"]) not in f.salaires.impot_source.montants:
+                raise Refus(f"Il n'y a pas de chiffre pour « {demande['employe']} » ce mois-là.")
         elif voulu:
             ouvert = self._ouvrir_employe(page, annee, voulu)
         f.choix_annee.montrer_bande()
@@ -301,6 +321,15 @@ class Pilote:
         self._devant()
         if ouvert != voulu:
             raise Refus(f"La page est ouverte, mais « {demande[DETAILS[page]]} » n'y est pas en {annee}.")
+
+    def _ouvrir_lpp(self, voulu: str, annee: int) -> None:
+        """Les douze mois d'un employé de la LPP, prénom et nom dans n'importe quel ordre."""
+        a, mots = self.f.salaires.assurances, sorted(employes.cle(voulu).split("-"))
+        noms = lpp.noms(a.saisie)
+        nom = next((n for n in noms if sorted(employes.cle(n).split("-")) == mots), None)
+        if nom is None:
+            raise Refus(f"La page est ouverte, mais « {voulu} » n'y est pas en {annee}. Dans la LPP : {', '.join(noms) or 'personne'}.")
+        a.lpp.ouvrir(nom)
 
     @staticmethod
     def _lignes_voulues(page: str, annee: int, demande: dict) -> list[dict]:
@@ -359,6 +388,8 @@ class Pilote:
         self.montrer_bande(f"Claude a affiché cette page à {datetime.now():%H:%M}.", self._retour(depart))
         if "ligne" in demande or "date" in demande:
             self.f.banques.voir_lignes_choisies()   # après la bande, qui prend de la hauteur
+        if demande["page"] == "impot_source" and "mois" in demande:
+            self.f.salaires.impot_source.montrer_chiffre(self._employe(demande["employe"]), demande["mois"])
         return {}
 
     def _retour(self, depart: tuple) -> list:
@@ -372,9 +403,11 @@ class Pilote:
     def _lire(self, _demande: dict) -> dict:
         self.f.tk.update_idletasks()
         lignes = [x for x in textes(self.f.tk) if x]
-        suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES}
-        montre = self.montre()["page"]
-        return {**suite, **(self._cases() if montre == "employes" else self._cases_assurance() if montre == "salaires/assurances" else {})}
+        suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES,
+                 "notes": [{"note": n["id"], **{c: n[c] for c in (*notes.CHAMPS, "le", "par")}} for n in notes.lister()[0]]}
+        montre = self.montre()
+        lire = {"employes": self._cases, "salaires/assurances": self._cases_assurance, "annee": lambda: self.actions.lire_annee(montre["annee"])}
+        return {**suite, **lire.get(montre["page"], dict)()}
 
     # ------------------------------------------------------------ Données de l'employé
 
@@ -393,10 +426,28 @@ class Pilote:
         page.montrer_entourees()   # après la bande, qui prend de la hauteur
         return {"changements": changements, "donnees": donnees, **self._cases()}
 
-    def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
+    def lieu(self) -> tuple:
+        return navigation.lieu(self.f)
+
+    def dire_fait(self, texte: str, depart: tuple) -> None:
+        """Ce qui est fait et ne s'annule pas."""
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {texte}", self._liste_et_retour(depart))
+
+    def dire_changements(self, changements: list[dict], depart: tuple) -> None:
+        self.dire_fait(self._resumer(changements), depart)
+
+    def finir_traitement(self, demande: dict, texte: str, erreur: bool, depart: tuple) -> None:
+        """La réconciliation ou l'import vient de finir."""
+        self.dire_fait(texte, depart)
+        self._finir(demande, REFUSEE if erreur else FAITE, texte, [] if erreur else [{"quoi": texte, "avant": "", "apres": ""}])
+
+    @staticmethod
+    def _resumer(changements: list[dict]) -> str:
         n = len(changements) - 1
-        reste = f" (et {n} autre{'s' if n > 1 else ''})" if n else ""
-        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {dire(changements[0])}{reste}.",
+        return f"{dire(changements[0])}{f' (et {n} autre{'s' if n > 1 else ''})' if n else ''}."
+
+    def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {self._resumer(changements)}",
                            [("Annuler", lambda: self._annuler_par_v(ident)), *self._liste_et_retour(depart)])
 
     def _liste_et_retour(self, depart: tuple) -> list:
@@ -469,13 +520,64 @@ class Pilote:
         self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {' '.join(message.split())}", self._liste_et_retour(depart))
         return {"message": message, "changements": [{"quoi": "Relevé ajouté", "avant": "", "apres": source.name}] if touches else []}
 
+    # ------------------------------------------------------------ Notes
+
+    def _ecrire_note(self, demande: dict) -> dict:
+        """Écrit, modifie ou efface une note, puis montre l'endroit où elle se voit. Aucune page n'est modifiée, un cadenas ne compte donc pas."""
+        depart, action = navigation.lieu(self.f), demande["action"]
+        if "annee" in demande and not annee_choisie.PREMIERE <= demande["annee"] <= annee_choisie.DERNIERE:
+            raise Refus(f"L'année {demande['annee']} n'est pas possible.")
+        voulu = {c: demande[c] for c in notes.CHAMPS if c in demande}
+        if "employe" in voulu:
+            voulu["employe"] = self._employe(voulu["employe"])
+        if action == telecommande.NOTER:
+            avant, n = "", notes.creer(**voulu, par=notes.CLAUDE)
+        else:
+            ancienne = notes.lire(demande["note"])
+            avant = self._note_en_mots(ancienne)
+            if action == telecommande.MODIFIER_NOTE and not voulu:
+                raise Refus("Il manque ce qui change : texte, etat, employe, page ou annee.")
+            n = (notes.modifier(ancienne["id"], ancienne["le"], notes.CLAUDE, **voulu) if action == telecommande.MODIFIER_NOTE
+                 else notes.effacer(ancienne["id"], ancienne["le"], notes.CLAUDE))
+        quoi = {telecommande.NOTER: "Note ajoutée", telecommande.MODIFIER_NOTE: "Note", telecommande.EFFACER_NOTE: "Note retirée"}[action]
+        changements = [{"quoi": quoi, "avant": avant, "apres": "" if n["effacee"] else self._note_en_mots(n)}]
+        self._aller_a_la_note(n)
+        self._dire(demande["id"], [{**changements[0], **{c: self._court(changements[0][c]) for c in ("avant", "apres")}}], depart)
+        return {"changements": changements, "note": n["id"], "donnees": {"genre": "note", "note": n["id"], "le": n["le"], "annee": n["annee"]}}
+
+    @staticmethod
+    def _note_en_mots(n: dict) -> str:
+        """La note et ce à quoi elle est attachée."""
+        etat = vue_notes.ETATS[n["etat"]] if n["etat"] != notes.NOTE else ""
+        ou = ", ".join(str(x) for x in (etat, vue_notes.nom_employe(n["employe"]), vue_notes.titre_page(n["page"]), n["annee"]) if x)
+        return f"{ou} : {n['texte']}" if ou else n["texte"]
+
+    @staticmethod
+    def _court(texte: str) -> str:
+        """La note entière est affichée juste en dessous de la bande."""
+        return texte if len(texte) <= 60 else texte[:60].rstrip() + "…"   # valeur fixe : longueur dans la bande
+
+    def _aller_a_la_note(self, n: dict) -> None:
+        """L'endroit où la note se voit : sa page, sinon la fiche de son employé, sinon la liste des notes."""
+        page = n["page"] or ("employes" if n["employe"] else "")
+        if page:
+            endroit = {"page": page, "annee": n["annee"] or self.f.choix_annee.valeur}
+            try:
+                self.aller({**endroit, "employe": vue_notes.nom_employe(n["employe"])} if n["employe"] and DETAILS.get(page) == "employe" else endroit)
+            except Refus:   # la note est écrite ; l'employé n'est pas dans cette page cette année-là
+                self.aller(endroit)
+        self.f.notes.suivre()
+        if not page:
+            self.f.notes.ouvrir_liste()
+
     # ------------------------------------------------------------ Assurances
 
     def _cases_assurance(self) -> dict:
         a = self.f.salaires.assurances
         if not a.cle:
             return {}
-        return {"cases": a.saisie, "libelles": assurances.libelles(a.cle, [{"valeurs": p["textes"]} for p in a.saisie]), "enregistre": not a._modifie()}
+        return {"cases": a.saisie, "libelles": assurances.libelles(a.cle, [{"valeurs": p["textes"]} for p in a.saisie]), "enregistre": not a._modifie(),
+                **({"mois_verrouilles": lpp.mois_verrouilles(a.annee)} if a.cle == "lpp" else {})}
 
     def _modifier_assurance(self, demande: dict) -> dict:
         depart, cle, annee = navigation.lieu(self.f), demande["assurance"], demande["annee"]
@@ -513,7 +615,9 @@ class Pilote:
             raise Refus(f"La demande « {ident} » ne peut pas être annulée : elle n'a rien changé qui se remet, ou elle est déjà annulée.")
         # Une demande faite avec la 0.33 n'a pas de genre : seul un employé pouvait alors être modifié.
         annee, cases, genre = donnees["annee"], {}, donnees.get("genre", "employe")
-        if genre == "banque":
+        if genre == "note":
+            self._aller_a_la_note(notes.annuler(donnees["note"], donnees["le"], notes.CLAUDE))
+        elif genre == "banque":
             travail.annuler_lot(donnees["compte"], annee, donnees["lot"], demande["mots"])
             self.aller({"page": "banques", "compte": donnees["compte"], "annee": annee})
             self._montrer_correction(donnees["compte"], annee, donnees["numero"], donnees.get("personne", ""))
@@ -562,26 +666,47 @@ class Pilote:
         nom = CONTRATS[page].page.format(annee=vue_chaine.page_affichee(f, CONTRATS[page].onglet)[1], detail=detail)
         return next((b for b in f.bandeaux if b.nom == nom and b.cadre.winfo_manager()), None)
 
-    def _demander_cadenas(self, demande: dict) -> None:
-        """Ouvre la page et pose la question à V. Rien n'est verrouillé ici."""
+    def _cadenas_demande(self, demande: dict) -> Cadenas:
+        """Ouvre la page et trouve son cadenas. Refuse s'il ne peut pas bouger."""
         fermer = demande["action"] == telecommande.VERROUILLER
-        if demande["page"] in SANS_BANDEAU:
-            raise Refus("Le cadenas de cette page ne passe pas encore par la télécommande : V clique dans la page.")
         if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
             raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
+        mois_lpp = demande["page"] == "salaires/assurances" and "employe" in demande
+        if mois_lpp and "mois" not in demande:   # sinon le cadenas serait celui de tous les employés
+            raise Refus("Un employé de la LPP se verrouille par mois : il faut aussi « mois ». Sans « employe », c'est toute l'année.")
         self.aller(demande)
-        c = self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_la_page(demande["page"])
+        impot = demande["page"] == "impot_source"
+        if impot and "mois" not in demande and not self.f.impot_source.bandeau.etat.verrouillee:
+            raise Refus("L'impôt à la source se verrouille par mois, pour tous les employés : il faut « mois ».")
+        c = (self._cadenas_lpp(demande["mois"]) if mois_lpp else self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire"
+             else self._cadenas_de_l_annee() if demande["page"] == "annee" else self._cadenas_de_l_impot(demande["mois"], fermer) if impot and "mois" in demande
+             else self._cadenas_de_la_page(demande["page"]))
         if c is None:
             raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
         if c.verifiee() == fermer:
             raise Refus(f"{c.titre} est déjà {'verrouillée' if fermer else 'déverrouillée'}.")
         if raison := c.empeche():
             raise Refus(f"Le bouton du cadenas est gris : {raison}")
-        verbe = "Verrouiller" if fermer else "Déverrouiller"
-        alertes = c.alertes if fermer else []
-        texte = f"{verbe} {c.titre} ?" + (f" {len(alertes)} point(s) à vérifier : {' '.join(alertes[:5])}" if alertes else "")   # valeur fixe : comme la question du bouton
-        self.question = {"demande": demande, "cadenas": c, "fermer": fermer, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
-        self.montrer_bande(texte, [(verbe, self._valider), ("Non", self._refuser)])
+        return c
+
+    def _verrouiller(self, demande: dict) -> dict:
+        """V l'a ordonné dans la discussion : pas de clic à lui demander. L'historique garde sa phrase et sa date."""
+        depart, le = navigation.lieu(self.f), telecommande.date_de_l_ordre(demande)
+        c = self._cadenas_demande(demande)
+        with verification.sur_ordre(demande["mots"], le):
+            c.agir()
+        if not c.verifiee():
+            raise Refus("Le programme a refusé : la raison est affichée à V.")
+        points = f"{len(c.alertes)} point(s) à vérifier : {' '.join(c.alertes[:5])}" if c.alertes else ""   # valeur fixe : comme la question du bouton
+        message = " ".join(filter(None, [f"{c.titre} : verrouillé par Claude, sur ordre de V.", c.bilan, points]))
+        self.dire_fait(message, depart)
+        return {"message": message, "changements": [{"quoi": c.titre, "avant": "déverrouillée", "apres": "verrouillée"}]}
+
+    def _demander_ouverture(self, demande: dict) -> None:
+        """Pose la question à V. Rien n'est déverrouillé ici."""
+        c = self._cadenas_demande(demande)
+        self.question = {"demande": demande, "cadenas": c, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
+        self.montrer_bande(f"Déverrouiller {c.titre} ?", [("Déverrouiller", self._valider), ("Non", self._refuser)])
         self._repondre(demande, ATTENTE, "La question est posée à V dans le programme.")
 
     def _lieu_exact(self) -> tuple:
@@ -597,6 +722,27 @@ class Pilote:
                        empeche=lambda: "la page a changé." if b.nom != nom else (b.lbl_raison.cget("text") or "la page a changé.") if b.btn_action.instate(["disabled"]) else "",
                        agir=lambda: b._agir(deja_demande=True))
 
+    def _cadenas_de_l_impot(self, mois: int, fermer: bool) -> Cadenas | None:
+        """Les cadenas des mois de l'impôt : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""
+        o = self.f.impot_source
+        if o.tableau is None:
+            return None
+        annee, demandes = o._annee(), range(1, mois + 1) if fermer else [mois]
+        titre = f"{CONTRATS['impot_source'].titre}, {'jusqu\'à ' if fermer else ''}{impot_source.MOIS_ENTIERS[mois - 1]} {annee}"
+        return Cadenas(titre, (o.tableau.get("alertes") or []), verifiee=lambda: all(verification.etat(impot_source.page_du_mois(annee, m)).verifiee for m in demandes),
+                       empeche=lambda: "l'année entière est verrouillée." if o.bandeau.etat.verrouillee else "",
+                       agir=(lambda: o._verrouiller(o._ouverts(mois))) if fermer else (lambda: o.basculer(mois)))
+    def _cadenas_de_l_annee(self) -> Cadenas:
+        """Année comptable a son propre verrou : la verrouiller ouvre l'année suivante."""
+        f, annee = self.f, self.f._annee()
+        if annee is None:
+            raise Refus("Cette année n'est pas encore construite.")
+        ouverte = not exercices.est_valide(annee)
+        return Cadenas(f"Année comptable {annee}", [], verifiee=lambda: exercices.est_valide(annee),
+                       empeche=lambda: "la page a changé." if f._annee() != annee else f.empeche_validation(annee) if ouverte else "",
+                       agir=(lambda: f._valider_exercice(deja_demande=True)) if ouverte else f._rouvrir_exercice,
+                       bilan=f.bilan_annee(annee) if ouverte else "")
+
     def _cadenas_du_mois(self, fermer: bool) -> Cadenas | None:
         """Le bouton du relevé bancaire : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""
         o = self.f.banques
@@ -610,6 +756,23 @@ class Pilote:
                        empeche=lambda: (o.lbl_empeche.cget("text") or "la page a changé.") if bouton.instate(["disabled"]) else "",
                        agir=o._verrouiller if fermer else o._deverrouiller)
 
+    def _cadenas_lpp(self, mois: int) -> Cadenas:
+        """Le cadenas d'un mois sur la page d'un employé de la LPP."""
+        a = self.f.salaires.assurances
+        nom, annee = a.lpp.employe, a.annee
+        nom_page = lpp.page(nom, annee, mois)
+
+        def verifiee() -> bool:
+            return verification.etat(nom_page).verifiee
+
+        def empeche() -> str:
+            if a.verrouillee:
+                return "toute l'année est verrouillée."
+            return "" if verifiee() or mois in a.lpp.connus() else "un montant manque ce mois-là."
+
+        return Cadenas(f"LPP, {nom}, {releve.MOIS[mois - 1].lower()} {annee}", [], verifiee=verifiee, empeche=empeche,
+                       agir=lambda: a.lpp._deverrouiller(mois) if verifiee() else a.lpp._verrouiller([mois]))
+
     def _valider(self) -> None:
         """Le clic de V. La page doit être celle de la question, et son bouton doit être permis."""
         q, c = self.question, self.question["cadenas"]
@@ -618,17 +781,19 @@ class Pilote:
         if self._lieu_exact() != q["lieu"]:
             self._finir(q["demande"], ABANDONNEE, "V est allé sur une autre page.")
             return
-        raison = "la page a changé." if c.verifiee() == q["fermer"] else c.empeche()
+        raison = c.empeche() if c.verifiee() else "la page a changé."
         if raison:
             self.montrer_bande(f"Rien n'a changé : {raison}", [], ORANGE, FOND_ORANGE)
             self._finir(q["demande"], REFUSEE, f"Rien n'a changé : {raison}")
             return
         c.agir()
-        if c.verifiee() != q["fermer"]:
+        if c.verifiee():
             self._finir(q["demande"], REFUSEE, "Le programme a refusé : la raison est affichée à V.")
             return
-        etats = ("déverrouillée", "verrouillée") if q["fermer"] else ("verrouillée", "déverrouillée")
-        self._finir(q["demande"], FAITE, "V a validé dans le programme.", [{"quoi": c.titre, "avant": etats[0], "apres": etats[1]}])
+        self._dire_ouvert(q, "V a validé dans le programme.")
+
+    def _dire_ouvert(self, q: dict, message: str) -> None:
+        self._finir(q["demande"], FAITE, message, [{"quoi": q["cadenas"].titre, "avant": "verrouillée", "apres": "déverrouillée"}])
 
     def _refuser(self) -> None:
         q, self.question = self.question, None
@@ -654,6 +819,7 @@ class Pilote:
         for b in self.boutons:
             b.pack(side="left", padx=px(4))
         self.bande.pack(fill="x", pady=(0, 2), before=self.place)
+        self.f.notes.placer()
         self.lieu_bande = navigation.lieu(self.f)
 
     def cacher(self) -> None:

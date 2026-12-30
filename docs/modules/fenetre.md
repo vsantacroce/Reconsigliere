@@ -26,6 +26,8 @@ En bas de chaque page, une ligne de cases ([ligne_chaine](ligne_chaine.md)) mont
 
 Les petites fenêtres `Journal`, `Changement` et `Ecarts` sont dans le même fichier.
 
+La fenêtre se rouvre où elle était, à la même taille ([place_fenetre](place_fenetre.md)).
+
 Au démarrage, la fenêtre utilise le OneDrive de l'entreprise s'il est là, propose d'y passer si le dossier est encore en local
 (copie en arrière-plan par [nuage](nuage.md)), puis avertit si un autre PC a Reconsigliere ouvert ([presence](presence.md)).
 
@@ -75,6 +77,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **`rafraichir_chaine`** recalcule la ligne du bas ; le badge de chaque page l'appelle quand il change.
 - **Télécommande** : [pilote](pilote.md) regarde les demandes chaque seconde et place sa bande au-dessus de la page. Il est prévenu quand le dossier de travail est choisi (`_utiliser`).
 - **Année du haut** : `_onglet_change` la donne à l'onglet qui s'ouvre ([annee_choisie](annee_choisie.md)). `montrer_onglet(onglet, année)` ouvre sur une autre année, pour un lien.
+- **Notes** : [vue_notes](vue_notes.md) met son bouton dans la première place libre après les onglets, et sa bande au-dessus de la page. Avec quatorze onglets, il passe à la ligne suivante.
 - **« Voir les listes de l'année »** ouvre l'année de l'onglet où est le bouton.
 
 ## Dépendances (automatique)
@@ -82,8 +85,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1388 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1418 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [place_fenetre](place_fenetre.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md), [vue_notes](vue_notes.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

@@ -10,13 +10,13 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, installation, onglet_etapes, saisie_assurance, telecommande, verification
+from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, chaine, installation, onglet_etapes, lpp, saisie_assurance, telecommande, verification, vue_lpp
 from .bandeau_verification import GRIS, ROUGE
 from .salaires import fiche, lectures
 
 TITRE = "Assurances"
 VIDE = "#98a2b3"
-LARGEUR_TAUX = 500
+LARGEUR_TAUX, LARGEUR_LPP = 500, 660
 AIDE = ("Clique sur une case pour ouvrir les taux et le PDF. Vert : taux vérifiés. Quand toutes les assurances d'une année sont vertes, "
         "Reconsigliere calcule les salaires nets de cette année avec ces taux.")
 ERREURS = (assurances.FormatInconnu, assurances.SaisieInvalide, verification.PageVerrouillee, OSError)
@@ -46,7 +46,7 @@ class OngletAssurances:
         self.grille.pack(anchor="nw")
 
         self.page_detail = ttk.Frame(parent)
-        haut = ttk.Frame(self.page_detail)
+        haut = self.haut = ttk.Frame(self.page_detail)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Button(haut, text="←  Toutes les assurances", command=self.fermer).pack(side="left")
         self.lbl_titre = ttk.Label(haut, style="Chemin.TLabel", text="")
@@ -56,7 +56,7 @@ class OngletAssurances:
             cause="Les taux enregistrés ont changé"))
         corps = ttk.Frame(self.page_detail)
         corps.pack(fill="both", expand=True)
-        gauche = ttk.Frame(corps, width=px(LARGEUR_TAUX))
+        gauche = self.gauche = ttk.Frame(corps, width=px(LARGEUR_TAUX))
         gauche.pack(side="left", fill="y", padx=(0, 12))
         gauche.pack_propagate(False)
         droite = ttk.Frame(corps)
@@ -66,16 +66,13 @@ class OngletAssurances:
         self.page_tableau.pack(fill="both", expand=True)
 
     def _construire_taux(self, parent) -> None:
-        bas = ttk.Frame(parent)
-        bas.pack(side="bottom", fill="x", pady=(8, 0))
+        bas = self.bas = ttk.Frame(self.page_detail)     # en bas des taux ; pour la LPP, en haut de la page (voir _placer_boutons)
         self.btn_enregistrer = ttk.Button(bas, text="Enregistrer les taux", style="Grand.TButton", command=self._enregistrer)
         self.btn_enregistrer.pack(side="left")
         self.btn_employe = ttk.Button(bas, text="Ajouter un employé…", command=self._ajouter_employe)
-        self.lbl_etat = ttk.Label(parent, text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
-        self.lbl_etat.pack(side="bottom", anchor="w", pady=(8, 0))
+        self.lbl_etat = ttk.Label(self.page_detail, text="", justify="left")
         self.lbl_aide = ttk.Label(parent, style="Doux.TLabel", text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
-        self.lbl_aide.pack(side="bottom", anchor="w")
-        ligne = ttk.Frame(parent)
+        ligne = self.ligne_serie = ttk.Frame(parent)
         ligne.pack(fill="x", pady=(0, 8))
         ttk.Label(ligne, text="Valable dès").pack(side="left")
         self.choix_serie = ttk.Combobox(ligne, state="readonly", width=10)
@@ -89,6 +86,7 @@ class OngletAssurances:
         zone.pack(fill="both", expand=True)
         self.cases = ttk.Frame(self.f._page_defilante(zone))
         self.cases.pack(anchor="nw")
+        self.zone_cases, self.lpp = zone, vue_lpp.VueLpp(self, self.cases.master)
 
     def _construire_pdf(self, parent) -> None:
         ligne = ttk.Frame(parent)
@@ -146,37 +144,66 @@ class OngletAssurances:
         e = verification.etat(page)
         if e.verifiee:
             return bandeau_verification.signe(page) if e.intacte else ("Copie modifiée", ROUGE)
+        if cle == "lpp" and lpp.verrous(annee):   # vérifiée mois par mois, ou un mois a changé
+            texte, couleur = bandeau_verification.signe(page)
+            if couleur != GRIS:
+                return texte, couleur
         try:
             return ("À vérifier", GRIS) if assurances.a_verifier(assurances.lire(cle, annee)) else ("À remplir", VIDE)
         except assurances.FormatInconnu:
             return "Illisible", ROUGE
 
-    def ouvrir(self, cle: str, annee: int) -> None:
+    def ouvrir(self, cle: str, annee: int, employe: str = "") -> None:
         self.cle, self.annee, self.serie, self.saisie, self.enregistre = cle, annee, 0, [], []
         self.lbl_titre.configure(text=assurances.titre(cle, annee))
         self.lbl_aide.configure(text=assurances.ASSURANCES[cle].aide)
         self.btn_enregistrer.configure(text="Enregistrer les montants" if cle == "lpp" else "Enregistrer les taux")
-        if cle == "lpp":
-            self.btn_employe.pack(side="left", padx=(8, 0))
-        else:
-            self.btn_employe.pack_forget()
+        self.lpp.employe = employe
+        self.gauche.configure(width=px(LARGEUR_LPP if cle == "lpp" else LARGEUR_TAUX))
+        self._placer_boutons(cle == "lpp")
         self.page_tableau.pack_forget()
         self.page_detail.pack(fill="both", expand=True)
         self._charger()
+
+    def _placer_boutons(self, en_haut: bool) -> None:
+        """`en_haut` (LPP) : l'enregistrement est sur la ligne du titre, toute la hauteur va aux employés et aux douze mois."""
+        for w in (self.bas, self.lbl_etat, self.lbl_aide, self.ligne_serie, self.btn_employe):
+            w.pack_forget()
+        self.btn_enregistrer.configure(style="TButton" if en_haut else "Grand.TButton")
+        self.lbl_etat.configure(wraplength=0 if en_haut else px(LARGEUR_TAUX - 20))
+        if en_haut:
+            self.bas.pack(in_=self.haut, side="left", padx=(24, 0))
+            self.lbl_etat.pack(in_=self.haut, side="left", padx=(12, 0))
+            self.btn_employe.pack(side="left", padx=(8, 0))
+        else:
+            self.bas.pack(in_=self.gauche, side="bottom", fill="x", pady=(8, 0), before=self.zone_cases)
+            self.lbl_etat.pack(in_=self.gauche, side="bottom", anchor="w", pady=(8, 0), before=self.zone_cases)
+            self.lbl_aide.pack(side="bottom", anchor="w", before=self.zone_cases)
+            self.ligne_serie.pack(fill="x", pady=(0, 8), before=self.zone_cases)
+        self.bas.lift()
+        self.lbl_etat.lift()
+
+    def montrer_liste_lpp(self, oui: bool) -> None:
+        """Dans la liste, un seul cadenas pour tous les employés ; chez un employé, seulement les siens."""
+        self.bandeau.nommer("Vérifier et verrouiller tous les employés…" if oui and not self.verrouillee else "", cacher=not oui and not self.verrouillee)
 
     def poser_annee(self, annee: int) -> None:
         """L'assurance ouverte passe à cette année. Une saisie pas enregistrée garde la page et son année."""
         self.choisie = annee
         if self.cle and annee != self.annee and not self.saisie_en_attente():
-            self.ouvrir(self.cle, annee)
+            self.ouvrir(self.cle, annee, self.employe_montre())
+
+    def employe_montre(self) -> str:
+        """L'employé dont les douze mois sont affichés."""
+        return self.lpp.employe if self.cle == "lpp" else ""
 
     def lieu(self) -> tuple:
-        """Ce que montre la page, pour y revenir avec la souris : (assurance, année), ou vide pour le tableau."""
-        return (self.cle, self.annee) if self.cle else ()
+        """Ce que montre la page, pour y revenir avec la souris : (assurance, année, et l'employé ouvert), ou vide pour le tableau."""
+        return (self.cle, self.annee, *filter(None, [self.employe_montre()])) if self.cle else ()
 
     def laisser(self, lieu: tuple) -> bool:
         """Avant d'aller à `lieu` : demande s'il faut quitter des cases pas enregistrées. Faux : V veut rester."""
-        if lieu == self.lieu():
+        if lieu[:2] == self.lieu()[:2]:   # de la liste LPP à un employé, la saisie reste
             return True
         if not self._quitter():
             return False
@@ -185,6 +212,9 @@ class OngletAssurances:
 
     def aller(self, lieu: tuple) -> None:
         if lieu == self.lieu():
+            return
+        if lieu and lieu[:2] == self.lieu()[:2]:
+            self.lpp.ouvrir("".join(lieu[2:]))
             return
         if self.cle:
             self.fermer()
@@ -215,11 +245,14 @@ class OngletAssurances:
         return [{"des": p["des"], "textes": {c: saisie_assurance.en_texte(v, self._unite_de(c)) for c, v in p["valeurs"].items()}} for p in periodes]
 
     def _modifie(self) -> bool:
-        return bool(self.cle) and not self.verrouillee and self.saisie != self.enregistre
+        return bool(self.cle) and not self.verrouillee and not self._pareil(self.enregistre)
+
+    def _pareil(self, autre: list[dict]) -> bool:
+        return lpp.pareilles(self.saisie, autre) if self.cle == "lpp" else self.saisie == autre
 
     def saisie_en_attente(self) -> bool:
         """V a écrit dans les cases. Une proposition reprise du classeur de paie n'est pas une saisie."""
-        return self._modifie() and self.saisie != self.depart
+        return self._modifie() and not self._pareil(self.depart)
 
     def _charger(self, garder_saisie: bool = False) -> None:
         """Relit la page. `garder_saisie` : ce qui est dans les cases n'est pas remplacé."""
@@ -230,6 +263,7 @@ class OngletAssurances:
             erreur = str(e)
         montre = self.bandeau.montrer(assurances.page(self.cle, self.annee), assurances.titre(self.cle, self.annee),
                                       assurances.a_verifier(self.lu), erreur)
+        self.bandeau.nommer("")
         etat = self.bandeau.etat
         self.verrouillee = etat.verrouillee or bool(erreur)   # un fichier illisible ne doit pas être remplacé
         contenu = montre if etat.verifiee and etat.intacte else self.lu
@@ -239,8 +273,18 @@ class OngletAssurances:
             self.depart = copy.deepcopy(self.saisie)
         self._montrer_serie(min(self.serie, len(self.saisie) - 1))
         self._montrer_pdf(contenu)
+        self._montrer_avancement()
         if erreur:
             self.lbl_etat.configure(text=erreur, foreground=ROUGE)
+
+    def _montrer_avancement(self) -> None:
+        """LPP : le badge compte les mois verrouillés, employé par employé."""
+        faits, total, _change = lpp.avancement(self.annee) if self.cle == "lpp" and not self.verrouillee else (0, 0, False)
+        if faits:
+            etat = chaine.Chaine().etat_page(assurances.page("lpp", self.annee))
+            bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{faits} mois verrouillé{'s' if faits > 1 else ''} sur {total}"))
+            if faits == total:
+                self.bandeau.bloquer("Chaque mois est déjà verrouillé.")
 
     def _proposition(self) -> list[dict]:
         lecture = lectures.derniere(self.annee)
@@ -261,6 +305,17 @@ class OngletAssurances:
         for w in self.cases.winfo_children():
             w.destroy()
         self.vars, self.totaux, self.entrees, self.entourees = {}, [], {}, []
+        self.lpp.cacher()
+        self.cases.pack_forget()
+        if self.cle != "lpp":
+            self.cases.pack(anchor="nw")
+        else:
+            self.lpp.montrer()
+            self.btn_enregistrer.state(["disabled" if self.verrouillee else "!disabled"])
+            for b in (self.btn_employe, self.btn_pdf):
+                b.state(["disabled" if self.verrouillee else "!disabled"])
+            self._saisie_changee()
+            return
         textes = self.saisie[i]["textes"]
         for c, t in enumerate(["", f"Employé, {self.unite}", f"Employeur, {self.unite}", f"Total, {self.unite}"]):
             ttk.Label(self.cases, text=t, style="Doux.TLabel").grid(row=0, column=c, sticky="e", padx=(0, 8), pady=(0, 4))
@@ -324,12 +379,12 @@ class OngletAssurances:
                      "Remplis les cases d'après le PDF, puis enregistre.")
             couleur = "#b35900"
         else:
-            vides = assurances.manquants(self.lu) if self.lu else []
+            vides = (lpp.manquants(self.lu) if self.cle == "lpp" else assurances.manquants(self.lu)) if self.lu else []
             texte = f"Il manque : {', '.join(vides[:4])}{'…' if len(vides) > 4 else ''}. Écris 0 s'il n'y a rien à payer." if vides else "Enregistré."
             couleur = "#b35900" if vides else "#1d4ed8"
         self.lbl_etat.configure(text=texte, foreground=couleur)
         if not self.verrouillee:   # on ne vérifie que ce qui est enregistré
-            self.bandeau.bloquer("Clique d'abord sur « Enregistrer les taux », en bas." if self._modifie() else
+            self.bandeau.bloquer("Clique d'abord sur « Enregistrer », en bas." if self._modifie() else
                                  "" if assurances.a_verifier(self.lu) else "Remplis d'abord toutes les cases.")
 
     def _relire(self) -> dict | None:
@@ -367,6 +422,13 @@ class OngletAssurances:
         self._charger()
         if faits.cases:
             des = faits.cases[0][0]
+            if self.cle == "lpp":   # ouvrir l'employé touché ; ses cases sont rangées par mois
+                self.lpp.ouvrir(faits.cases[0][1].rsplit("|", 1)[0])
+                self.entourees = [x for d, c in faits.cases if (x := f"{d}|{c}") in self.lpp.entrees]
+                self.entrees = self.lpp.entrees
+                for x in self.entourees:
+                    onglet_etapes.entourer(self.entrees[x])
+        if faits.cases and self.cle != "lpp":
             self._montrer_serie(next(i for i, p in enumerate(self.saisie) if p["des"] == des))
             self.entourees = [c for d, c in faits.cases if d == des and c in self.entrees]
             for c in self.entourees:

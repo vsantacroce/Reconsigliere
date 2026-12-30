@@ -24,7 +24,7 @@ from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_controle as onglet_controle_module
 from . import onglet_documents as onglet_documents_module
-from . import ligne_chaine, navigation, onglets_societe, pilote, vue_chaine
+from . import ligne_chaine, navigation, onglets_societe, pilote, place_fenetre, vue_chaine, vue_notes
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -62,6 +62,7 @@ class Fenetre:
         self.dossier: Path | None = None
         self.messages: queue.Queue = queue.Queue()
         self.en_cours = False
+        self.a_la_fin = None   # la télécommande attend la fin du traitement : appelée avec (texte, erreur), sans petite fenêtre
         self.autres_pc: set[str] = set()
         self.bandeaux: list[bandeau_verification.Bandeau] = []
 
@@ -71,8 +72,7 @@ class Fenetre:
         echelle = affichage.regler(racine_tk)
         racine_tk.minsize(min(round(820 * echelle), racine_tk.winfo_screenwidth() - 40),  # valeur fixe : taille de la fenêtre
                           min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))  # valeur fixe : taille de la fenêtre
-        racine_tk.geometry(onglets_societe.geometrie(racine_tk.winfo_screenwidth(),
-                                                     racine_tk.winfo_screenheight(), echelle))
+        self.place = place_fenetre.Place(racine_tk, onglets_societe.geometrie(racine_tk.winfo_screenwidth(), racine_tk.winfo_screenheight(), echelle))
         self.actualise = ""   # l'onglet actualisé en dernier
         self._construire()
         self.navigation = navigation.Navigation(self)   # boutons latéraux de la souris
@@ -168,6 +168,8 @@ class Fenetre:
             ttk.Radiobutton(barre, text=titre, value=str(page), variable=self.v_onglet, style="Onglet.TRadiobutton",
                             command=lambda p=page: self.onglets.select(p)).grid(
                 row=ligne, column=colonne, sticky="nsew", padx=(0, 4), pady=(0, 4))
+        self.notes = vue_notes.Notes(self, barre, *divmod(len(onglets_societe.ONGLETS), onglets_societe.ONGLETS_PAR_LIGNE))
+        self.notes.construire_bande(principal, self.onglets)
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
             barre.columnconfigure(c, weight=1)   # à la largeur du titre : sept boutons égaux couperaient « Données de l'employé »
         self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._onglet_change(deja_fait=self.actualise), self.rafraichir_chaine()))
@@ -624,23 +626,28 @@ class Fenetre:
             return
         self._ouvrir(copie)
 
-    def _valider_exercice(self) -> None:
+    @staticmethod
+    def empeche_validation(annee: int) -> str:
+        """Pourquoi l'année ne peut pas être verrouillée. Vide : elle peut."""
+        if alerte := next((a for a in (exercices.verifier(x) for x in exercices.lister()) if a), None):
+            return alerte
+        if avant := chaine.a_verifier_avant(f"annee/{annee}"):
+            return f"L'année {annee} est calculée depuis d'autres pages. Vérifie d'abord : {', '.join(avant)}."
+        return ""
+
+    @staticmethod
+    def bilan_annee(annee: int) -> str:
+        return f"{len(exercices.lire(annee)['Changements'])} changement(s) demandé(s), {len(exercices.ecarts(annee))} écart(s) avec l'exercice précédent."
+
+    def _valider_exercice(self, deja_demande: bool = False) -> None:
         annee = self._annee()
         if annee is None or exercices.est_valide(annee):
             return
-        alerte = next((a for a in (exercices.verifier(x) for x in exercices.lister()) if a), None)
-        if alerte:
-            messagebox.showwarning(TITRE, alerte, parent=self.tk)
+        if raison := self.empeche_validation(annee):
+            messagebox.showwarning(TITRE, raison, parent=self.tk)
             return
-        if avant := chaine.a_verifier_avant(f"annee/{annee}"):
-            messagebox.showwarning(TITRE, f"L'année {annee} est calculée depuis d'autres pages. Vérifie d'abord : {', '.join(avant)}.",
-                                   parent=self.tk)
-            return
-        n = len(exercices.lire(annee)["Changements"])
-        e = exercices.ecarts(annee)
-        if not messagebox.askyesno(
-                TITRE, f"Valider et verrouiller l'exercice {annee} ?\n\n"
-                       f"{n} changement(s) demandé(s), {len(e)} écart(s) avec l'exercice précédent.\n\n"
+        if not deja_demande and not messagebox.askyesno(
+                TITRE, f"Valider et verrouiller l'exercice {annee} ?\n\n{self.bilan_annee(annee)}\n\n"
                        f"Après validation, {annee} ne peut plus être modifié sans être rouvert.\n"
                        f"L'exercice {annee + 1} s'ouvrira comme copie s'il n'existe pas encore.", parent=self.tk):
             return
@@ -801,7 +808,7 @@ class Fenetre:
         """La croix de la fenêtre : montre chaque saisie pas enregistrée et demande avant de la perdre."""
         question = "Fermer quand même Reconsigliere ?"
         for w in self.tk.winfo_children():
-            if isinstance(w, (Journal, Changement)) and w.modifie():
+            if isinstance(w, (Journal, Changement, vue_notes.FenetreNote)) and w.modifie():
                 w.lift()
                 if not messagebox.askyesno(TITRE, f"Cette petite fenêtre n'est pas enregistrée. {question}", parent=w):
                     return
@@ -818,6 +825,7 @@ class Fenetre:
     def _fermer(self) -> None:
         if self.dossier is not None:
             presence.retirer(self.dossier)
+        self.place.fermer()
         self.tk.destroy()
 
     def _choisir(self) -> None:
@@ -915,18 +923,23 @@ class Fenetre:
     def _lancer(self) -> None:
         if self.en_cours or self.dossier is None:
             return
-        transactions = installation.compter_fichiers(self.dossier / "entrees" / "02_transactions_a_reconcilier")
-        if transactions == 0:
-            messagebox.showwarning(
-                TITRE, "Le dossier « Transactions bancaires » est vide.\n\n"
-                       "Dépose au moins un Excel ou CSV de transactions, puis relance.", parent=self.tk)
+        if raison := self.empeche_reconciliation():
+            messagebox.showwarning(TITRE, raison, parent=self.tk)
             return
+        self.lancer_reconciliation()
+
+    def empeche_reconciliation(self) -> str:
+        """Pourquoi la réconciliation ne peut pas partir. Vide : elle peut."""
+        if installation.compter_fichiers(self.dossier / "entrees" / "02_transactions_a_reconcilier") == 0:
+            return "Le dossier « Transactions bancaires » est vide.\n\nDépose au moins un Excel ou CSV de transactions, puis relance."
         try:
             verification.exiger_modifiable(resultats.PAGE, "Lancement d'une nouvelle réconciliation")
         except verification.PageVerrouillee as e:
-            messagebox.showwarning(TITRE, str(e), parent=self.tk)
-            return
-        self.en_cours = True
+            return str(e)
+        return ""
+
+    def lancer_reconciliation(self, a_la_fin=None) -> None:
+        self.en_cours, self.a_la_fin = True, a_la_fin
         self.progression.configure(value=0)
         self.lbl_etape.configure(text="Démarrage…")
         self.journal.configure(state="normal")
@@ -972,8 +985,9 @@ class Fenetre:
                     self.lbl_etape.configure(text="Arrêté sur une erreur.")
                     self._ecrire("\n" + contenu + "\n", "erreur")
                     self._actualiser()
-                    messagebox.showerror(TITRE, contenu.strip().splitlines()[-1] if "Traceback" in contenu
-                                         else contenu, parent=self.tk)
+                    texte = contenu.strip().splitlines()[-1] if "Traceback" in contenu else contenu
+                    if not self._prevenir(texte, erreur=True):
+                        messagebox.showerror(TITRE, texte, parent=self.tk)
         except queue.Empty:
             pass
         self.tk.after(100, self._lire_messages)
@@ -984,6 +998,14 @@ class Fenetre:
         self.lbl_etape.configure(text="Terminé.")
         self._actualiser()
         self._actualiser_resultats()
+        self._prevenir(self.lbl_resume.cget("text"))
+
+    def _prevenir(self, texte: str, erreur: bool = False) -> bool:
+        """Donne le résultat d'un traitement à la télécommande si c'est elle qui l'a lancé."""
+        appeler, self.a_la_fin = self.a_la_fin, None
+        if appeler:
+            appeler(texte, erreur)
+        return appeler is not None
 
     def _actualiser_resultats(self) -> None:
         """Le résumé du dernier lancement, ou celui de la copie vérifiée."""
@@ -1003,19 +1025,26 @@ class Fenetre:
     def _importer(self) -> None:
         if self.en_cours or self.dossier is None:
             return
-        if installation.compter_fichiers(self.dossier / "entrees" / "07_documents") == 0:
-            messagebox.showwarning(
-                TITRE, "Le dossier « Documents à importer » est vide.\n\n"
-                       "Dépose un bilan, un grand livre, un plan comptable… (PDF, photo ou Excel), puis relance.",
-                parent=self.tk)
+        if raison := self.empeche_import():
+            messagebox.showwarning(TITRE, raison, parent=self.tk)
             return
-        self.en_cours = True
+        self.lancer_import()
+
+    def empeche_import(self) -> str:
+        if installation.compter_fichiers(self.dossier / "entrees" / "07_documents") == 0:
+            return ("Le dossier « Documents à importer » est vide.\n\n"
+                    "Dépose un bilan, un grand livre, un plan comptable… (PDF, photo ou Excel), puis relance.")
+        return ""
+
+    def lancer_import(self, a_la_fin=None, choisir=None) -> None:
+        """`choisir` : le type d'une page pas reconnue ; sans lui, la question est posée dans une petite fenêtre."""
+        self.en_cours, self.a_la_fin = True, a_la_fin
         self.progression.configure(mode="indeterminate")
         self.progression.start(12)
         self.lbl_etape.configure(text="Import des documents…")
         self.documents.lbl_etat.configure(text="Import en cours… le détail s'affiche dans le journal de l'onglet Réconciliation.")
         self._actualiser()
-        threading.Thread(target=self._traiter_import, daemon=True).start()
+        threading.Thread(target=self._traiter_import, args=(choisir or self._choisir_type,), daemon=True).start()
 
     def _choisir_type(self, page, proposition):
         """Appelé depuis le fil de travail : la question est posée par la fenêtre, puis on attend."""
@@ -1024,11 +1053,11 @@ class Fenetre:
         evenement.wait()
         return reponse.get("type")
 
-    def _traiter_import(self) -> None:
+    def _traiter_import(self, choisir) -> None:
         from .importation import pipeline
         refuses: list[str] = []
         try:
-            importes = pipeline.importer_dossier(self.dossier, choisir=self._choisir_type, refuses=refuses,
+            importes = pipeline.importer_dossier(self.dossier, choisir=choisir, refuses=refuses,
                                                  log=lambda texte: self.messages.put(("log", texte)))
             self.messages.put(("fin_import", (importes, refuses)))
         except PermissionError as e:
@@ -1124,8 +1153,9 @@ class Fenetre:
         self.documents.actualiser()
         if refuses:
             texte += f" {len(refuses)} refusé(s) : la page est vérifiée."
-            messagebox.showwarning(TITRE, "Pas importé, car une page vérifiée changerait :\n\n" + "\n\n".join(refuses[:5]), parent=self.tk)
         self.documents.lbl_etat.configure(text=texte)
+        if not self._prevenir(" ".join([texte, *refuses[:5]])) and refuses:
+            messagebox.showwarning(TITRE, "Pas importé, car une page vérifiée changerait :\n\n" + "\n\n".join(refuses[:5]), parent=self.tk)
 
     def _reglages_ia(self) -> None:
         from .importation import ia

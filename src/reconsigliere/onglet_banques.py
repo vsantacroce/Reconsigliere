@@ -706,6 +706,7 @@ class OngletBanques:
         self.arbre_mois.selection_set(str(mois))
         self.arbre_mois.see(str(mois))
         self._choisir_mois()
+        self.arbre_ecritures.yview_moveto(0)   # demandé, même si une date de ce mois était déjà montrée
         return True
 
     def lignes_choisies(self) -> list[dict]:
@@ -818,7 +819,7 @@ class OngletBanques:
                 self.arbre_employes.insert("", "end", iid=nom, tags=self._etat_du_nom(g), values=[
                     nom, len(g["lignes"]), self._sommes(g["totaux"])])
         self._garder_choix(self.arbre_employes, remplir)
-        self._au_plus_juste(self.arbre_employes, "2")
+        self._au_plus_juste(self.arbre_employes, "0", "2")
         if self.employes and not self.arbre_employes.selection():
             self.arbre_employes.selection_set(next(iter(self.employes)))
         self._montrer_versements()
@@ -845,6 +846,7 @@ class OngletBanques:
                     etiquettes.texte(l["etiquettes"]), chf(-l["montant"]), jour(l["date"]), l["banque"], par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
         self._garder_choix(self.arbre_versements, remplir)
         self._au_plus_juste(self.arbre_versements, "0", "1")
+        self.f.choix_annee.montrer_employe()   # le nom en haut suit la liste, même sans clic
 
     @staticmethod
     def _au_plus_juste(arbre, *colonnes: str) -> None:
