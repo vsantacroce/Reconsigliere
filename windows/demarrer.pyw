@@ -9,7 +9,8 @@ Ce fichier est copié par installer.ps1 dans %LOCALAPPDATA%\\Reconsigliere et la
 
 Une seule ouverture à la fois : si la fenêtre est déjà là, elle revient devant et rien n'est mis à jour.
 
-Sans internet ou en cas d'erreur, la version déjà installée s'ouvre. Le dossier de données
+Sans internet ou en cas d'erreur, la version déjà installée s'ouvre. Elle est gardée dans « app.ancien » tant que
+la nouvelle n'est pas en place. Le dossier de données
 (Documents\\Reconsigliere par défaut) n'est jamais touché.
 """
 
@@ -40,12 +41,14 @@ def dossier_base() -> Path:
 
 BASE = dossier_base()
 APP = BASE / "app"
+ANCIEN = BASE / "app.ancien"   # la version d'avant, gardée jusqu'à ce que la nouvelle soit en place
 FICHIER_VERSION = BASE / "version.txt"
 FICHIER_BRANCHE = BASE / "branche.txt"
 JOURNAL = BASE / "journal.txt"
 VERROU = BASE / "verrou"
 TITRE_FENETRE = "Reconsigliere — réconciliation et état de la société"   # le même que dans fenetre.py
 ATTENTE = 0.5      # secondes entre deux essais quand une autre ouverture est en cours
+ESSAIS_RENOMMAGE, PAUSE_RENOMMAGE = 20, 0.5   # dix secondes : Windows refuse tant qu'un autre programme (antivirus) lit un fichier du dossier
 ATTENTE_MAX = 900  # secondes : une mise à jour avec des bibliothèques peut durer plusieurs minutes
 
 
@@ -100,26 +103,59 @@ def installer_bibliotheques(requirements: Path) -> None:
     shutil.copyfile(requirements, marqueur)
 
 
+def renommer(source: Path, but: Path) -> None:
+    for essai in range(ESSAIS_RENOMMAGE):
+        try:
+            source.rename(but)
+            return
+        except OSError:
+            if essai == ESSAIS_RENOMMAGE - 1:
+                raise
+            time.sleep(PAUSE_RENOMMAGE)
+
+
+def complet(dossier: Path) -> bool:
+    return (dossier / "src" / "reconsigliere").is_dir()
+
+
+def remettre_l_ancienne() -> None:
+    """Une mise à jour s'est arrêtée au milieu : la version d'avant reprend sa place."""
+    if complet(APP) or not complet(ANCIEN):
+        return
+    shutil.rmtree(APP, ignore_errors=True)
+    renommer(ANCIEN, APP)
+    journaliser("mise à jour interrompue : la version d'avant est remise en place")
+
+
+def programme_a_ouvrir() -> Path | None:
+    """Le dossier de la version installée ; celui de la version d'avant si elle n'a pas pu être remise à sa place."""
+    return next((d for d in (APP, ANCIEN) if complet(d)), None)
+
+
 def mettre_a_jour(sha: str, afficher) -> None:
     afficher("Téléchargement de la nouvelle version…")
     contenu = requete(f"https://codeload.github.com/{DEPOT}/zip/{sha}")
     temporaire = BASE / "app.nouveau"
-    ancien = BASE / "app.ancien"
-    for d in (temporaire, ancien):
+    remettre_l_ancienne()   # avant d'effacer « app.ancien » : c'est peut-être la seule version qui reste
+    for d in (temporaire, ANCIEN):
         shutil.rmtree(d, ignore_errors=True)
     with zipfile.ZipFile(io.BytesIO(contenu)) as z:
         z.extractall(temporaire)
     racines = [p for p in temporaire.iterdir() if p.is_dir()]
-    if len(racines) != 1 or not (racines[0] / "src" / "reconsigliere").is_dir():
+    if len(racines) != 1 or not complet(racines[0]):
         raise RuntimeError("archive inattendue")
     afficher("Installation des bibliothèques…")
     installer_bibliotheques(racines[0] / "requirements.txt")
     if APP.exists():
-        APP.rename(ancien)
-    racines[0].rename(APP)
-    shutil.rmtree(temporaire, ignore_errors=True)
-    shutil.rmtree(ancien, ignore_errors=True)
+        renommer(APP, ANCIEN)
+    try:
+        renommer(racines[0], APP)
+    except OSError:
+        remettre_l_ancienne()
+        raise
     FICHIER_VERSION.write_text(sha, encoding="utf-8")
+    for d in (temporaire, ANCIEN):
+        shutil.rmtree(d, ignore_errors=True)
     journaliser(f"mise à jour vers {sha}")
     # Le lanceur se met lui-même à jour pour la prochaine ouverture.
     nouveau_lanceur = APP / "windows" / "demarrer.pyw"
@@ -192,6 +228,10 @@ def verifier_mise_a_jour() -> None:
         journaliser("mise à jour impossible :\n" + traceback.format_exc())
     finally:
         ecran.fermer()
+    try:
+        remettre_l_ancienne()
+    except OSError:
+        journaliser("la version d'avant s'ouvre depuis app.ancien :\n" + traceback.format_exc())
 
 
 def ramener_fenetre() -> bool:
@@ -239,12 +279,13 @@ def prendre_verrou():
 
 
 def ouvrir() -> None:
-    if not (APP / "src" / "reconsigliere").is_dir():
+    programme = programme_a_ouvrir()
+    if programme is None:
         import tkinter.messagebox as mb
         mb.showerror("Reconsigliere", "Le programme n'est pas installé et la mise à jour a échoué.\n"
                                       f"Vérifie la connexion internet, puis relance.\n\nDétails : {JOURNAL}")
         return
-    sys.path.insert(0, str(APP / "src"))
+    sys.path.insert(0, str(programme / "src"))
     os.environ["RECONSIGLIERE_COMMIT"] = lire(FICHIER_VERSION)[:7]
     from reconsigliere import fenetre
     fenetre.lancer()

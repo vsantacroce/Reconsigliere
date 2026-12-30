@@ -11,6 +11,8 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
+| LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
 | LP-0056 | 30.12.2026 | La version 0.32.0 est en service |
 | LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
@@ -68,6 +70,25 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
+
+- **Type** : correction
+- **Ce qu'on a fait** : Le lanceur réessaie quand Windows refuse de renommer un dossier, puis remet et ouvre la version d'avant (0.33.1, D114).
+- **Pourquoi** : À l'installation de la 0.33.0, Windows a refusé un renommage : il ne restait aucune version à ouvrir jusqu'à la relance.
+- **Dans quel but** : Le programme s'ouvre toujours, même si une mise à jour échoue.
+- **Preuves** : Six essais dans `tests/test_mise_a_jour.py`, qui échouaient avant la correction.
+- **Non vérifié / reste à faire** : L'antivirus est la cause probable, pas prouvée. Pas essayé sous Windows. Accord de V pour installer. L'ancien lanceur installe encore cette version ; le nouveau sert à l'ouverture suivante.
+
+## LP-0058 — La version 0.33.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation de la télécommande et du nom de l'employé en haut (LP-0057).
+- **Pourquoi** : V a accepté l'installation après l'aperçu sur son PC.
+- **Dans quel but** : Que V demande dans la discussion et voie le changement dans le programme ouvert.
+- **Preuves** : [demande 41](https://github.com/vsantacroce/reconsigliere/pull/41), commit c7566f0. Copie datée faite avant ; après l'installation, 146 fichiers de données sur 146 identiques et la page validée inchangée. Relevé bancaire affiché par la télécommande dans le vrai programme en 0,9 seconde, avec le dossier OneDrive réel.
+- **Non vérifié / reste à faire** : Une modification et un verrou par la télécommande dans le vrai programme. La mise à jour a échoué une fois avant de réussir (LP-0059). Ensuite Banques et Assurances.
+- **Décisions de V** : « Oui, installer. »
 
 ## LP-0057 — La télécommande et le nom de l'employé en haut · 30.12.2026
 
@@ -597,17 +618,21 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Télécommande et nom de l'employé en haut : aperçu à regarder sur son PC, puis accord pour installer (LP-0044, LP-0057).
+2. Correction de la mise à jour, 0.33.1 : accord pour installer (LP-0059).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
 **À faire par V dans la fenêtre**
 
-4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
+4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
 5. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
 6. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
 7. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+
+**À construire**
+
+8. Télécommande : modifier Banques et Assurances, puis les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

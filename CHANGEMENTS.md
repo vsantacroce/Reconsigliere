@@ -1,5 +1,9 @@
 # Changements
 
+## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
+
+- Si Windows refuse de mettre la nouvelle version en place, le programme réessaie, puis ouvre la version d'avant. La mise à jour est retentée à l'ouverture suivante.
+
 ## 0.33.0 — la télécommande, et le nom de l'employé en haut
 
 - Le nom de l'employé ouvert est écrit en haut, à côté de l'année.
