@@ -52,7 +52,7 @@ ASSURANCES = {a.cle: a for a in [
               (PLAFOND,), aide="La police donne souvent des pour mille : 14.09 ‰ s'écrit 1.409."),
     Assurance("pgm", "Perte de gain maladie (PGM)", (("Perte de gain maladie", "LAAC SAL", "LAAC EMP"),), (PLAFOND,),
               aide="Écris 0 si cette assurance n'existait pas cette année-là."),
-    Assurance("lpp", "LPP", unite="CHF", aide="Montant par mois pour chaque employé. Écris 0 pour un employé sans LPP."),
+    Assurance("lpp", "LPP", unite="CHF"),
 ]}
 
 

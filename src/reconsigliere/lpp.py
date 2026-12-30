@@ -1,0 +1,122 @@
+"""La LPP mois par mois : ce que montre la liste des employés, ce qui s'écrit dans un mois, et le verrou d'un employé pour un mois.
+
+Le fichier garde des séries « valable dès tel mois » (voir assurances.py). Ici, on les lit et on les écrit comme douze mois. Un mois vide
+n'est pas un zéro. Un mois verrouillé est une page de l'historique, avec la copie de ses deux montants.
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass
+
+from . import assurances, config, employes, verification
+from .assurances import MOIS
+
+PREFIXE = "lpp_"
+
+
+@dataclass
+class Resume:
+    """La ligne d'un employé dans la liste."""
+    sal: float | None        # les montants du mois connu le plus récent
+    emp: float | None
+    connus: list[int]        # les mois (1 à 12) dont les deux montants sont écrits
+    differe: bool            # les mois connus n'ont pas tous les mêmes montants
+
+
+# ------------------------------------------------------------ douze mois ↔ séries
+
+def noms(series: list[dict], champ: str = "textes") -> list[str]:
+    return list(dict.fromkeys(code.rsplit("|", 1)[0] for p in series for code in p[champ]))
+
+
+def du_mois(series: list[dict], mois: int, champ: str = "textes") -> dict:
+    return [p for p in series if p["des"] <= mois][-1][champ]
+
+
+def douze(series: list[dict], nom: str, champ: str = "textes") -> list[tuple]:
+    """[(part de l'employé, part de l'employeur)] de janvier à décembre."""
+    codes = assurances.codes_lpp(nom)
+    return [tuple(du_mois(series, m, champ).get(c) for c in codes) for m, _nom in enumerate(MOIS, 1)]
+
+
+def _reunir(series: list[dict]) -> list[dict]:
+    """Deux séries qui se suivent et disent la même chose n'en font qu'une."""
+    gardees: list[dict] = []
+    for p in series:
+        if not gardees or p["textes"] != gardees[-1]["textes"]:
+            gardees.append(p)
+    return gardees
+
+
+def poser(series: list[dict], mois: int, valeurs: dict[str, str]) -> list[dict]:
+    """Les séries, avec ces cases changées pour ce mois seulement."""
+    par_mois = [copy.deepcopy(du_mois(series, m)) for m, _nom in enumerate(MOIS, 1)]
+    par_mois[mois - 1].update(valeurs)
+    return _reunir([{"des": m, "textes": t} for m, t in enumerate(par_mois, 1)])
+
+
+def pareilles(a: list[dict], b: list[dict]) -> bool:
+    """Les mêmes montants chaque mois, même si les séries ne sont pas coupées aux mêmes mois."""
+    return bool(a) == bool(b) and (not a or all(du_mois(a, m) == du_mois(b, m) for m, _nom in enumerate(MOIS, 1)))
+
+
+def resumer(mois: list[tuple]) -> Resume:
+    connus = [m for m, paire in enumerate(mois, 1) if None not in paire]
+    paires = [mois[m - 1] for m in connus]
+    sal, emp = paires[-1] if paires else (None, None)
+    return Resume(sal, emp, connus, len(set(paires)) > 1)
+
+
+def periode(connus: list[int]) -> str:
+    """« janv. à juin », ou « 4 mois sur 12 » s'il y a un trou. Vide pour une année entière."""
+    if len(connus) == len(MOIS):
+        return ""
+    if not connus:
+        return "aucun mois"
+    if connus[-1] - connus[0] + 1 != len(connus):
+        return f"{len(connus)} mois sur {len(MOIS)}"
+    premier, dernier = MOIS[connus[0] - 1], MOIS[connus[-1] - 1]
+    return f"{premier} à {dernier}" if premier != dernier else premier
+
+
+def manquants(contenu: dict) -> list[str]:
+    """Ce qui manque, en peu de mots : les mois vides pour tous, puis les employés à qui il manque autre chose."""
+    vides = {nom: {m for m, p in enumerate(douze(contenu["periodes"], nom, "valeurs"), 1) if None in p} for nom in noms(contenu["periodes"], "valeurs")}
+    if not vides:
+        return ["tous les montants"]
+    tous = set.intersection(*vides.values())
+    return ([periode(sorted(tous)) or "tous les montants"] if tous else []) + [nom for nom, v in vides.items() if v - tous]
+
+
+# ------------------------------------------------------------ verrou d'un employé pour un mois
+
+def page(nom: str, annee: int, mois: int) -> str:
+    """Le nom d'un mois dans l'historique des vérifications."""
+    return f"{assurances.ONGLET}/{PREFIXE}{employes.cle(nom)}_{mois:02d}/{annee}"
+
+
+def contenu(nom: str, annee: int, mois: int, paire: tuple, document: dict | None) -> dict:
+    """Ce que garde la copie d'un mois. Le PDF y est noté, mais une facture ajoutée plus tard ne change pas les montants."""
+    return {"employe": nom, "annee": annee, "mois": mois, "sal": paire[0], "emp": paire[1], "document": document}
+
+
+def valeurs(c: dict) -> dict:
+    return {f"LPP {MOIS[c['mois'] - 1]}, employé": c["sal"], f"LPP {MOIS[c['mois'] - 1]}, employeur": c["emp"]}
+
+
+def verrous(annee: int) -> dict[str, verification.Etat]:
+    """{nom de la page : état} des mois verrouillés de l'année."""
+    trouves = {f"{assurances.ONGLET}/{d.parent.name}/{annee}" for d in (config.DOSSIER_VERIFICATIONS / assurances.ONGLET).glob(f"{PREFIXE}*/{annee}")}
+    return {nom: e for nom in sorted(trouves) if (e := verification.etat(nom)).verrouillee}
+
+
+def verrouiller(annee: int, nom: str, les_mois: list[int]) -> None:
+    """Verrouille ces mois d'un employé, tels qu'ils sont enregistrés."""
+    lu = assurances.lire("lpp", annee)
+    mois = douze(lu["periodes"], nom, "valeurs")
+    for m in les_mois:
+        if None in mois[m - 1]:
+            raise assurances.SaisieInvalide(f"{nom}, {MOIS[m - 1]} : un montant manque.")
+    for m in les_mois:
+        verification.verifier(page(nom, annee, m), contenu(nom, annee, m, mois[m - 1], lu["document"]))

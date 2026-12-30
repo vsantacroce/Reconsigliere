@@ -1,0 +1,205 @@
+"""Les cases de la page LPP : la liste des employés pour l'année, puis les douze mois d'un employé, chacun avec son cadenas."""
+
+from __future__ import annotations
+
+import tkinter as tk
+from tkinter import StringVar, messagebox, ttk
+
+from .affichage import px
+from . import assurances, bandeau_verification, cadenas, lpp, saisie_assurance, tableaux, verification
+from .assurances import MOIS
+
+CADENAS = 17                 # valeur fixe : hauteur du cadenas dans une ligne, à 100 %
+FOND_ORANGE = "#ffe2b8"      # les mois ne sont pas tous pareils
+CREUX = "#98a2b3"            # un mois sans montant
+
+
+class VueLpp:
+    """`o` : la page Assurances, qui garde la saisie (`o.saisie`) et l'enregistre."""
+
+    def __init__(self, o, parent) -> None:
+        self.o, self.parent = o, parent
+        self.employe = ""                      # vide : la liste
+        self.fond = ttk.Style(parent).lookup("TFrame", "background") or parent.winfo_toplevel().cget("background")
+        self.vars: dict[str, StringVar] = {}
+        self.entrees: dict[str, ttk.Entry] = {}
+
+    # ------------------------------------------------------------ outils
+
+    def _texte(self, r: int, c: int, texte: str, fond: str = "", gras: bool = False, couleur: str = "", colle: str = "e") -> tk.Label:
+        etiquette = tk.Label(self.parent, text=texte, font=tableaux.GRAS if gras else tableaux.NORMAL, anchor=colle, padx=px(6), pady=px(4))
+        etiquette.configure(background=fond or self.fond)
+        if couleur:
+            etiquette.configure(foreground=couleur)
+        etiquette.grid(row=r, column=c, sticky="ew", padx=1, pady=1)
+        return etiquette
+
+    @staticmethod
+    def _chf(v: float | None) -> str:
+        return "–" if v is None else f"{v:,.2f}".replace(",", "'")
+
+    def _nombres(self, nom: str) -> list[tuple]:
+        """Les douze mois en nombres ; une case qui n'est pas un nombre compte comme vide."""
+        def lu(t):
+            try:
+                return assurances.nombre(t or "", "CHF")
+            except assurances.SaisieInvalide:
+                return None
+        return [tuple(lu(t) for t in paire) for paire in lpp.douze(self.o.saisie, nom)]
+
+    def montrer(self) -> None:
+        for w in self.parent.winfo_children():
+            w.destroy()
+        self.vars, self.entrees = {}, {}
+        self.fermes = lpp.verrous(self.o.annee)
+        if self.employe not in lpp.noms(self.o.saisie):
+            self.employe = ""
+        self.o.montrer_annee(not self.employe)
+        self._detail() if self.employe else self._liste()
+
+    def ouvrir(self, nom: str) -> None:
+        self.employe = nom
+        self.o._montrer_serie(self.o.serie)
+
+    # ------------------------------------------------------------ la liste
+
+    def _liste(self) -> None:
+        for c, t in enumerate(["", "Employé", "Employeur", "Total, CHF", "Mois connus", ""]):
+            self._texte(0, c, t, couleur=bandeau_verification.GRIS, colle="w" if c > 3 else "e")
+        sommes, r = [0.0, 0.0], 0
+        for r, nom in enumerate(lpp.noms(self.o.saisie), 1):
+            x = lpp.resumer(self._nombres(nom))
+            fond = FOND_ORANGE if x.differe else ""
+            total = None if x.sal is None else x.sal + x.emp
+            ligne = [self._texte(r, 0, nom, couleur=bandeau_verification.BLEU, colle="w"),
+                     *(self._texte(r, c, self._chf(v), fond) for c, v in enumerate((x.sal, x.emp, total), 1)),
+                     self._texte(r, 4, lpp.periode(x.connus), couleur=bandeau_verification.GRIS if len(x.connus) == len(MOIS) else bandeau_verification.ORANGE, colle="w")]
+            pages = [lpp.page(nom, self.o.annee, m) for m, _t in enumerate(MOIS, 1)]
+            n = sum(p in self.fermes for p in pages)
+            if n:
+                juste = all(self._intact(nom, m) for m, p in enumerate(pages, 1) if p in self.fermes)
+                ton = bandeau_verification.VERT if juste and n == len(pages) else bandeau_verification.GRIS if juste else bandeau_verification.ORANGE
+                verrou = self._texte(r, 5, f" {n}/{len(MOIS)}", couleur=ton, colle="w")
+                verrou.configure(image=cadenas.image(verrou, True, ton, CADENAS), compound="left")
+                ligne.append(verrou)
+            for w in ligne:
+                w.configure(cursor="hand2")
+                w.bind("<Button-1>", lambda _e, n=nom: self.ouvrir(n))
+            for i, v in enumerate((x.sal, x.emp)):
+                sommes[i] += v or 0
+        self._texte(r + 1, 0, "Total", gras=True, colle="w")
+        for c, v in enumerate((*sommes, sum(sommes)), 1):
+            self._texte(r + 1, c, self._chf(v), gras=True)
+
+    # ------------------------------------------------------------ un employé
+
+    def _intact(self, nom: str, m: int) -> bool:
+        """Le mois verrouillé dit encore la même chose que sa copie."""
+        e = self.fermes[lpp.page(nom, self.o.annee, m)]
+        if not (e.verifiee and e.intacte):
+            return False
+        c = e.evenement["contenu"]
+        return (c["sal"], c["emp"]) == self._nombres(nom)[m - 1]
+
+    def _detail(self) -> None:
+        nom, annee = self.employe, self.o.annee
+        haut = ttk.Frame(self.parent)
+        haut.grid(row=0, column=0, columnspan=6, sticky="ew", pady=(0, 8))
+        ttk.Button(haut, text="←  Tous les employés", command=lambda: self.ouvrir("")).pack(side="left")
+        ttk.Label(haut, text=f"{nom}, {annee}", style="ListeBanque.TLabel").pack(side="left", padx=(12, 0))
+        for c, t in enumerate(["", "Employé", "Employeur", "Total, CHF"]):
+            self._texte(1, c, t, couleur=bandeau_verification.GRIS)
+        nombres, codes = self._nombres(nom), assurances.codes_lpp(nom)
+        recent = lpp.resumer(nombres)
+        self.totaux, self.libelles = {}, {}
+        for m, paire in enumerate(nombres, 1):
+            r, nom_page = m + 1, lpp.page(nom, annee, m)
+            ferme = nom_page in self.fermes
+            self.libelles[m] = self._texte(r, 0, MOIS[m - 1].capitalize(), colle="w")
+            for c, code in enumerate(codes, 1):
+                if ferme or self.o.verrouillee:   # rien à écrire : le montant, sans case
+                    self._texte(r, c, self._chf(paire[c - 1]))
+                    continue
+                v = StringVar(master=self.o.f.tk, value=lpp.douze(self.o.saisie, nom)[m - 1][c - 1] or "")
+                e = ttk.Entry(self.parent, textvariable=v, width=10, justify="right")
+                e.grid(row=r, column=c, padx=(0, 6), pady=2)
+                v.trace_add("write", lambda *_a, m=m, code=code, v=v: self._ecrire(m, code, v.get()))
+                self.vars[f"{m}|{code}"], self.entrees[f"{m}|{code}"] = v, e
+            self.totaux[m] = self._texte(r, 3, "")
+            if not self.o.verrouillee:
+                self._cadenas(r, m, ferme)
+            if not (ferme or self.o.verrouillee) and m < len(MOIS):
+                fleche = self._texte(r, 5, "↓ recopier", couleur=bandeau_verification.BLEU, colle="w")
+                fleche.configure(cursor="hand2")
+                fleche.bind("<Button-1>", lambda _e, m=m: self._recopier(m))
+        r = len(MOIS) + 2
+        self._texte(r, 0, "Année", gras=True, colle="w")
+        self.annuels = [self._texte(r, c, "", gras=True) for c in (1, 2, 3)]
+        if not self.o.verrouillee:
+            ouverts = [m for m in recent.connus if lpp.page(nom, annee, m) not in self.fermes]
+            tous = ttk.Button(haut, text=f"Verrouiller {len(ouverts)} mois" if ouverts else "Verrouiller", style="Verrou.TButton", compound="left",
+                              command=lambda: self._verrouiller(ouverts))
+            tous.configure(image=(cadenas.image(tous, True, bandeau_verification.GRIS), "disabled", cadenas.image(tous, True, bandeau_verification.INACTIF)))
+            tous.state(["!disabled" if ouverts else "disabled"])
+            tous.pack(side="right")
+            if not any(lpp.page(nom, annee, m) in self.fermes for m, _t in enumerate(MOIS, 1)):
+                ttk.Button(self.parent, text="Retirer cet employé", command=lambda: self.o._retirer_employe(nom)).grid(
+                    row=r + 1, column=0, columnspan=6, sticky="w", pady=(10, 0))
+        self._peindre()
+
+    def _cadenas(self, r: int, m: int, ferme: bool) -> None:
+        juste = ferme and self._intact(self.employe, m)
+        ton = bandeau_verification.VERT if juste else bandeau_verification.ORANGE if ferme else CREUX
+        b = tk.Label(self.parent, image=cadenas.image(self.parent, ferme, ton, CADENAS), compound="left", cursor="hand2", foreground=ton, background=self.fond,
+                     font=tableaux.NORMAL, text=(" Verrouillé" if juste else " À revoir") if ferme else "")
+        b.grid(row=r, column=4, sticky="w", padx=(6, 0))
+        b.bind("<Button-1>", lambda _e: self._deverrouiller(m) if ferme else self._verrouiller([m]))
+
+    def _peindre(self) -> None:
+        """Les totaux, et en orange les mois qui ne sont pas comme le plus récent."""
+        nombres = self._nombres(self.employe)
+        recent = lpp.resumer(nombres)
+        for m, (sal, emp) in enumerate(nombres, 1):
+            total = None if None in (sal, emp) else sal + emp
+            autre = total is not None and (sal, emp) != (recent.sal, recent.emp)
+            self.totaux[m].configure(text=self._chf(total))
+            fond = FOND_ORANGE if autre else self.fond
+            for w in (self.totaux[m], self.libelles[m]):
+                w.configure(background=fond)
+        for etiquette, v in zip(self.annuels, (sum(p[0] or 0 for p in nombres), sum(p[1] or 0 for p in nombres), sum((p[0] or 0) + (p[1] or 0) for p in nombres))):
+            etiquette.configure(text=self._chf(v))
+
+    # ------------------------------------------------------------ gestes
+
+    def _ecrire(self, m: int, code: str, texte: str) -> None:
+        self.o.saisie = lpp.poser(self.o.saisie, m, {code: texte})
+        self.o._saisie_changee()
+        self._peindre()
+
+    def _recopier(self, m: int) -> None:
+        """Ce mois est recopié sur les suivants, sauf ceux qui sont verrouillés."""
+        valeurs = dict(zip(assurances.codes_lpp(self.employe), lpp.douze(self.o.saisie, self.employe)[m - 1]))
+        for suivant in range(m + 1, len(MOIS) + 1):
+            if lpp.page(self.employe, self.o.annee, suivant) not in self.fermes:
+                self.o.saisie = lpp.poser(self.o.saisie, suivant, valeurs)
+        self.o._montrer_serie(self.o.serie)
+
+    def _verrouiller(self, les_mois: list[int]) -> None:
+        """Ce qui est à l'écran est enregistré, puis verrouillé : un seul clic."""
+        if not self.o.enregistre or self.o._modifie():
+            if not self.o._enregistrer():
+                return
+        try:
+            lpp.verrouiller(self.o.annee, self.employe, les_mois)
+        except (assurances.SaisieInvalide, verification.PageVerrouillee, OSError) as e:
+            messagebox.showwarning("Assurances", str(e), parent=self.o.f.tk)
+        self.o._apres_verification()
+
+    def _deverrouiller(self, m: int) -> None:
+        try:
+            verification.revoquer(lpp.page(self.employe, self.o.annee, m))
+        except ValueError:
+            pass   # déjà déverrouillé sur un autre PC : la page se relit
+        except OSError as e:
+            messagebox.showerror("Assurances", str(e), parent=self.o.f.tk)
+        self.o._apres_verification()
