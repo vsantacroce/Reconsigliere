@@ -36,13 +36,13 @@ COLONNES_COMPTES = [("Compte", 90, "w"), ("Verrouillé jusqu'à", 125, "w"), ("S
 COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
                     ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
                     ("Note", 180, "w")]
-COLONNES_MOIS = [("Mois", 86, "w"), ("État", 192, "w"), ("Transactions", 100, "e"), ("Solde au début", 112, "e"), ("Entrées", 100, "e"),
+COLONNES_MOIS = [("Mois", 86, "w"), ("État", 200, "w"), ("Transactions", 100, "e"), ("Solde au début", 112, "e"), ("Entrées", 100, "e"),
                  ("Sorties", 100, "e"), ("Solde à la fin", 104, "e")]
 MOIS_ETROIT, MOIS_LARGE = 2, 3   # colonnes des mois toujours visibles, et quand la fenêtre est large ; les autres en faisant défiler
-COLONNES_ECRITURES = [("Date", 84, "w"), ("Transaction", 136, "w"), ("Entrée", 88, "e"), ("Sortie", 88, "e"), ("Solde", 88, "e")]
+COLONNES_ECRITURES = [("Date", 84, "w"), ("Transaction", 128, "w"), ("Entrée", 88, "e"), ("Sortie", 88, "e"), ("Solde", 88, "e")]
 COLONNES_TOUTES = [("Date", 100, "w"), ("Compte", 90, "w"), ("Transaction", 300, "w"), ("Entrée", 100, "e"), ("Sortie", 100, "e"), ("Solde", 100, "e")]
 TOTAUX_DU_MOIS = [("solde_debut", "Solde au début"), ("entrees", "Entrées"), ("sorties", "Sorties"), ("solde_fin", "Solde à la fin")]
-COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 68, "e"), ("Envoyé", 112, "e")]
+COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 58, "e"), ("Envoyé", 112, "e")]
 COLONNES_VERSEMENTS = [("Étiquettes", 170, "w"), ("Envoyé", 82, "e"), ("Date", 88, "w"), ("Compte", 74, "w"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
