@@ -31,7 +31,7 @@ Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_e
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/telecommande.py` (194 lignes)
+- **Fichier :** `src/reconsigliere/telecommande.py` (198 lignes)
 - **Dépend de :** [config](config.md), [contrats](contrats.md), [nuage](nuage.md)
 - **Utilisé par :** [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md), [saisie_employe](saisie_employe.md)
 - **Bibliothèques externes :** aucune
