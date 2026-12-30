@@ -14,7 +14,8 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, lpp, navigation, notes, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine, vue_notes
+from . import (annee_choisie, assurances, bandeau_verification, config, employes, exercices, impot_source, lpp, navigation, notes, onglet_etapes, presence, tableaux,
+               telecommande, verification, vue_chaine, vue_notes)
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
@@ -41,7 +42,7 @@ class Cadenas:
     verifiee: Callable[[], bool]
     empeche: Callable[[], str]   # pourquoi le bouton est gris ; vide : V peut cliquer
     agir: Callable[[], None]
-    bilan: str = ""   # ce que V doit savoir avant de cliquer
+    bilan: str = ""   # ce que V doit savoir du verrou
 
 
 class Pilote:
@@ -94,6 +95,10 @@ class Pilote:
             self.occupe = False
 
     def _suivre(self, maintenant: datetime) -> None:
+        if self.question and not self.question["cadenas"].verifiee():   # V a répondu avec le bouton de la page
+            q, self.question = self.question, None
+            self.cacher()
+            self._dire_ouvert(q, "Déverrouillé par V avec le bouton de la page.")
         if self.lieu_bande is not None and navigation.lieu(self.f) != self.lieu_bande and not self.attente:
             if self.question:
                 self._abandonner_question("V est allé sur une autre page.")
@@ -160,7 +165,7 @@ class Pilote:
                  telecommande.LANCER: self.actions.lancer, telecommande.OUVRIR: self.actions.ouvrir, telecommande.JOURNAL: self.actions.ajouter_journal,
                  telecommande.ANNEE: self.actions.changer_annee, telecommande.REGLE: self.actions.changer_regle,
                  telecommande.NOTER: self._ecrire_note, telecommande.MODIFIER_NOTE: self._ecrire_note, telecommande.EFFACER_NOTE: self._ecrire_note,
-                 telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
+                 telecommande.VERROUILLER: self._verrouiller, telecommande.DEVERROUILLER: self._demander_ouverture}[action]
         try:
             if action not in telecommande.SANS_TRACE:
                 telecommande.repondre(demande["id"], self.pc, COMMENCEE)   # si cette ligne échoue, rien n'est commencé
@@ -211,6 +216,8 @@ class Pilote:
                   "verifiee": bandeau.etat.verifiee if bandeau else None, "saisie_en_attente": self._en_saisie() is not None}
         if page == "releve_bancaire" and self.f.banques.mois:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
+        if page == "impot_source" and self.f.impot_source.fermes:
+            trouve["mois_verrouilles"] = list(self.f.impot_source.fermes)
         if onglet == "banques" and trouve["compte"]:
             trouve["lignes"] = self.f.banques.lignes_choisies() or ""
             if self.f.banques.lieu()[2] == EMPLOYES:
@@ -236,8 +243,10 @@ class Pilote:
         lpp_employe = page == "salaires/assurances" and demande.get("assurance") == "lpp" and "employe" in demande
         if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre and not (lpp_employe and c == "employe")), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
-        if "mois" in demande and not ((lpp_employe or (page in ("releve_bancaire", "impot_source") and genre in demande)) and 1 <= demande["mois"] <= len(releve.MOIS)):
-            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte, à l'impôt à la source d'un employé et à un employé de la LPP.")
+        verrou_impot = page == "impot_source" and "employe" not in demande and demande.get("action") in (telecommande.VERROUILLER, telecommande.DEVERROUILLER)
+        if "mois" in demande and not ((lpp_employe or verrou_impot or (page in ("releve_bancaire", "impot_source") and genre in demande))
+                                      and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte, à l'impôt à la source et à un employé de la LPP.")
         voulu = demande.get(genre, "")
         if not voulu:
             return ""
@@ -657,28 +666,47 @@ class Pilote:
         nom = CONTRATS[page].page.format(annee=vue_chaine.page_affichee(f, CONTRATS[page].onglet)[1], detail=detail)
         return next((b for b in f.bandeaux if b.nom == nom and b.cadre.winfo_manager()), None)
 
-    def _demander_cadenas(self, demande: dict) -> None:
-        """Ouvre la page et pose la question à V. Rien n'est verrouillé ici."""
+    def _cadenas_demande(self, demande: dict) -> Cadenas:
+        """Ouvre la page et trouve son cadenas. Refuse s'il ne peut pas bouger."""
         fermer = demande["action"] == telecommande.VERROUILLER
         if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
             raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
         mois_lpp = demande["page"] == "salaires/assurances" and "employe" in demande
         if mois_lpp and "mois" not in demande:   # sinon le cadenas serait celui de tous les employés
-            raise Refus("Un employé de la LPP se verrouille par mois : il faut aussi « mois ». Sans « employe », la question porte sur toute l'année.")
+            raise Refus("Un employé de la LPP se verrouille par mois : il faut aussi « mois ». Sans « employe », c'est toute l'année.")
         self.aller(demande)
+        impot = demande["page"] == "impot_source"
+        if impot and "mois" not in demande and not self.f.impot_source.bandeau.etat.verrouillee:
+            raise Refus("L'impôt à la source se verrouille par mois, pour tous les employés : il faut « mois ».")
         c = (self._cadenas_lpp(demande["mois"]) if mois_lpp else self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire"
-             else self._cadenas_de_l_annee() if demande["page"] == "annee" else self._cadenas_de_la_page(demande["page"]))
+             else self._cadenas_de_l_annee() if demande["page"] == "annee" else self._cadenas_de_l_impot(demande["mois"], fermer) if impot and "mois" in demande
+             else self._cadenas_de_la_page(demande["page"]))
         if c is None:
             raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
         if c.verifiee() == fermer:
             raise Refus(f"{c.titre} est déjà {'verrouillée' if fermer else 'déverrouillée'}.")
         if raison := c.empeche():
             raise Refus(f"Le bouton du cadenas est gris : {raison}")
-        verbe = "Verrouiller" if fermer else "Déverrouiller"
-        alertes = c.alertes if fermer else []
-        texte = f"{verbe} {c.titre} ?" + (f" {c.bilan}" if c.bilan else "") + (f" {len(alertes)} point(s) à vérifier : {' '.join(alertes[:5])}" if alertes else "")   # valeur fixe : comme la question du bouton
-        self.question = {"demande": demande, "cadenas": c, "fermer": fermer, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
-        self.montrer_bande(texte, [(verbe, self._valider), ("Non", self._refuser)])
+        return c
+
+    def _verrouiller(self, demande: dict) -> dict:
+        """V l'a ordonné dans la discussion : pas de clic à lui demander. L'historique garde sa phrase et sa date."""
+        depart, le = navigation.lieu(self.f), telecommande.date_de_l_ordre(demande)
+        c = self._cadenas_demande(demande)
+        with verification.sur_ordre(demande["mots"], le):
+            c.agir()
+        if not c.verifiee():
+            raise Refus("Le programme a refusé : la raison est affichée à V.")
+        points = f"{len(c.alertes)} point(s) à vérifier : {' '.join(c.alertes[:5])}" if c.alertes else ""   # valeur fixe : comme la question du bouton
+        message = " ".join(filter(None, [f"{c.titre} : verrouillé par Claude, sur ordre de V.", c.bilan, points]))
+        self.dire_fait(message, depart)
+        return {"message": message, "changements": [{"quoi": c.titre, "avant": "déverrouillée", "apres": "verrouillée"}]}
+
+    def _demander_ouverture(self, demande: dict) -> None:
+        """Pose la question à V. Rien n'est déverrouillé ici."""
+        c = self._cadenas_demande(demande)
+        self.question = {"demande": demande, "cadenas": c, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
+        self.montrer_bande(f"Déverrouiller {c.titre} ?", [("Déverrouiller", self._valider), ("Non", self._refuser)])
         self._repondre(demande, ATTENTE, "La question est posée à V dans le programme.")
 
     def _lieu_exact(self) -> tuple:
@@ -694,6 +722,16 @@ class Pilote:
                        empeche=lambda: "la page a changé." if b.nom != nom else (b.lbl_raison.cget("text") or "la page a changé.") if b.btn_action.instate(["disabled"]) else "",
                        agir=lambda: b._agir(deja_demande=True))
 
+    def _cadenas_de_l_impot(self, mois: int, fermer: bool) -> Cadenas | None:
+        """Les cadenas des mois de l'impôt : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""
+        o = self.f.impot_source
+        if o.tableau is None:
+            return None
+        annee, demandes = o._annee(), range(1, mois + 1) if fermer else [mois]
+        titre = f"{CONTRATS['impot_source'].titre}, {'jusqu\'à ' if fermer else ''}{impot_source.MOIS_ENTIERS[mois - 1]} {annee}"
+        return Cadenas(titre, (o.tableau.get("alertes") or []), verifiee=lambda: all(verification.etat(impot_source.page_du_mois(annee, m)).verifiee for m in demandes),
+                       empeche=lambda: "l'année entière est verrouillée." if o.bandeau.etat.verrouillee else "",
+                       agir=(lambda: o._verrouiller(o._ouverts(mois))) if fermer else (lambda: o.basculer(mois)))
     def _cadenas_de_l_annee(self) -> Cadenas:
         """Année comptable a son propre verrou : la verrouiller ouvre l'année suivante."""
         f, annee = self.f, self.f._annee()
@@ -743,17 +781,19 @@ class Pilote:
         if self._lieu_exact() != q["lieu"]:
             self._finir(q["demande"], ABANDONNEE, "V est allé sur une autre page.")
             return
-        raison = "la page a changé." if c.verifiee() == q["fermer"] else c.empeche()
+        raison = c.empeche() if c.verifiee() else "la page a changé."
         if raison:
             self.montrer_bande(f"Rien n'a changé : {raison}", [], ORANGE, FOND_ORANGE)
             self._finir(q["demande"], REFUSEE, f"Rien n'a changé : {raison}")
             return
         c.agir()
-        if c.verifiee() != q["fermer"]:
+        if c.verifiee():
             self._finir(q["demande"], REFUSEE, "Le programme a refusé : la raison est affichée à V.")
             return
-        etats = ("déverrouillée", "verrouillée") if q["fermer"] else ("verrouillée", "déverrouillée")
-        self._finir(q["demande"], FAITE, "V a validé dans le programme.", [{"quoi": c.titre, "avant": etats[0], "apres": etats[1]}])
+        self._dire_ouvert(q, "V a validé dans le programme.")
+
+    def _dire_ouvert(self, q: dict, message: str) -> None:
+        self._finir(q["demande"], FAITE, message, [{"quoi": q["cadenas"].titre, "avant": "verrouillée", "apres": "déverrouillée"}])
 
     def _refuser(self) -> None:
         q, self.question = self.question, None

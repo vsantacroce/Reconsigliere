@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from .affichage import px
-from . import annee_choisie, bandeau_verification, chaine, config, impot_source, onglet_etapes, petit_detail, tableaux
+from . import annee_choisie, bandeau_verification, cadenas, chaine, config, impot_source, onglet_etapes, petit_detail, tableaux, verification
 from .bandeau_verification import ROUGE
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
@@ -21,6 +21,7 @@ FOND_TITRES = "#eef1f5"
 LEGENDE_CARRES = [(BLEU, "égal au contrat, vert quand tu as vérifié cette page et celle de l'employé"),
                   (ROUGE, "différent du contrat"), (VIDE, "rien ce mois-là")]
 COTE = 13   # côté d'un carré, avant l'agrandissement de l'écran
+CADENAS = 15   # valeur fixe : hauteur du cadenas d'un mois, à 100 %
 CONTROLE, DETAIL, COMPLET = "controle", "detail", "complet"
 COLONNES_DETAIL = [("Mois", "texte"), ("Contrat, le mois", "chf"), ("Impôt, le mois", "chf"), ("Contrat, depuis janvier", "chf"),
                    ("Impôt, depuis janvier", "chf"), ("Écart des totaux", "chf")]
@@ -50,6 +51,13 @@ class OngletImpotSource:
             relire=lambda: impot_source.contenu(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
             exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement),
             cause="Le tableau a changé"))
+        self.fermes: dict[int, verification.Etat] = {}     # les mois verrouillés de l'année montrée
+        self.cadenas: dict[int, tk.Label] = {}
+        self.btn_mois = ttk.Button(self.bandeau.badge.master, text="", style="Verrou.TButton", compound="left", command=self._verrouiller_jusqu_a)
+        self.choix_mois = ttk.Combobox(self.bandeau.badge.master, state="readonly", width=10)   # le dernier mois à verrouiller
+        self.mois_voulu: tuple | None = None               # (année, mois) choisi par V, gardé si la page se réaffiche avant son clic
+        self.choix_mois.bind("<<ComboboxSelected>>", lambda _e: self._choisir_mois())
+        self.bandeau.btn_journal.configure(command=self._journal)
         self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=px(960), justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
         zone = ttk.Frame(parent)
@@ -142,7 +150,7 @@ class OngletImpotSource:
         self.arbre.delete(*self.arbre.get_children())
         for w in self.grille.winfo_children():
             w.destroy()
-        self.cases, self.montants, self.noms, self.tableau = {}, {}, {}, None
+        self.cases, self.montants, self.noms, self.tableau, self.cadenas, self.fermes = {}, {}, {}, None, {}, {}
         annee = self._annee()
         if self.f.dossier is None or annee not in self.connues:
             self.bandeau.cacher()
@@ -156,10 +164,15 @@ class OngletImpotSource:
             erreur = str(e)
         # Page vérifiée : la copie gardée par la vérification, jamais le fichier de l'année.
         tableau = self.tableau = self.bandeau.montrer(impot_source.page(annee), f"Impôt à la source {annee}", actuel, erreur)
+        if not self.bandeau.etat.verrouillee:
+            self.fermes = impot_source.verrous(annee)
+            tableau = self.tableau = self.bandeau.affiche = impot_source.tenir(tableau, annee)
         if tableau is None:
+            self._montrer_boutons()
             self.lbl_message.configure(text=f"Lecture impossible du tableau {annee} : {erreur}" if erreur else AIDE)
             self._montrer(CONTROLE)
             return
+        self._montrer_boutons()
         tableau, sans_contrats = {"annee": annee, **tableau}, ""   # une copie d'avant la version 0.21.0 n'a pas l'année
         try:
             tableau = self.tableau = impot_source.comparer(tableau)
@@ -170,6 +183,8 @@ class OngletImpotSource:
             self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],
                               tags=(x["rubrique"], *(["pair"] if x["bloc"] % 2 and x["rubrique"] != impot_source.TOTAL else [])))
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
+        if erreur and self.fermes:   # le fichier ne se lit pas : il ne reste que les mois verrouillés
+            sans_contrats = " ".join(filter(None, [f"Lecture impossible du tableau {annee} : {erreur} Seuls les mois verrouillés sont montrés.", sans_contrats]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
                                                   *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else []),
                                                   *([sans_contrats] if sans_contrats else [])]))
@@ -179,6 +194,80 @@ class OngletImpotSource:
             ligne = next((x for x in tableau.get("controle", []) if x["employe"] == self.employe), None)
             self.ouvrir_detail(ligne["employe"]) if ligne else self._montrer(CONTROLE)
 
+    # ------------------------------------------------------------ le cadenas de chaque mois
+
+    def _ouverts(self, jusqu_a: int) -> list[int]:
+        return [m for m, _nom in enumerate(impot_source.MOIS, 1) if m <= jusqu_a and m not in self.fermes]
+
+    def _montrer_boutons(self) -> None:
+        """Une année verrouillée en entier garde son bouton. Sinon : un cadenas par mois, et un bouton pour les mois finis, jusqu'à celui choisi."""
+        self.btn_mois.pack_forget()
+        self.choix_mois.pack_forget()
+        entiere = self.bandeau.etat.verrouillee
+        self.bandeau.nommer("", cacher=not entiere)
+        if entiere or self.tableau is None:
+            return
+        annee = self._annee()
+        fini = impot_source.dernier_mois_fini(annee)
+        if self.fermes:
+            etat = chaine.Chaine().etat_page(impot_source.page(annee))
+            bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{len(self.fermes)} mois sur {len(impot_source.MOIS)}"))
+        if ouverts := self._ouverts(fini):
+            self.choix_mois.configure(values=[impot_source.MOIS_ENTIERS[m - 1] for m in ouverts])
+            voulu = self.mois_voulu[1] if self.mois_voulu and self.mois_voulu[0] == annee and self.mois_voulu[1] in ouverts else ouverts[-1]
+            self.choix_mois.set(impot_source.MOIS_ENTIERS[voulu - 1])
+            self.btn_mois.configure(text="Verrouiller jusqu'à", image=cadenas.image(self.btn_mois, True, bandeau_verification.GRIS))
+            self.btn_mois.pack(side="left", padx=(12, 0), before=self.bandeau.btn_journal)
+            self.choix_mois.pack(side="left", padx=(4, 4), before=self.bandeau.btn_journal)
+
+    def _poser_cadenas(self, titres: list[tk.Label], etats: chaine.Chaine) -> None:
+        if self.bandeau.etat.verrouillee:
+            return
+        for m, titre in enumerate(titres, 1):
+            ferme = m in self.fermes
+            ton = bandeau_verification.couleur(impot_source.page_du_mois(self._annee(), m), bandeau_verification.ORANGE, etats) if ferme else SEPARE
+            c = self.cadenas[m] = tk.Label(titre, image=cadenas.image(self.grille, ferme, ton, CADENAS), background=FOND_TITRES, cursor="hand2", borderwidth=0)
+            c.place(x=px(4), rely=0.5, anchor="w")  # valeur fixe : au milieu de la hauteur
+            c.bind("<Button-1>", lambda _e, m=m: self.basculer(m))
+
+    def basculer(self, mois: int) -> None:
+        """Un clic sur le cadenas : ce mois se verrouille, ou s'ouvre."""
+        if mois in self.fermes:
+            self._essayer(lambda: verification.revoquer(impot_source.page_du_mois(self._annee(), mois)))
+        else:
+            self._verrouiller([mois])
+
+    def _choisir_mois(self) -> None:
+        self.mois_voulu = self._annee(), impot_source.MOIS_ENTIERS.index(self.choix_mois.get()) + 1
+        self.choix_mois.selection_clear()
+
+    def _verrouiller_jusqu_a(self) -> None:
+        self._verrouiller(self._ouverts(impot_source.MOIS_ENTIERS.index(self.choix_mois.get()) + 1))
+
+    def _verrouiller(self, les_mois: list[int]) -> None:
+        self._essayer(lambda: impot_source.verrouiller(self._annee(), les_mois, self.tableau))
+
+    def _essayer(self, geste) -> None:
+        try:
+            geste()
+        except (impot_source.MoisChange, impot_source.FormatInconnu, impot_source.FichierOuvert, verification.PageVerrouillee, ValueError) as e:
+            messagebox.showwarning(bandeau_verification.TITRE, str(e), parent=self.f.tk)
+        except OSError as e:
+            messagebox.showerror(bandeau_verification.TITRE, f"Enregistrement impossible : {e}", parent=self.f.tk)
+        self._afficher()
+
+    def _journal(self) -> None:
+        """Le journal de l'année, ou celui de ses mois dès qu'un mois a été verrouillé."""
+        annee = self._annee()
+        pages = [(f", {nom}", impot_source.page_du_mois(annee, m)) for m, nom in enumerate(impot_source.MOIS_ENTIERS, 1)]
+        du_mois = [(x["le"], f"{bandeau_verification.dire_action(x)}{nom}", x["explication"]) for nom, p in pages for x in verification.journal(p)[0]]
+        if not du_mois:
+            self.bandeau._journal()
+            return
+        de_l_annee = [(x["le"], f"{bandeau_verification.dire_action(x)}, année entière", x["explication"])
+                      for x in verification.journal(impot_source.page(annee))[0]]
+        bandeau_verification.JournalSimple(self.f.tk, f"Impôt à la source {annee}", sorted([*du_mois, *de_l_annee], key=lambda x: x[0], reverse=True))
+
     # ------------------------------------------------------------ un petit carré par mois
 
     @staticmethod
@@ -186,15 +275,27 @@ class OngletImpotSource:
         return tk.Frame(parent, width=px(COTE), height=px(COTE), background=couleur)
 
     @staticmethod
-    def _couleur_egal(employe: str, annee: int, etats: chaine.Chaine) -> str:
-        """Vert si V a vérifié les deux pages comparées, celle-ci et celle de l'employé : des chiffres égaux ne suffisent pas."""
-        couleurs = [bandeau_verification.couleur(p, BLEU, etats) for p in (impot_source.page(annee), impot_source.employes.page(employe, annee))]
-        return BLEU if BLEU in couleurs else couleurs[0]
+    def _couleur_egal(employe: str, annee: int, etats: chaine.Chaine, verts: int) -> str:
+        """Vert si V a vérifié les deux pages comparées, celle-ci et celle de l'employé : des chiffres égaux ne suffisent pas.
+        `verts` : les mois de cette page vérifiés, janvier compris, sans trou jusqu'au mois comparé (les totaux partent de janvier)."""
+        return bandeau_verification.couleur(impot_source.employes.page(employe, annee), BLEU, etats) if verts else BLEU
+
+    @staticmethod
+    def _mois_verts(annee: int, etats: chaine.Chaine) -> int:
+        """Jusqu'à quel mois, depuis janvier, V a tout vérifié : 12 pour une année entière."""
+        if bandeau_verification.couleur(impot_source.page(annee), BLEU, etats) != BLEU:
+            return len(impot_source.MOIS)
+        fermes = impot_source.verrous(annee)
+        rouverts = (m for m, _nom in enumerate(impot_source.MOIS, 1)
+                    if m not in fermes or bandeau_verification.couleur(impot_source.page_du_mois(annee, m), BLEU, etats) == BLEU)
+        return next(rouverts, len(impot_source.MOIS) + 1) - 1
 
     def _afficher_controle(self, tableau: dict) -> None:
-        for c, titre in enumerate(("Employé", "", *impot_source.MOIS, "Total")):
-            self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 1)  # valeur fixe : les mois commencent à la troisième colonne
+        titres = [self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 1)  # valeur fixe : les mois commencent à la troisième colonne
+                  for c, titre in enumerate(("Employé", "", *impot_source.MOIS, "Total"))]
         jusqu_a, etats = impot_source.dernier_mois(tableau), chaine.Chaine()
+        self._poser_cadenas(titres[2:-1], etats)
+        verts = self._mois_verts(tableau["annee"], etats)
         impots = self._impots(tableau)
         r = 1
         for x in tableau["controle"]:
@@ -209,11 +310,11 @@ class OngletImpotSource:
             self._montants(r + 2, "Impôt", impots.get(x["employe"], []), BLANC, x["employe"], zeros=salaires)
             self._cellule(r + 3, 1, "Contrôle", BLANC)
             self._cellule(r + 3, 14, "", BLANC)
-            egal = self._couleur_egal(x["employe"], tableau["annee"], etats)
+            egal = self._couleur_egal(x["employe"], tableau["annee"], etats, verts)
             for m, etat in enumerate(impot_source.etats(x, jusqu_a)):
                 fond = tk.Frame(self.grille, background=BLANC, cursor="hand2")
                 fond.grid(row=r + 3, column=m + 2, sticky="nsew", padx=(0, 1), pady=(0, 1))
-                case = self._carre(fond, egal if etat == impot_source.EGAL else COULEURS[etat])
+                case = self._carre(fond, egal if etat == impot_source.EGAL and m < verts else COULEURS[etat])
                 case.pack(pady=px(3))
                 for w in (fond, case):
                     w.bind("<Button-1>", lambda _e, cle=x["employe"]: self.ouvrir_detail(cle))
@@ -306,7 +407,7 @@ class OngletImpotSource:
             texte += " Cette personne n'a pas de contrat cette année-là dans « Données de l'employé »."
         elif not x["dans_tableau"]:
             texte += " Selon ses données, elle est soumise à l'impôt à la source, mais elle n'est pas dans le tableau."
-        if x["connu"] and self._couleur_egal(employe, self.tableau["annee"], chaine.Chaine()) == BLEU:
+        if x["connu"] and self._couleur_egal(employe, self.tableau["annee"], (lus := chaine.Chaine()), self._mois_verts(self.tableau["annee"], lus)) == BLEU:
             texte += " Rien n'est vert tant que cette page et celle de l'employé ne sont pas vérifiées toutes les deux."
         self.lbl_difference.configure(text=texte, foreground=ROUGE if impot_source.ECART in etats else "")
         self.arbre_detail.delete(*self.arbre_detail.get_children())

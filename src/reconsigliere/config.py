@@ -81,6 +81,7 @@ SEUIL_REGLE = 3
 # Télécommande : les demandes de Claude, déposées dans le dossier « telecommande » (voir docs/modules/telecommande.md).
 TELECOMMANDE_LECTURE = 1           # secondes entre deux regards sur les demandes
 TELECOMMANDE_VALABLE = 120         # secondes : une demande plus vieille n'est pas commencée
+TELECOMMANDE_ORDRE = 24             # heures : un ordre de verrouiller plus ancien doit être redonné par V
 TELECOMMANDE_ATTENTE = 600         # secondes : ensuite, une demande qui attend V est abandonnée
 
 # Noms de colonnes reconnus dans les Excel (en minuscules, sans accents).

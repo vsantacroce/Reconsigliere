@@ -26,6 +26,7 @@ ENTETES = ["Employé", "Rubrique", *MOIS, "Année"]
 TOTAL = "Total"
 TOLERANCE = config.CENTIME
 ONGLET = "impot_source"
+PREFIXE = "mois_"
 
 
 class FormatInconnu(Exception):
@@ -99,8 +100,12 @@ def _enregistrer(wb: openpyxl.Workbook, cible: Path) -> Path:
 
 def ecrire(annee: int, employes: list[dict]) -> Path:
     """Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}].
-    Refusé si la page de l'année est vérifiée ; le refus est noté dans son journal."""
-    verification.exiger_modifiable(page(annee), f"Dépôt d'un nouveau tableau {annee}")
+    Refusé si la page de l'année est vérifiée, ou si un mois verrouillé n'y est plus comme sa copie ; le refus est noté dans son journal."""
+    demande = f"Dépôt d'un nouveau tableau {annee}"
+    verification.exiger_modifiable(page(annee), demande)
+    for m, e in verrous(annee).items():
+        if not e.verifiee or valeurs_du_mois(contenu_du_mois(employes, annee, m)) != valeurs_du_mois(e.evenement["contenu"]):
+            verification.exiger_modifiable(page_du_mois(annee, m), demande, f"Impôt à la source, {MOIS_ENTIERS[m - 1]} {annee}")
     return _enregistrer(_classeur(employes), chemin(annee))
 
 
@@ -153,8 +158,107 @@ def lire(annee: int) -> dict | None:
         if donne is not None and abs(donne - e["annee"][rubrique]) > TOLERANCE:
             alertes.append(f"{nom}, {rubrique} : la colonne Année donne {_f(donne)}, la somme des mois donne "
                            f"{_f(e['annee'][rubrique])}.")
-    total = {r: [somme([e[r][m] for e in employes.values()]) for m in range(12)] for r in MONTANTS}
-    return {"employes": list(employes.values()), "total": total, "alertes": alertes}
+    return {"employes": list(employes.values()), "total": _total(list(employes.values())), "alertes": alertes}
+
+
+def _total(employes: list[dict]) -> dict[str, list[float]]:
+    return {r: [somme([e[r][m] for e in employes]) for m in range(12)] for r in MONTANTS}
+
+
+# ------------------------------------------------------------ verrou d'un mois, pour tous les employés
+
+class MoisChange(Exception):
+    """Le tableau n'est plus celui que V a sous les yeux : aucun mois n'a été verrouillé."""
+
+
+def page_du_mois(annee: int, mois: int) -> str:
+    """Le nom d'un mois (1 à 12) dans l'historique des vérifications."""
+    return f"{ONGLET}/{PREFIXE}{mois:02d}/{annee}"
+
+
+def mois_de(nom_page: str) -> int | None:
+    """« impot_source/mois_03/2026 » → 3. None pour la page de l'année."""
+    m = re.fullmatch(rf"{ONGLET}/{PREFIXE}(\d\d)/\d{{4}}", nom_page)
+    return int(m[1]) if m else None
+
+
+def contenu_du_mois(lignes_: list[dict], annee: int, mois: int) -> dict:
+    """Ce que garde la copie d'un mois : les cinq valeurs de chaque employé qui en a une ce mois-là."""
+    du_mois = [{"nom": e["nom"], **{r: e[r][mois - 1] for r in RUBRIQUES}} for e in lignes_]
+    return {"annee": annee, "mois": mois, "employes": [e for e in du_mois if any(e[r] is not None for r in RUBRIQUES)]}
+
+
+def _par_personne(cases: list[tuple]) -> dict:
+    """{« employé, rubrique, mois » : ses valeurs}. Un nom qui reçoit « (inactif) » reste la même personne."""
+    trouvees: dict[str, list] = {}
+    for nom, rubrique, m, v in cases:
+        if v is not None:
+            trouvees.setdefault(f"{employes.cle(nom)}, {rubrique}, {m}", []).append(v)
+    return {cle: sorted(v, key=str) for cle, v in trouvees.items()}
+
+
+def valeurs_du_mois(c: dict) -> dict:
+    return _par_personne([(e["nom"], r, MOIS[c["mois"] - 1], e[r]) for e in c["employes"] for r in RUBRIQUES])
+
+
+def extraire_mois(valeurs_annee: dict, mois: int) -> dict:
+    """Les valeurs d'un seul mois, prises dans celles de l'année (voir `valeurs`)."""
+    cases = [(*cle.rsplit(", ", 2), v) for cle, v in valeurs_annee.items()]  # valeur fixe : la rubrique et le mois sont à la fin
+    return _par_personne([c for c in cases if c[2] == MOIS[mois - 1]])
+
+
+def verrous(annee: int) -> dict[int, verification.Etat]:
+    """{mois : état} des mois verrouillés de l'année."""
+    etats_ = {m: verification.etat(page_du_mois(annee, m)) for m, _nom in enumerate(MOIS, 1)}
+    return {m: e for m, e in etats_.items() if e.verrouillee}
+
+
+def avancement(annee: int, valeurs_annee: dict | None) -> tuple[int, bool]:
+    """(mois verrouillés, un mois verrouillé n'est plus comme sa copie)."""
+    fermes = verrous(annee)
+    change = any(not (e.verifiee and e.intacte) or valeurs_du_mois(e.evenement["contenu"]) != extraire_mois(valeurs_annee or {}, m) for m, e in fermes.items())
+    return len(fermes), change
+
+
+def tenir(tableau: dict | None, annee: int) -> dict | None:
+    """Le tableau, avec la copie de chaque mois verrouillé à la place du fichier. Sans fichier, il reste les mois verrouillés."""
+    copies = {m: e.evenement["contenu"]["employes"] for m, e in verrous(annee).items() if e.verifiee and e.intacte}
+    if not copies:
+        return tableau
+    tenus = [{**e, **{r: list(e[r]) for r in RUBRIQUES}} for e in (tableau["employes"] if tableau else [])]
+    for m, lignes_ in copies.items():
+        restent = list(lignes_)
+        prises = {}
+        for meme in (lambda a, b: a == b, lambda a, b: employes.cle(a) == employes.cle(b)):   # le même nom d'abord, puis la même personne
+            for i, e in enumerate(tenus):
+                if i not in prises and (x := next((x for x in restent if meme(x["nom"], e["nom"])), None)):
+                    prises[i] = x
+                    restent.remove(x)
+        for i, e in enumerate(tenus):
+            for r in RUBRIQUES:
+                e[r][m - 1] = prises[i][r] if i in prises else None
+        for x in restent:
+            tenus.append({"nom": x["nom"], **{r: [x[r] if n == m else None for n, _nom in enumerate(MOIS, 1)] for r in RUBRIQUES}})
+    for e in tenus:
+        e["annee"] = {r: None if r == BAREME else somme(e[r]) for r in RUBRIQUES}
+    return {**(tableau or {"alertes": []}), "employes": tenus, "total": _total(tenus)}
+
+
+def dernier_mois_fini(annee: int, aujourdhui: date | None = None) -> int:
+    """12 pour une année passée, le mois d'avant pour l'année en cours, 0 pour une année à venir."""
+    jour = aujourdhui or date.today()
+    return len(MOIS) if annee < jour.year else jour.month - 1 if annee == jour.year else 0
+
+
+def verrouiller(annee: int, les_mois: list[int], vu: dict) -> None:
+    """Verrouille ces mois pour tous les employés. `vu` : le tableau à l'écran ; si le fichier a changé depuis, rien n'est verrouillé."""
+    verification.exiger_modifiable(page(annee), "Verrou d'un mois")
+    actuel = lire(annee) or {"employes": []}
+    copies = {m: contenu_du_mois(actuel["employes"], annee, m) for m in les_mois}
+    if any(c != contenu_du_mois(vu["employes"], annee, m) for m, c in copies.items()):
+        raise MoisChange("Le tableau vient de changer : rien n'a été verrouillé. Regarde les nouveaux chiffres, puis recommence.")
+    for m, c in copies.items():
+        verification.verifier(page_du_mois(annee, m), c)
 
 
 # ------------------------------------------------------------ comparaison avec les contrats
@@ -194,9 +298,9 @@ def comparer(tableau: dict) -> dict:
 
 
 def du_jour(annee: int) -> dict | None:
-    """Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour."""
+    """Le tableau qui va dans le calcul des salaires : la copie vérifiée de l'année ou de chaque mois verrouillé, sinon le fichier du jour."""
     e = verification.etat(page(annee))
-    return e.evenement["contenu"] if e.verifiee and e.intacte else lire(annee)
+    return e.evenement["contenu"] if e.verifiee and e.intacte else tenir(lire(annee), annee)
 
 
 def dernier_mois(tableau: dict, aujourdhui: date | None = None) -> int:

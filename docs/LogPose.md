@@ -11,8 +11,10 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0075 | 30.12.2026 | Claude verrouille quand V l'ordonne |
 | LP-0074 | 30.12.2026 | Des notes et des choses à faire dans le programme |
 | LP-0073 | 30.12.2026 | Journal privé |
+| LP-0072 | 30.12.2026 | L'impôt à la source verrouillé par mois |
 | LP-0071 | 30.12.2026 | Journal privé |
 | LP-0070 | 30.12.2026 | Journal privé |
 | LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
@@ -85,15 +87,35 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
 
+## LP-0075 — Claude verrouille quand V l'ordonne · 30.12.2026
+
+- **Type** : décision + commit
+- **Ce qu'on a fait** : Quand V ordonne un verrou dans la discussion, la télécommande le pose tout de suite, pour une page ou un mois (0.42.0, D135). L'historique dit « par Claude, sur ordre de V », avec la phrase et sa date.
+- **Pourquoi** : Claude demandait encore un clic à V après son ordre.
+- **Dans quel but** : V donne un ordre, il est exécuté.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote.py` : sans ordre, avec une date fausse ou un ordre trop ancien, rien n'est verrouillé.
+- **Non vérifié / reste à faire** : L'installation. Déverrouiller demande encore un clic de V.
+- **Décisions de V** : V ne clique pas sur « Verrouiller » après l'avoir ordonné ; c'est à Claude de le faire.
+
 ## LP-0074 — Des notes et des choses à faire dans le programme · 30.12.2026
 
 - **Type** : demande + commit
-- **Ce qu'on a fait** : Un bouton « Notes », une bande jaune au-dessus des pages et une petite fenêtre pour écrire (0.42.0, D134 à D136). Trois demandes de plus pour la télécommande. Une note peut être à faire, puis faite.
+- **Ce qu'on a fait** : Un bouton « Notes », une bande jaune au-dessus des pages et une petite fenêtre pour écrire (0.43.0, D136 à D138). Trois demandes de plus pour la télécommande. Une note peut être à faire, puis faite.
 - **Pourquoi** : Ce que V dit dans la discussion sur un employé ou une page ne se voyait nulle part dans le programme.
 - **Dans quel but** : Retrouver l'explication à l'endroit du chiffre, et la liste de ce qui reste à corriger.
 - **Preuves** : Essais dans `tests/test_notes.py`, sur des employés inventés : écrire, modifier, effacer, cocher, annuler, page verrouillée inchangée. Aperçu ouvert sur le PC de V, sur une copie. Les notes ne changent aucun contrat.
 - **Non vérifié / reste à faire** : L'accord de V pour installer. Puis écrire les vraies notes, gardées hors du dépôt.
 - **Décisions de V** : « Rajoute aussi un endroit Notes dans le programme. Je te demande de noter des trucs et tu les mets directement dedans. » Puis : « OK. Note ces trucs à corriger dans les notes. »
+
+## LP-0072 — L'impôt à la source verrouillé par mois · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Dans Salaires, 3. Impôt à la source, chaque mois a son cadenas, pour tous les employés du tableau (0.42.0, D134). Un bouton verrouille d'un coup les mois terminés, jusqu'à celui choisi. Une question de la télécommande se ferme quand V verrouille avec le bouton de la page.
+- **Pourquoi** : Le verrou prenait toute l'année, donc aussi décembre, qui n'était pas terminé.
+- **Dans quel but** : Verrouiller janvier à novembre, et laisser décembre ouvert.
+- **Preuves** : Essais dans `tests/test_impot_source.py` et `tests/test_fenetre_pilote.py`, sur des employés inventés. Aucun contrat de page ne change.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
+- **Décisions de V** : « Oui, cadenas par mois. »
 
 ## LP-0069 — La LPP par année, employé par employé · 30.12.2026
 
@@ -742,20 +764,21 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Revenus attendus : dire d'où ils viennent (LP-0010).
 3. « Fiches et payé » et nouvel aspect de Banques, installés dans la 0.39.0 : dire ce qui est à changer (LP-0065, LP-0067, LP-0068).
 4. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
-5. Notes : dire si l'endroit convient, puis accepter l'installation (LP-0074).
+5. Impôt à la source par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0072, LP-0075).
+6. Notes : dire si l'endroit convient, puis accepter l'installation (LP-0074).
 
 **À faire par V dans la fenêtre**
 
-6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+7. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Claude peut aussi le faire sur ordre de V (LP-0075).
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025, LPP 2026 de juillet à décembre, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+8. Assurances : perte de gain 2025, LPP 2026 de juillet à décembre, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-10. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
+11. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

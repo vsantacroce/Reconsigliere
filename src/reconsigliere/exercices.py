@@ -571,7 +571,8 @@ def valider(annee: int, ouvrir_suivant: bool = True) -> int | None:
     etat.update({"exercice": annee, "statut": VALIDE, "valide_le": _maintenant(),
                  "empreinte": empreinte(chemin)})
     etat.setdefault("historique", []).append(
-        {"le": etat["valide_le"], "action": "validé et verrouillé", "changements": nb_changements})
+        {"le": etat["valide_le"], "action": "validé et verrouillé", "changements": nb_changements,
+         **({"par": verification.PAR_CLAUDE, "motif": ordre} if (ordre := verification.explication_de_l_ordre()) else {})})
     _ecrire_etat(annee, etat)
     _rendre_lecture_seule(chemin)
     _rendre_lecture_seule(_fichier_etat(annee))

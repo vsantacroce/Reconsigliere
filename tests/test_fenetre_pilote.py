@@ -15,7 +15,7 @@ import banques_fictives  # noqa: E402
 import pdf_fictif  # noqa: E402
 import releves_fictifs as rf  # noqa: E402
 from employes_fictifs import contrat, verifier  # noqa: E402
-from reconsigliere import assurances, config, employes, lpp, telecommande, verification  # noqa: E402
+from reconsigliere import assurances, config, employes, impot_source, lpp, telecommande, verification  # noqa: E402
 from reconsigliere.affichage import px  # noqa: E402
 from reconsigliere.banques import journal, officiel, releve, travail  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
@@ -35,7 +35,9 @@ class Cas(Gestes):
     def demander(self, action, regarder=True, **suite):
         self.n_demande += 1
         ident = f"d-{self.n_demande:04}"
-        demande = {"id": ident, "pc": "PC1", "le": datetime.now().astimezone().isoformat(), "action": action, **suite}
+        maintenant = datetime.now().astimezone().isoformat()
+        ordre = {"ordre_le": maintenant} if action == "verrouiller" else {}
+        demande = {c: v for c, v in {"id": ident, "pc": "PC1", "le": maintenant, "action": action, **ordre, **suite}.items() if v is not None}
         (self.d / "demandes" / f"{ident}.json").write_text(json.dumps(demande), encoding="utf-8")
         if regarder:
             self.p.regarder()
@@ -655,11 +657,9 @@ class LppParMois(Cas):
                 self.assertEqual(self.montrer(**faux)["etat"], "refusée")
         self.assertEqual(self.demander("montrer", page="salaires/assurances", annee=2025, employe=self.nom)["etat"], "refusée")
 
-    def test_v_verrouille_puis_deverrouille_un_mois(self):
-        avant = self.historique()
-        self.assertEqual((self.cadenas()["etat"], self.historique()), ("en attente", avant))
-        self.assertIn(f"{self.nom}, mars 2025", self.bande())
-        self.boutons()["Verrouiller"].invoke()
+    def test_verrouiller_sur_ordre_puis_deverrouiller_un_mois(self):
+        self.assertIn(f"{self.nom}, mars 2025", self.cadenas()["message"])
+        self.assertEqual(verification.etat(lpp.page(self.nom, 2025, 3)).evenement["par"], "Claude, sur ordre de V")
         self.assertEqual((self.reponse(f"d-{self.n_demande:04}")["etat"], self.verifie(), self.verifie(4)), ("faite", True, False))
         self.assertEqual(self.demander("lire")["mois_verrouilles"], {self.nom: [3]})
         self.assertIn("déjà", self.cadenas()["message"])
@@ -667,9 +667,10 @@ class LppParMois(Cas):
         self.boutons()["Déverrouiller"].invoke()
         self.assertFalse(self.verifie())
 
-    def test_non_ne_verrouille_rien(self):
-        avant = self.historique()
+    def test_non_n_ouvre_rien(self):
         self.cadenas()
+        avant = self.historique()
+        self.cadenas("deverrouiller")
         self.boutons()["Non"].invoke()
         self.assertEqual(self.historique(), avant)
 
@@ -716,58 +717,93 @@ class LppParMois(Cas):
 
 
 class Cadenas(Cas):
-    def verrou(self, action="verrouiller", **suite):
+    """Verrouiller : tout de suite, sur l'ordre de V écrit dans la discussion. Déverrouiller : la question est posée dans le programme."""
+
+    def verrou(self, action="deverrouiller", **suite):
         return self.demander(action, **{"page": "employes", "employe": "Rossi Paul", "annee": 2025, "mots": "verrouille Paul", **suite})
 
     def verifiee(self):
         return verification.etat(employes.page(PAUL, 2025)).verifiee
 
-    def test_rien_sans_le_clic_de_v(self):
-        self.assertEqual((self.verrou()["etat"], self.verifiee()), ("en attente", False))
+    def test_un_ordre_de_v_verrouille_sans_clic(self):
+        ordre = (datetime.now().astimezone() - timedelta(hours=1)).replace(microsecond=0)
+        r = self.verrou("verrouiller", mots="Verrouille ce qui est juste", ordre_le=ordre.isoformat())
+        self.assertEqual((r["etat"], self.verifiee(), r["montre"]["verifiee"], "Verrouiller" in self.boutons()), ("faite", True, True, False))
+        e = verification.etat(employes.page(PAUL, 2025)).evenement
+        self.assertEqual((e["par"], e["ordre"]), ("Claude, sur ordre de V", {"mots": "Verrouille ce qui est juste", "le": ordre.isoformat()}))
+        self.assertEqual(e["explication"], f"Verrouillé par Claude, sur ordre de V du {ordre:%d.%m.%Y à %H:%M} : « Verrouille ce qui est juste »")
+        self.assertIn("sur ordre de V", self.bande())
+        self.assertEqual(self.e.bandeau.lbl_detail.cget("text"), e["explication"])
+        j = self.e.bandeau._journal()
+        self.addCleanup(j.fenetre.destroy)
+        self.assertEqual(j.arbre.item("0", "values")[1], "Vérifiée par Claude, sur ordre de V")
+
+    def test_sans_ordre_ou_avec_un_vieil_ordre_rien_n_est_verrouille(self):
+        heure = datetime.now().astimezone()
+        for faux in ({"ordre_le": None}, {"ordre_le": "hier"}, {"ordre_le": (heure - timedelta(hours=25)).isoformat()},
+                     {"ordre_le": (heure + timedelta(hours=1)).isoformat()}, {"mots": " "}):
+            with self.subTest(faux):
+                self.assertEqual((self.verrou("verrouiller", **faux)["etat"], self.verifiee()), ("refusée", False))
+
+    def test_un_clic_de_v_ne_porte_pas_la_mention_de_claude(self):
+        self.verrou("verrouiller")
+        verification.revoquer(employes.page(PAUL, 2025))
+        verification.verifier(employes.page(PAUL, 2025), employes.du_jour(2025)[PAUL])
+        self.assertNotIn("par", verification.etat(employes.page(PAUL, 2025)).evenement)
+
+    def test_une_saisie_commencee_fait_attendre_le_verrou(self):
+        self.f.montrer_onglet("employes")
+        self.e.aller((2025, PAUL))
+        self.e.vars["contrats", 0, "taux"].set("80")
+        self.assertEqual((self.verrou("verrouiller")["etat"], self.verifiee()), ("en attente", False))
+
+    def test_deverrouiller_attend_le_clic_de_v(self):
+        verifier(PAUL, 2025)
+        self.assertEqual(self.verrou()["etat"], "en attente")
         self.p.regarder()
-        self.assertFalse(self.verifiee())
-        self.assertIn("Rossi Paul, 2025", self.bande())
-        self.boutons()["Verrouiller"].invoke()
-        self.assertEqual((self.verifiee(), self.reponse("d-0001")["etat"], self.reponse("d-0001")["montre"]["verifiee"]), (True, "faite", True))
-        self.assertEqual(self.verrou("deverrouiller")["etat"], "en attente")
         self.assertTrue(self.verifiee())
+        self.assertIn("Rossi Paul, 2025", self.bande())
         self.boutons()["Déverrouiller"].invoke()
-        self.assertEqual((self.verifiee(), self.reponse("d-0002")["etat"]), (False, "faite"))
+        self.assertEqual((self.verifiee(), self.reponse("d-0001")["etat"]), (False, "faite"))
+
+    def test_le_bouton_de_la_page_repond_a_la_question(self):
+        verifier(PAUL, 2025)
+        self.verrou()
+        self.e.bandeau._agir()
+        self.p.regarder()
+        r = self.reponse("d-0001")
+        self.assertEqual((r["etat"], r["message"], self.bande()), ("faite", "Déverrouillé par V avec le bouton de la page.", ""))
 
     def test_non_ou_une_autre_page_annule(self):
+        verifier(PAUL, 2025)
         self.verrou()
         self.boutons()["Non"].invoke()
-        self.assertEqual((self.reponse("d-0001")["etat"], self.verifiee(), self.bande()), ("refusée", False, ""))
+        self.assertEqual((self.reponse("d-0001")["etat"], self.verifiee(), self.bande()), ("refusée", True, ""))
         self.verrou()
         self.f.montrer_onglet("banques")
         self.clic()
         self.p.regarder()
-        self.assertEqual((self.reponse("d-0002")["etat"], self.verifiee(), self.bande()), ("abandonnée", False, ""))
+        self.assertEqual((self.reponse("d-0002")["etat"], self.verifiee(), self.bande()), ("abandonnée", True, ""))
 
     def test_une_autre_demande_remplace_la_question(self):
+        verifier(PAUL, 2025)
         self.verrou()
         self.demander("montrer", page="banques")
-        self.assertEqual((self.reponse("d-0001")["etat"], self.reponse("d-0002")["etat"], self.verifiee()), ("abandonnée", "faite", False))
-
-    def test_une_saisie_commencee_pendant_la_question_bloque_le_verrou(self):
-        self.verrou()
-        self.e.vars["contrats", 0, "taux"].set("80")
-        self.boutons()["Verrouiller"].invoke()
-        self.assertEqual((self.verifiee(), self.reponse("d-0001")["etat"], self.e.saisie_en_attente()), (False, "refusée", True))
+        self.assertEqual((self.reponse("d-0001")["etat"], self.reponse("d-0002")["etat"], self.verifiee()), ("abandonnée", "faite", True))
 
     def test_deja_verrouillee_ou_pas_possible(self):
         verifier(PAUL, 2025)
-        self.assertEqual(self.verrou()["etat"], "refusée")
-        self.assertEqual(self.verrou("deverrouiller", employe="Blanc Anne")["etat"], "refusée")
+        self.assertEqual(self.verrou("verrouiller")["etat"], "refusée")
+        self.assertEqual(self.verrou(employe="Blanc Anne")["etat"], "refusée")
         self.assertEqual(self.demander("verrouiller", page="employes", mots="x", annee=2025)["etat"], "refusée")
-        self.assertIn("pas encore", self.demander("verrouiller", page="annee", mots="x", annee=2025)["message"])
 
     def test_dix_minutes_sans_reponse_annulent_la_question(self):
+        verifier(PAUL, 2025)
         self.verrou()
         self.p.regarder(datetime.now().astimezone() + timedelta(seconds=599))
-        self.assertIn("Verrouiller", self.boutons())
+        self.assertIn("Déverrouiller", self.boutons())
         self.p.regarder(datetime.now().astimezone() + timedelta(seconds=601))
-        self.assertEqual((self.reponse("d-0001")["etat"], self.verifiee(), self.bande()), ("abandonnée", False, ""))
+        self.assertEqual((self.reponse("d-0001")["etat"], self.verifiee(), self.bande()), ("abandonnée", True, ""))
 
     def mois(self, action, mois, **suite):
         return self.demander(action, page="releve_bancaire", compte="ZKB-CHF", annee=2025, mois=mois, mots="verrouille jusqu'à novembre", **suite)
@@ -776,9 +812,8 @@ class Cadenas(Cas):
         return [m for m in range(1, 13) if verification.etat(releve.page("ZKB-CHF", 2025, m)).verifiee]
 
     def test_les_mois_du_releve_bancaire(self):
-        self.assertEqual((self.mois("verrouiller", 11)["etat"], self.verrouilles()), ("en attente", []))
-        self.assertEqual(self.bande(), "Verrouiller ZKB-CHF jusqu'à novembre 2025 ?")
-        self.boutons()["Verrouiller"].invoke()
+        self.assertIn("ZKB-CHF jusqu'à novembre 2025 : verrouillé par Claude, sur ordre de V.", self.mois("verrouiller", 11)["message"])
+        self.assertEqual({verification.etat(releve.page("ZKB-CHF", 2025, m)).evenement["par"] for m in range(1, 12)}, {"Claude, sur ordre de V"})
         self.assertEqual((self.verrouilles(), self.reponse("d-0001")["etat"]), (list(range(1, 12)), "faite"))
         self.assertEqual(self.reponse("d-0001")["montre"]["mois_verrouilles"], list(range(1, 12)))
         self.mois("deverrouiller", 11)
@@ -788,9 +823,10 @@ class Cadenas(Cas):
 
     def test_un_autre_mois_choisi_annule_la_question(self):
         self.mois("verrouiller", 11)
+        self.mois("deverrouiller", 11)
         self.f.banques.choisir_mois(3)
         self.p.regarder()
-        self.assertEqual((self.reponse("d-0001")["etat"], self.verrouilles(), self.bande()), ("abandonnée", [], ""))
+        self.assertEqual((self.reponse("d-0002")["etat"], self.verrouilles(), self.bande()), ("abandonnée", list(range(1, 12)), ""))
 
     def test_un_mois_qui_ne_se_verrouille_pas(self):
         self.assertIn("il faut", self.demander("verrouiller", page="releve_bancaire", compte="ZKB-CHF", annee=2025, mots="x")["message"])
@@ -799,14 +835,27 @@ class Cadenas(Cas):
         self.assertIn("1 à 12", self.demander("montrer", page="employes", mois=3)["message"])
         self.assertEqual(self.verrouilles(), [])
 
+    def test_les_mois_de_l_impot(self):
+        r = self.demander("verrouiller", page="impot_source", annee=2025, mois=11, mots="verrouille l'impôt jusqu'à novembre")
+        self.assertEqual((r["etat"], r["message"][:46]), ("faite", "Salaires 3. Impôt à la source, jusqu'à novembr"))
+        self.assertEqual((list(impot_source.verrous(2025)), r["montre"]["mois_verrouilles"]), (list(range(1, 12)),) * 2)
+        self.assertEqual({e.evenement["par"] for e in impot_source.verrous(2025).values()}, {"Claude, sur ordre de V"})
+        self.demander("deverrouiller", page="impot_source", annee=2025, mois=4, mots="ouvre avril")
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertNotIn(4, impot_source.verrous(2025))
+        self.assertEqual(self.demander("verrouiller", page="impot_source", annee=2025, mois=3, mots="x")["etat"], "refusée")   # déjà fait
+
+    def test_l_impot_sans_mois_ne_verrouille_pas_l_annee(self):
+        self.assertIn("il faut « mois »", self.demander("verrouiller", page="impot_source", annee=2025, mots="x")["message"])
+        self.assertIn("1 à 12", self.demander("verrouiller", page="impot_source", annee=2025, mois=13, mots="x")["message"])
+        verification.verifier("impot_source/2025", impot_source.contenu(2025))   # un verrou d'avant la version 0.42.0
+        self.demander("deverrouiller", page="impot_source", annee=2025, mots="x")
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertFalse(verification.etat("impot_source/2025").verifiee)
+
     def test_les_autres_pages(self):
-        r = self.demander("verrouiller", page="impot_source", annee=2025, mots="verrouille l'impôt")
-        self.assertEqual((r["etat"], r["message"]), ("en attente", "La question est posée à V dans le programme."))
-        self.boutons()["Verrouiller"].invoke()
-        self.assertTrue(verification.etat("impot_source/2025").verifiee)
         verifier(ANNE, 2025)
         self.demander("verrouiller", page="salaires/employes", employe="Blanc Anne", annee=2025, mots="x")
-        self.boutons()["Verrouiller"].invoke()
         self.assertTrue(verification.etat("salaires/employes/blanc-anne/2025").verifiee)
 
 

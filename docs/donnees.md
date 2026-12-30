@@ -27,6 +27,7 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/09_banques/COMPTE/AAAA/journal/*.json` | Un lot de corrections par fichier (forme ci-dessous) | Claude (corrections dictées), [banques.travail](modules/banques/travail.md) (annulations), [banques.regles](modules/banques/regles.md), [banques.reprise](modules/banques/reprise.md) | [banques.journal](modules/banques/journal.md) |
 | `entrees/10_impot_source/impot_source_AAAA.xlsx` | Onglet `tableau` : `Employé`, `Rubrique` (PBI, PNR, IS, Barème, Cor), `janv.` à `déc.`, `Année` (total donné par la source, contrôlé). Case vide : rien ce mois-là | Claude (depuis l'image de V), ou toi | [impot_source](modules/impot_source.md) |
 | `entrees/11_verifications/PAGE/*.json` | Historique d'une page vérifiée, un fichier par événement (forme ci-dessous) | [verification](modules/verification.md) seulement | [verification](modules/verification.md) |
+| `entrees/11_verifications/impot_source/mois_MM/AAAA/*.json` | Le verrou d'un mois de l'impôt à la source, pour tous les employés. Copie : `annee`, `mois`, `employes` (`nom`, PBI, PNR, IS, Barème, Cor de ce mois) | [impot_source](modules/impot_source.md), sur un clic de V | [impot_source](modules/impot_source.md), [chaine](modules/chaine.md) |
 | `entrees/11_verifications/assurances/lpp_EMPLOYE_MM/AAAA/*.json` | Le verrou d'un employé pour un mois de LPP. Copie : `employe`, `annee`, `mois`, `sal`, `emp`, `document` | [lpp](modules/lpp.md), sur un clic de V | [lpp](modules/lpp.md), [chaine](modules/chaine.md) |
 | `entrees/12_assurances/AAAA/ASSURANCE.json` | Les taux d'une assurance et d'une année (forme ci-dessous). `ASSURANCE` : `avs`, `ac`, `fcf` (PC Familles), `af`, `laa`, `pgm`, `lpp` | [assurances](modules/assurances.md) (fenêtre), Claude si la page n'est pas vérifiée | [assurances](modules/assurances.md) |
 | `entrees/12_assurances/documents/*.pdf` | Les PDF des caisses, nommés par leur empreinte. Jamais remplacés | [assurances](modules/assurances.md), Claude | [assurances](modules/assurances.md), [apercu_pdf](modules/apercu_pdf.md) |
@@ -104,14 +105,15 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`, `controle_canton/2026`, `banques/ZKB-CHF/2025` (page Travail), `releve_bancaire/ZKB-CHF_03/2026` (le mois de mars du relevé), `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
+`PAGE` : `impot_source/2026`, `impot_source/mois_03/2026` (le mois de mars), `controle_canton/2026`, `banques/ZKB-CHF/2025` (page Travail), `releve_bancaire/ZKB-CHF_03/2026` (le mois de mars du relevé), `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
 `fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
 - Toujours : `page`, `action`, `le`, `pc`, `explication` (commentaire de la vérification, ou ce qui a été refusé ; vide pour un déverrouillage depuis la 0.28.3, les anciens motifs restent).
 - Vérification : `contenu` (copie complète de la page) et `empreinte` (SHA-256 de cette copie).
+- Verrou posé par Claude : `par` (« Claude, sur ordre de V ») et `ordre` (`mots` : la phrase de V, `le` : sa date). Sans `par`, c'est V qui a cliqué.
 
-Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : seule V vérifie ou révoque, dans la fenêtre. Avant de déposer un
+Claude ne dépose, ne modifie et n'efface jamais un fichier de ce dossier : V clique dans la fenêtre, ou ordonne un verrou que le programme pose par la télécommande. Avant de déposer un
 nouveau tableau ou une correction, Claude lit ce dossier ; si la dernière vérification n'a pas été révoquée, il ne dépose rien et le dit à V.
 
 Une correction de Banques déposée quand même pendant que la page est vérifiée est refusée. Elle le reste après la révocation : il faut la redonner.
@@ -168,7 +170,8 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 | `changer_annee_comptable` | `annee`, `changements`, `mots` (gardés comme motif) | `date` (aujourd'hui sinon) |
 | `changer_regle` | `faire` (`annuler`, `retablir`, `reporter`), `partenaire`, `compte`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
-| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois. `salaires/assurances` avec `assurance` = `lpp`, `employe` et `mois` : un mois d'un employé ; sans `employe`, toute l'année |
+| `verrouiller` | `page`, `mots` (la phrase de V), `ordre_le` (quand V l'a écrite) | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : prend aussi les mois ouverts d'avant. `impot_source` exige `mois`, avec la même règle. `salaires/assurances` avec `assurance` = `lpp`, `employe` et `mois` : un mois d'un employé ; sans `employe`, toute l'année |
+| `deverrouiller` | `page`, `mots` | comme `verrouiller`, mais un seul mois à la fois. `impot_source` sans `mois` : une année verrouillée en entier |
 
 La réponse à `lire` contient aussi `notes` : toutes les notes avec leur numéro.
 

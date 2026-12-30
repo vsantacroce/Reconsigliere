@@ -24,6 +24,7 @@ Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucu
 
 ## Ce qui casse si on le change
 
+- **`sur_ordre`** : pendant un verrou ordonné par V dans la discussion, l'événement porte « Claude, sur ordre de V », la phrase et sa date. L'enlever effacerait la différence avec un clic de V.
 - **`refus_ailleurs`** : pendant une demande de la [télécommande](pilote.md), un refus n'est pas écrit ici, mais dans la trace de la télécommande. Une modification refusée faite à la main reste notée ici.
 - **Le nom d'une page** (`impot_source/2026`) est son dossier : le changer fait perdre son badge et son historique.
 - **L'état** vient de la dernière vérification ou révocation. Un fichier encore illisible (OneDrive n'a pas fini) bloque les modifications :
@@ -38,9 +39,9 @@ Un nouveau fichier par vérification, révocation ou refus dans ce dossier. Aucu
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/verification.py` (150 lignes)
+- **Fichier :** `src/reconsigliere/verification.py` (173 lignes)
 - **Dépend de :** [config](config.md), [nuage](nuage.md), [presence](presence.md)
-- **Utilisé par :** [__main__](__main__.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.releve](banques/releve.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [chaine](chaine.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [lpp](lpp.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [vue_lpp](vue_lpp.md)
+- **Utilisé par :** [__main__](__main__.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.officiel](banques/officiel.md), [banques.regles](banques/regles.md), [banques.releve](banques/releve.md), [banques.reprise](banques/reprise.md), [banques.travail](banques/travail.md), [chaine](chaine.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [fenetre](fenetre.md), [importation.catalogue](importation/catalogue.md), [importation.pipeline](importation/pipeline.md), [impot_source](impot_source.md), [lpp](lpp.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_assurances](onglet_assurances.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -53,6 +54,8 @@ Fonctions et classes publiques :
 - `periodes` : [(vérifiée le, révoquée le ou None)] : ce qui est daté dans une de ces périodes est arrivé sur une page verrouillée.
 - `pages` : Les pages d'un onglet qui ont un historique.
 - `refus_ailleurs` : Pendant une demande de la télécommande : un refus va dans sa trace, rien n'est écrit dans l'historique des vérifications.
+- `sur_ordre` : Pendant que Claude verrouille ce que V a demandé dans la discussion : l'historique le dit, avec la phrase de V et sa date.
+- `explication_de_l_ordre` : Vide quand c'est V qui clique.
 - `exiger_modifiable` : À appeler avant toute écriture. Le refus est noté dans le journal de la page. `titre` : la page, si le message ne suffit pas à la dire.
 - `verifier` : Fige la page. `contenu` : ce que la personne a sous les yeux, sous une forme que JSON sait garder.
 - `revoquer`

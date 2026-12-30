@@ -1,6 +1,6 @@
 # Changements
 
-## 0.42.0 — les notes
+## 0.43.0 — les notes
 
 - Bouton jaune « Notes » à la fin des onglets : la liste de toutes tes notes. « + » en écrit une.
 - Une note est attachée à un employé, à une page ou aux deux, pour une année ou pour toutes. Elle se voit en jaune au-dessus de la page concernée, et chez l'employé quand il est ouvert.
@@ -8,13 +8,22 @@
 - Tu la modifies ou l'effaces à la main, ou tu la dictes dans la discussion et Claude l'écrit devant toi. « Annuler » marche aussi.
 - Une note ne change aucun chiffre et ne touche à aucune page verrouillée.
 
+## 0.42.0 — l'impôt à la source se verrouille par mois
+
+- Salaires, 3. Impôt à la source : un cadenas à côté de chaque mois, pour tous les employés de ce mois. Un clic verrouille, un clic déverrouille.
+- « Verrouiller jusqu'à » verrouille d'un coup les mois terminés, jusqu'à celui choisi à côté. Le dernier mois terminé est proposé d'office, le mois en cours reste ouvert.
+- Un mois verrouillé garde sa copie, et le dépôt d'un tableau qui le change est refusé. Les autres mois se complètent normalement.
+- Quand tu ordonnes un verrou dans la discussion, Claude le pose tout de suite, sans clic de ta part. L'historique dit « par Claude, sur ordre de V », avec ta phrase et sa date. Sans ton ordre, c'est refusé.
+- Télécommande : une question qui attend se ferme toute seule si tu utilises le bouton de la page.
+- Les douze mois verrouillés : la page est vérifiée. Une année déjà verrouillée en entier le reste, avec son bouton « Déverrouiller ».
+
 ## 0.41.0 — la LPP par année, employé par employé
 
 - Salaires, 2. Assurances, LPP : l'année en haut à la place de « Valable dès », et une ligne par employé. Si ses mois sont différents, la ligne montre le plus récent, en orange.
 - Un clic sur un nom ouvre ses douze mois. Chaque mois se modifie et se verrouille ; un bouton verrouille tous ses mois remplis.
 - « ↓ recopier » remplit les mois suivants qui sont vides, et demande avant de remplacer un autre montant.
 - Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
-- Par la télécommande, Claude ouvre un employé de la LPP et propose de verrouiller un de ses mois ; c'est toi qui cliques.
+- Par la télécommande, Claude ouvre un employé de la LPP et ses mois.
 - Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
 
 ## 0.40.0 — la télécommande dans tous les onglets

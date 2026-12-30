@@ -44,7 +44,7 @@ ACTIONS = {
     MODIFIER_NOTE: ({"note": str, "mots": str}, {"texte": str, "etat": str, "employe": str, "page": str, "annee": int}),
     EFFACER_NOTE: ({"note": str, "mots": str}, {}),
     ANNULER: ({"demande": str, "mots": str}, {}),
-    VERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
+    VERROUILLER: ({"page": str, "mots": str, "ordre_le": str}, _ENDROIT),   # « mots » : la phrase où V l'ordonne ; « ordre_le » : quand V l'a écrite
     DEVERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
 }
 _COMMUN = {"id": str, "pc": str, "le": str, "action": str}
@@ -112,6 +112,20 @@ def _age(demande: dict, maintenant: datetime) -> float:
         raise Refus("La date « le » manque ou n'est pas lisible.") from None
 
 
+def date_de_l_ordre(demande: dict, maintenant: datetime | None = None) -> datetime:
+    """Quand V a ordonné ce verrou. Refuse une date illisible, à venir, ou trop ancienne pour valoir encore."""
+    maintenant = maintenant or datetime.now().astimezone()
+    try:
+        le = datetime.fromisoformat(demande["ordre_le"]).astimezone()
+    except (KeyError, TypeError, ValueError):
+        raise Refus("« ordre_le » doit dire quand V a donné l'ordre, par exemple 2026-12-30T14:51:00+01:00.") from None
+    if le > maintenant + timedelta(seconds=config.TELECOMMANDE_VALABLE):
+        raise Refus("« ordre_le » est dans le futur.")
+    if maintenant - le > timedelta(hours=config.TELECOMMANDE_ORDRE):
+        raise Refus(f"L'ordre de V date de plus de {config.TELECOMMANDE_ORDRE} heures : V doit le redonner.")
+    return le
+
+
 def a_faire(pc: str, maintenant: datetime | None = None) -> list[dict]:
     """Les demandes pour ce PC, de la plus ancienne à la plus récente. Celles qui ne peuvent pas être acceptées reçoivent tout de suite leur réponse."""
     maintenant, bonnes = maintenant or datetime.now().astimezone(), []
@@ -128,6 +142,8 @@ def a_faire(pc: str, maintenant: datetime | None = None) -> list[dict]:
                 raise Refus("Le numéro « id » doit être le nom du fichier : lettres, chiffres et tirets.")
             age = _age(demande, maintenant)
             controler(demande)
+            if demande["action"] == VERROUILLER:
+                date_de_l_ordre(demande, maintenant)
             if abs(age) > config.TELECOMMANDE_VALABLE:
                 raise Refus(f"Demande trop vieille ou mal datée ({age:.0f} secondes d'écart avec l'heure du PC). Dépose-la de nouveau.")
         except Refus as e:

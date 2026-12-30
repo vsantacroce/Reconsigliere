@@ -41,7 +41,7 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/exercices.py` (709 lignes)
+- **Fichier :** `src/reconsigliere/exercices.py` (710 lignes)
 - **Dépend de :** [nuage](nuage.md), [societe](societe.md), [verification](verification.md)
 - **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [chaine](chaine.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md)
 - **Bibliothèques externes :** openpyxl

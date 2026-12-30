@@ -244,15 +244,15 @@ class Annee(Cas):
         self.assertEqual(self.lancer("construire_annee", annee=2024, effacer_changements=True)["etat"], "faite")
         self.assertNotEqual(self.compte("1020"), "Autre")
 
-    def test_le_cadenas_attend_le_clic_de_v(self):
+    def test_le_cadenas_sur_ordre_de_v(self):
         r = self.demander("verrouiller", page="annee", annee=2024, mots="verrouille 2024")
         self.assertEqual(r["etat"], "refusée")
         self.assertIn("Vérifie d'abord", r["message"])
         with mock.patch("reconsigliere.chaine.a_verifier_avant", return_value=[]):
             r = self.demander("verrouiller", page="annee", annee=2024, mots="verrouille 2024")
-            self.assertEqual((r["etat"], exercices.est_valide(2024)), ("en attente", False))
-            self.assertIn("Verrouiller Année comptable 2024 ? 0 changement(s)", self.bande())
-            self.boutons()["Verrouiller"].invoke()
+            self.assertEqual(r["etat"], "faite")
+            self.assertIn("Année comptable 2024 : verrouillé par Claude, sur ordre de V. 0 changement(s)", self.bande())
+        self.assertIn("« verrouille 2024 »", exercices.lire_etat(2024)["historique"][-1]["motif"])
         self.assertTrue(exercices.est_valide(2024))
         self.assertIn("est validé", self.changer_annee(self.modifier(self.compte("1020"), "x"))["message"])
         self.demander("deverrouiller", page="annee", annee=2024, mots="ouvre 2024")
