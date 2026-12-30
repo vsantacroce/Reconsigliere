@@ -22,6 +22,7 @@ _RAISONS = (("1130", "prime"), ("1204", "bonus"), ("1210", "bonus"), ("1001", "c
 _ENTIERS = {"prime": "prime d'engagement", "correction": "correction de salaire", "frais": "notes de frais", "arriérés": "arriérés nets",
             "impôt": "correction de l'impôt à la source"}
 _DE_LA_BANQUE = {"Bonus": "bonus", "Remboursement": "frais", "Allocations": "allocations", "Prêt": "prêt"}
+LETTRES = 12   # valeur fixe : ce qui tient dans la colonne d'un mois
 # Ce que dit une étiquette, et les postes qui le disent dans une fiche.
 _COMPARES = (("Bonus", "bonus", ("1130", "1204", "1210")), ("Remboursement", "frais", ("6000",)))
 COLONNES = [("Mois", "texte"), ("Fiche n°", "texte"), ("Payé par la banque", "chf"), ("Date de la banque", "texte"), ("Étiquette", "texte"), ("Fiche Odoo", "chf"),
@@ -235,20 +236,46 @@ def lignes_detail(les_cases: list[dict]) -> list[list]:
     return [[c["titre"], c["numero"], c["paye"], dates(c), " / ".join(c["etiquettes"]), c["net"], c["hors"], c["ecart"], " ; ".join([c["long"], *c["desaccords"]])] for c in les_cases if c["long"]]
 
 
+def _serrer(mots: list[str]) -> list[str]:
+    """Les mots courts à deux par ligne : « Bonus, frais ». La colonne d'un mois reste étroite et le tableau garde moins de lignes."""
+    lignes: list[str] = []
+    for mot in mots:
+        ensemble = f"{lignes[-1]}, {mot[0].lower()}{mot[1:]}" if lignes else ""
+        if lignes and len(ensemble) <= LETTRES:
+            lignes[-1] = ensemble
+        else:
+            lignes.append(mot)
+    return lignes
+
+
+def explication_courte(case: dict) -> list[str]:
+    """Deux lignes au plus : s'il y en a davantage, « 3 raisons » puis la dernière. Le clic les donne toutes."""
+    lignes = _serrer(case["courts"])
+    return lignes if len(lignes) <= 2 else [f"{len(case['courts']) - 1} raisons", case["courts"][-1]]
+
+
+def etiquette_courte(case: dict) -> str:
+    """Les étiquettes d'une case sur une seule ligne. « À préciser » passe avant l'étiquette déduite qu'il met en doute ; le clic les donne toutes."""
+    toutes = case["etiquettes"]
+    if etiquettes.A_PRECISER in toutes:
+        toutes = [t for t in toutes if not t.endswith(" ?")]
+    lignes = _serrer(toutes)
+    return lignes[0] if len(lignes) == 1 else f"{len(toutes)} étiquettes" if lignes else ""
+
+
 def tableau(vue: dict, employe: str) -> tuple[list[str], list[dict]]:
     """(titres des colonnes, [{code, libelle, mois}]) : la banque, la fiche, l'écart et l'explication en tête, puis les postes de la fiche."""
     les_cases = vue["cases"][employe]
-    valeurs = {BANQUE: [c["paye"] for c in les_cases], JOUR: [jours(c) for c in les_cases], FICHE: [c["net"] for c in les_cases], AUTRES: [c["hors"] for c in les_cases],
+    valeurs = {BANQUE: [c["paye"] for c in les_cases], JOUR: [jours(c) for c in les_cases], ETIQUETTE: [etiquette_courte(c) for c in les_cases], FICHE: [c["net"] for c in les_cases], AUTRES: [c["hors"] for c in les_cases],
                ECART: [c["ecart"] for c in les_cases]}
     lignes = [{"code": code, "libelle": libelle, "mois": valeurs[code]} for code, libelle in TETE
-              if code in valeurs and (code != AUTRES or any(valeurs[AUTRES]))]   # ne sert que sans fiche d'Odoo
-    combien = max((len(c["etiquettes"]) for siennes in vue["cases"].values() for c in siennes), default=0)
-    lignes[2:2] = [{"code": ETIQUETTE if i == 0 else f"{ETIQUETTE}{i + 1}", "libelle": dict(TETE)[ETIQUETTE] if i == 0 else "",   # valeur fixe : après la banque et sa date
-                    "mois": [c["etiquettes"][i] if i < len(c["etiquettes"]) else "" for c in les_cases]} for i in range(combien)]
-    # Une raison par ligne : la colonne d'un mois reste étroite. Autant de lignes pour tous les employés, le tableau ne bouge pas de l'un à l'autre.
-    for i in range(max((len(c["courts"]) for siennes in vue["cases"].values() for c in siennes), default=1)):
+              if code in valeurs and (code != AUTRES or any(valeurs[AUTRES]))   # ne sert que sans fiche d'Odoo
+              and (code != ETIQUETTE or any(c["etiquettes"] for siennes in vue["cases"].values() for c in siennes))]
+    raisons = [explication_courte(c) for c in les_cases]
+    # Autant de lignes pour tous les employés, le tableau ne bouge pas de l'un à l'autre.
+    for i in range(max((len(explication_courte(c)) for siennes in vue["cases"].values() for c in siennes), default=1)):
         lignes.append({"code": POURQUOI if i == 0 else f"{POURQUOI}{i + 1}", "libelle": dict(TETE)[POURQUOI] if i == 0 else "",
-                       "mois": [c["courts"][i] if i < len(c["courts"]) else "" for c in les_cases]})
+                       "mois": [x[i] if i < len(x) else "" for x in raisons]})
     if employe in vue["postes"]:   # une année de l'Excel de paie
         manque = len(les_cases) - 12   # valeur fixe : les mois
         lignes += [{**x, "mois": [*x["mois"], *[None] * manque]} for x in vue["postes"][employe]]

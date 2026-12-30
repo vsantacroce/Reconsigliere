@@ -626,7 +626,7 @@ flowchart LR
 | [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | onglet_fiches, salaires.etapes, salaires.fiches_odoo, salaires.lecture_etapes, salaires.lectures, salaires.paye |
 | [salaires.lectures](modules/salaires/lectures.md) | `src/reconsigliere/salaires/lectures.py` | 99 | onglet_assurances, onglet_salaires |
 | [salaires.paiements](modules/salaires/paiements.md) | `src/reconsigliere/salaires/paiements.py` | 196 | salaires.etapes |
-| [salaires.paye](modules/salaires/paye.md) | `src/reconsigliere/salaires/paye.py` | 319 | onglet_fiches, salaires.copie, salaires.etapes, salaires.export_etapes |
+| [salaires.paye](modules/salaires/paye.md) | `src/reconsigliere/salaires/paye.py` | 346 | onglet_fiches, salaires.copie, salaires.etapes, salaires.export_etapes |
 | [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | banques.export, onglet_salaires, salaires.copie, salaires.etapes, salaires.export_etapes |
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
