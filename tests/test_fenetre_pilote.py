@@ -365,6 +365,33 @@ class Banques(Cas):
                     self.assertTrue(place and place[1] + place[3] <= arbre.winfo_height(), place)   # visible en entier
                     self.assertTrue(page == "banques" or b.arbre_mois.bbox("12"))
 
+    def test_par_employe(self):
+        self.corriger(("3", "note", "", "x"))   # V était dans Travail
+        r = self.demander("montrer", page="banques", annee=2025, employe="Exemple Alice")
+        self.assertEqual((r["etat"], r["message"], r["montre"]["vue"]), ("faite", "", "employes"))
+        self.assertEqual((r["montre"]["employe"], self.nom_en_haut()), ("Alice Exemple", "Alice Exemple"))
+        self.assertEqual(self.f.banques.arbre_employes.selection(), ("Alice Exemple",))
+        self.assertEqual(len(self.f.banques.arbre_versements.get_children()), 1)
+        self.assertNotIn("lignes", r["montre"])
+        self.assertEqual(self.demander("montrer", page="banques", annee=2025, vue="employes")["etat"], "faite")
+        r = self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE, ligne="3")
+        self.assertEqual((r["etat"], r["montre"].get("vue"), self.nom_en_haut()), ("faite", None, ""))
+
+    def test_par_employe_impossible_ne_bouge_rien(self):
+        avant = self.n.ici
+        for suite in ({"employe": "Inconnu Jean"}, {"vue": "x"}, {"vue": "employes", "ligne": "3"}, {"employe": "Alice Exemple", "annee": 2026},
+                      {"vue": "employes", "compte": "X"}):
+            with self.subTest(suite):
+                r = self.demander("montrer", page="banques", **{"annee": 2025, **suite})
+                self.assertEqual((r["etat"], self.n.ici), ("refusée", avant))
+
+    def test_corriger_un_employe_lu_dans_le_libelle(self):
+        self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE)
+        lu = self.f.banques.arbre_travail.set("4.1", 8)
+        self.assertEqual(lu, "Alice Exemple")
+        r = self.corriger(("4.1", "employe", lu, "Exemple Alice"))
+        self.assertEqual((r["etat"], r["message"], self.ligne("4.1")["employe"]), ("faite", "", "Exemple Alice"))
+
     def test_une_ligne_ou_une_date_impossible_ne_bouge_rien(self):
         avant = self.n.ici
         bon = {"page": "banques", "compte": self.COMPTE, "annee": 2025}

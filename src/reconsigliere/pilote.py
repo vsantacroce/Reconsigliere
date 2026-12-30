@@ -15,9 +15,10 @@ from tkinter import ttk
 
 from .affichage import px, taille
 from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
-from .banques import depot, officiel, releve, travail
+from .banques import copie, depot, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
+from .onglet_banques import EMPLOYES
 from .onglet_impot_source import DETAIL
 from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
 
@@ -206,6 +207,7 @@ class Pilote:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
         if onglet == "banques" and trouve["compte"]:
             trouve["lignes"] = self.f.banques.lignes_choisies() or ""
+            trouve["vue"] = EMPLOYES if self.f.banques.lieu()[2] == EMPLOYES else ""
         return {k: v for k, v in trouve.items() if v not in ("", None)}
 
     # ------------------------------------------------------------ montrer et lire
@@ -222,6 +224,8 @@ class Pilote:
         if not annee_choisie.PREMIERE <= annee <= annee_choisie.DERNIERE:
             raise Refus(f"L'année {annee} n'est pas possible.")
         genre = DETAILS.get(page, "")
+        if "vue" in demande or (page == "banques" and "employe" in demande):
+            return self._controler_par_employe(page, annee, demande)
         if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
         if "mois" in demande and not (page == "releve_bancaire" and "compte" in demande and 1 <= demande["mois"] <= len(releve.MOIS)):
@@ -235,6 +239,31 @@ class Pilote:
         if voulu not in connus:
             raise Refus(f"« {voulu} » n'existe pas. Possible : {', '.join(connus)}.")
         return voulu
+
+    def _controler_par_employe(self, page: str, annee: int, demande: dict) -> str:
+        """« Par employé » réunit tous les comptes, mais s'affiche dans la page de l'un d'eux. Rend ce compte."""
+        if page != "banques" or demande.get("vue", EMPLOYES) != EMPLOYES or any(c in demande for c in ("ligne", "date", "mois", "assurance")):
+            raise Refus(f"« vue » vaut seulement « {EMPLOYES} », pour la page « banques », avec « employe » si tu en veux un.")
+        self._versements(annee, demande)
+        connus = [c for c, annees in self.f.banques._relire_choix().items() if annee in annees]
+        compte = demande.get("compte") or (self.f.banques._compte() if self.f.banques._compte() in connus else connus[0])
+        if compte not in connus:
+            raise Refus(f"« {compte} » n'a pas de relevé en {annee}. Possible : {', '.join(connus)}.")
+        return compte
+
+    @staticmethod
+    def _versements(annee: int, demande: dict) -> str:
+        """Le nom de l'employé demandé, comme la liste l'écrit : l'ordre du nom et du prénom ne compte pas."""
+        noms = [g["nom"] for g in par_employe.grouper(copie.du_jour(annee)[0])]
+        if not noms:
+            raise Refus(f"Il n'y a aucun versement à un employé en {annee}.")
+        if "employe" not in demande:
+            return ""
+        voulu = sorted(employes.cle(demande["employe"]).split("-"))
+        nom = next((n for n in noms if sorted(employes.cle(n).split("-")) == voulu), None)
+        if nom is None:
+            raise Refus(f"« {demande['employe']} » n'a reçu aucun versement en {annee}. Dans la liste : {', '.join(noms)}.")
+        return nom
 
     def aller(self, demande: dict) -> None:
         """La page demandée, son année et ce qu'elle ouvre, par les mêmes chemins qu'un clic. V peut revenir en arrière."""
@@ -250,6 +279,10 @@ class Pilote:
             ouvert = f.employes.employe
         elif page == "salaires/assurances":
             f.salaires.assurances.aller((voulu, annee) if voulu else ())
+        elif page == "banques" and ("vue" in demande or "employe" in demande):
+            f.banques.aller((voulu, annee, EMPLOYES))
+            if nom := self._versements(annee, demande):
+                f.banques.choisir_employe(nom)
         elif voulu and page in ("banques", "releve_bancaire"):
             f.banques.aller((voulu, annee, f.banques.v_page.get()))
             if "mois" in demande and not f.banques.choisir_mois(demande["mois"]):
@@ -375,7 +408,7 @@ class Pilote:
             if not isinstance(x, dict) or set(x) != {"numero", "champ", "avant", "apres"} or any(type(v) is not str for v in x.values()):
                 raise Refus("Un changement de Banques doit contenir seulement : numero, champ, avant, apres, en texte.")
         self.aller({"page": "banques", "compte": compte, "annee": annee})
-        lot, faits = travail.corriger(compte, annee, changements, demande["mots"])
+        lot, faits = travail.corriger(compte, annee, changements, demande["mots"], self.f.banques.noms)
         self.f.banques.montrer_lignes([faits[0]["numero"]])
         notes = [self._note_banque(x) for x in faits]
         self._dire(demande["id"], notes, depart)

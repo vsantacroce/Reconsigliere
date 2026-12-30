@@ -161,6 +161,7 @@ class OngletBanques:
     def _construire_employes(self, parent) -> None:
         """À gauche les employés, à droite tout ce qui a été envoyé à celui que l'on choisit."""
         self.employes: dict[str, dict] = {}
+        self.noms: dict[str, str] = {}   # les employés lus dans le libellé de la banque, par numéro de ligne
         parent.rowconfigure(1, weight=1)
         parent.columnconfigure(0, weight=2)
         parent.columnconfigure(1, weight=3)
@@ -540,7 +541,7 @@ class OngletBanques:
         return True
 
     def _arbre_des_lignes(self) -> ttk.Treeview | None:
-        return {"releve": self.arbre_ecritures, "travail": self.arbre_travail}.get(self.v_page.get())
+        return None if self._par_employe() else {"releve": self.arbre_ecritures, "travail": self.arbre_travail}.get(self.v_page.get())
 
     def voir_lignes_choisies(self) -> None:
         """À refaire quand la bande de Claude a pris de la hauteur au tableau. Une deuxième fois quand le détail de la ligne est écrit en bas."""
@@ -587,6 +588,16 @@ class OngletBanques:
             self._detailler("\n".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
 
     # ------------------------------------------------------------ versements par employé
+
+    def employe_montre(self) -> str:
+        """Le nom choisi dans « Par employé », pour le haut de la fenêtre."""
+        choix = self.arbre_employes.selection() if self._par_employe() and self._compte() else ()
+        return choix[0] if choix and choix[0] != par_employe.SANS_NOM else ""
+
+    def choisir_employe(self, nom: str) -> None:
+        self.arbre_employes.selection_set(nom)
+        self.arbre_employes.see(nom)
+        self._montrer_versements()
 
     def _remplir_employes(self) -> None:
         """Tous les comptes de l'année, relus seulement quand la vue est à l'écran."""
@@ -647,7 +658,7 @@ class OngletBanques:
 
         employes = travail.versements_employes(self.vue["lignes"])
         verts = [l for l in self.vue["lignes"] if l["numero"] in employes and l["compte"]]
-        noms = dict(zip((l["numero"] for l in verts), par_employe.noms(verts)))   # à l'affichage seulement : rien n'est écrit
+        self.noms = noms = dict(zip((l["numero"] for l in verts), par_employe.noms(verts)))   # à l'affichage seulement : rien n'est écrit
         ouverts = {m["mois"] for m in self.mois if not m["verrouille"]}
 
         def remplir_travail() -> None:

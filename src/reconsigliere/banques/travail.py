@@ -119,9 +119,9 @@ def construire(compte: str, annee: int) -> dict:
             "categories": dict(sorted(categories.items(), key=lambda c: normaliser(c[0]))), "comptage": comptage}
 
 
-def corriger(compte: str, annee: int, changements: list[dict], demande: str) -> tuple[str, list[dict]]:
+def corriger(compte: str, annee: int, changements: list[dict], demande: str, noms: dict[str, str] | None = None) -> tuple[str, list[dict]]:
     """Dépose ce que V a dicté : [{numero, champ, avant, apres}]. Tout, ou rien si un seul changement serait refusé.
-    `avant` : la valeur affichée. Rend (le lot, [{numero, champ, avant, apres, etat_avant}])."""
+    `avant` : la valeur affichée. `noms` : les employés affichés d'après la banque, {numéro : nom}. Rend (le lot, [{numero, champ, avant, apres, etat_avant}])."""
     par_numero = {l["numero"]: l for l in construire(compte, annee)["lignes"]}
     lot, faits, vus = [], [], set()
     for x in changements:
@@ -131,6 +131,8 @@ def corriger(compte: str, annee: int, changements: list[dict], demande: str) -> 
         vus.add((numero, champ))
         connue = bool(l and champ in CHAMPS)
         montree, etat = (l[champ], l["etats"][champ]) if connue else ("", "")
+        if champ == "employe":
+            montree = montree or (noms or {}).get(numero, "")
         # Le nom donné par la banque est affiché sans être une correction : pour le journal, la case est encore vide.
         ancienne = montree if etat else ""
         avant, apres = x["avant"].strip(), x["apres"].strip()

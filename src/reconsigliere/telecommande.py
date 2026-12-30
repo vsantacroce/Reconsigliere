@@ -24,7 +24,7 @@ CORRIGER, RELEVE, ASSURANCE = "corriger_banque", "ajouter_releve", "modifier_ass
 _ENDROIT = {"annee": int, "employe": str, "compte": str, "assurance": str, "mois": int}
 # Pour chaque demande : (ce qu'elle doit contenir, ce qu'elle peut contenir). Toute autre information la fait refuser.
 ACTIONS = {
-    MONTRER: ({"page": str}, {**_ENDROIT, "ligne": str, "date": str}),
+    MONTRER: ({"page": str}, {**_ENDROIT, "ligne": str, "date": str, "vue": str}),
     LIRE: ({}, {}),
     MODIFIER: ({"employe": str, "annee": int, "changements": list, "mots": str}, {}),
     NOUVEAU: ({"nom": str, "annee": int, "mots": str}, {}),

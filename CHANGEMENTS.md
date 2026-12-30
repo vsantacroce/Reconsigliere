@@ -3,7 +3,7 @@
 ## 0.35.0 — Claude modifie Banques et Assurances par la télécommande
 
 - Banques, page Travail : tu dictes une correction, Claude la fait devant toi, sur la bonne ligne. Tu peux aussi lui faire ajouter un relevé.
-- Banques : Claude peut aller à une date ou à une ligne, dans Travail et dans Relevé bancaire. Sans écriture ce jour-là, il montre le jour le plus proche.
+- Banques : Claude peut aller à une date ou à une ligne, dans Travail et dans Relevé bancaire. Sans écriture ce jour-là, il montre le jour le plus proche. Il peut aussi ouvrir « Par employé » sur une personne ; son nom s'écrit en haut.
 - Assurances : les taux, un taux changé en cours d'année, les employés de la LPP et le PDF. Les cases changées sont entourées de bleu.
 - « Annuler » remet tout ce qu'une demande a changé. Un relevé ajouté ne s'annule pas.
 - Une page verrouillée n'est pas modifiée. Si une seule valeur est refusée, rien ne change.

@@ -76,10 +76,10 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 ## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
 
 - **Type** : commit
-- **Ce qu'on a fait** : Claude peut aller à une date ou à une ligne de Banques, corriger une ligne de Travail, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
+- **Ce qu'on a fait** : Claude peut aller à une date, à une ligne ou à un employé de Banques, corriger une ligne de Travail, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
 - **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
 - **Dans quel but** : Dicter les corrections de banque et les taux sans les saisir, et les voir changer.
-- **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D116 et D117.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D117 et D118.
 - **Non vérifié / reste à faire** : L'aperçu sous Windows et l'accord de V pour installer. Les autres onglets restent à faire.
 
 ## LP-0060 — Les versements aux employés sur fond vert · 30.12.2026

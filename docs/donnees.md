@@ -146,7 +146,7 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
