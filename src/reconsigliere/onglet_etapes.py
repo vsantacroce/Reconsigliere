@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tkinter as tk
 from datetime import datetime
 from tkinter import ttk
 
@@ -11,6 +12,7 @@ from .affichage import px
 LARGEURS = {"chf": 94, "date": 94, "texte": 130}
 TEXTES_LONGS = ("Remarque", "Imputation", "Point")   # ils prennent la place libre
 COULEURS = {"à payer": "#b35900", "à récupérer": "#1d4ed8", "incomplet": "#667085"}
+CLAUDE = "#1d4ed8"   # le cadre d'une case changée par la télécommande
 
 
 def lisible(v, genre: str = "chf") -> str:
@@ -130,3 +132,16 @@ def defilement_discret(t: ttk.Treeview) -> None:
         else:
             barre.grid()
     t.configure(xscrollcommand=placer)
+
+
+def entourer(case) -> None:
+    """Un cadre bleu autour d'une case que Claude vient de changer ; il disparaît au prochain changement de la page."""
+    for x, y, large, haut in ((0, 0, 1, 0), (0, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1)):   # les quatre côtés
+        tk.Frame(case.master, background=CLAUDE).place(in_=case, relx=x, rely=y, anchor="ne" if x else "sw" if y else "nw",
+                                                       relwidth=large, relheight=haut, width=0 if large else px(3), height=0 if haut else px(3), bordermode="outside")
+
+
+def faire_voir(case, interieur) -> None:
+    """Fait défiler la page (`interieur` : voir Fenetre._page_defilante) jusqu'à cette case."""
+    interieur.winfo_toplevel().update_idletasks()
+    interieur.master.yview_moveto((case.winfo_rooty() - interieur.winfo_rooty() - px(4)) / max(1, interieur.winfo_reqheight()))

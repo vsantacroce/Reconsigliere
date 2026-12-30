@@ -122,6 +122,63 @@ class TestTailles(Onglet):
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes)
 
+    def test_par_employe_tient_dans_les_deux_tailles(self):
+        from tkinter import font, ttk
+        from reconsigliere import tableaux
+        self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        self.o.v_vue.set("employes")
+        self.o._montrer_page()
+        numero = self.o.arbre_versements.get_children()[0].split(" ", 1)[1]
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "note", "Étiquettes : Salaire septembre, Remboursement")], "V", "dictée")
+        self.o._recharger()
+        for taille in ((2880, 1640), (2106, 1500)):
+            tableaux.agrandir(self.tk, 0)
+            self.taille_du_pc(*taille)
+            self.o.montrer_page("travail")
+            self.o.v_vue.set("employes")
+            self.o._montrer_page()
+            self.tk.update()
+            for arbre in (self.o.arbre_employes, self.o.arbre_versements):
+                self.assertTrue(self.entieres(arbre), taille)
+                self.assert_colonnes_entieres(arbre, 3)   # l'étiquette, la date et le montant se voient sans défiler
+            police = font.nametofont(tableaux.NORMAL, root=self.tk)
+            self.assertIn("Salaire septembre + Remboursement", [self.o.arbre_versements.set(i, "0") for i in self.o.arbre_versements.get_children()])
+            for arbre, colonnes in ((self.o.arbre_versements, "01"), (self.o.arbre_employes, "2")):
+                for i in arbre.get_children():
+                    for c in colonnes:   # chaque texte se lit en entier, quelle que soit la police
+                        self.assertLess(police.measure(arbre.set(i, c)), arbre.column(c, "width"), arbre.set(i, c))
+            gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
+            for bouton in self.o.choix_vue.winfo_children()[:2]:
+                self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
+
+    def test_sous_la_bande_de_claude_les_ecritures_gardent_des_lignes_entieres(self):
+        self.ouvrir_zkb()
+        self.taille_du_pc(2880, 1640)
+        self.f.pilote.montrer_bande("Claude a affiché cette page.", [])
+        self.tk.update()
+        self.assertGreaterEqual(len(self.entieres(self.o.arbre_ecritures)), 5)
+        self.o.arbre_ecritures.selection_set("3")
+        self.tk.update()
+        self.assertGreaterEqual(len(self.entieres(self.o.arbre_ecritures)), 5)
+        self.f.pilote.cacher()
+        self.o.arbre_ecritures.selection_set(())
+        self.o._detailler("")
+        self.tk.update()
+        self.assertEqual(len(self.entieres(self.o.arbre_mois)), 12)   # sans la bande, les douze mois passent d'abord
+
+    def test_les_filtres_a_cote_des_boutons_si_la_place_suffit(self):
+        self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        hauteurs = []
+        for largeur, a_cote in ((2880, True), (2000, False), (2880, True)):
+            self.taille_du_pc(largeur, 1500)
+            self.assertEqual(self.o.filtres.winfo_rooty() < self.o.choix_vue.winfo_rooty() + self.o.choix_vue.winfo_height(), a_cote, largeur)
+            self.assertTrue(self.o.filtres.winfo_viewable())
+            self.assertLessEqual(self.o.filtres.winfo_reqwidth(), self.o.filtres.winfo_width())
+            hauteurs.append(self.o.arbre_travail.winfo_height())
+        self.assertGreater(hauteurs[0], hauteurs[1])
+
     def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
         from tkinter import font
         from reconsigliere import tableaux
@@ -244,6 +301,71 @@ class TestOngletBanques(Onglet):
         self.assertIn("ouvert", self.o.arbre_travail.item("1", "tags"))
         self.ouvrir_travail()
         self.assertNotIn("ouvert", self.o.arbre_travail.item("1", "tags"))
+
+    def test_versements_aux_employes_sur_fond_vert(self):
+        """Le fond est vert, le texte garde la couleur de son état : le texte vert reste celui d'une page vérifiée."""
+        from reconsigliere import bandeau_verification
+        self.ouvrir_zkb()
+        a = self.o.arbre_travail
+        verts = [i for i in a.get_children() if "employe" in a.item(i, "tags")]
+        salaires = [i for i in a.get_children() if str(a.item(i, "values")[2]).startswith("Debit salary")]
+        self.assertEqual(verts, [salaires[0], f"{salaires[0]}.1", f"{salaires[0]}.2"])
+        self.assertNotIn("ouvert", a.item(verts[0], "tags"))
+        self.assertEqual(str(a.tag_configure("employe", "foreground")), "")
+        self.assertNotEqual(str(a.tag_configure("employe", "background")), bandeau_verification.VERT)
+        self.assertIn(travail.A_COMPLETER, a.item(verts[1], "tags"))
+
+    def par_employe(self):
+        self.o.montrer_page("travail")
+        self.o.v_vue.set("employes")
+        self.o._montrer_page()
+
+    def test_par_employe_montre_tous_les_versements_de_la_personne_choisie(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        o = self.o
+        self.assertGreater(len(o.arbre_employes.get_children()), 1)
+        attendu = travail.versements_employes(o.vue["lignes"])
+        vus = []
+        for nom in o.arbre_employes.get_children():
+            o.arbre_employes.selection_set(nom)
+            self.tk.update()
+            self.assertEqual(len(o.arbre_versements.get_children()), int(o.arbre_employes.item(nom, "values")[1]))
+            self.assertTrue(o.lbl_employe.cget("text").startswith(nom))
+            vus += [i.split(" ", 1)[1] for i in o.arbre_versements.get_children()]
+        self.assertEqual(sorted(vus), sorted(l["numero"] for l in o.vue["lignes"] if l["numero"] in attendu and l["compte"]))
+
+    def test_par_employe_suit_une_correction_et_le_retour_a_la_souris(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        lieu = self.o.lieu()
+        numero = next(l["numero"] for l in self.o.vue["lignes"] if l["numero"] in travail.versements_employes(self.o.vue["lignes"]) and l["compte"])
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "employe", "Modele")], "V", "dictée")
+        self.o._recharger()
+        self.assertIn("Modele", self.o.arbre_employes.get_children())
+        self.o.montrer_page("travail")   # la chaîne et la télécommande ouvrent toutes les écritures
+        self.assertEqual(self.o.lieu()[2], "travail")
+        self.o.aller(lieu)
+        self.assertEqual(self.o.lieu(), lieu)
+
+    def test_etiquette_a_gauche_puis_celle_que_v_dicte(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        arbre = self.o.arbre_versements
+        self.assertEqual(arbre.heading(arbre["columns"][0], "text"), "Étiquettes")
+        numero = arbre.get_children()[0].split(" ", 1)[1]
+        self.assertTrue(arbre.item(arbre.get_children()[0], "values")[0].startswith("Salaire"))
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "note", "Étiquettes : Bonus, Prêt")], "V", "dictée")
+        self.o._recharger()
+        self.assertEqual(arbre.item(f"ZKB-CHF {numero}", "values")[0], "Bonus + Prêt")
+
+    def test_nom_de_l_employe_affiche_sans_etre_enregistre(self):
+        self.ouvrir_zkb()
+        a = self.o.arbre_travail
+        verts = [i for i in a.get_children() if "employe" in a.item(i, "tags")]
+        colonne = [a.heading(c, "text") for c in a["columns"]].index("Employé")
+        self.assertTrue(a.item(verts[1], "values")[colonne])
+        self.assertEqual({l["employe"] for l in self.o.vue["lignes"]}, {""})
 
     def test_libelle_corrige_dans_travail_seulement(self):
         self.ouvrir_zkb()

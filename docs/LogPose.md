@@ -12,6 +12,10 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo en PDF |
+| LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
+| LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
+| LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
+| LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
 | LP-0056 | 30.12.2026 | La version 0.32.0 est en service |
 | LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
@@ -73,12 +77,50 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 ## LP-0062 — Les fiches de salaire d'Odoo en PDF · 30.12.2026
 
 - **Type** : demande + commit
-- **Ce qu'on a fait** : Salaires, 4. Fiches Odoo lit les fiches PDF par employé et par mois, et montre chaque PDF à côté de ses montants (0.36.0, D119 à D121). Un outil range un PDF qui contient plusieurs fiches.
+- **Ce qu'on a fait** : Salaires, 4. Fiches Odoo lit les fiches PDF par employé et par mois, et montre chaque PDF à côté de ses montants (0.36.0, D120 à D122). Un outil range un PDF qui contient plusieurs fiches.
 - **Pourquoi** : V va donner ses fiches sorties d'Odoo, et la page ne lisait que l'Excel de paie.
 - **Dans quel but** : Contrôler les montants sur le document lui-même, puis les comparer au calcul et à la banque.
 - **Preuves** : Essais dans `tests/test_fiches_odoo.py`, `tests/test_fenetre_salaires.py` et `tests/test_chaine_preuves.py`, sur des fiches inventées.
 - **Non vérifié / reste à faire** : L'accord de V sur les contrats, ses fiches, l'aperçu sur son PC, puis son accord pour installer.
 - **Décisions de V** : « Tu vas mettre ces fiches de salaire dans l'onglet Fiches Odoo, par employé. »
+
+## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Claude peut aller à une date, à une ligne ou à un employé de Banques, corriger une ligne de Travail, changer les étiquettes d'un versement, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
+- **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
+- **Dans quel but** : Dicter les corrections de banque et les taux sans les saisir, et les voir changer.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D117 et D118.
+- **Non vérifié / reste à faire** : Un premier aperçu sous Windows a donné trois corrections, à revoir sous Windows : question inutile dans Assurances, message de refus, hauteur du Relevé bancaire. Puis l'accord de V pour installer. Les autres onglets restent à faire.
+
+## LP-0060 — Les versements aux employés, sur fond vert et par employé · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Le bouton « Par employé » montre la liste des employés ; un clic sur un nom montre tous ses versements, de tous les comptes de l'année (D116). La colonne « Employé » montre aussi le nom lu dans la sous-catégorie ou chez la banque, sans l'enregistrer. Chaque versement a ses étiquettes à gauche : mois du salaire, bonus, remboursement, prêt. Aucun contrat d'onglet ne change et rien n'est validé.
+- **Pourquoi** : Demande de V.
+- **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés, et voir tout ce qu'une personne a reçu.
+- **Preuves** : Essais dans `tests/test_banques.py`, `tests/test_par_employe.py`, `tests/test_etiquettes.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
+- **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis son accord pour installer. Une partie des versements de 2026 n'a pas de nom : il faut le CSV de la ZKB depuis le 01.04.2026.
+- **Décisions de V** : « Oui, un fond vert. » Puis, après l'aperçu, demande de V : un sous-onglet dans Travail, trié par employé, où un clic sur un employé donne la liste de tout ce qui lui a été envoyé. Puis, devant l'aperçu, demande d'étiquettes à gauche : salaire de janvier, bonus, etc.
+
+## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
+
+- **Type** : correction
+- **Ce qu'on a fait** : Le lanceur réessaie quand Windows refuse de renommer un dossier, puis remet et ouvre la version d'avant (0.33.1, D114).
+- **Pourquoi** : À l'installation de la 0.33.0, Windows a refusé un renommage : il ne restait aucune version à ouvrir jusqu'à la relance.
+- **Dans quel but** : Le programme s'ouvre toujours, même si une mise à jour échoue.
+- **Preuves** : Six essais dans `tests/test_mise_a_jour.py`, qui échouaient avant la correction.
+- **Non vérifié / reste à faire** : L'antivirus est la cause probable, pas prouvée. Pas essayé sous Windows. Accord de V pour installer. L'ancien lanceur installe encore cette version ; le nouveau sert à l'ouverture suivante.
+
+## LP-0058 — La version 0.33.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation de la télécommande et du nom de l'employé en haut (LP-0057).
+- **Pourquoi** : V a accepté l'installation après l'aperçu sur son PC.
+- **Dans quel but** : Que V demande dans la discussion et voie le changement dans le programme ouvert.
+- **Preuves** : [demande 41](https://github.com/vsantacroce/reconsigliere/pull/41), commit c7566f0. Copie datée faite avant ; après l'installation, 146 fichiers de données sur 146 identiques et la page validée inchangée. Relevé bancaire affiché par la télécommande dans le vrai programme en 0,9 seconde, avec le dossier OneDrive réel.
+- **Non vérifié / reste à faire** : Une modification et un verrou par la télécommande dans le vrai programme. La mise à jour a échoué une fois avant de réussir (LP-0059). Ensuite Banques et Assurances.
+- **Décisions de V** : « Oui, installer. »
 
 ## LP-0057 — La télécommande et le nom de l'employé en haut · 30.12.2026
 
@@ -608,18 +650,23 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Télécommande et nom de l'employé en haut : aperçu à regarder sur son PC, puis accord pour installer (LP-0044, LP-0057).
+2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 4. Fiches de salaire d'Odoo : accepter les contrats qui changent et donner les fiches (LP-0062).
 
 **À faire par V dans la fenêtre**
 
 5. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
+4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
 6. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
 7. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
 8. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+
+**À construire**
+
+8. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

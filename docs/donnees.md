@@ -54,7 +54,7 @@ correction est un nouveau fichier.
 ```
 
 - `auteur` : `V` (dicté), `Claude` (trouvé par Claude), `regle`, `reprise`. `etat` : `validé` si V l'a dicté ou accepté, sinon `proposé`.
-- `champ` : `libelle_corrige` (depuis la 0.32.0), `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`.
+- `champ` : `libelle_corrige` (depuis la 0.32.0), `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`. Une note qui contient « Étiquettes : Salaire novembre, Bonus » donne les étiquettes du versement dans « Par employé » (jusqu'au point).
 - `ancienne` : la valeur actuelle de la liste de travail, vide si aucune correction n'a encore été faite, même si la banque donne un nom.
 - `numero` : entre guillemets, car 12.1 et 12.10 sont deux lignes différentes.
 - Pour accepter une proposition : même valeur dans `ancienne` et `nouvelle`, `etat` à `validé`.
@@ -141,17 +141,20 @@ Ce que V demande dans la discussion passe par `telecommande/`, à côté de `ent
 | `telecommande/demandes/ID.json` | Une demande. Retirée quand elle est finie | Claude | [telecommande](modules/telecommande.md) |
 | `telecommande/reponses/ID.json` | La réponse, gardée un jour | [telecommande](modules/telecommande.md) | Claude |
 | `telecommande/journal/DATE_ID.json` | La trace d'une demande qui modifie, faite ou refusée. Jamais modifiée | [telecommande](modules/telecommande.md) | [pilote](modules/pilote.md) (« Tout ce que Claude a fait ») |
-| `telecommande/fichiers/*.pdf` | Un PDF à joindre à un contrat | Claude | [saisie_employe](modules/saisie_employe.md) |
+| `telecommande/fichiers/*` | Un PDF à joindre à un contrat ou à une assurance, ou un relevé de banque à ajouter | Claude | [saisie_employe](modules/saisie_employe.md), [onglet_assurances](modules/onglet_assurances.md), [pilote](modules/pilote.md) |
 
 Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tirets), `pc`, `le` (date, heure et fuseau) et `action`. Toute autre information que celles-ci la fait refuser :
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
 | `retirer_employe` | `employe`, `mots` | |
+| `corriger_banque` | `compte`, `annee`, `changements`, `mots` | |
+| `ajouter_releve` | `fichier`, `mots` | `compte` (`BCV-CHF`), si le fichier ne le dit pas |
+| `modifier_assurance` | `assurance`, `annee`, `changements`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
 | `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
 
@@ -165,8 +168,19 @@ Un changement d'employé dit quoi `faire` :
 | `mois` | `mois` (1 à 12), `avant`, `apres` (numéros de contrat) |
 | `pdf` | `ligne` du contrat, `fichier` |
 
+Un changement de Banques contient `numero` (de la ligne), `champ`, `avant` (la valeur affichée) et `apres`, en texte. Champs : `libelle_corrige`, `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode`, `note`, et `etiquettes` pour un versement de « Par employé » (`avant` : le texte affiché, donné dans `versements` par la réponse ; `apres` : « Salaire novembre, Bonus »), écrites dans la note sans effacer le reste. La même valeur dans `avant` et `apres` accepte une proposition.
+
+Un changement d'assurance dit quoi `faire`. `des` est le premier mois de la série de taux (1 pour toute l'année) :
+
+| `faire` | Contient |
+|---|---|
+| `changer` | `des`, `code` (donné par `lire`, dans `libelles`), `avant`, `apres` |
+| `serie`, `retirer_serie` | `des` (2 à 12) |
+| `employe`, `retirer_employe` | `nom` (LPP seulement) |
+| `pdf` | `fichier` |
+
 La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
-La trace garde en plus la demande entière et, pour un employé, ses données avant et après : c'est ce qui permet d'annuler.
+La trace garde en plus la demande entière et de quoi annuler : les données d'un employé ou d'une assurance avant et après, ou le lot du journal de Banques : c'est ce qui permet d'annuler.
 
 ## Partage entre plusieurs PC
 
@@ -180,7 +194,7 @@ La trace garde en plus la demande entière et, pour un employé, ses données av
 | Chemin | Contenu | Module |
 |---|---|---|
 | `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
-| `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
+| `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `app.ancien/` (version d'avant, pendant une mise à jour), `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société
 

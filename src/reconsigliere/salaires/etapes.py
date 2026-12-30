@@ -297,13 +297,13 @@ def _vue_nets(lecture: dict | None, cle: str, onglet: str, code_brut: str, code_
 
 
 def _vue_odoo(annee: int, lecture: dict | None, pas_lu: str) -> dict:
-    """Les fiches PDF. `fiches` : {employé : douze mois de fiches}, pour montrer chaque PDF à côté de ses montants."""
+    """Les fiches d'Odoo. `fiches` : {employé : douze mois de fiches}, pour montrer chacune, avec son PDF s'il existe."""
     v = _vue_nets(lecture, "odoo", "ODOO", "5000", "ODOO NET", False, pas_lu)
     par_employe = (lecture or {}).get("fiches")
     if not par_employe:
         return v
-    v["source"], v["fiches"] = fiches_odoo.source(annee), par_employe
-    v["colonnes"].append(("Fiches PDF", "texte"))
+    v["source"], v["fiches"] = fiches_odoo.source(annee, par_employe), par_employe
+    v["colonnes"].append(("Fiches", "texte"))
     for x in v["lignes"]:
         nombre = sum(len(mois) for mois in par_employe.get(x["valeurs"][0], []))
         x["valeurs"].append(str(nombre) if nombre else "Excel de paie" if x["valeurs"][3] is not None else "")

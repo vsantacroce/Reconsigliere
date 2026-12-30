@@ -3,16 +3,21 @@
 import json
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import assurances_fictives  # noqa: E402
+import banques_fictives  # noqa: E402
+import pdf_fictif  # noqa: E402
+import releves_fictifs as rf  # noqa: E402
 from employes_fictifs import contrat, verifier  # noqa: E402
-from reconsigliere import config, employes, telecommande, verification  # noqa: E402
+from reconsigliere import assurances, config, employes, telecommande, verification  # noqa: E402
 from reconsigliere.affichage import px  # noqa: E402
-from reconsigliere.banques import releve  # noqa: E402
+from reconsigliere.banques import journal, officiel, releve, travail  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
 from test_fenetre_retour import ECRAN, Gestes  # noqa: E402
 
@@ -281,6 +286,303 @@ class Modifier(Cas):
         self.assertEqual(len(t.get_children()), 1)
         self.assertIn("75'000", " ".join(map(str, t.item(t.get_children()[0], "values"))))
         self.p.liste.fenetre.destroy()
+
+
+class Banques(Cas):
+    COMPTE = "ZKB-CHF"
+
+    def corriger(self, *changements, **suite):
+        return self.demander("corriger_banque", compte=self.COMPTE, annee=2025, mots="corrige", **suite,
+                             changements=[dict(zip(("numero", "champ", "avant", "apres"), c)) for c in changements])
+
+    def ligne(self, numero):
+        return next(l for l in travail.construire(self.COMPTE, 2025)["lignes"] if l["numero"] == numero)
+
+    def lots(self):
+        return journal.lire(self.COMPTE, 2025)[0]
+
+    def test_corrige_la_ligne_devant_v_et_l_annule(self):
+        banque = self.ligne("3")["partenaire"]
+        r = self.corriger(("3", "categorie", "", "Loyer"), ("3", "partenaire", banque, "Régie Fictive"))
+        self.assertEqual((r["etat"], r["message"], r["montre"]["page"]), ("faite", "", "banques"))
+        l = self.ligne("3")
+        self.assertEqual((l["categorie"], l["partenaire"], l["etats"]["categorie"]), ("Loyer", "Régie Fictive", "validé"))
+        self.assertEqual(self.f.banques.arbre_travail.selection(), ("3",))
+        self.assertIn("N° 3, catégorie", self.bande())
+        self.assertEqual((self.lots()[0]["auteur"], self.lots()[0]["demande"]), ("V", "corrige"))
+        self.boutons()["Annuler"].invoke()
+        l = self.ligne("3")
+        self.assertEqual((l["categorie"], l["partenaire"], l["etats"]["partenaire"]), ("", banque, ""))
+        self.assertIn("Annulé", self.bande())
+
+    def test_un_seul_changement_refuse_et_rien_n_est_ecrit(self):
+        bon = ("3", "categorie", "", "Loyer")
+        for faux in (("999", "note", "", "x"), ("3", "montant", "", "1"), ("3", "note", "autre chose", "x"), bon, ("3", "note", "", "")):
+            with self.subTest(faux):
+                r = self.corriger(bon, faux)
+                self.assertEqual((r["etat"], self.lots()), ("refusée", []))
+        self.assertEqual(self.demander("corriger_banque", compte=self.COMPTE, annee=2025, mots="x", changements=[{"numero": 3}])["etat"], "refusée")
+
+    def test_le_refus_dit_ce_que_v_voit(self):
+        r = self.corriger(("3", "partenaire", "Autre SA", "X"))
+        self.assertIn(f"affichée est « {self.ligne('3')['partenaire']} » et non « Autre SA »", r["message"])
+
+    def test_accepter_une_proposition(self):
+        journal.ecrire(self.COMPTE, 2025, [{"numero": "3", "champ": "categorie", "ancienne": "", "nouvelle": "Loyer", "etat": "proposé", "motif": "x"}],
+                       "Reconsigliere", "")
+        self.assertEqual(self.corriger(("3", "categorie", "Loyer", "Loyer"))["etat"], "faite")
+        self.assertEqual(self.ligne("3")["etats"]["categorie"], "validé")
+        self.assertIn("proposé", self.bande())
+        self.assertEqual(self.corriger(("3", "categorie", "Loyer", "Loyer"))["etat"], "refusée")
+        self.assertEqual(self.demander("annuler", demande="d-0001", mots="annule")["etat"], "faite")
+        self.assertEqual(self.ligne("3")["etats"]["categorie"], "proposé")
+
+    def test_annuler_est_refuse_si_la_ligne_a_change_depuis(self):
+        self.corriger(("3", "categorie", "", "Loyer"), ("3", "note", "", "a"))
+        self.corriger(("3", "note", "a", "b"))
+        self.assertEqual(self.demander("annuler", demande="d-0001", mots="annule")["etat"], "refusée")
+        self.assertEqual((self.ligne("3")["categorie"], self.ligne("3")["note"]), ("Loyer", "b"))
+
+    def test_une_page_verrouillee_refuse(self):
+        banques_fictives.verifier()
+        avant = sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))
+        r = self.corriger(("3", "categorie", "", "Loyer"))
+        self.assertEqual((r["etat"], self.lots(), sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))), ("refusée", [], avant))
+
+    def test_un_filtre_ne_cache_pas_la_ligne_changee(self):
+        self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE)
+        self.f.banques.v_recherche.set("introuvable")
+        self.corriger(("3", "categorie", "", "Loyer"))
+        self.assertEqual(self.f.banques.arbre_travail.selection(), ("3",))
+
+    def test_aller_a_une_ligne_ou_a_une_date(self):
+        b = self.f.banques
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")   # la taille du PC de V, quel que soit l'écran de l'essai
+        for page, arbre in (("banques", b.arbre_travail), ("releve_bancaire", b.arbre_ecritures)):
+            for ou, attendu in (({"ligne": "3"}, ("3",)), ({"ligne": "2.1"}, ("2.1",)), ({"date": "10.12.2025"}, ("3",)), ({"date": "11.12.2025"}, ("3",))):
+                with self.subTest((page, ou)):
+                    b.v_recherche.set("introuvable")
+                    r = self.demander("montrer", page=page, compte=self.COMPTE, annee=2025, **ou)
+                    self.assertEqual((r["etat"], r["message"], arbre.selection()), ("faite", "", attendu))
+                    self.assertEqual([l["numero"] for l in r["montre"]["lignes"]], list(attendu))
+                    self.attendre()
+                    self.attendre()
+                    place = arbre.bbox(attendu[0])
+                    self.assertTrue(place and place[1] + place[3] <= arbre.winfo_height(), place)   # visible en entier
+                    self.assertTrue(page == "banques" or b.arbre_mois.bbox("12"))
+
+    def test_par_employe(self):
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")   # sinon le nom du haut est coupé sur un petit écran
+        self.corriger(("3", "note", "", "x"))   # V était dans Travail
+        r = self.demander("montrer", page="banques", annee=2025, employe="Exemple Alice")
+        self.assertEqual((r["etat"], r["message"], r["montre"]["vue"]), ("faite", "", "employes"))
+        self.assertEqual((r["montre"]["employe"], self.nom_en_haut()), ("Alice Exemple", "Alice Exemple"))
+        self.assertEqual(self.f.banques.arbre_employes.selection(), ("Alice Exemple",))
+        self.assertEqual(len(self.f.banques.arbre_versements.get_children()), 1)
+        self.assertNotIn("lignes", r["montre"])
+        self.assertEqual(self.demander("montrer", page="banques", annee=2025, vue="employes")["etat"], "faite")
+        r = self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE, ligne="3")
+        self.assertEqual((r["etat"], r["montre"].get("vue"), self.nom_en_haut()), ("faite", None, ""))
+
+    def test_par_employe_impossible_ne_bouge_rien(self):
+        avant = self.n.ici
+        for suite in ({"employe": "Inconnu Jean"}, {"vue": "x"}, {"vue": "employes", "ligne": "3"}, {"employe": "Alice Exemple", "annee": 2026},
+                      {"vue": "employes", "compte": "X"}):
+            with self.subTest(suite):
+                r = self.demander("montrer", page="banques", **{"annee": 2025, **suite})
+                self.assertEqual((r["etat"], self.n.ici), ("refusée", avant))
+
+    def test_changer_une_etiquette_garde_le_reste_de_la_note(self):
+        self.corriger(("4.1", "note", "", "Vu avec V"))
+        r = self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        v, = r["montre"]["versements"]
+        self.assertEqual((v["compte"], v["numero"]), (self.COMPTE, "4.1"))
+        r = self.corriger(("4.1", "etiquettes", v["etiquettes"], "Salaire novembre, Bonus"))
+        self.assertEqual((r["etat"], r["message"], r["montre"]["employe"]), ("faite", "", "Alice Exemple"))
+        self.assertEqual(r["montre"]["versements"][0]["etiquettes"], "Salaire novembre + Bonus")
+        self.assertEqual(self.ligne("4.1")["note"], "Étiquettes : Salaire novembre, Bonus; Vu avec V")
+        self.assertEqual(self.f.banques.arbre_versements.selection(), ("ZKB-CHF 4.1",))
+        self.assertIn(f"étiquettes : {v['etiquettes']} → Salaire novembre + Bonus", self.bande())
+        self.boutons()["Annuler"].invoke()
+        self.assertEqual((self.ligne("4.1")["note"], self.f.banques.versements_montres()), ("Vu avec V", [v]))
+
+    def test_une_etiquette_impossible_est_refusee(self):
+        self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        bonne = self.f.banques.versements_montres()[0]["etiquettes"]
+        for x in (("3", "etiquettes", "", "Bonus"), ("4.1", "etiquettes", "autre", "Bonus"), ("4.1", "etiquettes", bonne, "a.b"), ("4.1", "etiquettes", bonne, "")):
+            with self.subTest(x):
+                self.assertEqual((self.corriger(x)["etat"], self.lots()), ("refusée", []))
+
+    def test_un_mois_s_ouvre_a_son_premier_jour(self):
+        b = self.f.banques
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        b.arbre_ecritures.yview_moveto(1)
+        self.assertGreater(b.arbre_ecritures.yview()[0], 0)
+        b.choisir_mois(11)
+        self.attendre()
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        self.assertEqual(b.arbre_ecritures.yview()[0], 0)
+
+    def test_corriger_un_employe_lu_dans_le_libelle(self):
+        self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE)
+        lu = self.f.banques.arbre_travail.set("4.1", 8)
+        self.assertEqual(lu, "Alice Exemple")
+        r = self.corriger(("4.1", "employe", lu, "Exemple Alice"))
+        self.assertEqual((r["etat"], r["message"], self.ligne("4.1")["employe"]), ("faite", "", "Exemple Alice"))
+
+    def test_une_ligne_ou_une_date_impossible_ne_bouge_rien(self):
+        avant = self.n.ici
+        bon = {"page": "banques", "compte": self.COMPTE, "annee": 2025}
+        for suite in ({**bon, "ligne": "99"}, {**bon, "date": "2025-12-10"}, {**bon, "date": "10.12.2024"}, {**bon, "date": "10.12.2025", "ligne": "3"},
+                      {"page": "banques", "ligne": "3"}, {"page": "employes", "ligne": "3"}, {**bon, "page": "releve_bancaire", "mois": 1, "ligne": "3"}):
+            with self.subTest(suite):
+                self.assertEqual((self.demander("montrer", **suite)["etat"], self.n.ici), ("refusée", avant))
+
+    def test_ajouter_un_releve(self):
+        rf.excel(self.d / "fichiers" / "BCV CHF.xlsx", rf.BCV)
+        r = self.demander("ajouter_releve", fichier="BCV CHF.xlsx", mots="ajoute")
+        self.assertEqual((r["etat"], r["montre"]["page"], r["montre"]["compte"]), ("faite", "releve_bancaire", "BCV-CHF"))
+        self.assertEqual(len(officiel.lire("BCV-CHF", 2025)["lignes"]), 3)
+        self.assertNotIn("Annuler", self.boutons())
+
+    def test_un_releve_impossible_est_refuse(self):
+        rf.excel(self.d / "fichiers" / "inconnu.xlsx", rf.BCV)
+        (self.d / "fichiers" / "x.csv").write_text("n'importe quoi", encoding="utf-8")
+        for nom in ("inconnu.xlsx", "x.csv", "absent.csv", "../zkb.csv"):
+            with self.subTest(nom):
+                self.assertEqual(self.demander("ajouter_releve", fichier=nom, mots="ajoute")["etat"], "refusée")
+        self.assertEqual(self.demander("ajouter_releve", fichier="inconnu.xlsx", compte="BCV-CHF", mots="ajoute")["etat"], "faite")
+
+
+class Assurances(Cas):
+    def setUp(self):
+        super().setUp()
+        self.a = self.s.assurances
+
+    def modifier(self, *changements, assurance="ac", annee=2025, **suite):
+        return self.demander("modifier_assurance", assurance=assurance, annee=annee, changements=list(changements), mots="change", **suite)
+
+    def taux(self, avant, apres, code="AC SAL", des=1):
+        return {"faire": "changer", "des": des, "code": code, "avant": avant, "apres": apres}
+
+    def deverrouiller(self, *cles):
+        for cle in cles or ("ac",):
+            verification.revoquer(assurances.page(cle, 2025))
+
+    def valeurs(self, cle="ac", annee=2025):
+        return [(p["des"], p["valeurs"]) for p in (assurances.lire(cle, annee) or {"periodes": []})["periodes"]]
+
+    def test_change_un_taux_devant_v_et_l_annule(self):
+        self.deverrouiller()
+        f = assurances.chemin("ac", 2025)
+        avant = json.loads(f.read_text(encoding="utf-8"))
+        r = self.modifier(self.taux("1.1", "1,2"))
+        self.assertEqual((r["etat"], r["message"], self.a.lieu(), self.valeurs()[0][1]["AC SAL"]), ("faite", "", ("ac", 2025), 1.2))
+        self.assertEqual((self.a.entourees, self.a.vars["AC SAL"].get()), (["AC SAL"], "1.20"))
+        self.assertIn("1.10 % → 1.20 %", self.bande())
+        self.boutons()["Annuler"].invoke()
+        self.assertEqual((json.loads(f.read_text(encoding="utf-8")), self.a.vars["AC SAL"].get()), (avant, "1.10"))
+
+    def test_tout_ou_rien(self):
+        self.deverrouiller()
+        avant = self.valeurs()
+        bon = self.taux("1.1", "1.2")
+        for faux in (self.taux("9", "1"), self.taux("1.1", "abc"), self.taux("1.1", "1", code="X"), self.taux("1.1", "1", des=5), {"faire": "x"},
+                     {"faire": "serie", "des": 1}, {"faire": "retirer_serie", "des": 1}, {"faire": "employe", "nom": "Rossi Paul"},
+                     {"faire": "pdf", "fichier": "absent.pdf"}, {**bon, "de_trop": 1}):
+            with self.subTest(faux):
+                self.assertEqual((self.modifier(bon, faux)["etat"], self.valeurs()), ("refusée", avant))
+        (self.d / "fichiers" / "faux.pdf").write_text("pas un PDF", encoding="utf-8")
+        self.assertEqual((self.modifier(bon, {"faire": "pdf", "fichier": "faux.pdf"})["etat"], self.valeurs()), ("refusée", avant))
+        self.question.askyesno.assert_not_called()
+
+    def test_une_serie_des_juillet(self):
+        self.deverrouiller()
+        self.assertEqual(self.modifier({"faire": "serie", "des": 7}, self.taux("1.1", "1.3", des=7))["etat"], "faite")
+        self.assertEqual([(d, v["AC SAL"]) for d, v in self.valeurs()], [(1, 1.1), (7, 1.3)])
+        self.assertEqual(self.a.vars["AC SAL"].get(), "1.30")   # la série changée est à l'écran
+        self.assertEqual(self.modifier({"faire": "retirer_serie", "des": 7})["etat"], "faite")
+        self.assertEqual(len(self.valeurs()), 1)
+
+    def test_un_employe_de_la_lpp(self):
+        self.deverrouiller("lpp")
+        r = self.modifier({"faire": "employe", "nom": "Nouveau Luc"}, self.taux("", "250", code="Nouveau Luc|SAL"), assurance="lpp")
+        self.assertEqual((r["etat"], self.valeurs("lpp")[0][1]["Nouveau Luc|SAL"]), ("faite", 250.0))
+        self.assertIn("Nouveau Luc", self.bande())
+        self.assertEqual(self.modifier({"faire": "retirer_employe", "nom": "Nouveau Luc"}, assurance="lpp")["etat"], "faite")
+        self.assertNotIn("Nouveau Luc|SAL", self.valeurs("lpp")[0][1])
+
+    def test_un_pdf_joint_aussi_aux_autres_assurances_de_la_caisse(self):
+        self.deverrouiller(*assurances_fictives.TAUX)
+        pdf_fictif.ecrire_pdf(self.d / "fichiers" / "caisse.pdf", [["Notice fictive"]])
+        avant = assurances.brutes(2025)
+        self.assertEqual(self.modifier({"faire": "pdf", "fichier": "caisse.pdf"}, assurance="avs")["etat"], "faite")
+        apres = assurances.brutes(2025)
+        self.assertGreater(len([c for c in avant if avant[c] != apres[c]]), 1)
+        self.boutons()["Annuler"].invoke()
+        self.assertEqual(assurances.brutes(2025), avant)
+
+    def test_annuler_est_refuse_si_v_a_change_la_page_depuis(self):
+        self.deverrouiller()
+        self.modifier(self.taux("1.1", "1.2"))
+        self.a.vars["AC EMP"].set("1.4")
+        self.a._enregistrer()
+        self.assertEqual(self.demander("annuler", demande="d-0001", mots="annule")["etat"], "refusée")
+        self.assertEqual(self.valeurs()[0][1]["AC EMP"], 1.4)
+
+    def test_une_page_verrouillee_refuse(self):
+        avant = sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))
+        self.assertEqual(self.modifier(self.taux("1.1", "1.2"))["etat"], "refusée")
+        self.assertEqual((self.valeurs()[0][1]["AC SAL"], sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))), (1.1, avant))
+
+    def proposition(self):
+        """Une page jamais enregistrée : elle montre les taux repris du classeur de paie."""
+        if verification.etat(assurances.page("ac", 2025)).verifiee:
+            self.deverrouiller()
+        assurances.chemin("ac", 2025).unlink(missing_ok=True)
+        self.demander("montrer", page="salaires/assurances", assurance="ac", annee=2025)
+        self.assertTrue(self.a._modifie())
+
+    def test_une_proposition_ne_fait_pas_attendre_claude(self):
+        self.proposition()
+        for page in ("banques", "salaires/assurances", "salaires/calcul"):
+            with self.subTest(page):
+                self.assertEqual(self.demander("montrer", page=page, annee=2025)["etat"], "faite")
+        self.question.askyesno.assert_not_called()
+
+    def test_une_proposition_se_quitte_sans_question(self):
+        for geste in (self.a.fermer, lambda: self.f.choix_annee.choisir(2026), lambda: self.lateral(8), self.f._demander_fermeture):
+            with self.subTest(geste):
+                self.proposition()
+                with mock.patch.object(self.f, "_fermer") as fermer:
+                    self.clic(geste)
+                self.question.askyesno.assert_not_called()
+        fermer.assert_called_once()
+
+    def test_ce_que_v_a_ecrit_sur_une_proposition_se_quitte_avec_une_question(self):
+        self.proposition()
+        self.a.vars["AC SAL"].set("9")
+        self.question.askyesno.return_value = False
+        self.a.fermer()
+        self.question.askyesno.assert_called_once()
+        self.assertEqual(self.a.vars["AC SAL"].get(), "9")
+
+    def test_ce_que_v_tape_sur_une_proposition_n_est_jamais_touche(self):
+        self.proposition()
+        self.a.vars["AC SAL"].set("9")
+        self.assertEqual(self.demander("montrer", page="banques", annee=2025)["etat"], "en attente")
+        self.assertEqual(self.a.vars["AC SAL"].get(), "9")
+
+    def test_une_proposition_reprise_est_dite_et_s_annule(self):
+        self.proposition()
+        taux = self.a.vars["AC SAL"].get()
+        r = self.modifier(self.taux(taux, "1.2"))
+        self.assertEqual((r["etat"], r["changements"][-1]["quoi"]), ("faite", "Repris du classeur de paie"))
+        self.boutons()["Annuler"].invoke()
+        self.assertFalse(assurances.chemin("ac", 2025).exists())
 
 
 class Cadenas(Cas):

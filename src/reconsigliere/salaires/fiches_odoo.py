@@ -1,4 +1,6 @@
-"""Les fiches de salaire sorties d'Odoo, en PDF : entrees/14_fiches_odoo/AAAA/Nom de l'employé/AAAA-MM.pdf, une fiche par fichier.
+"""Les fiches de salaire sorties d'Odoo, dans entrees/14_fiches_odoo/AAAA : un relevé Excel de toutes les fiches (un onglet par mois), ou
+des PDF rangés par employé (Nom de l'employé/AAAA-MM.pdf, une fiche par fichier). Pour un mois présent dans les deux, le relevé Excel compte
+et le PDF sert à comparer.
 
 Les montants sont lus dans le PDF à chaque affichage, jamais recopiés à la main. Le mois vient du nom du fichier, parce que certaines
 fiches ont un titre que l'ordinateur ne peut pas lire ; quand il est lisible, il doit dire la même chose.
@@ -9,7 +11,11 @@ from __future__ import annotations
 import re
 import unicodedata
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
+from zipfile import BadZipFile
+
+import openpyxl
 
 from .. import config, employes, nuage
 from . import calcul
@@ -19,6 +25,11 @@ BRUT, NET = "5000", "6500"
 # Les fiches sont en français ou en anglais selon l'employé : la page est toujours en français.
 LIBELLES = {"1000": "Salaire mensuel", "3000": "Allocations enfants", BRUT: "Salaire brut", "5010": "AVS / AI / APG", "5020": "AC", "5040": "AANP",
             "5041": "Perte de gain maladie", "5050": "LPP", "5060": "Impôt à la source", "5070": "PC Familles", "6000": "Notes de frais"}
+# Les rubriques du relevé Excel qui font le net, sous le numéro des fiches PDF. Les bases, plafonds et parts de l'employeur n'en font pas partie.
+RUBRIQUES = {"GROSS_SALARY": BRUT, "AVS": "5010", "AC": "5020", "AANP": "5040", "LAAC1": "5041", "LPP": "5050", "IS": "5060",
+             "IS_MANUAL_CORR": "5061", "CAF": "5070", "EXPENSES": "6000", "EXP6000": "6001", "NET": NET}
+LIBELLES_RELEVE = {"5041": "Assurance accident complémentaire", "5061": "Correction de l'impôt à la source", "6001": "Arriérés nets"}
+COLONNES = ("Employé", "Fiche n°", "Ligne", "Code Odoo", "Total (CHF)")
 _MOIS_ECRITS = [("jan",), ("fev", "feb"), ("mar",), ("avr", "apr"), ("mai", "may"), ("juin", "jun"), ("juil", "jul"), ("aou", "aug"), ("sep",),
                 ("oct",), ("nov",), ("dec",)]
 _MONTANT = re.compile(r"CHF\s*(-?\s*[\d'’,]*\d\.\d{2})")
@@ -95,6 +106,40 @@ def _lire(chemin: Path, _taille: int, _modifie: int) -> dict:
     return lire_texte("\n".join(pages))
 
 
+def _mois_de_l_onglet(nom: str) -> int | None:
+    return next((m for m, debuts in enumerate(_MOIS_ECRITS, 1) if _sans_accent(nom.strip()).startswith(debuts)), None)
+
+
+@lru_cache(maxsize=20)   # valeur fixe : un relevé par année
+def _lire_releve(chemin: Path, _taille: int, _modifie: int) -> list[dict]:
+    """Les fiches du relevé Excel : [{mois, nom, numero, lignes}], dans l'ordre du fichier."""
+    try:
+        classeur = openpyxl.load_workbook(BytesIO(nuage.reessayer(chemin.read_bytes)), data_only=True, read_only=True)
+    except (BadZipFile, KeyError, ValueError) as e:
+        raise FormatInconnu(f"le classeur est abîmé ({e})") from e
+    trouvees: dict[tuple, dict] = {}
+    for onglet in classeur.worksheets:
+        mois, rangees = _mois_de_l_onglet(onglet.title), onglet.iter_rows(values_only=True)
+        entete = next(rangees, ()) if mois else ()
+        if not all(c in entete for c in COLONNES):
+            continue
+        rang = [entete.index(c) for c in COLONNES]
+        for rangee in rangees:
+            nom, numero, libelle, code, total = (rangee[i] if i < len(rangee) else None for i in rang)
+            if not nom or not code:
+                continue
+            fiche = trouvees.setdefault((mois, nom, numero), {"mois": mois, "nom": " ".join(str(nom).split()), "numero": numero, "lignes": []})
+            numero_odoo = code[3:] if re.fullmatch(r"WT_\d{4}", code) else RUBRIQUES.get(code)
+            if numero_odoo and (total or numero_odoo in (BRUT, NET)):
+                fiche["lignes"].append({"code": numero_odoo, "libelle": str(libelle or code), "montant": float(total or 0) + 0.0})
+    classeur.close()
+    if not trouvees:
+        raise FormatInconnu("aucun onglet de mois avec les colonnes " + ", ".join(COLONNES))
+    for fiche in trouvees.values():
+        fiche["lignes"].sort(key=lambda x: x["code"])
+    return list(trouvees.values())
+
+
 def frais(fiche: dict) -> float:
     """Les notes de frais versées avec le salaire : elles sont dans le total de la fiche, pas dans le net du salaire."""
     return _r(sum(x["montant"] for x in fiche["lignes"] if BRUT < x["code"] < NET and x["code"] >= "6000"))
@@ -113,13 +158,20 @@ def _meme_personne(a: str, b: str) -> bool:
     return bool(x) and (x <= y or y <= x)
 
 
-def _defauts(fiche: dict, employe: str, annee: int, mois: int) -> list[str]:
-    """Ce qui empêche de se fier à la lecture : la somme des lignes ne tombe pas juste, ou la fiche est mal rangée."""
+def _mal_rangee(fiche: dict, employe: str, annee: int, mois: int) -> list[str]:
     trouves = []
     if not _meme_personne(fiche["nom"], employe):
         trouves.append(f"elle est au nom de {fiche['nom']}")
     if fiche["periode"] and fiche["periode"] != (annee, mois):
         trouves.append(f"son titre dit {fiche['periode'][1]:02d}.{fiche['periode'][0]}")
+    return trouves
+
+
+def _defauts(fiche: dict) -> list[str]:
+    """Ce qui empêche de se fier à la lecture : la somme des lignes ne tombe pas juste."""
+    trouves = []
+    if any(sum(x["code"] == code for x in fiche["lignes"]) != 1 for code in (BRUT, NET)):
+        return ["elle n'a pas un brut et un net"]
     brut, net = _valeur(fiche, BRUT), _valeur(fiche, NET)
     if abs(_somme(fiche, "0000", BRUT) - brut) >= config.SEUIL_EN_ORDRE:
         trouves.append(f"ses lignes de salaire font {_f(_somme(fiche, '0000', BRUT))}, son brut est {_f(brut)}")
@@ -135,11 +187,12 @@ def annees() -> set[int]:
     return {int(x.name) for x in d.iterdir() if x.is_dir() and re.fullmatch(r"20\d\d", x.name)} if d.is_dir() else set()
 
 
-def source(annee: int) -> str:
-    return f"fiches PDF d'Odoo {annee}"
+def source(annee: int, par_nom: dict[str, list[list[dict]]]) -> str:
+    releves = {x["fichier"] for douze in par_nom.values() for mois in douze for x in mois if x["fichier"].endswith(".xlsx")}
+    return ", ".join(sorted(x.split("/")[-1] for x in releves)) or f"fiches PDF d'Odoo {annee}"
 
 
-def lire(annee: int) -> tuple[dict[str, list[list[dict]]], list[dict]]:
+def _lire_les_pdf(annee: int) -> tuple[dict[str, list[list[dict]]], list[dict]]:
     """({employé : douze mois, chacun une liste de fiches}, points). Une fiche : {fichier, nom, lignes}. Une fiche illisible n'est pas comptée."""
     dossier, trouves, points = config.DOSSIER_FICHES_ODOO / str(annee), {}, []
     for f in sorted(dossier.glob("*/*.pdf")) if dossier.is_dir() else []:
@@ -157,15 +210,73 @@ def lire(annee: int) -> tuple[dict[str, list[list[dict]]], list[dict]]:
         except (OSError, FormatInconnu) as e:
             dire(f"illisible, elle n'est pas comptée ({e})")
             continue
-        for defaut in _defauts(lue, employe, annee, int(m.group(2))):
+        for defaut in _mal_rangee(lue, employe, annee, int(m.group(2))) + _defauts(lue):
             dire(defaut)
         mois = trouves.setdefault(employe, [[] for _ in range(12)])[int(m.group(2)) - 1]
         mois.append({"fichier": f.relative_to(config.DOSSIER_FICHES_ODOO).as_posix(), "nom": lue["nom"], "lignes": lue["lignes"]})
+    return trouves, points
+
+
+def _ajouter_les_releves(annee: int, trouves: dict[str, list[list[dict]]], points: list[dict]) -> None:
+    """Les mois du relevé Excel prennent la place des PDF ; un net différent est signalé, un PDF au même net reste montré."""
+    dossier, vus = config.DOSSIER_FICHES_ODOO / str(annee), {}
+    for f in sorted(dossier.glob("*.xlsx")) if dossier.is_dir() else []:
+        if f.name.startswith("~$"):
+            continue
+        try:
+            etat = f.stat()
+            fiches = _lire_releve(f, etat.st_size, etat.st_mtime_ns)
+        except (OSError, FormatInconnu) as e:
+            points.append({"employe": "", "point": f"Relevé Odoo {f.name} : illisible, il n'est pas compté ({e})."})
+            continue
+        for x in fiches:
+            nom = next((n for n in trouves if _meme_personne(n, x["nom"])), x["nom"])
+            dire = lambda quoi, nom=nom, x=x: points.append(  # noqa: E731
+                {"employe": nom, "point": f"Fiche Odoo n° {x['numero']} de {MOIS[x['mois'] - 1]} : {quoi}."})
+            if (x["mois"], nom, x["numero"]) in vus:
+                dire(f"elle est aussi dans {vus[x['mois'], nom, x['numero']]}, elle n'est comptée qu'une fois")
+                continue
+            vus[x["mois"], nom, x["numero"]] = f.name
+            defauts = _defauts(x)
+            for defaut in defauts:
+                dire(defaut)
+            if defauts and "pas un brut" in defauts[0]:
+                continue
+            mois = trouves.setdefault(nom, [[] for _ in range(12)])[x["mois"] - 1]
+            mois.append({"fichier": f.relative_to(config.DOSSIER_FICHES_ODOO).as_posix(), "nom": x["nom"], "numero": x["numero"],
+                         "lignes": x["lignes"]})
+    for nom, douze in trouves.items():
+        for m, mois in enumerate(douze):
+            excel, pdf = [x for x in mois if "numero" in x], [x for x in mois if "numero" not in x]
+            if not excel or not pdf:
+                continue
+            restent = list(excel)
+            for p in pdf:
+                meme = next((x for x in restent if abs(_valeur(x, NET) - _valeur(p, NET)) < config.SEUIL_EN_ORDRE), None)
+                if meme:
+                    restent.remove(meme)
+                    meme["pdf"] = p["fichier"]
+                else:
+                    points.append({"employe": nom, "point": f"{MOIS[m]} : le PDF {p['fichier'].split('/')[-1]} donne un net de "
+                                                            f"{_f(_valeur(p, NET))}, le relevé Odoo {_f(sum(_valeur(x, NET) for x in excel))}. "
+                                                            f"Le relevé est utilisé."})
+            douze[m] = excel
+
+
+def lire(annee: int) -> tuple[dict[str, list[list[dict]]], list[dict]]:
+    """({employé : douze mois, chacun une liste de fiches}, points). Une fiche : {fichier, nom, lignes}, plus {numero, pdf} si elle vient du
+    relevé Excel. Une fiche illisible n'est pas comptée."""
+    trouves, points = _lire_les_pdf(annee)
+    _ajouter_les_releves(annee, trouves, points)
     for employe, douze in trouves.items():
         for nom_mois, fiches in zip(MOIS, douze):
             if len(fiches) > 1:
                 points.append({"employe": employe, "point": f"{len(fiches)} fiches Odoo en {nom_mois} : elles sont additionnées."})
     return trouves, points
+
+
+def _libelle(fiche: dict, x: dict) -> str:
+    return (LIBELLES_RELEVE if "numero" in fiche else {}).get(x["code"]) or LIBELLES.get(x["code"], x["libelle"])
 
 
 def lignes(douze: list[list[dict]]) -> list[dict]:
@@ -181,7 +292,7 @@ def lignes(douze: list[list[dict]]) -> list[dict]:
         for fiche in fiches:
             for x in fiche["lignes"]:
                 if x["code"] != NET:
-                    libelles[x["code"]] = LIBELLES.get(x["code"], x["libelle"])
+                    libelles[x["code"]] = _libelle(fiche, x)
                     ajouter(x["code"], m, x["montant"])
             ajouter("ODOO NET", m, _valeur(fiche, NET) - frais(fiche))
             if avec_frais:
@@ -197,16 +308,19 @@ def _net(series: list[dict]) -> float | None:
 
 
 def appliquer(annee: int, lecture: dict | None) -> dict | None:
-    """La lecture avec les fiches PDF à la place de l'onglet ODOO du classeur, employé par employé. Le classeur ne sert plus qu'à comparer,
+    """La lecture avec les fiches d'Odoo à la place de l'onglet ODOO du classeur, employé par employé. Le classeur ne sert plus qu'à comparer,
     sauf pour un employé qui n'a aucune fiche. La lecture d'origine n'est pas modifiée."""
     par_nom, points = lire(annee)
     if not par_nom and not points:
         return lecture
     lecture = lecture or calcul.sans_classeur(annee)
     valeurs = lecture["valeurs"]
-    connus = {employes.cle(e["nom"]): e["nom"] for e in valeurs["employes"]}
-    fiches = {connus.get(employes.cle(nom), nom): douze for nom, douze in par_nom.items()}
-    personnes = [*valeurs["employes"], *({"nom": nom, "actif": "", "remarque": ""} for nom in fiches if employes.cle(nom) not in connus)]
+    presents = {employes.cle(e["nom"]): e["nom"] for e in valeurs["employes"]}
+    connus = {**{c: employes.lire(c)["nom"] for c in employes.liste()}, **presents}   # Odoo n'écrit pas les noms comme Données de l'employé
+    noms = {nom: connus.get(employes.cle(nom)) or next((n for n in connus.values() if _meme_personne(n, nom)), nom) for nom in par_nom}
+    fiches = {noms[nom]: douze for nom, douze in par_nom.items()}
+    points = [{**p, "employe": noms.get(p["employe"], p["employe"])} for p in points]
+    personnes = [*valeurs["employes"], *({"nom": nom, "actif": "", "remarque": ""} for nom in fiches if employes.cle(nom) not in presents)]
     du_classeur = valeurs["lignes"].get("ODOO", {})
     lues = {nom: lignes(douze) for nom, douze in fiches.items()}
     for nom, series in lues.items():

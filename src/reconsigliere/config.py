@@ -68,6 +68,10 @@ TOLERANCE_EQUILIBRE = 0.01    # documents : écart accepté entre débit et cré
 # pages sont vérifiées. Faux : tout revient au classeur de paie, comme avant la version 0.24.0.
 SALAIRES_DEPUIS_LES_PAGES = True
 CATEGORIE_SALAIRES = "salaire"   # Banques : début de la catégorie des paiements aux employés (« Salaires & RH »), en minuscules, sans accents
+SALAIRE_DU_MOIS_PRECEDENT_JUSQU_AU = 10   # Banques : un salaire payé jusqu'au 10 est celui du mois d'avant…
+SALAIRE_DU_MOIS_DEPUIS_LE = 20            # … et à partir du 20, celui du mois. Entre les deux, le mois reste à préciser
+ECART_SALAIRE_HABITUEL = 0.05    # Banques : plus de 5 % au-dessus des salaires voisins, l'étiquette dit « À préciser »
+LIBELLE_SALAIRE = "debit salary"  # Banques : début du libellé que la ZKB donne à un salaire envoyé, seul ou groupé
 
 # Apprentissage : nombre de corrections identiques de compte pour un partenaire avant que le programme
 # applique seul ce compte aux transactions suivantes (voir docs/apprentissage.md).

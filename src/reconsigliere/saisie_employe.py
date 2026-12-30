@@ -6,24 +6,15 @@ Une ligne porte son numéro à l'écran, compté depuis 1, tel qu'il était avan
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass, field
 
 from . import employes, telecommande
+from .changements import Faits
 from .employes import SECTIONS, Colonne, SaisieInvalide
 
 NOMS_MOIS = ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
 # Pour chaque sorte de changement : ce qu'il doit contenir, et rien d'autre.
 FORMES = {"changer": {"section": str, "ligne": int, "champ": str, "avant": str, "apres": str}, "ajouter": {"section": str, "valeurs": dict},
           "retirer": {"section": str, "ligne": int, "avant": str}, "mois": {"mois": int, "avant": int, "apres": int}, "pdf": {"ligne": int, "fichier": str}}
-
-
-@dataclass
-class Faits:
-    notes: list[dict] = field(default_factory=list)                    # [{quoi, avant, apres}], ce que V lit
-    cases: list[tuple[str, str, str]] = field(default_factory=list)    # (section, début de la ligne, champ) : à montrer à l'écran
-
-    def noter(self, quoi: str, avant: str, apres: str) -> None:
-        self.notes.append({"quoi": quoi, "avant": avant, "apres": apres})
 
 
 def pareil(a: str, b: str, c: Colonne) -> bool:
@@ -46,15 +37,6 @@ def _lisible(texte: str, c: Colonne) -> str:
 def _court(c: Colonne) -> str:
     """« Taux, % » → « taux »."""
     return c.titre.split(",")[0].lower()
-
-
-def dire(x: dict) -> str:
-    """Un changement en une phrase : la valeur d'avant et la nouvelle, sauf pour ce qui est ajouté ou retiré."""
-    if not x["avant"] and x["quoi"].endswith(("ajoutée", "ajouté", "écrite par le programme")):
-        return f"{x['quoi']} : {x['apres']}"
-    if not x["apres"] and x["quoi"].endswith(("retirée", "retiré")):
-        return f"{x['quoi']} : {x['avant']}"
-    return f"{x['quoi']} : {x['avant'] or 'vide'} → {x['apres'] or 'vide'}"
 
 
 def _controler(x) -> None:

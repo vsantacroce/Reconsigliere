@@ -48,7 +48,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (751 lignes)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (744 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [saisie_employe](saisie_employe.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

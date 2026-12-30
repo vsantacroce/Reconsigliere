@@ -35,10 +35,10 @@ class VueFiches(onglet_etapes.VueEtape):
         self.btn_autre = ttk.Button(haut, text="Fiche suivante", command=self._autre)
         self.arbre_fiche = onglet_etapes.tableau(gauche, 14)
         onglet_etapes.colonnes(self.arbre_fiche, [("Sur la fiche", "texte"), ("Montant", "chf")], largeurs={0: 300})
-        ttk.Button(gauche, text="Ouvrir le PDF", command=lambda: ouvrir_pdf(self._chemin())).pack(anchor="w", pady=(6, 0))
-        droite = ttk.Frame(self.page_fiche)
-        droite.pack(side="left", fill="both", expand=True)
-        self.apercu = ApercuPdf(droite, sans_marge=True)
+        self.btn_ouvrir = ttk.Button(gauche, text="Ouvrir le PDF", command=lambda: ouvrir_pdf(self._chemin()))
+        self.btn_ouvrir.pack(anchor="w", pady=(6, 0))
+        self.droite = ttk.Frame(self.page_fiche)
+        self.apercu = ApercuPdf(self.droite, sans_marge=True)
         self.arbre_detail.bind("<ButtonRelease-1>", self._cliquer)
 
     def _fiches(self, m: int | None) -> list[dict]:
@@ -47,7 +47,9 @@ class VueFiches(onglet_etapes.VueEtape):
 
     def _chemin(self):
         fiches = self._fiches(self.mois)
-        return config.DOSSIER_FICHES_ODOO / fiches[self.rang]["fichier"] if fiches else None
+        if not fiches:
+            return None
+        return config.DOSSIER_FICHES_ODOO / fiches[self.rang].get("pdf", fiches[self.rang]["fichier"])
 
     def _cliquer(self, e) -> None:
         """Un clic dans la colonne d'un mois ouvre la fiche de ce mois."""
@@ -57,6 +59,7 @@ class VueFiches(onglet_etapes.VueEtape):
 
     def montrer_detail(self, employe: str) -> None:
         super().montrer_detail(employe)
+        self.montrer_mois()   # le tableau des douze mois revient avant de replacer les boutons au-dessus
         if self.vue.get("fiches", {}).get(employe):
             self.barre_mois.pack(fill="x", pady=(0, 6), before=self.arbre_detail.master)
         else:   # une année de l'Excel de paie n'a pas de PDF
@@ -74,7 +77,7 @@ class VueFiches(onglet_etapes.VueEtape):
             self.arbre_detail.master.pack(fill="both", expand=True)
             return
         fiche = fiches[rang]
-        self.lbl_fiche.configure(text=MOIS[m] + (f", fiche {rang + 1} sur {len(fiches)}" if len(fiches) > 1 else ""))
+        self.lbl_fiche.configure(text=MOIS[m] + (f", fiche n° {fiche['numero']}" if fiche.get("numero") else "") + (f" ({rang + 1} sur {len(fiches)})" if len(fiches) > 1 else ""))
         self.btn_autre.pack(side="right") if len(fiches) > 1 else self.btn_autre.pack_forget()
         self.arbre_fiche.delete(*self.arbre_fiche.get_children())
         for x in fiche["lignes"]:
@@ -83,7 +86,11 @@ class VueFiches(onglet_etapes.VueEtape):
         self.arbre_detail.master.pack_forget()
         self.page_fiche.pack(fill="both", expand=True)
         chemin = self._chemin()
-        self.apercu.montrer(*((chemin, "") if chemin.is_file() else (None, "Ce PDF n'est plus dans le dossier.")))
+        en_pdf = chemin.suffix.lower() == ".pdf"
+        self.btn_ouvrir.configure(text="Ouvrir le PDF" if en_pdf else "Ouvrir le relevé Odoo")
+        self.droite.pack(side="left", fill="both", expand=True) if en_pdf else self.droite.pack_forget()
+        if en_pdf:
+            self.apercu.montrer(*((chemin, "") if chemin.is_file() else (None, "Ce PDF n'est plus dans le dossier.")))
 
     def _autre(self) -> None:
         self.montrer_mois(self.mois, (self.rang + 1) % len(self._fiches(self.mois)))
