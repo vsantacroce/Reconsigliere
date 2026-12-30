@@ -1,0 +1,58 @@
+"""Tests des versements réunis par employé. Toutes les données sont fictives."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from reconsigliere.banques import par_employe  # noqa: E402
+
+
+def l(numero, montant, contrepartie="", sous="", employe="", categorie="Salaires & RH", libelle="Debit salary", parent="", compte=True, date="2025-03-25"):
+    return {"numero": numero, "parent": parent, "montant": montant, "libelle": libelle, "contrepartie": contrepartie, "categorie": categorie,
+            "sous_categorie": sous, "employe": employe, "compte": compte, "date": date, "libelle_corrige": ""}
+
+
+def contenu(devise, *lignes):
+    return {"officiel": {"devise": devise}, "lignes": list(lignes)}
+
+
+class TestParEmploye(unittest.TestCase):
+    def groupes(self, **comptes):
+        return {g["nom"]: g for g in par_employe.grouper({c.replace("_", "-"): x for c, x in comptes.items()})}
+
+    def test_une_personne_ecrite_de_plusieurs_facons(self):
+        g = self.groupes(ZKB_CHF=contenu("CHF", l("1", -100, "Alice Exemplaire, Rue Fictive 1, 1000 Lausanne", "Salaire - Exemplaire"),
+                                         l("2", -50, "ALICE EXEMPLAIRE, Rue Neuve 2", categorie=""),
+                                         l("3", -25, "Alice Exemplairexx, Rue Neuve 2", categorie=""),
+                                         l("4", -10, "Exempla, Alice", categorie="")),
+                         BCV_CHF=contenu("CHF", l("1", -5, sous="Salaire - Exemplaire", libelle="Remboursement")))
+        self.assertEqual(list(g), ["Exemplaire"])
+        self.assertEqual((len(g["Exemplaire"]["lignes"]), g["Exemplaire"]["totaux"]), (5, {"CHF": 190.0}))
+        self.assertEqual({x["banque"] for x in g["Exemplaire"]["lignes"]}, {"ZKB-CHF", "BCV-CHF"})
+
+    def test_dans_le_doute_les_noms_restent_separes(self):
+        g = self.groupes(ZKB_CHF=contenu("CHF", l("1", -1, sous="Salaire - Martin"), l("2", -2, "Bob Martinez, Rue Fictive", categorie=""),
+                                         l("3", -3, "Martin Dupont, Rue Fictive", categorie=""), l("4", -4, sous="Salaire - Dupont")))
+        self.assertEqual({n: x["totaux"]["CHF"] for n, x in g.items()}, {"Martin": 1, "Bob Martinez": 2, "Martin Dupont": 3, "Dupont": 4})
+
+    def test_nom_inconnu_jusqu_a_la_virgule_et_adresses_differentes(self):
+        g = self.groupes(ZKB_CHF=contenu("CHF", l("1", -1, "Carla Modele, Rue A 1", categorie=""), l("2", -2, "carla  modele, Rue B 2", categorie="")))
+        self.assertEqual([(n, x["totaux"]) for n, x in g.items()], [("Carla Modele", {"CHF": 3})])
+
+    def test_sans_nom_a_la_fin_et_rien_ne_manque(self):
+        lignes = [l("1", -1, categorie=""), l("2", -90, compte=False, libelle="Debit salary (2)", categorie=""),
+                  l("2.1", -50, "Zoé Modele, Rue A", parent="2", categorie="", libelle="Zoé"), l("2.2", -40, parent="2", categorie="", libelle="?"),
+                  l("3", -7, "Loyer Exemple SA", categorie="Loyer & Locaux")]
+        g = self.groupes(ZKB_CHF=contenu("CHF", *lignes))
+        self.assertEqual(list(g), ["Zoé Modele", par_employe.SANS_NOM])
+        self.assertEqual(sum(x["totaux"]["CHF"] for x in g.values()), 91)
+
+    def test_les_monnaies_ne_sont_jamais_additionnees(self):
+        g = self.groupes(REV_EUR=contenu("EUR", l("1", -10, employe="Exemplaire")), ZKB_CHF=contenu("CHF", l("1", -20, employe="Exemplaire")))
+        self.assertEqual(g["Exemplaire"]["totaux"], {"CHF": 20, "EUR": 10})
+
+
+if __name__ == "__main__":
+    unittest.main()
