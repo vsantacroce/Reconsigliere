@@ -174,7 +174,7 @@ SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les 
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
     **dict.fromkeys(("__main__", "affichage", "annee_choisie", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "changements", "config", "contrats", "copies", "fenetre", "installation", "ligne_chaine",
-                     "navigation", "nuage", "onglet_etapes", "outils", "petit_detail", "pilote", "pilote_actions", "place_fenetre", "presence", "tableaux", "telecommande", "verification", "vue_chaine"), SOCLE),
+                     "navigation", "notes", "nuage", "onglet_etapes", "outils", "petit_detail", "pilote", "pilote_actions", "place_fenetre", "presence", "tableaux", "telecommande", "verification", "vue_chaine", "vue_notes"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),
@@ -193,7 +193,7 @@ OUTILS_PARTAGES = {
     ("banques.export", "salaires.reconciliation"): "mise en forme des feuilles Excel",
     ("importation.pages", "pdf_extraction"): "lecture du texte des images",
 }
-DOSSIERS_COMMUNS = {"entrees/11_verifications", "sorties/verifications"}
+DOSSIERS_COMMUNS = {"entrees/11_verifications", "entrees/15_notes", "sorties/verifications"}
 
 
 # ---------------------------------------------------------------- questions posées aux contrats

@@ -14,7 +14,7 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
+from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, navigation, notes, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine, vue_notes
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
@@ -30,7 +30,7 @@ DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": 
            "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "paye", "calcul", "reconciliation")}}
 LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
 ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError,
-           assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible)
+           assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible, notes.NoteInvalide)
 
 
 @dataclass
@@ -137,9 +137,9 @@ class Pilote:
             return "ta saisie n'est pas enregistrée"
         if self.f.en_cours:
             return "un traitement est en cours"
-        liste = self.liste.fenetre if self.liste else None
+        listes = [x.fenetre for x in (self.liste, self.f.notes.liste) if x]   # elles montrent, V n'y écrit pas
         if self.f.tk.tk.call("grab", "current") or self._bloquee_par_windows() or any(
-                isinstance(w, tk.Toplevel) and w is not liste and w.winfo_viewable() for w in self.f.tk.winfo_children()):
+                isinstance(w, tk.Toplevel) and w not in listes and w.winfo_viewable() for w in self.f.tk.winfo_children()):
             return "une petite fenêtre est ouverte"
         return ""
 
@@ -159,6 +159,7 @@ class Pilote:
                  telecommande.CORRIGER: self._corriger_banque, telecommande.RELEVE: self._ajouter_releve, telecommande.ASSURANCE: self._modifier_assurance,
                  telecommande.LANCER: self.actions.lancer, telecommande.OUVRIR: self.actions.ouvrir, telecommande.JOURNAL: self.actions.ajouter_journal,
                  telecommande.ANNEE: self.actions.changer_annee, telecommande.REGLE: self.actions.changer_regle,
+                 telecommande.NOTER: self._ecrire_note, telecommande.MODIFIER_NOTE: self._ecrire_note, telecommande.EFFACER_NOTE: self._ecrire_note,
                  telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
         try:
             if action not in telecommande.SANS_TRACE:
@@ -381,7 +382,8 @@ class Pilote:
     def _lire(self, _demande: dict) -> dict:
         self.f.tk.update_idletasks()
         lignes = [x for x in textes(self.f.tk) if x]
-        suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES}
+        suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES,
+                 "notes": [{"note": n["id"], **{c: n[c] for c in (*notes.CHAMPS, "le", "par")}} for n in notes.lister()[0]]}
         montre = self.montre()
         lire = {"employes": self._cases, "salaires/assurances": self._cases_assurance, "annee": lambda: self.actions.lire_annee(montre["annee"])}
         return {**suite, **lire.get(montre["page"], dict)()}
@@ -497,6 +499,56 @@ class Pilote:
         self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {' '.join(message.split())}", self._liste_et_retour(depart))
         return {"message": message, "changements": [{"quoi": "Relevé ajouté", "avant": "", "apres": source.name}] if touches else []}
 
+    # ------------------------------------------------------------ Notes
+
+    def _ecrire_note(self, demande: dict) -> dict:
+        """Écrit, modifie ou efface une note, puis montre l'endroit où elle se voit. Aucune page n'est modifiée, un cadenas ne compte donc pas."""
+        depart, action = navigation.lieu(self.f), demande["action"]
+        if "annee" in demande and not annee_choisie.PREMIERE <= demande["annee"] <= annee_choisie.DERNIERE:
+            raise Refus(f"L'année {demande['annee']} n'est pas possible.")
+        voulu = {c: demande[c] for c in notes.CHAMPS if c in demande}
+        if "employe" in voulu:
+            voulu["employe"] = self._employe(voulu["employe"])
+        if action == telecommande.NOTER:
+            avant, n = "", notes.creer(**voulu, par=notes.CLAUDE)
+        else:
+            ancienne = notes.lire(demande["note"])
+            avant = self._note_en_mots(ancienne)
+            if action == telecommande.MODIFIER_NOTE and not voulu:
+                raise Refus("Il manque ce qui change : texte, etat, employe, page ou annee.")
+            n = (notes.modifier(ancienne["id"], ancienne["le"], notes.CLAUDE, **voulu) if action == telecommande.MODIFIER_NOTE
+                 else notes.effacer(ancienne["id"], ancienne["le"], notes.CLAUDE))
+        quoi = {telecommande.NOTER: "Note ajoutée", telecommande.MODIFIER_NOTE: "Note", telecommande.EFFACER_NOTE: "Note retirée"}[action]
+        changements = [{"quoi": quoi, "avant": avant, "apres": "" if n["effacee"] else self._note_en_mots(n)}]
+        self._aller_a_la_note(n)
+        self._dire(demande["id"], [{**changements[0], **{c: self._court(changements[0][c]) for c in ("avant", "apres")}}], depart)
+        return {"changements": changements, "note": n["id"], "donnees": {"genre": "note", "note": n["id"], "le": n["le"], "annee": n["annee"]}}
+
+    @staticmethod
+    def _note_en_mots(n: dict) -> str:
+        """La note et ce à quoi elle est attachée."""
+        etat = vue_notes.ETATS[n["etat"]] if n["etat"] != notes.NOTE else ""
+        ou = ", ".join(str(x) for x in (etat, vue_notes.nom_employe(n["employe"]), vue_notes.titre_page(n["page"]), n["annee"]) if x)
+        return f"{ou} : {n['texte']}" if ou else n["texte"]
+
+    @staticmethod
+    def _court(texte: str) -> str:
+        """La note entière est affichée juste en dessous de la bande."""
+        return texte if len(texte) <= 60 else texte[:60].rstrip() + "…"   # valeur fixe : longueur dans la bande
+
+    def _aller_a_la_note(self, n: dict) -> None:
+        """L'endroit où la note se voit : sa page, sinon la fiche de son employé, sinon la liste des notes."""
+        page = n["page"] or ("employes" if n["employe"] else "")
+        if page:
+            endroit = {"page": page, "annee": n["annee"] or self.f.choix_annee.valeur}
+            try:
+                self.aller({**endroit, "employe": vue_notes.nom_employe(n["employe"])} if n["employe"] and DETAILS.get(page) == "employe" else endroit)
+            except Refus:   # la note est écrite ; l'employé n'est pas dans cette page cette année-là
+                self.aller(endroit)
+        self.f.notes.suivre()
+        if not page:
+            self.f.notes.ouvrir_liste()
+
     # ------------------------------------------------------------ Assurances
 
     def _cases_assurance(self) -> dict:
@@ -541,7 +593,9 @@ class Pilote:
             raise Refus(f"La demande « {ident} » ne peut pas être annulée : elle n'a rien changé qui se remet, ou elle est déjà annulée.")
         # Une demande faite avec la 0.33 n'a pas de genre : seul un employé pouvait alors être modifié.
         annee, cases, genre = donnees["annee"], {}, donnees.get("genre", "employe")
-        if genre == "banque":
+        if genre == "note":
+            self._aller_a_la_note(notes.annuler(donnees["note"], donnees["le"], notes.CLAUDE))
+        elif genre == "banque":
             travail.annuler_lot(donnees["compte"], annee, donnees["lot"], demande["mots"])
             self.aller({"page": "banques", "compte": donnees["compte"], "annee": annee})
             self._montrer_correction(donnees["compte"], annee, donnees["numero"], donnees.get("personne", ""))

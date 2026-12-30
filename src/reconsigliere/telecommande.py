@@ -22,6 +22,7 @@ MONTRER, LIRE, MODIFIER, NOUVEAU, RETIRER, ANNULER, VERROUILLER, DEVERROUILLER =
     "montrer", "lire", "modifier_employe", "nouvel_employe", "retirer_employe", "annuler", "verrouiller", "deverrouiller")
 CORRIGER, RELEVE, ASSURANCE = "corriger_banque", "ajouter_releve", "modifier_assurance"
 LANCER, OUVRIR, JOURNAL, ANNEE, REGLE = "lancer", "ouvrir", "ajouter_journal", "changer_annee_comptable", "changer_regle"
+NOTER, MODIFIER_NOTE, EFFACER_NOTE = "noter", "modifier_note", "effacer_note"
 SANS_TRACE = (MONTRER, LIRE, OUVRIR)   # ne modifient rien
 _ENDROIT = {"annee": int, "employe": str, "compte": str, "assurance": str, "mois": int}
 # Pour chaque demande : (ce qu'elle doit contenir, ce qu'elle peut contenir). Toute autre information la fait refuser.
@@ -39,6 +40,9 @@ ACTIONS = {
     ANNEE: ({"annee": int, "changements": list, "mots": str}, {"date": str}),
     REGLE: ({"faire": str, "partenaire": str, "compte": str, "mots": str}, {}),
     RETIRER: ({"employe": str, "mots": str}, {}),
+    NOTER: ({"texte": str, "mots": str}, {"etat": str, "employe": str, "page": str, "annee": int}),
+    MODIFIER_NOTE: ({"note": str, "mots": str}, {"texte": str, "etat": str, "employe": str, "page": str, "annee": int}),
+    EFFACER_NOTE: ({"note": str, "mots": str}, {}),
     ANNULER: ({"demande": str, "mots": str}, {}),
     VERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
     DEVERROUILLER: ({"page": str, "mots": str}, _ENDROIT),

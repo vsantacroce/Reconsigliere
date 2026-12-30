@@ -24,7 +24,7 @@ from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_controle as onglet_controle_module
 from . import onglet_documents as onglet_documents_module
-from . import ligne_chaine, navigation, onglets_societe, pilote, place_fenetre, vue_chaine
+from . import ligne_chaine, navigation, onglets_societe, pilote, place_fenetre, vue_chaine, vue_notes
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -168,6 +168,8 @@ class Fenetre:
             ttk.Radiobutton(barre, text=titre, value=str(page), variable=self.v_onglet, style="Onglet.TRadiobutton",
                             command=lambda p=page: self.onglets.select(p)).grid(
                 row=ligne, column=colonne, sticky="nsew", padx=(0, 4), pady=(0, 4))
+        self.notes = vue_notes.Notes(self, barre, *divmod(len(onglets_societe.ONGLETS), onglets_societe.ONGLETS_PAR_LIGNE))
+        self.notes.construire_bande(principal, self.onglets)
         for c in range(onglets_societe.ONGLETS_PAR_LIGNE):
             barre.columnconfigure(c, weight=1)   # à la largeur du titre : sept boutons égaux couperaient « Données de l'employé »
         self.onglets.bind("<<NotebookTabChanged>>", lambda _e: (self._onglet_change(deja_fait=self.actualise), self.rafraichir_chaine()))
@@ -806,7 +808,7 @@ class Fenetre:
         """La croix de la fenêtre : montre chaque saisie pas enregistrée et demande avant de la perdre."""
         question = "Fermer quand même Reconsigliere ?"
         for w in self.tk.winfo_children():
-            if isinstance(w, (Journal, Changement)) and w.modifie():
+            if isinstance(w, (Journal, Changement, vue_notes.FenetreNote)) and w.modifie():
                 w.lift()
                 if not messagebox.askyesno(TITRE, f"Cette petite fenêtre n'est pas enregistrée. {question}", parent=w):
                     return

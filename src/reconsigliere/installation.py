@@ -80,6 +80,9 @@ DOSSIERS = [
     ("entrees/13_employes", None,
      "Ne modifie rien ici à la main : utilise l'onglet Données de l'employé.\n"
      "Un fichier par employé, avec ses contrats, l'impôt à la source, sa famille et ses primes. Les PDF sont dans le sous-dossier documents.\n"),
+    ("entrees/15_notes", None,
+     "Ne modifie rien ici à la main : utilise le bouton Notes de la fenêtre.\n"
+     "Un fichier par note, avec ses textes d'avant. Une note effacée garde son fichier.\n"),
     ("entrees/14_fiches_odoo", None,
      "Les fiches de salaire sorties d'Odoo, en PDF : un dossier par année, puis un dossier par employé, et une fiche par fichier.\n"
      "Le nom du fichier est le mois de la fiche (2026-03.pdf ; une deuxième fiche du même mois : 2026-03_2.pdf).\n"

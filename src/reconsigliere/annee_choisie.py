@@ -142,6 +142,7 @@ class AnneeChoisie:
     def montrer_bande(self) -> None:
         self.f.ligne_chaine.suivre()   # la ligne du bas suit la page et l'année affichées
         self.montrer_employe()
+        self.f.notes.suivre()
         nom, page = self.f.page_montree()
         montree = page.annee_montree() if hasattr(page, "annee_montree") else self.valeur
         if montree == self.valeur:
