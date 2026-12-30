@@ -9,7 +9,8 @@ from pathlib import Path
 
 import openpyxl
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 from reconsigliere import config, copies, verification  # noqa: E402
 

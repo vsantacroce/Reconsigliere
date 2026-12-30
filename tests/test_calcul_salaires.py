@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 import assurances_fictives  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402

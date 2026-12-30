@@ -4,11 +4,15 @@ import importlib.machinery
 import importlib.util
 import io
 import os
+import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 RACINE = Path(__file__).resolve().parents[1]
 
