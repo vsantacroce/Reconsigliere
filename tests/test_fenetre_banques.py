@@ -144,7 +144,7 @@ class TestTailles(Onglet):
                 self.assert_colonnes_entieres(arbre, 3)   # l'étiquette, la date et le montant se voient sans défiler
             police = font.nametofont(tableaux.NORMAL, root=self.tk)
             self.assertIn("Salaire septembre + Remboursement", [self.o.arbre_versements.set(i, "0") for i in self.o.arbre_versements.get_children()])
-            for arbre, colonnes in ((self.o.arbre_versements, "01"), (self.o.arbre_employes, "2")):
+            for arbre, colonnes in ((self.o.arbre_versements, "01"), (self.o.arbre_employes, "02")):
                 for i in arbre.get_children():
                     for c in colonnes:   # chaque texte se lit en entier, quelle que soit la police
                         self.assertLess(police.measure(arbre.set(i, c)), arbre.column(c, "width"), arbre.set(i, c))

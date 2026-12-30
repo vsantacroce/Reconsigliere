@@ -192,7 +192,7 @@ La trace garde en plus la demande entière et de quoi annuler : les données d'u
 
 | Chemin | Contenu | Module |
 |---|---|---|
-| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
+| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `fenetre` (place et taille de la fenêtre, écrites par [place_fenetre](modules/place_fenetre.md)), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
 | `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `app.ancien/` (version d'avant, pendant une mise à jour), `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société

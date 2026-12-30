@@ -24,7 +24,7 @@ from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_controle as onglet_controle_module
 from . import onglet_documents as onglet_documents_module
-from . import ligne_chaine, navigation, onglets_societe, pilote, vue_chaine
+from . import ligne_chaine, navigation, onglets_societe, pilote, place_fenetre, vue_chaine
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -71,8 +71,7 @@ class Fenetre:
         echelle = affichage.regler(racine_tk)
         racine_tk.minsize(min(round(820 * echelle), racine_tk.winfo_screenwidth() - 40),  # valeur fixe : taille de la fenêtre
                           min(round(640 * echelle), racine_tk.winfo_screenheight() - 80))  # valeur fixe : taille de la fenêtre
-        racine_tk.geometry(onglets_societe.geometrie(racine_tk.winfo_screenwidth(),
-                                                     racine_tk.winfo_screenheight(), echelle))
+        self.place = place_fenetre.Place(racine_tk, onglets_societe.geometrie(racine_tk.winfo_screenwidth(), racine_tk.winfo_screenheight(), echelle))
         self.actualise = ""   # l'onglet actualisé en dernier
         self._construire()
         self.navigation = navigation.Navigation(self)   # boutons latéraux de la souris
@@ -817,6 +816,7 @@ class Fenetre:
     def _fermer(self) -> None:
         if self.dossier is not None:
             presence.retirer(self.dossier)
+        self.place.fermer()
         self.tk.destroy()
 
     def _choisir(self) -> None:

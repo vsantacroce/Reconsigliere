@@ -545,6 +545,7 @@ class OngletBanques:
         self.arbre_mois.selection_set(str(mois))
         self.arbre_mois.see(str(mois))
         self._choisir_mois()
+        self.arbre_ecritures.yview_moveto(0)   # demandé, même si une date de ce mois était déjà montrée
         return True
 
     def partager(self, bande: bool) -> None:
@@ -669,7 +670,7 @@ class OngletBanques:
                 self.arbre_employes.insert("", "end", iid=nom, tags=self._etat_du_nom(g), values=[
                     nom, len(g["lignes"]), self._sommes(g["totaux"])])
         self._garder_choix(self.arbre_employes, remplir)
-        self._au_plus_juste(self.arbre_employes, "2")
+        self._au_plus_juste(self.arbre_employes, "0", "2")
         if self.employes and not self.arbre_employes.selection():
             self.arbre_employes.selection_set(next(iter(self.employes)))
         self._montrer_versements()

@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0063 | 30.12.2026 | La version 0.35.0 est en service |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
@@ -72,6 +73,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0063 — La version 0.35.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation en une fois de la télécommande pour Banques et Assurances (LP-0061), des versements sur fond vert et par employé (LP-0060) et de la mise à jour plus sûre (LP-0059).
+- **Pourquoi** : V a accepté l'installation après les aperçus sur son PC.
+- **Dans quel but** : Dicter les corrections de banque et les taux, et voir ce que chaque employé a reçu.
+- **Preuves** : [demande 42](https://github.com/vsantacroce/reconsigliere/pull/42), qui contient la [demande 43](https://github.com/vsantacroce/reconsigliere/pull/43), commit f4ce265. Copie datée faite avant. Après l'installation, validations identiques ; seules la présence du PC et une réponse de la télécommande diffèrent. « Par employé » affiché par la télécommande dans le vrai programme.
+- **Non vérifié / reste à faire** : Avec l'ancien lanceur, la mise à jour a échoué deux fois (« Accès refusé ») et la version d'avant a été effacée : le programme ne s'ouvrait plus de 12:32 à 12:35. Le lanceur corrigé (LP-0059) a été copié à la main, puis la mise à jour a réussi. La cause du blocage reste inconnue ; l'antivirus est une supposition. La fenêtre s'est rouverte plus petite et sur l'autre écran : corrigé dans la 0.37.0, à installer.
+- **Décisions de V** : « Oui, installer. »
 
 ## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
 
@@ -639,21 +650,20 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
-3. Revenus attendus : dire d'où ils viennent (LP-0010).
+2. Revenus attendus : dire d'où ils viennent (LP-0010).
 
 **À faire par V dans la fenêtre**
 
-4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+3. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
-5. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-6. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-7. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+4. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+5. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+6. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-8. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
+7. Télécommande : les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

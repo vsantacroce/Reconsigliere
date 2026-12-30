@@ -401,6 +401,28 @@ class TestTravail(Base):
             travail.annuler("ZKB-CHF", 2025, h["lot"], h["rang"])
             self.assertEqual(self.ligne("3")["categorie"], attendu)
 
+    def test_annuler_deux_changements_de_suite(self):
+        self.lot(ch("3", "categorie", "Ventes"))
+        self.lot(ch("3", "categorie", "Prêt", ancienne="Ventes"))
+        premier, second = self.vue()["historique"]
+        travail.annuler("ZKB-CHF", 2025, second["lot"], second["rang"])
+        h = self.vue()["historique"]
+        self.assertEqual([x["annulable"] for x in h], [True, False, True])   # le premier de nouveau, ou l'annulation elle-même
+        travail.annuler("ZKB-CHF", 2025, premier["lot"], premier["rang"])
+        self.assertEqual((self.ligne("3")["categorie"], self.raisons()), ("", []))
+        h = self.vue()["historique"]
+        self.assertEqual([x["annulable"] for x in h], [False, False, False, True])   # plus rien avant : seule la dernière annulation
+        travail.annuler("ZKB-CHF", 2025, h[-1]["lot"], h[-1]["rang"])
+        self.assertEqual(self.ligne("3")["categorie"], "Ventes")
+
+    def test_annuler_puis_corriger_ne_rend_pas_l_ancien_annulable(self):
+        self.lot(ch("3", "categorie", "Ventes"))
+        self.lot(ch("3", "categorie", "Prêt", ancienne="Ventes"))
+        h = self.vue()["historique"][-1]
+        travail.annuler("ZKB-CHF", 2025, h["lot"], h["rang"])
+        self.lot(ch("3", "categorie", "Divers", ancienne="Ventes"))
+        self.assertEqual([x["annulable"] for x in self.vue()["historique"]], [False, False, False, True])
+
     def test_totaux_par_categorie_sans_double_compte(self):
         self.lot(ch("4.1", "categorie", "Salaires"), ch("4.2", "categorie", "Salaires"), ch("3", "categorie", "Ventes"))
         self.assertEqual(self.vue()["categories"], {"": -1526.1, "Salaires": -9000.0, "Ventes": 5000.0})

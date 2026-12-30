@@ -45,6 +45,7 @@ flowchart LR
   m_pdf_extraction["pdf_extraction"]
   m_petit_detail["petit_detail"]
   m_pilote["pilote"]
+  m_place_fenetre["place_fenetre"]
   m_presence["presence"]
   m_rapprochement["rapprochement"]
   m_resultats["resultats"]
@@ -240,6 +241,7 @@ flowchart LR
   m_fenetre --> m_onglet_salaires
   m_fenetre --> m_onglets_societe
   m_fenetre --> m_pilote
+  m_fenetre --> m_place_fenetre
   m_fenetre --> m_presence
   m_fenetre --> m_resultats
   m_fenetre --> m_societe
@@ -438,6 +440,7 @@ flowchart LR
   m_pilote --> m_telecommande
   m_pilote --> m_verification
   m_pilote --> m_vue_chaine
+  m_place_fenetre --> m_installation
   m_rapprochement --> m_config
   m_rapprochement --> m_outils
   m_resultats --> m_config
@@ -536,7 +539,7 @@ flowchart LR
 | [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 57 | banques.depot |
 | [banques.releve](modules/banques/releve.md) | `src/reconsigliere/banques/releve.py` | 172 | banques.etiquettes, banques.officiel, chaine, onglet_banques, pilote |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
-| [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 209 | banques.copie, banques.etiquettes, banques.export, banques.par_employe, banques.regles, banques.reprise, onglet_banques, pilote |
+| [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 211 | banques.copie, banques.etiquettes, banques.export, banques.par_employe, banques.regles, banques.reprise, onglet_banques, pilote |
 | [cadenas](modules/cadenas.md) | `src/reconsigliere/cadenas.py` | 59 | bandeau_verification, onglet_banques, onglet_bruts, onglet_employes |
 | [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 488 | annee_choisie, bandeau_verification, fenetre, ligne_chaine, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_impot_source, onglet_salaires, vue_chaine |
 | [changements](modules/changements.md) | `src/reconsigliere/changements.py` | 23 | pilote, saisie_assurance, saisie_employe |
@@ -559,13 +562,13 @@ flowchart LR
 | [importation.pipeline](modules/importation/pipeline.md) | `src/reconsigliere/importation/pipeline.py` | 186 | __main__, fenetre |
 | [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 126 | importation.catalogue, importation.pipeline |
 | [impot_source](modules/impot_source.md) | `src/reconsigliere/impot_source.py` | 296 | chaine, controle_canton, onglet_controle, onglet_impot_source, salaires.calcul |
-| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 194 | __main__, annee_choisie, bandeau_verification, fenetre, importation.ia, onglet_assurances, onglet_employes, onglet_salaires, societe, tableaux |
+| [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 194 | __main__, annee_choisie, bandeau_verification, fenetre, importation.ia, onglet_assurances, onglet_employes, onglet_salaires, place_fenetre, societe, tableaux |
 | [ligne_chaine](modules/ligne_chaine.md) | `src/reconsigliere/ligne_chaine.py` | 140 | fenetre, onglet_salaires |
 | [navigation](modules/navigation.md) | `src/reconsigliere/navigation.py` | 99 | fenetre, pilote |
 | [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 165 | apprentissage, assurances, banques.export, banques.journal, banques.lecteurs, banques.officiel, copies, corrections, employes, exercices, fenetre, importation.pipeline, importation.sorties, installation, resultats, salaires.export_etapes, salaires.fiche, salaires.lectures, salaires.reconciliation, societe, sorties, telecommande, verification |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 222 | fenetre |
 | [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 447 | onglet_salaires |
-| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 881 | fenetre, pilote |
+| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 882 | fenetre, pilote |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 173 | onglet_salaires |
 | [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 173 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 305 | fenetre |
@@ -578,6 +581,7 @@ flowchart LR
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
 | [petit_detail](modules/petit_detail.md) | `src/reconsigliere/petit_detail.py` | 89 | onglet_impot_source |
 | [pilote](modules/pilote.md) | `src/reconsigliere/pilote.py` | 730 | fenetre |
+| [place_fenetre](modules/place_fenetre.md) | `src/reconsigliere/place_fenetre.py` | 88 | fenetre |
 | [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre, pilote, verification |
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
 | [resultats](modules/resultats.md) | `src/reconsigliere/resultats.py` | 54 | __main__, chaine, fenetre |

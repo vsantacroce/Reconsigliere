@@ -1,5 +1,12 @@
 # Changements
 
+## 0.37.0 — la télécommande dans tous les onglets
+
+- Le programme se rouvre sur le même écran, à la même taille, en plein écran s'il l'était.
+- Banques : après deux changements de la même étiquette, on peut annuler le deuxième, puis le premier.
+- Relevé bancaire : redemander le mois déjà ouvert remonte à son premier jour.
+- « Par employé » : un nom long se lit en entier dans la liste de gauche.
+
 ## 0.35.0 — Claude modifie Banques et Assurances par la télécommande
 
 - Banques, page Travail : tu dictes une correction, Claude la fait devant toi, sur la bonne ligne. Tu peux aussi lui faire ajouter un relevé.
