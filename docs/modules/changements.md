@@ -22,7 +22,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/changements.py` (23 lignes)
+- **Fichier :** `src/reconsigliere/changements.py` (25 lignes)
 - **Dépend de :** aucun autre module du programme
 - **Utilisé par :** [pilote](pilote.md), [saisie_assurance](saisie_assurance.md), [saisie_employe](saisie_employe.md)
 - **Bibliothèques externes :** aucune

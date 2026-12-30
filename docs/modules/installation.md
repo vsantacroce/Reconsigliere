@@ -37,7 +37,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/installation.py` (194 lignes)
 - **Dépend de :** [nuage](nuage.md)
-- **Utilisé par :** [__main__](__main__.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [importation.ia](importation/ia.md), [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [place_fenetre](place_fenetre.md), [societe](societe.md), [tableaux](tableaux.md)
+- **Utilisé par :** [__main__](__main__.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [fenetre](fenetre.md), [importation.ia](importation/ia.md), [onglet_assurances](onglet_assurances.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [pilote_actions](pilote_actions.md), [place_fenetre](place_fenetre.md), [societe](societe.md), [tableaux](tableaux.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

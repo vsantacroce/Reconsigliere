@@ -27,7 +27,7 @@ Rien sur le disque (une image temporaire pour l'OCR, effacée). Rend des `Page(n
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/importation/pages.py` (147 lignes)
+- **Fichier :** `src/reconsigliere/importation/pages.py` (148 lignes)
 - **Dépend de :** [config](../config.md), [outils](../outils.md), [pdf_extraction](../pdf_extraction.md)
 - **Utilisé par :** [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.pipeline](pipeline.md)
 - **Bibliothèques externes :** pandas, pypdf

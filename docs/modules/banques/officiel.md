@@ -35,7 +35,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/banques/officiel.py` (355 lignes)
 - **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.releve](releve.md), [config](../config.md), [nuage](../nuage.md), [verification](../verification.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.releve](releve.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.depot](depot.md), [banques.journal](journal.md), [banques.regles](regles.md), [banques.releve](releve.md), [banques.reprise](reprise.md), [banques.travail](travail.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md), [pilote_actions](../pilote_actions.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

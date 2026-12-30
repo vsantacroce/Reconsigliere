@@ -417,10 +417,13 @@ class OngletSalaires:
         if annee is None:
             return
         try:
-            b = salaires.lire_documents(annee)
+            self.lire_annee(annee)
         except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
-            return
+
+    def lire_annee(self, annee: int) -> None:
+        """Lit le classeur de paie de l'année et dit ce qui a changé, à l'écran."""
+        b = salaires.lire_documents(annee)
         self._afficher()
         if b["virements_illisibles"]:
             texte = f" Virements non mis à jour. {b['virements_illisibles']}"

@@ -6,6 +6,7 @@ Fait dans la fenêtre ce que V a demandé à Claude ([telecommande](telecommande
 
 - Une saisie pas enregistrée, une petite fenêtre ouverte ou un traitement en cours : Claude attend, la bande est orange et le dit. Après dix minutes, la demande est abandonnée.
 - Un cadenas : la bande pose la question et V clique sur « Verrouiller » ou « Déverrouiller ». Sans ce clic, rien ne bouge. « Non », une autre page ou dix minutes sans réponse annulent la question.
+- Les traitements, les fichiers à ouvrir, le journal de la société, l'année comptable et les règles apprises sont dans [pilote_actions](pilote_actions.md).
 - `Liste` montre toutes les traces, la plus récente en haut, avec « Annuler » pour celles qui peuvent l'être.
 
 ## Ce qu'il lit
@@ -27,16 +28,17 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 - **La réponse dit ce qui est affiché**, lu sur la fenêtre après coup. Répéter la demande ferait dire à Claude que c'est fait sans le savoir.
 - **La trace est écrite avant la réponse**. Si OneDrive refuse, les deux sont réécrites à la seconde suivante.
 - La fenêtre passe devant les autres sans prendre le clavier : V peut continuer d'écrire ailleurs.
-- **Nouvel onglet** : sa sous-page va dans `DETAILS`, et son badge est retrouvé par le nom donné dans son contrat. Le cadenas d'Année comptable ne passe pas encore par ici (`SANS_BANDEAU`).
-- Tout tourne dans la fenêtre elle-même, pas à côté : une demande lente la bloquerait.
+- **Nouvel onglet** : sa sous-page va dans `DETAILS`, et son badge est retrouvé par le nom donné dans son contrat.
+- **Année comptable** a son propre verrou. La question donne le nombre de changements et d'écarts, et le clic de V ouvre aussi l'année suivante, comme le bouton.
+- Tout tourne dans la fenêtre elle-même, pas à côté : une demande lente la bloquerait. La réconciliation et l'import tournent à côté ([pilote_actions](pilote_actions.md)).
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/pilote.py` (730 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/pilote.py` (768 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [exercices](exercices.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [pilote_actions](pilote_actions.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

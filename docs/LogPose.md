@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0064 | 30.12.2026 | La télécommande dans tous les onglets |
 | LP-0063 | 30.12.2026 | La version 0.35.0 est en service |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
@@ -73,6 +74,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0064 — La télécommande dans tous les onglets · 30.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Claude peut lancer les traitements, ouvrir un Excel ou un PDF à l'écran, écrire dans le journal de la société, modifier l'année comptable, changer une règle apprise et préparer le cadenas d'une année, que V valide d'un clic (0.37.0). Avec quatre corrections : la fenêtre se rouvre à sa place, deux changements de suite s'annulent, le mois redemandé remonte à son premier jour, un nom long se lit en entier.
+- **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
+- **Dans quel but** : Ne plus chercher le bouton : V le dit, Claude le fait devant V.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote_actions.py`, `tests/test_place_fenetre.py` et `tests/test_banques.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D123 et D124.
+- **Non vérifié / reste à faire** : L'aperçu sous Windows, surtout la fenêtre rouverte sur le deuxième écran, puis l'accord de V pour installer. Le dossier de travail et la clé de l'IA restent hors de la télécommande, comme prévu dans la conception.
 
 ## LP-0063 — La version 0.35.0 est en service · 30.12.2026
 
@@ -664,6 +674,6 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 **À construire**
 
-7. Télécommande : les autres onglets (LP-0057).
+7. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

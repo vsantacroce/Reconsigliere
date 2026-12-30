@@ -35,7 +35,7 @@ Contrôles inscrits dans l'onglet `controles` : grand livre équilibré, lignes 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/importation/pipeline.py` (186 lignes)
+- **Fichier :** `src/reconsigliere/importation/pipeline.py` (188 lignes)
 - **Dépend de :** [config](../config.md), [importation.catalogue](catalogue.md), [importation.classement](classement.md), [importation.continuite](continuite.md), [importation.extracteurs](extracteurs.md), [importation.ia](ia.md), [importation.pages](pages.md), [importation.sorties](sorties.md), [nuage](../nuage.md), [outils](../outils.md), [verification](../verification.md)
 - **Utilisé par :** [__main__](../__main__.md), [fenetre](../fenetre.md)
 - **Bibliothèques externes :** aucune

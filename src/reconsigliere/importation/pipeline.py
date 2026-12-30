@@ -89,6 +89,8 @@ def importer(chemin: Path, racine: Path | None = None, cle=_AUTO, modele_id: str
 
     log(f"Import de {chemin.name}")
     pages = lire_pages(chemin, ocr)
+    for p in pages:
+        p.fichier = chemin.name
     log(f"    {len(pages)} page(s) lue(s)")
     typees = continuite.regrouper(pages, [classement.classer(p) for p in pages])
 

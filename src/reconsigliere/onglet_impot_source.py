@@ -32,6 +32,7 @@ class OngletImpotSource:
         self.tableau: dict | None = None           # ce que la page montre : la copie vérifiée, sinon le contenu actuel
         self.connues: list[int] = []               # les années qui ont un tableau
         self.cases: dict[tuple[str, int], tk.Frame] = {}
+        self.montants: dict[tuple[str, int], tk.Label] = {}   # le premier chiffre de chaque employé et mois
         self.vue, self.employe = CONTROLE, ""      # employe : celui dont le détail est ouvert
         haut = ttk.Frame(parent)
         haut.pack(fill="x", pady=(0, 6))
@@ -141,7 +142,7 @@ class OngletImpotSource:
         self.arbre.delete(*self.arbre.get_children())
         for w in self.grille.winfo_children():
             w.destroy()
-        self.cases, self.noms, self.tableau = {}, {}, None
+        self.cases, self.montants, self.noms, self.tableau = {}, {}, {}, None
         annee = self._annee()
         if self.f.dossier is None or annee not in self.connues:
             self.bandeau.cacher()
@@ -253,7 +254,22 @@ class OngletImpotSource:
         self._montant(r, 14, impot_source.somme(mois), fond, True, employe, None)
 
     def _montant(self, r: int, c: int, valeur: float, fond: str, gras: bool, employe: str, mois: int | None) -> None:
-        self.detail_chiffre.ouvrable(self._cellule(r, c, onglet_etapes.lisible(valeur), fond, gras), lambda: self._detail_du_montant(employe, mois))
+        case = self._cellule(r, c, onglet_etapes.lisible(valeur), fond, gras)
+        self.detail_chiffre.ouvrable(case, lambda: self._detail_du_montant(employe, mois))
+        if mois is not None:
+            self.montants.setdefault((employe, mois + 1), case)
+
+    def montrer_chiffre(self, employe: str, mois: int) -> bool:
+        """Ouvre le petit détail d'un employé pour un mois, comme un clic sur son chiffre. Faux s'il n'y a rien ce mois-là."""
+        case = self.montants.get((employe, mois))
+        if case is None:
+            return False
+        self._montrer(CONTROLE)
+        self.f.tk.update_idletasks()
+        self.reglage.toile.yview_moveto(max(0, case.winfo_y() - 3 * case.winfo_height()) / max(1, self.grille.winfo_height()))   # valeur fixe : trois lignes au-dessus
+        self.f.tk.update_idletasks()
+        self.detail_chiffre.montrer(case, *self._detail_du_montant(employe, mois - 1))
+        return True
 
     def _detail_du_montant(self, employe: str, mois: int | None) -> tuple[dict, list]:
         liens = [("Ouvrir le tableau (Excel)", self._ouvrir_tableau)]
