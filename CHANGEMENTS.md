@@ -1,5 +1,14 @@
 # Changements
 
+## 0.38.0 — ce qui a été payé et la fiche, sur une seule page
+
+- Salaires, 4. Fiches et payé remplace Fiches Odoo et Payé par la banque. Calcul devient 5, Réconciliation 6.
+- Par employé et par mois : payé par la banque, date, fiche d'Odoo, écart et explication, puis les postes de la fiche. Ce que la banque a payé est en haut, sur fond violet, séparé du reste par une ligne vide.
+- Un versement va au mois de la fiche qu'il règle, même payé en retard ou en deux fois. Sans nom certain, il reste visible sous « Sans nom ».
+- Un clic sur une case montre ses versements et le détail de sa fiche.
+- « Sortir le document » écrit un Excel : un total par employé, une ligne par mois avec l'explication, et tous les versements.
+- Les versements de salaire pas encore classés dans Banques sont comptés, avec le nom écrit par la banque quand il ne peut désigner qu'une personne.
+
 ## 0.36.0 — les fiches de salaire d'Odoo, par employé et par mois
 
 - Salaires, 4. Fiches Odoo lit le relevé Excel des fiches d'Odoo, ou des fiches PDF.

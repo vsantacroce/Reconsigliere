@@ -32,7 +32,7 @@ class TestListe(unittest.TestCase):
         self.assertIn("« taux inventé » n'est pas annoncé", self.modifier("banques", entrees=(c.Entree("ext/paie", "taux inventé"),))[0])
 
     def test_boucle(self):
-        self.assertTrue(self.modifier("salaires/payes", entrees=(c.Entree("salaires/reconciliation", "À payer ou à récupérer par employé"),)))
+        self.assertTrue(self.modifier("salaires/paye", entrees=(c.Entree("salaires/reconciliation", "À payer ou à récupérer par employé"),)))
 
     def test_consequences_de_proche_en_proche(self):
         trouvees = c.consequences("ext/polices")

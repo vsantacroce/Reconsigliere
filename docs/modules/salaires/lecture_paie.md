@@ -39,7 +39,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/lecture_paie.py` (333 lignes)
 - **Dépend de :** [config](../config.md), [salaires.fiche](fiche.md)
-- **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md), [salaires.fiches_odoo](fiches_odoo.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lectures](lectures.md)
+- **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md), [salaires.fiches_odoo](fiches_odoo.md), [salaires.lecture_etapes](lecture_etapes.md), [salaires.lectures](lectures.md), [salaires.paye](paye.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :

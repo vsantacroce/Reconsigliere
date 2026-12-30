@@ -275,6 +275,6 @@ def liste(les_cases: dict[str, list[dict]]) -> tuple[list, list[list]]:
         fiches = sum(c["net"] is not None for c in siennes)
         lignes.append([nom, somme("paye") if any(c["paye"] is not None for c in siennes) else None, somme("net") if fiches else None, somme("hors"),
                        ailleurs, somme("ecart") if any(c["ecart"] is not None for c in siennes) else None, str(len(tous) or ""),
-                       str(fiches or ""), str(sum(v["propose"] for v in tous) or "")])
+                       "" if not fiches else str(fiches) if any(c["fiche"] for c in siennes) else "Excel de paie", str(sum(v["propose"] for v in tous) or "")])
     garder = [i for i, (titre, _g) in enumerate(COLONNES_LISTE) if titre not in ("Hors fiche : frais, prêts", AUTRE_ANNEE) or any(x[i] for x in lignes)]
     return [COLONNES_LISTE[i] for i in garder], [[x[i] for i in garder] for x in lignes]

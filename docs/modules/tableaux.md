@@ -30,7 +30,7 @@ tailles.
 - **Lignes serrées** (`SERRE`) : pour un tableau dont toutes les lignes doivent se voir ensemble, comme les douze mois de Banques. Même texte, lignes un peu moins hautes.
 - **Tout nouveau tableau** passe par `regler`, une fois ses colonnes et ses défilements posés. Sinon il ne suit ni la souris, ni la molette, et n'a pas de quadrillage.
 - **Une police dans un tableau** est `NORMAL` ou `GRAS`, jamais une taille écrite en nombre : elle ne suivrait pas la molette.
-- **`apres`** est appelé après chaque dessin d'un tableau : 4. Fiches Odoo y pose ses cases bleues. La copie du total prend le même style que le tableau, sinon ses lignes ne sont plus en face.
+- **`apres`** est appelé après chaque dessin d'un tableau : 4. Fiches et payé y pose ses cases bleues. La copie du total prend le même style que le tableau, sinon ses lignes ne sont plus en face.
 - La colonne gardée à droite est reconnue par son titre, « Total » ou « Année », en dernière position : un autre titre ou une autre place, et elle défile avec le reste.
 - Un tableau est reconnu par ses titres sans les années : les renommer fait oublier ses largeurs, sans autre effet.
 - Les largeurs sont gardées à 100 % : elles restent justes si l'agrandissement de Windows change.

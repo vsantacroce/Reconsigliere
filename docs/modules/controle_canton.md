@@ -21,7 +21,7 @@ Rien. La page vérifiée est gardée par la [vérification](verification.md), so
 
 ## Ce qui casse si on le change
 
-- **`ecarts`** bloque la vérification de cette page et de 6. Calcul ([chaine](chaine.md)). Une case qui n'y serait plus laisserait passer un impôt calculé sur un mauvais salaire.
+- **`ecarts`** bloque la vérification de cette page et de 5. Calcul ([chaine](chaine.md)). Une case qui n'y serait plus laisserait passer un impôt calculé sur un mauvais salaire.
 - **Un mois à 0.00** ne compte pas comme un mois payé : le canton l'écrit aussi après un départ. Le compter déplacerait la fin. Au milieu de l'année, il reste un écart de salaire.
 - **« Égal »** ne veut pas dire vérifié : le vert est décidé par [onglet_controle](onglet_controle.md).
 - **Le dernier mois comparé** vient d'[impot_source](impot_source.md) : sans lui, chaque employé serait différent jusqu'en décembre.

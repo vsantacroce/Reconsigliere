@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
 | LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo, par employé et par mois |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
@@ -73,6 +74,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0065 — Une seule page pour la fiche et ce qui a été payé · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : Salaires, 4. Fiches et payé réunit Fiches Odoo et Payé par la banque (0.38.0, D125 à D127) : par employé et par mois, ce que la banque a payé, la fiche, l'écart et son explication, un détail au clic et un document à sortir.
+- **Pourquoi** : Demande de V : l'important est ce qui a été payé face à ce qui devait l'être. Odoo donne seulement les raisons.
+- **Dans quel but** : Sortir un document de ce qui a été payé, avec les explications, à comparer ensuite avec le calcul.
+- **Preuves** : Essais dans `tests/test_salaires_paye.py`, sur des données inventées. Aperçu préparé sur une copie.
+- **Non vérifié / reste à faire** : L'accord de V sur les contrats et pour installer. Les noms proposés pour les versements sans nom ne sont pas dans ses données. Dans Réconciliation, les frais versés avec le salaire de 2026 comptent encore comme payé en trop.
+- **Décisions de V** : « Oui, un seul onglet Payé », puis « Payslip et payé ? Le nom du nouvel onglet ? » : le nom « Fiches et payé » est montré en aperçu, V peut encore le changer. Devant l'aperçu : « pour payé par la banque, j'ai besoin d'une autre couleur, voir séparé et mis en haut, laisser une ligne vide pour bien voir la différence ».
 
 ## LP-0062 — Les fiches de salaire d'Odoo, par employé et par mois · 30.12.2026
 
@@ -652,7 +663,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
-4. Fiches de salaire d'Odoo : accepter les contrats qui changent et l'installation (LP-0062).
+4. Page « Fiches et payé » : accepter les contrats qui changent, le nom et l'installation (LP-0062, LP-0065).
 
 **À faire par V dans la fenêtre**
 
@@ -661,7 +672,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
 8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
 9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 

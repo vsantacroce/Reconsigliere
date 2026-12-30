@@ -13,6 +13,7 @@ from .salaires import fiches_odoo, paye
 from .salaires.lecture_paie import MOIS
 
 BLEU, CLAIR, NOIR, ORANGE = "#1d4ed8", "#dbeafe", "#111827", "#b35900"
+VIOLET, VIDE = "#e4dcfb", "VIDE"   # ce que la banque a payé ; la ligne qui le sépare de la fiche
 TAILLES = 4   # valeur fixe : du texte des autres tableaux à trois tailles de moins
 STYLE, STYLE_NOMS = "Fiches.Treeview", "Noms.Treeview"
 
@@ -76,6 +77,7 @@ class VueFiches(onglet_etapes.VueEtape):
         ttk.Style(parent).configure(STYLE, font=self.polices[0])
         ttk.Style(parent).configure(f"{STYLE}.Heading", font=self.polices[1])
         self.arbre_detail.tag_configure("titre", font=self.polices[1])
+        self.arbre_detail.tag_configure("banque", background=VIOLET)
         self.arbre_detail.configure(style=STYLE, height=5)   # valeur fixe : hauteur demandée ; le tableau prend toute la place libre
         onglet_etapes.defilement_discret(self.arbre, "vertical")
         self.defilement = next(w for w in self.arbre_detail.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "vertical")
@@ -139,6 +141,10 @@ class VueFiches(onglet_etapes.VueEtape):
             montants = [*x["mois"], total]
             self.arbre_detail.insert("", "end", iid=x["code"], values=[x["libelle"], *map(_montant, montants)],
                                      tags=("titre",) if x["code"].split()[0] in (paye.BANQUE, paye.FICHE, paye.ECART, fiches_odoo.BRUT, "ODOO NET", "VERSE") else ())
+            if x["code"] in (paye.BANQUE, paye.JOUR):
+                self.arbre_detail.item(x["code"], tags=(*self.arbre_detail.item(x["code"], "tags"), "banque"))
+            if x["code"] == paye.JOUR:
+                self.arbre_detail.insert("", "end", iid=VIDE, values=[""] * len(titres))
         if self.choisie and self.choisie[1] not in [t for t, _g in titres]:
             self.choisie = None
         self._serrer()
@@ -181,6 +187,8 @@ class VueFiches(onglet_etapes.VueEtape):
     def _cliquer(self, e) -> str | None:
         t, colonne = self.arbre_detail, self.arbre_detail.identify_column(e.x)[1:]
         if self.postes and t.identify_region(e.x, e.y) == "cell" and colonne.isdigit() and int(colonne) > 1:
+            if t.identify_row(e.y) == VIDE:
+                return "break"
             self.choisir_case(t.identify_row(e.y), t.heading(str(int(colonne) - 1), "text"))
             return "break"
         return None
@@ -189,11 +197,13 @@ class VueFiches(onglet_etapes.VueEtape):
         """La colonne du total gardée à droite choisit sa ligne : c'est la case du total."""
         if self.postes and (choix := self.arbre_detail.selection()):
             self.arbre_detail.selection_set(())
-            self.choisir_case(choix[0], "Total")
+            if choix[0] != VIDE:
+                self.choisir_case(choix[0], "Total")
 
     def _relacher(self, e) -> None:
         """Au relâchement : l'appui vient de fermer la petite fenêtre qui était ouverte."""
-        if self.choisie and self.arbre_detail.identify_region(e.x, e.y) == "cell" and self.arbre_detail.identify_column(e.x) != "#1":
+        if self.choisie and self.arbre_detail.identify_region(e.x, e.y) == "cell" and self.arbre_detail.identify_column(e.x) != "#1" \
+                and self.arbre_detail.identify_row(e.y) != VIDE:
             self.ouvrir_case()
 
     def ouvrir_case(self) -> None:
@@ -222,7 +232,7 @@ class VueFiches(onglet_etapes.VueEtape):
         if self.choisie and self.postes and t.exists(self.choisie[0]) and t.winfo_viewable():
             poste, mois = self.choisie
             colonne = next(c for c in t["columns"] if t.heading(c, "text") == mois)
-            boites = {x: b for x in t.get_children() if (b := t.bbox(x, colonne))}
+            boites = {x: b for x in t.get_children() if x != VIDE and (b := t.bbox(x, colonne))}
             if boites:
                 x, y, large, _h = next(iter(boites.values()))
                 poses.append((mois, BLEU, "white", "center", (x, 0, large, y), None))
@@ -237,7 +247,7 @@ class VueFiches(onglet_etapes.VueEtape):
         for w, (texte, fond, encre, cote, (x, y, large, haut), p) in zip(self.etiquettes, poses):
             if p == (self.choisie or ("",))[0] and fond == BLEU:
                 self.etiquette = w
-            gras = p is None and cote == "center" or p == (self.choisie or ("",))[0] or bool(p and t.item(p, "tags"))
+            gras = p is None and cote == "center" or p == (self.choisie or ("",))[0] or bool(p and "titre" in t.item(p, "tags"))
             w.configure(text=texte, background=fond, foreground=encre, anchor=cote, font=self.polices[1] if gras else self.polices[0])
             w.bind("<Button-1>", lambda _e, p=p, mois=mois_de(x): self.choisir_case(p, mois) if p and mois else None)
             w.bind("<ButtonRelease-1>", lambda _e, p=p: self.ouvrir_case() if p else None)
@@ -256,7 +266,7 @@ class VueFiches(onglet_etapes.VueEtape):
                 continue
             for poste, encre in ((paye.ECART, ORANGE if abs(c["ecart"] or 0) >= config.SEUIL_EN_ORDRE else ""), (paye.JOUR, BLEU if any(v["propose"] for v in c["versements"]) else "")):
                 if encre and (boite := t.bbox(poste, str(i))):
-                    poses.append((t.set(poste, str(i)), "white", encre, "e", boite, poste))
+                    poses.append((t.set(poste, str(i)), VIOLET if poste == paye.JOUR else "white", encre, "e", boite, poste))
         return poses
 
     def montrer_mois(self, m: int | None = None, rang: int = 0) -> None:

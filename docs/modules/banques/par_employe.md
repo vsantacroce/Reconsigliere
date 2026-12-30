@@ -23,7 +23,7 @@ Ce que montre Travail pour chaque compte de l'année ([banques.copie](copie.md))
 
 ## Ce qu'il écrit
 
-Rien. Le nom trouvé sert à l'affichage : il n'entre pas dans le journal et n'arrive pas dans Salaires 5. Payé par la banque.
+Rien. Le nom trouvé sert à l'affichage : il n'entre pas dans le journal. Salaires 4. Fiches et payé prend la même liste de versements et les mêmes noms.
 
 ## Ce qui casse si on le change
 
@@ -39,7 +39,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/banques/par_employe.py` (85 lignes)
 - **Dépend de :** [banques.etiquettes](etiquettes.md), [banques.travail](travail.md)
-- **Utilisé par :** [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
+- **Utilisé par :** [onglet_banques](../onglet_banques.md), [pilote](../pilote.md), [salaires.paiements](../salaires/paiements.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

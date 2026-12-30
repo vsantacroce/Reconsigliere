@@ -2,8 +2,8 @@
 
 ## À quoi il sert
 
-Petite fenêtre qui s'ouvre à côté d'un chiffre quand tu cliques dessus : elle montre de quoi il est fait. Une seule est ouverte à la fois, et sa case est en jaune.
-Elle se ferme d'un clic ailleurs, avec ✕, avec Échap ou en faisant défiler la page. Aujourd'hui dans [Impôt à la source](onglet_impot_source.md) ; faite pour servir aux autres pages.
+Petite fenêtre qui s'ouvre à côté d'un chiffre quand tu cliques dessus : elle montre de quoi il est fait. Une seule est ouverte à la fois, et sa case est en jaune (en bleu dans Fiches et payé, où le bleu veut dire choisi).
+Elle se ferme d'un clic ailleurs, avec ✕, avec Échap ou en faisant défiler la page. Aujourd'hui dans [Impôt à la source](onglet_impot_source.md) et [Fiches et payé](onglet_fiches.md) ; faite pour servir aux autres pages.
 
 ## Ce qu'il lit
 
@@ -27,7 +27,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/petit_detail.py` (89 lignes)
 - **Dépend de :** [affichage](affichage.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
-- **Utilisé par :** [onglet_impot_source](onglet_impot_source.md)
+- **Utilisé par :** [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

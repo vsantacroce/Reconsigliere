@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Lit les fiches de salaire sorties d'Odoo pour la page « 4. Fiches Odoo » : un relevé Excel de toutes les fiches de l'année, ou des PDF. Chaque montant vient du fichier d'Odoo, à chaque affichage : rien n'est recopié à la main.
+Lit les fiches de salaire sorties d'Odoo pour la page « 4. Fiches et payé » : un relevé Excel de toutes les fiches de l'année, ou des PDF. Chaque montant vient du fichier d'Odoo, à chaque affichage : rien n'est recopié à la main.
 
 Le net affiché est celui du salaire, sans les notes de frais ni les arriérés d'une autre année versés en même temps. Le total de la fiche, frais compris, est une ligne à part.
 
@@ -39,9 +39,9 @@ Rien. Les PDF sont rangés par `outils/ranger_fiches_odoo.py`, que Claude lance 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/fiches_odoo.py` (373 lignes)
+- **Fichier :** `src/reconsigliere/salaires/fiches_odoo.py` (378 lignes)
 - **Dépend de :** [config](../config.md), [employes](../employes.md), [nuage](../nuage.md), [salaires.calcul](calcul.md), [salaires.lecture_paie](lecture_paie.md)
-- **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md)
+- **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md), [salaires.paiements](paiements.md), [salaires.paye](paye.md)
 - **Bibliothèques externes :** openpyxl, pypdfium2
 
 Fonctions et classes publiques :
@@ -49,11 +49,14 @@ Fonctions et classes publiques :
 - `lire_texte` : {nom, periode, lignes: [{code, libelle, montant}]} du texte d'une fiche.
 - `textes` : Le texte de chaque page d'un PDF.
 - `frais` : Les notes de frais versées avec le salaire : elles sont dans le total de la fiche, pas dans le net du salaire.
+- `total` : Ce que la fiche dit de verser, notes de frais comprises.
 - `annees`
 - `source`
 - `lire` : ({employé : douze mois, chacun une liste de fiches}, points). Une fiche : {fichier, nom, lignes}, plus {numero, pdf} si elle vient du
+- `libelle`
 - `par_poste` : (titres des mois, [{code, libelle, mois}]) : les mêmes postes pour tous les employés de l'année. 0 : la fiche n'a pas ce poste.
 - `lignes` : Les fiches d'un employé sous la forme de l'onglet ODOO du classeur : une ligne par rubrique, une colonne par mois.
 - `colonnes` : Les colonnes du tableau d'un employé : [(titre, fiches)], une par mois, ou une par fiche quand un mois en a plusieurs.
+- `noms_des_pages` : {clé : nom} de Données de l'employé. Une page illisible est signalée là-bas : ici, le nom reste celui d'Odoo.
 - `appliquer` : La lecture avec les fiches d'Odoo à la place de l'onglet ODOO du classeur, employé par employé. Le classeur ne sert plus qu'à comparer,
 <!-- fin-auto -->

@@ -204,13 +204,13 @@ class TestCeQuiManque(AvecCalcul):
 
     def test_classeur_present_mais_pas_lu(self):
         self.classeur()
-        for cle in ("odoo", "payes", "reconciliation"):
+        for cle in ("paye", "reconciliation"):
             self.assertIn("est dans le dossier, mais pas encore lu", self.message(cle), cle)
             self.assertNotIn("dépose-le", self.message(cle), cle)
         self.assertIn("« Lire les documents » montre", self.message("calcul"))
 
     def test_classeur_absent(self):
-        self.assertIn("dépose-le dans entrees › 08_salaires", self.message("odoo"))
+        self.assertIn("dépose-le dans entrees › 08_salaires", self.message("paye"))
 
     def test_le_calcul_nomme_les_assurances_a_remplir(self):
         ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0))
@@ -228,9 +228,9 @@ class TestCeQuiManque(AvecCalcul):
         ajouter("Durand Alice", 2025, contrat("2025-01-01", 120000.0))
         assurances_fictives.verifier(2025)
         self.assertEqual(self.message("calcul"), "")
-        self.assertIn("Aucun classeur de paie 2025", self.message("odoo"))
+        self.assertIn("Aucun classeur de paie 2025", self.message("paye"))
         self.classeur()
-        self.assertIn("pas encore lu", self.message("odoo"))
+        self.assertIn("pas encore lu", self.message("paye"))
 
 
 class TestDansLesEtapes(AvecCalcul):

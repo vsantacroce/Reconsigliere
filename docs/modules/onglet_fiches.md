@@ -2,13 +2,15 @@
 
 ## À quoi il sert
 
-Dans « 4. Fiches Odoo », un clic sur un employé montre toute son année : un poste par ligne (salaire, bonus, AVS, LPP, impôt, net…), un mois par colonne, et le total.
-Les noms restent à gauche. Un mois qui a deux fiches a deux colonnes. Si un mois a un PDF, un clic dessus montre le PDF à côté de ses montants. C'est là que tu contrôles
-que les chiffres sont ceux du document.
+La page « 4. Fiches et payé ». Un clic sur un employé montre toute son année, un mois par colonne. En haut : ce que la banque a payé, la date, la fiche d'Odoo, l'écart et son
+explication (salaire, bonus, frais, en retard, payé en plus…). En dessous : les postes de la fiche (salaire, AVS, LPP, impôt, net…). Les noms restent à gauche.
+
+Un clic sur une case ouvre à côté les versements du mois et le détail de la fiche. Un mois qui a deux fiches a deux colonnes. Si un mois a un PDF, un clic sur son bouton
+montre le PDF à côté de ses montants. **Sortir le document** écrit l'Excel de l'année.
 
 ## Ce qu'il lit
 
-La vue préparée par [salaires.etapes](salaires/etapes.md), qui porte les fiches de chaque mois, et les PDF de `entrees/14_fiches_odoo` pour les montrer.
+La vue préparée par [salaires.etapes](salaires/etapes.md) et [salaires.paye](salaires/paye.md), et les PDF de `entrees/14_fiches_odoo` pour les montrer.
 
 ## Ce qu'il écrit
 
@@ -20,6 +22,9 @@ Rien.
 - Les libellés de la fiche ouverte sont ceux du PDF, en anglais si la fiche est en anglais. Le tableau des douze mois les donne en français.
 - La liste et le tableau des mois viennent de [onglet_etapes](onglet_etapes.md) : un changement là-bas change aussi cette page.
 - **Les postes sont fixes** ([salaires.fiches_odoo](salaires/fiches_odoo.md), `POSTES`) : 0 veut dire que la fiche n'a pas ce poste, « – » qu'il n'y a pas de fiche ce mois-là.
+- **Le bloc de la banque est violet**, puis vient une ligne vide qui ne se clique pas : demande de V, pour voir la différence avec la fiche.
+- **Un écart est en orange, la date d'un versement au nom seulement proposé en bleu.** Un écart nul n'est jamais vert : vert veut dire vérifié par toi.
+- **La petite fenêtre s'ouvre au relâchement de la souris** ([petit_detail](petit_detail.md)) : l'appui ferme celle qui était ouverte.
 - **La case et le mois choisis sont en bleu** par des étiquettes posées sur le tableau. Bleu veut dire choisi, jamais vérifié.
 - Colonnes, lignes et texte de ce tableau se resserrent selon la fenêtre, pour que les douze mois, le total et la dernière ligne se voient sans défiler. Une largeur réglée à la souris est gardée.
 
@@ -28,8 +33,8 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_fiches.py` (242 lignes)
-- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.lecture_paie](salaires/lecture_paie.md), [tableaux](tableaux.md)
+- **Fichier :** `src/reconsigliere/onglet_fiches.py` (293 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [petit_detail](petit_detail.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.paye](salaires/paye.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune
 

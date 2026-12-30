@@ -86,7 +86,7 @@ class TestVueChaine(unittest.TestCase):
         self.f.salaires.v_page.set("reconciliation")
         self.f.salaires._afficher()
         manquent = chaine.a_verifier_avant("salaires/reconciliation/2025")
-        self.assertEqual(manquent, ["Salaires 4. Fiches Odoo", "Salaires 5. Payé par la banque", "Salaires 6. Calcul"])
+        self.assertEqual(manquent, ["Salaires 4. Fiches et payé", "Salaires 5. Calcul"])
         self.assertEqual(self.f.salaires.bandeau.lbl_detail.cget("text"), "")
         self.assertEqual(self.f.salaires.bandeau.lbl_raison.cget("text"), "Vérifie d'abord les pages d'avant.")
         self.c.aller((("salaires/reconciliation", 2025), "salaires/reconciliation", 2025))
@@ -221,9 +221,9 @@ class TestVueChaine(unittest.TestCase):
 
     def test_pages_de_salaires_dans_l_ordre_voulu_et_contrats_au_meme_nom(self):
         titres = [titre for _cle, titre in onglet_salaires.PAGES]
-        self.assertEqual(titres[:7], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches Odoo", "5. Payé par la banque",
-                                      "6. Calcul", "7. Réconciliation"])
-        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 5)
+        self.assertEqual(titres[:6], ["1. Employés", "2. Assurances", "3. Impôt à la source", "4. Fiches et payé",
+                                      "5. Calcul", "6. Réconciliation"])
+        self.assertEqual([b.grid_info()["row"] for b in self.boutons_onglets(self.f.salaires.barre)], [0] * 5 + [1] * 4)
         self.assertEqual([c.titre for c in CONTRATS.values() if c.onglet == "salaires"], [f"Salaires {t}" for t in titres])
 
     def test_impot_a_la_source_suit_l_annee_de_salaires(self):
@@ -278,7 +278,7 @@ class TestVueChaine(unittest.TestCase):
         self.c.depuis("salaires")
         textes = {cle: t.get("1.0", "end") for cle, t in self.c.contrat.items()}
         self.assertIn("Taux, plafonds et montants LPP ← Salaires 2. Assurances (✔ vérifié)", textes["entre"])
-        self.assertIn("Net calculé → Salaires 7. Réconciliation", textes["sort"])
+        self.assertIn("Net calculé → Salaires 6. Réconciliation", textes["sort"])
         self.assertIn("Salaires Excel fiduciaire", textes["change"])
         self.assertIn(chaine.A_VERIFIER, self.c.lbl_etat.cget("text"))
 

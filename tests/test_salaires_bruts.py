@@ -58,7 +58,7 @@ class TestBruts(Dossier):
         lus = salaires.contenus(2025)
         self.assertIn("abime.json", lus["employes"]["bruts"]["erreur"])
         self.assertIsNone(copie.a_verifier(lus["employes"]))
-        self.assertTrue(lus["odoo"]["vue"]["lignes"])
+        self.assertTrue(lus["paye"]["vue"]["lignes"])
         self.assertIn(2025, salaires.exercices_disponibles())
 
     def test_comparaison_avec_le_classeur(self):

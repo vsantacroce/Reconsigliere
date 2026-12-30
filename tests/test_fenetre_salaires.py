@@ -69,31 +69,31 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_les_cinq_etapes_sont_remplies(self):
         self.lire()
-        self.assertEqual(list(self.o.etapes), ["payes", "odoo", "calcul", "reconciliation"])
+        self.assertEqual(list(self.o.etapes), ["paye", "calcul", "reconciliation"])
         for cle, vue in self.o.etapes.items():
             self.assertTrue(vue.arbre.get_children(), cle)
         ligne = self.valeurs(self.o.etapes["reconciliation"].arbre)[0]
-        self.assertEqual(ligne, ("Durand Alice", "38'200.00", "37'799.40", "37'799.40", "400.60", "0.00", "400.60", "à payer", "À vérifier", "À vérifier", "À vérifier"))
+        self.assertEqual(ligne, ("Durand Alice", "38'200.00", "37'799.40", "37'799.40", "400.60", "0.00", "400.60", "à payer", "À vérifier", "À vérifier"))
         self.boite.showerror.assert_not_called()
 
     def test_choisir_un_employe_montre_ses_mois(self):
         self.lire()
-        vue = self.o.etapes["odoo"]
+        vue = self.o.etapes["paye"]
         vue.arbre.selection_set(vue.arbre.get_children()[1])
         self.tk.update()
         self.assertIn("Meier Bruno", vue.lbl_detail.cget("text"))
         self.assertTrue(vue.page_detail.winfo_manager())
         self.assertEqual(vue.arbre.cget("displaycolumns"), ("0",))   # les noms restent à gauche, sans leurs totaux
         net = next(v for v in self.valeurs(vue.arbre_detail) if v[0].startswith("Salaire NET"))
-        self.assertEqual((net[1], net[4], net[13]), ("", "4'885.50", "9'771.00"))
+        self.assertEqual((net[1], net[4], net[-1]), ("–", "4'885.50", "9'771.00"))
 
     def test_une_fiche_odoo_a_cote_de_ses_montants(self):
         fiches_odoo_fictives.deposer("Durand Alice", 2025, 1)
         fiches_odoo_fictives.deposer("Durand Alice", 2025, 1, "_2", brut=1000.0, avs=-53.0)
         self.lire()
-        self.o.v_page.set("odoo")
+        self.o.v_page.set("paye")
         self.o._montrer()
-        vue = self.o.etapes["odoo"]
+        vue = self.o.etapes["paye"]
         vue.montrer_detail("Durand Alice")
         self.assertEqual([b.instate(["!disabled"]) for b in vue.boutons], [True] + [False] * 11)
         vue.montrer_mois(0)
@@ -112,9 +112,9 @@ class TestOngletSalaires(unittest.TestCase):
         rubriques = fiches_odoo_fictives.fiche_du_releve
         fiches_odoo_fictives.deposer_releve(2025, [("Mars", "Alice Durand", 7, rubriques()), ("Mars", "Alice Durand", 8, rubriques(brut=1000.0))])
         self.lire()
-        self.o.v_page.set("odoo")
+        self.o.v_page.set("paye")
         self.o._montrer()
-        vue = self.o.etapes["odoo"]
+        vue = self.o.etapes["paye"]
         vue.montrer_detail("Durand Alice")
         self.assertEqual([vue.arbre_detail.heading(c, "text") for c in vue.arbre_detail["columns"]][3:6], ["mars n° 7", "mars n° 8", "avr"])
         net = next(v for v in self.valeurs(vue.arbre_detail) if v[0] == "Salaire net")
@@ -125,7 +125,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.tk.update()
         self.assertTrue(vue.page_liste.winfo_manager())   # les noms restent à gauche
         self.assertEqual(vue.arbre.item(vue.arbre.selection()[0], "values")[0], "Durand Alice")
-        self.o.pages["odoo"].winfo_toplevel().deiconify()
+        self.o.pages["paye"].winfo_toplevel().deiconify()
         vue.choisir_case("5010", "mars n° 8")
         self.tk.update()
         bleues = [w.cget("text") for w in vue.etiquettes if w.winfo_manager() and w.cget("background") == onglet_fiches.BLEU]
@@ -133,13 +133,13 @@ class TestOngletSalaires(unittest.TestCase):
             self.assertEqual(bleues, ["mars n° 8", "-265.00"])
             self.assertTrue(vue.arbre_detail.bbox("VERSE"))   # le total de la fiche se voit sans défiler
         vue.montrer_detail("Meier Bruno")
-        self.assertEqual(vue.postes, [])   # ses chiffres viennent de l'Excel de paie
+        self.assertTrue(any(x["libelle"].startswith("Salaire NET") for x in vue.postes))   # ses postes viennent de l'Excel de paie
         vue.montrer_liste()
         self.assertFalse(vue.page_detail.winfo_manager())
 
     def test_revenir_a_tous_les_employes(self):
         self.lire()
-        vue = self.o.etapes["odoo"]
+        vue = self.o.etapes["paye"]
         vue.arbre.selection_set(vue.arbre.get_children()[1])
         self.tk.update()
         vue.montrer_liste()
@@ -185,8 +185,10 @@ class TestOngletSalaires(unittest.TestCase):
         self.lire()
         self.o._ouvrir_source("calcul")
         self.assertEqual(self.ouvrir.call_args.args[0], self.chemin)
-        self.o._ouvrir_source("payes")
-        self.assertEqual(self.ouvrir.call_args.args[0].name, "fiche_salaires_2025.xlsx")
+        self.o._ouvrir_source("paye")
+        self.assertEqual(self.ouvrir.call_args.args[0].name, "14_fiches_odoo")
+        self.o._sortir_paye()
+        self.assertEqual(self.ouvrir.call_args.args[0].name, "Fiches_et_paye_2025.xlsx")
 
     def test_l_excel_de_la_fiduciaire_reste(self):
         self.lire()
@@ -221,22 +223,21 @@ class TestOngletSalaires(unittest.TestCase):
         ajouter("Durand Alice", 2025, contrat("2025-01-01"))
         self.o._afficher()
         verification.verifier(bruts.page("durand-alice", 2025), bruts.du_jour(2025)["durand-alice"])
-        for cle in ("payes", "odoo", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
+        for cle in ("paye", "calcul", "reconciliation", "points", "historique", "fiduciaire"):
             self.agir(cle)
             self.assertIn("✔ VÉRIFIÉ", self.o.bandeau.badge.cget("text"), cle)
             self.assertEqual(self.o.bandeau.lbl_alerte.cget("text"), "", cle)
             f = copie.exporter(cle, 2025, verification.etat(copie.page(cle, 2025)).evenement)
             self.assertGreater(openpyxl.load_workbook(f).worksheets[0].max_row, 3)
 
-    def test_la_reconciliation_attend_ses_trois_sources(self):
+    def test_la_reconciliation_attend_ses_sources(self):
         self.lire()
         assurances_fictives.verifier(2025)
         self.o._afficher()
-        self.agir("payes")
-        self.agir("odoo")
+        self.agir("paye")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
-        self.assertEqual(chaine.a_verifier_avant("salaires/reconciliation/2025"), ["Salaires 6. Calcul"])
+        self.assertEqual(chaine.a_verifier_avant("salaires/reconciliation/2025"), ["Salaires 5. Calcul"])
         self.agir("calcul")
         self.montrer("reconciliation")
         self.assertTrue(self.o.bandeau.btn_action.instate(["!disabled"]))
@@ -254,13 +255,13 @@ class TestOngletSalaires(unittest.TestCase):
         self.lire()
         assurances_fictives.verifier(2025)
         self.o._afficher()
-        for cle in ("payes", "odoo", "calcul", "reconciliation"):
+        for cle in ("paye", "calcul", "reconciliation"):
             self.agir(cle)
-        self.agir("odoo")
+        self.agir("paye")
         self.montrer("reconciliation")
         self.assertIn("À REVOIR", self.o.bandeau.badge.cget("text"))   # plus vert : une source n'est plus vérifiée
         self.assertNotIn("✔", self.o.bandeau.badge.cget("text"))
-        self.assertIn("ne sont plus vérifiées : Salaires 4. Fiches Odoo", self.o.bandeau.lbl_alerte.cget("text"))
+        self.assertIn("ne sont plus vérifiées : Salaires 4. Fiches et payé", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_une_etape_verifiee_garde_ses_chiffres(self):
         self.lire()
@@ -275,17 +276,17 @@ class TestOngletSalaires(unittest.TestCase):
         self.assertNotEqual(self.valeurs(self.o.etapes["reconciliation"].arbre), reconciliation)
         self.assertIn("Les documents ont changé depuis la vérification", self.o.bandeau.lbl_alerte.cget("text"))
         self.montrer("reconciliation")
-        self.assertIn("Salaires 6. Calcul (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
+        self.assertIn("Salaires 5. Calcul (ses chiffres ont changé depuis)", chaine.a_verifier_avant("salaires/reconciliation/2025"))
         self.o._exporter_etapes()
-        ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["6 Calcul"]
+        ws = openpyxl.load_workbook(self.ouvrir.call_args.args[0])["5 Calcul"]
         self.assertIn("Copie de la page vérifiée", ws["A2"].value)
         self.assertEqual(ws["D5"].value, 38308.0)
 
     def test_les_virements_d_une_page_verifiee_ne_changent_pas(self):
         self.lire()
-        self.agir("payes")
+        self.agir("paye")
         self.o._lire()
-        self.assertEqual([x["action"] for x in verification.journal(copie.page("payes", 2025))[0]], ["verification"])
+        self.assertEqual([x["action"] for x in verification.journal(copie.page("paye", 2025))[0]], ["verification"])
         avant = fiche.chemin_fiche(2025).read_bytes()
         wb = openpyxl.load_workbook(self.chemin)
         ws = wb["Bank Transactions 2025"]
@@ -294,13 +295,13 @@ class TestOngletSalaires(unittest.TestCase):
         self.o._lire()
         self.assertEqual(fiche.chemin_fiche(2025).read_bytes(), avant)
         self.assertIn("Déverrouille la page", self.o.lbl_lecture.cget("text"))
-        self.assertEqual(verification.journal(copie.page("payes", 2025))[0][-1]["action"], "refus")
+        self.assertEqual(verification.journal(copie.page("paye", 2025))[0][-1]["action"], "refus")
 
     def test_l_excel_fiduciaire_ne_contredit_pas_sa_page_verifiee(self):
         self.lire()
         assurances_fictives.verifier(2025)
         self.o._afficher()
-        for cle in ("payes", "calcul", "fiduciaire"):
+        for cle in ("paye", "calcul", "fiduciaire"):
             self.agir(cle)
         self.o._generer()
         self.boite.showerror.assert_not_called()
@@ -313,10 +314,10 @@ class TestOngletSalaires(unittest.TestCase):
 
     def test_page_vide_ne_se_verifie_pas_et_annee_sans_fichier_reste(self):
         self.lire()
-        self.agir("odoo")
+        self.agir("paye")
         self.o.choix.set("2026")
         self.o._afficher()
-        self.montrer("odoo")
+        self.montrer("paye")
         self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
         self.chemin.unlink()
         fiche.chemin_fiche(2025).unlink()
@@ -325,7 +326,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.o.choix.set("2025")
         self.o.actualiser()
         self.assertEqual(self.o.choix.get(), "2025")
-        self.assertTrue(self.o.etapes["odoo"].arbre.get_children())
+        self.assertTrue(self.o.etapes["paye"].arbre.get_children())
         self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
 

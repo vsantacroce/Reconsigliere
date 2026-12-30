@@ -36,7 +36,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
 - **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, des fiches PDF d'Odoo, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
   dossier montrerait un état ancien. Les écarts entre l'impôt et les contrats dépendent aussi des vérifications de ces deux pages.
 - **Relevé bancaire** a une page par compte et par mois. Banques : Travail d'un compte n'attend que les douze mois de ce compte, pas ceux des autres.
-- **6. Calcul** a une condition de plus : les salaires de l'impôt à la source doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque son badge.
+- **5. Calcul** a une condition de plus : les salaires de l'impôt à la source doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque son badge.
 - **Une entrée « seulement pour comparer »** ne bloque pas la page et ne la place pas après sa source : Impôt à la source est au début de la chaîne.
 - La réconciliation attend les années comptables qui couvrent les dates de ses transactions ; l'apprentissage attend la dernière année ouverte.
 - Un classeur posé à la main dans `entrees/06_societe/imports`, sans passer par l'onglet Documents, remplit l'année comptable mais n'a pas de page

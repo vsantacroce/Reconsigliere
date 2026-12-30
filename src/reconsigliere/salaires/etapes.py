@@ -262,7 +262,7 @@ def _vue_paye(annee: int, lecture: dict | None, fiches: dict, pas_lu: str = "") 
     if not lues and not any(c["net"] is not None for siennes in v["cases"].values() for c in siennes):
         v["message"] = _message(lecture, ("ODOO",), pas_lu)
     if not lus and not v["message"]:
-        v["message"] = pas_lu or f"Aucun virement {annee} : dépose le relevé de la banque dans Banques."
+        v["message"] = pas_lu if pas_lu and not lues else f"Aucun virement {annee} : dépose le relevé de la banque dans Banques."
     return v
 
 
