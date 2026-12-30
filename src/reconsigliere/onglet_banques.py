@@ -10,7 +10,7 @@ from tkinter import StringVar, filedialog, font, messagebox, simpledialog, ttk
 
 from .affichage import px
 from . import annee_choisie, bandeau_verification, cadenas, chaine, config, onglet_etapes, tableaux, verification
-from .banques import copie, depot, journal, officiel, par_employe, releve, travail
+from .banques import copie, depot, etiquettes, journal, officiel, par_employe, releve, travail
 from .banques.lecteurs import chf, jour
 from .salaires.fiche import FichierOuvert
 
@@ -34,7 +34,7 @@ COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 
                  ("Écritures", 72, "e"), ("État", 180, "w")]
 COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
 COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 68, "e"), ("Envoyé", 112, "e")]
-COLONNES_VERSEMENTS = [("Date", 84, "w"), ("Compte", 74, "w"), ("Envoyé", 82, "e"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
+COLONNES_VERSEMENTS = [("Étiquettes", 170, "w"), ("Date", 84, "w"), ("Envoyé", 82, "e"), ("Compte", 74, "w"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -169,8 +169,8 @@ class OngletBanques:
         """À gauche les employés, à droite tout ce qui a été envoyé à celui que l'on choisit."""
         self.employes: dict[str, dict] = {}
         parent.rowconfigure(1, weight=1)
-        parent.columnconfigure(0, weight=43, uniform="vues")
-        parent.columnconfigure(1, weight=57, uniform="vues")
+        parent.columnconfigure(0, weight=1)   # les employés gardent presque leur largeur, les versements prennent ou cèdent le reste
+        parent.columnconfigure(1, weight=24, minsize=px(260))
         self.lbl_employe = ttk.Label(parent, style="Chemin.TLabel", text="")
         self.lbl_employe.grid(row=0, column=1, sticky="w", padx=(10, 0), pady=(0, 4))
         gauche, droite = ttk.Frame(parent), ttk.Frame(parent)
@@ -613,7 +613,7 @@ class OngletBanques:
         def remplir() -> None:
             for l in g["lignes"] if g else []:
                 self.arbre_versements.insert("", "end", iid=f"{l['banque']} {l['numero']}", tags=(travail.PROPOSE,) if l["origine"] == par_employe.PROPOSE else (), values=[
-                    jour(l["date"]), l["banque"], chf(-l["montant"]), par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
+                    etiquettes.texte(l["etiquettes"]), jour(l["date"]), chf(-l["montant"]), l["banque"], par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
         self._garder_choix(self.arbre_versements, remplir)
 
     def _decrire_versement(self) -> None:
@@ -621,7 +621,7 @@ class OngletBanques:
         choix = self.arbre_versements.selection()
         l = next((l for g in self.employes.values() for l in g["lignes"] if choix and f"{l['banque']} {l['numero']}" == choix[0]), None)
         if l:
-            textes = [f"{l['banque']}, n° {l['numero']}", f"Nom {l['origine']} : {l['raison']}" if l["raison"] else "", l["contrepartie"]]
+            textes = [f"{l['banque']}, n° {l['numero']}", f"{etiquettes.texte(l['etiquettes'])} : {l['pourquoi']}", f"Nom {l['origine']} : {l['raison']}" if l["raison"] else "", l["contrepartie"]]
             self._detailler(A_LA_SUITE.join(t for t in textes if t))
 
     # ------------------------------------------------------------ travail et historique

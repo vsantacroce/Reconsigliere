@@ -135,7 +135,7 @@ class TestTailles(Onglet):
             self.tk.update()
             for arbre in (self.o.arbre_employes, self.o.arbre_versements):
                 self.assertTrue(self.entieres(arbre), taille)
-                self.assert_colonnes_entieres(arbre, 5)   # le libellé, en dernier, peut dépasser
+                self.assert_colonnes_entieres(arbre, 4)   # l'étiquette, la date, le montant et le compte se voient sans défiler
             gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
             for bouton in self.o.choix_vue.winfo_children()[:2]:
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
