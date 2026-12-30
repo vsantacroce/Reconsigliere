@@ -195,27 +195,37 @@ class OngletApprentissage:
         if choisie is None:
             return
         _ident, r = choisie
-        compte = str(r["compte"])
-        if r.get("etat") != apprentissage.ACTIVE or "/" in compte:
-            messagebox.showinfo(TITRE, "Seule une règle active à un seul compte peut être reportée dans le "
-                                                 "référentiel. Une règle conditionnelle reste dans l'apprentissage.",
-                                parent=self.f.tk)
+        try:
+            annee = self._annee_du_report(r)
+        except ValueError as e:
+            messagebox.showinfo(TITRE, str(e), parent=self.f.tk)
             return
-        annee = exercices.exercice_courant()
-        if annee is None:
-            messagebox.showinfo(TITRE, "Aucune année construite : construis-la d'abord dans l'onglet « Année comptable ».",
-                                parent=self.f.tk)
-            return
-        if not messagebox.askyesno(TITRE, f"Inscrire dans le référentiel {annee} : {r['partenaire']} → {compte} ?\n"
+        if not messagebox.askyesno(TITRE, f"Inscrire dans le référentiel {annee} : {r['partenaire']} → {r['compte']} ?\n"
                                                     "Le changement est daté et motivé dans l'onglet Changements.",
                                    parent=self.f.tk):
             return
         try:
-            apprentissage.reporter(str(r["partenaire"]), compte, int(r.get("corrections") or 0), annee)
+            self.reporter(r)
         except (ValueError, exercices.ExerciceVerrouille, exercices.ExerciceAbsent, PermissionError) as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return
         messagebox.showinfo(TITRE, f"Reporté dans le référentiel {annee}.", parent=self.f.tk)
+
+    @staticmethod
+    def _annee_du_report(r: dict) -> int:
+        if r.get("etat") != apprentissage.ACTIVE or "/" in str(r["compte"]):
+            raise ValueError("Seule une règle active à un seul compte peut être reportée dans le référentiel. "
+                             "Une règle conditionnelle reste dans l'apprentissage.")
+        annee = exercices.exercice_courant()
+        if annee is None:
+            raise ValueError("Aucune année construite : construis-la d'abord dans l'onglet « Année comptable ».")
+        return annee
+
+    def reporter(self, r: dict) -> int:
+        """Inscrit la règle dans l'année ouverte et rend cette année. ValueError si elle ne se reporte pas."""
+        annee = self._annee_du_report(r)
+        apprentissage.reporter(str(r["partenaire"]), str(r["compte"]), int(r.get("corrections") or 0), annee)
+        return annee
 
 
 def construire(parent, fenetre) -> OngletApprentissage:

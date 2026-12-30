@@ -40,8 +40,7 @@ def _raison_du_refus(x: dict, lignes: dict, valeurs: dict, derniers: dict) -> st
     if x["ancienne"] != actuelle:
         return f"La valeur actuelle est « {actuelle} » et non « {x['ancienne']} » : elle a changé entre-temps."
     if x["annule"]:
-        vise = derniers.get((numero, champ))
-        if vise is None or [vise["lot"], vise["rang"]] != x["annule"]:
+        if x["annule"] not in [[h["lot"], h["rang"]] for h in derniers.get((numero, champ), [])]:
             return "Le changement à annuler a déjà été remplacé."
         return None
     if x["etat"] not in (VALIDE, PROPOSE):
@@ -67,7 +66,8 @@ def _verifiee_alors(quand, periodes: list[tuple]) -> bool:
 def _rejouer(lots: list[dict], lignes: dict, periodes: list[tuple]) -> tuple[dict, list[dict]]:
     """({(numero, champ): (valeur, état)}, historique). Un lot déposé pendant que la page était vérifiée est refusé, même après révocation."""
     valeurs: dict[tuple, tuple] = {}
-    derniers: dict[tuple, dict] = {}
+    derniers: dict[tuple, list[dict]] = {}   # ce qui peut être annulé : le dernier changement et, après une annulation, celui qu'elle a remis
+    precedents: dict[tuple, dict | None] = {}
     historique = []
     for lot in lots:
         verrou = PENDANT_VERIFICATION if _verifiee_alors(lot["le"], periodes) else None
@@ -80,9 +80,11 @@ def _rejouer(lots: list[dict], lignes: dict, periodes: list[tuple]) -> tuple[dic
                  "etat_avant": valeurs.get(cle, ("", ""))[1]}
             if raison is None:
                 valeurs[cle] = (x["nouvelle"], x["etat"] if x["nouvelle"] else "")
-                derniers[cle] = h
+                precedents[lot["lot"], rang] = derniers[cle][-1] if cle in derniers else None   # le changement en vigueur juste avant celui-ci
+                remis = precedents.get(tuple(x["annule"])) if x["annule"] else None
+                derniers[cle] = [h, remis] if remis else [h]
             historique.append(h)
-    for h in derniers.values():
+    for h in (h for possibles in derniers.values() for h in possibles):
         h["annulable"] = True
     return valeurs, historique
 

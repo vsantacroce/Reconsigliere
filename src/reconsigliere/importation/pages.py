@@ -34,6 +34,7 @@ class Page:
     tableau: pd.DataFrame | None = None
     lisible: bool = True
     nom_feuille: str = ""
+    fichier: str = ""   # le document d'où vient la page, donné à l'import
 
 
 # ------------------------------------------------------------------ OCR

@@ -55,6 +55,10 @@ class VueLpp:
                 mois[m - 1] = (e.evenement["contenu"]["sal"], e.evenement["contenu"]["emp"])
         return mois
 
+    def connus(self) -> list[int]:
+        """Les mois remplis de l'employé ouvert."""
+        return lpp.resumer(self._nombres(self.employe)).connus
+
     def cacher(self) -> None:
         for w in self.parent.winfo_children():
             w.destroy()

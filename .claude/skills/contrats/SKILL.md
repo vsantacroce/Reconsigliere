@@ -35,7 +35,7 @@ La seule liste des liens est `src/reconsigliere/contrats.py`. La ligne de cases 
 - Une page qui vaut pour plusieurs comptes, assurances ou employés utilise `{detail}` dans `page` : une page à vérifier par élément.
 - Une valeur prise ailleurs passe par la fonction du module source qui rend les données vérifiées (exemple : `assurances.verifiees`).
 - `OUTILS_PARTAGES` est réservé à ce qui ne transporte aucun chiffre (mise en forme, message d'erreur).
-- Seule V vérifie ou révoque, dans la fenêtre. Ne jamais écrire dans `entrees/11_verifications`.
+- Seule V décide de vérifier ou de déverrouiller : un clic dans la fenêtre, ou un ordre de verrouiller écrit par V, posé par la télécommande (D135). Ne jamais écrire dans `entrees/11_verifications`.
 
 ## Avant de finir
 

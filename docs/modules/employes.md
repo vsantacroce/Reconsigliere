@@ -58,7 +58,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/employes.py` (548 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [lpp](lpp.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [pilote](pilote.md), [saisie_employe](saisie_employe.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.paiements](salaires/paiements.md)
+- **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [lpp](lpp.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md), [saisie_employe](saisie_employe.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.paiements](salaires/paiements.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

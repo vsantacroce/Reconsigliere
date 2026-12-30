@@ -41,9 +41,9 @@ réconciliation (`Proposeur`, `proposer_comptes`). C'est la deuxième façon don
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/exercices.py` (695 lignes)
+- **Fichier :** `src/reconsigliere/exercices.py` (710 lignes)
 - **Dépend de :** [nuage](nuage.md), [societe](societe.md), [verification](verification.md)
-- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [chaine](chaine.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md)
+- **Utilisé par :** [__main__](__main__.md), [apprentissage](apprentissage.md), [chaine](chaine.md), [fenetre](fenetre.md), [onglet_apprentissage](onglet_apprentissage.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
@@ -66,6 +66,7 @@ Fonctions et classes publiques :
 - `listes_depuis_fichiers` : Ce que disent les fichiers déposés pour l'exercice, sans rien écrire.
 - `construire` : Remplit le référentiel de l'exercice à partir des fichiers déposés.
 - `demander_changement` : Applique un changement à une liste de l'exercice ouvert et l'inscrit dans Changements.
+- `tout_ou_rien` : Si un changement de la série est refusé, l'année redevient ce qu'elle était.
 - `Ecart`
 - `ecarts` : Différences entre l'exercice et l'exercice de référence (par défaut le précédent existant).
 - `comparer` : Écarts liste par liste. Une liste absente ou vide d'un côté est ignorée.

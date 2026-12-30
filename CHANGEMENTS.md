@@ -5,7 +5,8 @@
 - Salaires, 3. Impôt à la source : un cadenas à côté de chaque mois, pour tous les employés de ce mois. Un clic verrouille, un clic déverrouille.
 - « Verrouiller jusqu'à » verrouille d'un coup les mois terminés, jusqu'à celui choisi à côté. Le dernier mois terminé est proposé d'office, le mois en cours reste ouvert.
 - Un mois verrouillé garde sa copie, et le dépôt d'un tableau qui le change est refusé. Les autres mois se complètent normalement.
-- Télécommande : si V verrouille avec le bouton de la page pendant qu'une question attend, la question se ferme toute seule.
+- Quand tu ordonnes un verrou dans la discussion, Claude le pose tout de suite, sans clic de ta part. L'historique dit « par Claude, sur ordre de V », avec ta phrase et sa date. Sans ton ordre, c'est refusé.
+- Télécommande : une question qui attend se ferme toute seule si tu utilises le bouton de la page.
 - Les douze mois verrouillés : la page est vérifiée. Une année déjà verrouillée en entier le reste, avec son bouton « Déverrouiller ».
 
 ## 0.41.0 — la LPP par année, employé par employé
@@ -14,7 +15,26 @@
 - Un clic sur un nom ouvre ses douze mois. Chaque mois se modifie et se verrouille ; un bouton verrouille tous ses mois remplis.
 - « ↓ recopier » remplit les mois suivants qui sont vides, et demande avant de remplacer un autre montant.
 - Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
+- Par la télécommande, Claude ouvre un employé de la LPP et ses mois.
 - Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
+
+## 0.40.0 — la télécommande dans tous les onglets
+
+- Tu l'écris dans la discussion et Claude le lance dans le programme : la réconciliation, l'import des documents, la lecture du classeur de paie, la fiche de la fiduciaire, le document de Fiches et payé, les exports en Excel, le tableau de bord.
+- Claude ouvre à l'écran l'Excel ou le PDF que tu demandes : rapport, classeur de paie, contrat d'un employé, assurance, document importé.
+- Brevets : Claude ajoute une ligne au journal de la société.
+- Année comptable : construire l'année, la modifier, appliquer une suggestion. Le cadenas passe aussi par la télécommande, et c'est toi qui cliques.
+- Apprentissage : annuler, rétablir ou reporter une règle.
+- Impôt à la source : Claude peut ouvrir le détail d'un chiffre.
+- Import par la télécommande : si une page n'est pas reconnue, Claude te demande ce que c'est, puis relance.
+- Le programme se rouvre sur le même écran, à la même taille, en plein écran s'il l'était.
+- Banques : après deux changements de la même étiquette, on peut annuler le deuxième, puis le premier.
+- Relevé bancaire : redemander le mois déjà ouvert remonte à son premier jour.
+- « Par employé » : un nom long se lit en entier dans la liste de gauche, et le nom en haut suit toujours la personne choisie.
+
+## 0.39.1 — le mode d'emploi du dossier des fiches d'Odoo
+
+- Le LISEZMOI du dossier des fiches d'Odoo dit que le relevé Excel est lu aussi, pas seulement les PDF. Un LISEZMOI déjà créé n'est pas remplacé.
 
 ## 0.39.0 — Banques s'ouvre sur une liste de transactions
 
