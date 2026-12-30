@@ -439,6 +439,8 @@ class Banques(Cas):
 
     def test_le_nom_en_haut_suit_la_liste_des_employes(self):
         """Quelle que soit la façon dont la ligne est choisie : clic, clavier, ou liste relue."""
+        self.f.tk.geometry(f"{px(1800)}x{px(800)}")   # large : le nom tient en entier, quelle que soit la police
+        self.attendre()
         self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
         b, haut = self.f.banques, self.f.choix_annee.lbl_employe
         self.assertEqual(haut.cget("text"), "Alice Exemple")
