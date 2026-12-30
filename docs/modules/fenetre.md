@@ -50,7 +50,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
   Toucher directement aux éléments de la fenêtre depuis ce fil fait planter tkinter de façon aléatoire.
 - **Passage au OneDrive** : si un seul fichier n'a pas pu être copié, la fenêtre reste sur l'ancien dossier. Changer cela ferait
   travailler sur des données incomplètes.
-- **Saisie pas enregistrée à la fermeture** (`_demander_fermeture`) : la croix montre la fiche d'employé, l'assurance ou la petite fenêtre concernée et demande avant de fermer. Une nouvelle page
+- **Saisie pas enregistrée à la fermeture** (`_demander_fermeture`) : la croix montre la fiche d'employé, l'assurance ou la petite fenêtre concernée et demande avant de fermer. Seul ce que V a écrit compte (`saisie_en_attente`), pas les taux proposés. Une nouvelle page
   avec des cases doit y être ajoutée, sinon la croix perd ce qui y est écrit. La mise à jour automatique ne passe qu'avant l'ouverture de la fenêtre, jamais pendant.
 - **Fermeture** (`_fermer`) : efface le signal de ce PC. Sans elle, l'autre PC avertit à tort pendant 15 minutes.
 - **Barre de progression** : `NB_ETAPES = 5` doit suivre les lignes `N/5` de [__main__](__main__.md).

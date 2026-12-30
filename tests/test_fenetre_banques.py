@@ -155,6 +155,18 @@ class TestTailles(Onglet):
         self.tk.update()
         self.assertEqual(len(self.entieres(self.o.arbre_mois)), 12)   # sans la bande, les douze mois passent d'abord
 
+    def test_les_filtres_a_cote_des_boutons_si_la_place_suffit(self):
+        self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        hauteurs = []
+        for largeur, a_cote in ((2880, True), (2000, False), (2880, True)):
+            self.taille_du_pc(largeur, 1500)
+            self.assertEqual(self.o.filtres.winfo_rooty() < self.o.choix_vue.winfo_rooty() + self.o.choix_vue.winfo_height(), a_cote, largeur)
+            self.assertTrue(self.o.filtres.winfo_viewable())
+            self.assertLessEqual(self.o.filtres.winfo_reqwidth(), self.o.filtres.winfo_width())
+            hauteurs.append(self.o.arbre_travail.winfo_height())
+        self.assertGreater(hauteurs[0], hauteurs[1])
+
     def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
         from tkinter import font
         from reconsigliere import tableaux
