@@ -6,6 +6,8 @@ Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : s
 
 - **Relevé bancaire** : une ligne par mois ([banques.releve](banques/releve.md)) et, dessous, les écritures du mois choisi, avec les libellés de la banque. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
 - **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les versements aux employés ont un fond vert, les autres lignes d'un mois pas encore verrouillé un fond orange.
+- **Par employé**, dans Travail : à gauche les employés avec le nombre et le total des versements, à droite tous les versements de la personne choisie ([banques.par_employe](banques/par_employe.md)). Cette vue réunit tous les comptes de l'année, donc sans le badge, qui vaut pour un seul compte.
+- **La colonne « Employé »** de Travail montre aussi le nom lu dans la sous-catégorie ou chez la banque. Ce nom n'est pas écrit dans le journal.
 - **Les deux tableaux de « Relevé bancaire »** se partagent la hauteur. Les douze mois passent d'abord : à 200 % avec des tableaux à 130 %, ils se voient tous en plein écran. Dans une fenêtre plus petite, la liste commence à janvier et les écritures du mois gardent quelques lignes. Un essai le vérifie aux tailles du PC de V.
 - **Les colonnes de « Relevé bancaire »** tiennent dans la fenêtre à sa taille d'ouverture. Dans « Tous les comptes », « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
 - **Le mois proposé** par le bouton est le dernier mois complet, ou le mois choisi. Un mois pas terminé grise le bouton.
@@ -31,7 +33,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 - **`choisir_employe`** sert à la télécommande : elle ouvre « Par employé » sur une personne. Son nom s'écrit en haut, à côté de l'année (`employe_montre`).
 - **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
-- **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre.
+- **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre. Dans « Par employé », elle suit les fichiers de tous les comptes.
 - **Historique** : sur une page vérifiée, les listes viennent de la copie mais l'historique est celui du jour, pour que tu voies les corrections refusées.
 - **Surlignage** : il dure jusqu'au changement de compte ou d'année.
 - La ligne choisie et la position dans le tableau sont gardées quand une correction arrive.
@@ -44,9 +46,9 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (709 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (805 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

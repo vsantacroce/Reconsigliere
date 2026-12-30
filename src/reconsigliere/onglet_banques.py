@@ -32,8 +32,8 @@ COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"),
 COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 100, "e"), ("Sorties", 100, "e"), ("Solde à la fin", 104, "e"),
                  ("Écritures", 72, "e"), ("État", 180, "w")]
 COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
-COLONNES_EMPLOYES = [("Employé", 145, "w"), ("Nombre", 68, "e"), ("Envoyé", 122, "e")]
-COLONNES_VERSEMENTS = [("Date", 84, "w"), ("Compte", 76, "w"), ("Libellé", 150, "w"), ("Envoyé", 104, "e")]
+COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 68, "e"), ("Envoyé", 112, "e")]
+COLONNES_VERSEMENTS = [("Date", 84, "w"), ("Compte", 76, "w"), ("Libellé", 130, "w"), ("Envoyé", 90, "e")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -134,7 +134,7 @@ class OngletBanques:
         self.choix_vue.pack(fill="x", pady=(0, 6))
         for cle, titre in VUES:
             ttk.Radiobutton(self.choix_vue, text=titre, value=cle, variable=self.v_vue, style="Onglet.TRadiobutton",
-                            command=self._montrer_page).pack(side="left", padx=(0, 4))
+                            command=self._montrer_page).pack(side="left", padx=(0, 4), ipadx=px(10))   # le bouton choisi est en gras, donc plus large
         self.lbl_versements = ttk.Label(self.choix_vue, style="Chemin.TLabel", text="")
         self.lbl_versements.pack(side="right")
         self.vues = {cle: ttk.Frame(self.pages["travail"]) for cle, _titre in VUES}
@@ -163,8 +163,8 @@ class OngletBanques:
         self.employes: dict[str, dict] = {}
         self.noms: dict[str, str] = {}   # les employés lus dans le libellé de la banque, par numéro de ligne
         parent.rowconfigure(1, weight=1)
-        parent.columnconfigure(0, weight=2)
-        parent.columnconfigure(1, weight=3)
+        parent.columnconfigure(0, weight=43, uniform="vues")
+        parent.columnconfigure(1, weight=57, uniform="vues")
         self.lbl_employe = ttk.Label(parent, style="Chemin.TLabel", text="")
         self.lbl_employe.grid(row=0, column=1, sticky="w", padx=(10, 0), pady=(0, 4))
         gauche, droite = ttk.Frame(parent), ttk.Frame(parent)

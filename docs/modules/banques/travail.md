@@ -33,9 +33,9 @@ Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/travail.py` (204 lignes)
+- **Fichier :** `src/reconsigliere/banques/travail.py` (206 lignes)
 - **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [config](../config.md), [verification](../verification.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.par_employe](par_employe.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

@@ -9,10 +9,12 @@
 - Une page verrouillée n'est pas modifiée. Si une seule valeur est refusée, rien ne change.
 - Assurances : une page qui montre les taux repris du classeur de paie se quitte sans question tant que tu n'y as rien écrit.
 
-## 0.34.0 — les versements aux employés sur fond vert
+## 0.34.0 — les versements aux employés, sur fond vert et par employé
 
 - Banques, page Travail : chaque versement envoyé à un employé a un fond vert. Il est reconnu à sa catégorie « Salaires & RH », à l'employé donné, ou au libellé « Debit salary » de la ZKB s'il n'est pas encore classé.
 - Le texte garde sa couleur : le fond vert ne veut pas dire « vérifié ». Rien n'est validé et aucun montant ne change.
+- Dans Travail, le bouton « Par employé » montre la liste des employés avec le total envoyé. Un clic sur un nom montre tous ses versements, de tous les comptes de l'année. Ceux sans nom sont réunis dans « Sans nom ».
+- La colonne « Employé » montre aussi le nom écrit dans la sous-catégorie ou par la banque.
 
 ## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
 

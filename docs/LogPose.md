@@ -12,7 +12,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
-| LP-0060 | 30.12.2026 | Les versements aux employés sur fond vert |
+| LP-0060 | 30.12.2026 | Les versements aux employés, sur fond vert et par employé |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
 | LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
@@ -82,15 +82,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D117 et D118.
 - **Non vérifié / reste à faire** : L'aperçu sous Windows et l'accord de V pour installer. Les autres onglets restent à faire.
 
-## LP-0060 — Les versements aux employés sur fond vert · 30.12.2026
+## LP-0060 — Les versements aux employés, sur fond vert et par employé · 30.12.2026
 
 - **Type** : demande + décision + commit
-- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Aucun contrat d'onglet ne change et rien n'est validé.
+- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Le bouton « Par employé » montre la liste des employés ; un clic sur un nom montre tous ses versements, de tous les comptes de l'année (D116). La colonne « Employé » montre aussi le nom lu dans la sous-catégorie ou chez la banque, sans l'enregistrer. Aucun contrat d'onglet ne change et rien n'est validé.
 - **Pourquoi** : Demande de V.
-- **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés.
-- **Preuves** : Essais dans `tests/test_banques.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
+- **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés, et voir tout ce qu'une personne a reçu.
+- **Preuves** : Essais dans `tests/test_banques.py`, `tests/test_par_employe.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
 - **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis son accord pour installer. Une partie des versements de 2026 n'a pas de nom : il faut le CSV de la ZKB depuis le 01.04.2026.
-- **Décisions de V** : « Oui, un fond vert. »
+- **Décisions de V** : « Oui, un fond vert. » Puis, après l'aperçu, demande de V : un sous-onglet dans Travail, trié par employé, où un clic sur un employé donne la liste de tout ce qui lui a été envoyé.
 
 ## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
 
