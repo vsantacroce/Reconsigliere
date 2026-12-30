@@ -11,7 +11,8 @@ from pathlib import Path
 from unittest import mock
 
 RACINE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RACINE / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 sys.path.insert(0, str(RACINE / "outils"))
 
 import contrats as controle  # noqa: E402

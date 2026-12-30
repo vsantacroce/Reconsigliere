@@ -8,6 +8,7 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[1]
 for d in ("src", "tests", "outils"):
     sys.path.insert(0, str(RACINE / d))
+import isolement  # noqa: E402
 
 import paie_fictive  # noqa: E402
 import ranger_fiches_odoo  # noqa: E402

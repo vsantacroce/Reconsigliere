@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 from pdf_fictif import ecrire_pdf  # noqa: E402
 from reconsigliere.importation import classement, continuite, pages  # noqa: E402

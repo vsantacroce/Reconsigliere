@@ -12,6 +12,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
+| LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
 | LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
 | LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo, par employé et par mois |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
@@ -84,6 +85,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Dans quel but** : Reconnaître un relevé de banque du premier coup d'œil, et trouver tout ce qui a été versé à un employé.
 - **Preuves** : Essais dans `tests/test_fenetre_banques.py`, aux tailles de l'écran de V, sur des données inventées. Aucun contrat de page ne change.
 - **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
+
+## LP-0066 — Les tests ne peuvent plus écrire dans les vrais dossiers · 30.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Les tests travaillent dans un dossier temporaire à eux. S'ils essaient d'écrire ailleurs, toute la série s'arrête avec le nom du fichier visé. Le programme lui-même ne change pas.
+- **Pourquoi** : Le 30.12.2026, des tests lancés sur le PC de V ont copié leurs données fictives dans le vrai dossier de travail, y compris dans l'historique des vérifications. Le dossier a été remis comme avant, avec l'accord de V. Cause : la fausse boîte de question répondait « oui » au passage vers le OneDrive de l'entreprise, que les tests trouvaient par une variable de Windows.
+- **Dans quel but** : Que les vraies données et les validations de V ne dépendent jamais d'un test.
+- **Preuves** : `tests/test_isolement.py` refait l'incident avec un faux OneDrive, et onze façons d'écrire sont arrêtées. Série complète verte avec un faux OneDrive présent, sans un fichier écrit dedans. Décision D129.
+- **Non vérifié / reste à faire** : Pas encore lancé sous Windows. Les programmes extérieurs lancés par un test (git, LibreOffice) ne sont pas surveillés.
 
 ## LP-0065 — Une seule page pour la fiche et ce qui a été payé · 30.12.2026
 
