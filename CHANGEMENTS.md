@@ -1,5 +1,12 @@
 # Changements
 
+## 0.36.0 — les fiches de salaire d'Odoo en PDF
+
+- Salaires, 4. Fiches Odoo lit les fiches PDF sorties d'Odoo, par employé et par mois.
+- Un clic sur un employé montre ses douze mois. Un clic sur un mois montre la fiche PDF à côté des montants lus dedans.
+- Le classeur de paie sert à comparer. Il reste la source d'un employé qui n'a aucune fiche dans l'année.
+- Une fiche illisible, mal rangée ou dont les lignes ne font pas le total est signalée dans « À vérifier ».
+
 ## 0.33.0 — la télécommande, et le nom de l'employé en haut
 
 - Le nom de l'employé ouvert est écrit en haut, à côté de l'année.

@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo en PDF |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
 | LP-0056 | 30.12.2026 | La version 0.32.0 est en service |
 | LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
@@ -68,6 +69,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0062 — Les fiches de salaire d'Odoo en PDF · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Salaires, 4. Fiches Odoo lit les fiches PDF par employé et par mois, et montre chaque PDF à côté de ses montants (0.36.0, D119 à D121). Un outil range un PDF qui contient plusieurs fiches.
+- **Pourquoi** : V va donner ses fiches sorties d'Odoo, et la page ne lisait que l'Excel de paie.
+- **Dans quel but** : Contrôler les montants sur le document lui-même, puis les comparer au calcul et à la banque.
+- **Preuves** : Essais dans `tests/test_fiches_odoo.py`, `tests/test_fenetre_salaires.py` et `tests/test_chaine_preuves.py`, sur des fiches inventées.
+- **Non vérifié / reste à faire** : L'accord de V sur les contrats, ses fiches, l'aperçu sur son PC, puis son accord pour installer.
+- **Décisions de V** : « Tu vas mettre ces fiches de salaire dans l'onglet Fiches Odoo, par employé. »
 
 ## LP-0057 — La télécommande et le nom de l'employé en haut · 30.12.2026
 
@@ -599,15 +610,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Télécommande et nom de l'employé en haut : aperçu à regarder sur son PC, puis accord pour installer (LP-0044, LP-0057).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
+4. Fiches de salaire d'Odoo : accepter les contrats qui changent et donner les fiches (LP-0062).
 
 **À faire par V dans la fenêtre**
 
-4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
+5. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
 
 **Il manque un document ou une saisie**
 
-5. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-6. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-7. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+6. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+7. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+8. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

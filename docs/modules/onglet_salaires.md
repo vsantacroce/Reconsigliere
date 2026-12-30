@@ -7,7 +7,7 @@ L'onglet « Salaires » de la fenêtre. En haut : l'année, **Lire les documents
 1. Employés : salaires, allocations et primes par mois, calculés depuis « Données de l'employé » ([onglet_bruts](onglet_bruts.md)) ;
 2. Assurances : les taux de chaque année, avec leur PDF ([onglet_assurances](onglet_assurances.md)). Elle montre toutes les années, celle choisie en bleu : le choix de l'année est caché ;
 3. Impôt à la source : le tableau de l'année ([onglet_impot_source](onglet_impot_source.md)). Elle partage l'année des autres pages ;
-4. Fiches Odoo ;
+4. Fiches Odoo : les fiches PDF par employé et par mois, montrées par [onglet_fiches](onglet_fiches.md) ;
 5. Payé par la banque.
 
 Sur la deuxième ligne :
@@ -54,8 +54,8 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (507 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (511 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

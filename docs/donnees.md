@@ -32,6 +32,7 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/13_employes/EMPLOYE.json` | Toutes les années d'un employé (forme ci-dessous). `EMPLOYE` : son nom sans accent, avec des tirets | [employes](modules/employes.md) (fenêtre), Claude si aucune année n'est vérifiée | [employes](modules/employes.md) |
 | `entrees/13_employes/documents/*.pdf` | Les contrats signés, nommés par leur empreinte. Jamais remplacés | [employes](modules/employes.md), Claude | [employes](modules/employes.md), [apercu_pdf](modules/apercu_pdf.md) |
 | `entrees/13_employes/retires/*.json` | Les employés retirés de la liste | [employes](modules/employes.md) | — |
+| `entrees/14_fiches_odoo/AAAA/NOM/AAAA-MM.pdf` | Les fiches de salaire d'Odoo, une par fichier ; `AAAA-MM_2.pdf` pour une deuxième fiche du même mois. `NOM` : le nom de Données de l'employé | Claude, avec `outils/ranger_fiches_odoo.py`, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 

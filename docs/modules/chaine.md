@@ -33,7 +33,7 @@ Rien. Il garde en mémoire ce qu'il a lu, tant que les fichiers ne changent pas.
   ici laisserait vérifier une page trop tôt, ou bloquerait tout.
 - **Le contenu du jour** (`pages_du_jour`) doit être celui que l'onglet montre. Sinon une page juste paraîtrait changée. Un nouvel onglet s'ajoute ici.
 - **`moment`** : pendant un affichage, chaque dossier n'est parcouru qu'une fois, sinon l'ouverture de Salaires devient lente sous Windows. Rien ne doit être écrit pendant ce temps.
-- **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
+- **La mémoire des lectures** dépend des dossiers surveillés : les salaires dépendent aussi de Banques, des assurances, des données des employés, des fiches PDF d'Odoo, et des vérifications de ces pages, de l'impôt à la source et de 1. Employés. Oublier un
   dossier montrerait un état ancien. Les écarts entre l'impôt et les contrats dépendent aussi des vérifications de ces deux pages.
 - **Relevé bancaire** a une page par compte et par mois. Banques : Travail d'un compte n'attend que les douze mois de ce compte, pas ceux des autres.
 - **6. Calcul** a une condition de plus : les salaires de l'impôt à la source doivent être ceux des contrats. Les écarts sont nommés parmi ce qui bloque son badge.
