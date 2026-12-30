@@ -352,6 +352,7 @@ class Banques(Cas):
 
     def test_aller_a_une_ligne_ou_a_une_date(self):
         b = self.f.banques
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")   # la taille du PC de V, quel que soit l'écran de l'essai
         for page, arbre in (("banques", b.arbre_travail), ("releve_bancaire", b.arbre_ecritures)):
             for ou, attendu in (({"ligne": "3"}, ("3",)), ({"ligne": "2.1"}, ("2.1",)), ({"date": "10.12.2025"}, ("3",)), ({"date": "11.12.2025"}, ("3",))):
                 with self.subTest((page, ou)):
