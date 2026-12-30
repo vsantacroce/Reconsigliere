@@ -23,8 +23,8 @@ Rien.
 - La liste et le tableau des mois viennent de [onglet_etapes](onglet_etapes.md) : un changement là-bas change aussi cette page.
 - **Les postes sont fixes** ([salaires.fiches_odoo](salaires/fiches_odoo.md), `POSTES`) : 0 veut dire que la fiche n'a pas ce poste, « – » qu'il n'y a pas de fiche ce mois-là.
 - **Le bloc de la banque est violet**, puis vient une ligne vide qui ne se clique pas : demande de V, pour voir la différence avec la fiche.
-- **Un écart de 0 est en vert, dès 0.01 en orange**, aussi dans le total et dans la liste. C'est une exception que tu as demandée : ce vert n'a pas de ✔ et ne veut pas dire « vérifié ».
-- **La date d'un versement au nom seulement proposé est en bleu.**
+- **Seule la case de l'écart est en couleur** : verte à 0, orange dès 0.01, aussi dans le total et dans la liste. C'est une exception que tu as demandée : ce vert n'a pas de ✔ et ne veut pas dire « vérifié ».
+- **Un nom seulement proposé** se voit dans la petite fenêtre et dans la colonne « Noms à confirmer », sans couleur.
 - **La petite fenêtre s'ouvre au relâchement de la souris** ([petit_detail](petit_detail.md)) : l'appui ferme celle qui était ouverte.
 - **La case et le mois choisis sont en bleu** par des étiquettes posées sur le tableau. Bleu veut dire choisi, jamais vérifié.
 - Colonnes, lignes et texte de ce tableau se resserrent selon la fenêtre, pour que les douze mois, le total et la dernière ligne se voient sans défiler. Une largeur réglée à la souris est gardée.

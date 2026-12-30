@@ -149,10 +149,10 @@ class TestOngletSalaires(unittest.TestCase):
         self.tk.update()
         if not vue.arbre_detail.winfo_viewable():
             return
-        couleurs = {w.cget("text"): w.cget("foreground") for w in vue.etiquettes if w.winfo_manager()}
+        couleurs = {w.cget("text"): w.cget("background") for w in vue.etiquettes if w.winfo_manager()}
         self.assertEqual(couleurs["0"], onglet_fiches.ECART_NUL)
-        self.assertEqual([onglet_fiches._encre(x) for x in (0.0, 0.01, -5.0, None)], [onglet_fiches.ECART_NUL, onglet_fiches.ORANGE, onglet_fiches.ORANGE, ""])
-        self.assertEqual((vue.total_ecart.cget("text"), vue.total_ecart.cget("foreground")), ("0", onglet_fiches.ECART_NUL))
+        self.assertEqual([onglet_fiches._fond(x) for x in (0.0, 0.01, -5.0, None)], [onglet_fiches.ECART_NUL, onglet_fiches.ORANGE, onglet_fiches.ORANGE, ""])
+        self.assertEqual((vue.total_ecart.cget("text"), vue.total_ecart.cget("background")), ("0", onglet_fiches.ECART_NUL))
         x, y, large, haut = vue.arbre_detail.bbox(onglet_fiches.VIDE, "1")
         vue.arbre_detail.event_generate("<ButtonPress-1>", x=x + large // 2, y=y + haut // 2)
         vue.arbre_detail.event_generate("<ButtonRelease-1>", x=x + large // 2, y=y + haut // 2)

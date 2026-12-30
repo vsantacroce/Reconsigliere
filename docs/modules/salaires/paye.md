@@ -28,6 +28,9 @@ Rien. Le document est écrit par [salaires.export_etapes](export_etapes.md).
 
 - **L'ordre ci-dessus** : chercher d'abord le net exact dans toute l'année mettrait un salaire de mars sur la fiche de janvier, quand les deux ont le même net.
 - **Hors fiche** : l'Excel de paie ne contient pas les frais ni les prêts, ils sont montrés à part et ne font pas d'écart. Une fiche d'Odoo contient ses frais.
+- **L'étiquette vient de Banques : Travail**, « Par employé » (décision D131). « ? » : déduite. « Salaire » sans mois quand c'est celui de la colonne. « Non classé » : la banque a payé un employé d'après l'Excel
+  de paie, mais Travail ne le range pas dans ses versements.
+- **« À comparer »** : l'étiquette et la fiche ne disent pas la même chose (un autre mois, un bonus, des frais, un prêt). Un clic dit quoi. Rien n'est corrigé et l'écart ne change pas.
 - **En retard** veut dire payé après le 10 du mois suivant (`SALAIRE_DU_MOIS_PRECEDENT_JUSQU_AU` dans [config](../config.md)).
 - **Sans aucun virement connu**, une fiche n'est pas dite « Pas payé » : la page demande le relevé de la banque.
 - **`versements` et `postes`** font partie de ce que tu vérifies : en retirer cacherait un changement après ta vérification.
@@ -37,7 +40,7 @@ Rien. Le document est écrit par [salaires.export_etapes](export_etapes.md).
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/salaires/paye.py` (280 lignes)
+- **Fichier :** `src/reconsigliere/salaires/paye.py` (319 lignes)
 - **Dépend de :** [banques.etiquettes](../banques/etiquettes.md), [config](../config.md), [salaires.fiches_odoo](fiches_odoo.md), [salaires.lecture_paie](lecture_paie.md)
 - **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.copie](copie.md), [salaires.etapes](etapes.md), [salaires.export_etapes](export_etapes.md)
 - **Bibliothèques externes :** aucune

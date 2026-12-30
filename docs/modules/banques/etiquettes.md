@@ -36,9 +36,9 @@ Rien. Une étiquette dictée est une correction de la note, déposée dans le jo
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/etiquettes.py` (128 lignes)
+- **Fichier :** `src/reconsigliere/banques/etiquettes.py` (129 lignes)
 - **Dépend de :** [banques.releve](releve.md), [banques.travail](travail.md), [config](../config.md)
-- **Utilisé par :** [banques.par_employe](par_employe.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md), [salaires.paye](../salaires/paye.md)
+- **Utilisé par :** [banques.par_employe](par_employe.md), [chaine](../chaine.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md), [salaires.paiements](../salaires/paiements.md), [salaires.paye](../salaires/paye.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

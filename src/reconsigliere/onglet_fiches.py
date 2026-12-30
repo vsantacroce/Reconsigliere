@@ -12,8 +12,8 @@ from .apercu_pdf import ApercuPdf
 from .salaires import fiches_odoo, paye
 from .salaires.lecture_paie import MOIS
 
-BLEU, CLAIR, NOIR, ORANGE = "#1d4ed8", "#dbeafe", "#111827", "#b35900"
-ECART_NUL = "#15803d"   # exception voulue par V le 30.12.2026 : un écart de 0 est en vert, sans coche ; ailleurs le vert veut dire « vérifié »
+BLEU, CLAIR, NOIR, ORANGE = "#1d4ed8", "#dbeafe", "#111827", "#ffc878"
+ECART_NUL = "#a6e9b8"   # exception voulue par V le 30.12.2026 : la case d'un écart de 0 est verte, sans coche ; ailleurs le vert veut dire « vérifié »
 VIOLET, VIDE = "#e4dcfb", "VIDE"   # ce que la banque a payé ; la ligne qui le sépare de la fiche
 TAILLES = 4   # valeur fixe : du texte des autres tableaux à trois tailles de moins
 STYLE, STYLE_NOMS = "Fiches.Treeview", "Noms.Treeview"
@@ -26,7 +26,7 @@ def _montant(v: float | str | None) -> str:
     return "–" if v is None else onglet_etapes.lisible(v) if v else "0"
 
 
-def _encre(ecart: float | None) -> str:
+def _fond(ecart: float | None) -> str:
     """Vert à 0, orange dès 0.01, rien sans versement ni fiche."""
     return "" if ecart is None else ORANGE if ecart else ECART_NUL
 
@@ -51,7 +51,7 @@ class VueFiches(onglet_etapes.VueEtape):
         self.postes: list[dict] = []   # les lignes du tableau, quand il vient des fiches
         self.choisie: tuple[str, str] | None = None   # (poste, titre du mois) : gardée d'un employé à l'autre
         self.etiquettes: list[tk.Label] = []
-        self.total_ecart = tk.Label(self.arbre_detail, padx=px(3), pady=0, borderwidth=0, background="white", anchor="e")
+        self.total_ecart = tk.Label(self.arbre_detail, padx=px(3), pady=0, borderwidth=0, foreground=NOIR, anchor="e")
         self.total_ecart.bind("<Button-1>", lambda _e: self.choisir_case(paye.ECART, "Total"))
         self.ecarts_liste: list[tk.Label] = []
         self.etiquette: tk.Label | None = None   # la case choisie
@@ -114,17 +114,17 @@ class VueFiches(onglet_etapes.VueEtape):
         self.arbre.reglage.prevoir()
 
     def _colorer_liste(self) -> None:
-        """La couleur des écarts dans la liste des employés."""
+        """La case de l'écart, verte ou orange, dans la liste des employés."""
         t, poses = self.arbre, []
         rang = next((i for i, (titre, _g) in enumerate(self.vue["colonnes"]) if titre == "Écart"), None)
         if rang is not None and not self.employe:
             for i, x in enumerate(self.vue["lignes"]):
-                if (encre := _encre(x["valeurs"][rang])) and (boite := t.bbox(str(i), str(rang))):
-                    poses.append((str(i), t.set(str(i), str(rang)), encre, boite))
+                if (fond := _fond(x["valeurs"][rang])) and (boite := t.bbox(str(i), str(rang))):
+                    poses.append((str(i), t.set(str(i), str(rang)), fond, boite))
         while len(self.ecarts_liste) < len(poses):
-            self.ecarts_liste.append(tk.Label(t, padx=px(3), pady=0, borderwidth=0, background="white", anchor="e", font=tableaux.NORMAL))
-        for w, (i, texte, encre, (x, y, large, haut)) in zip(self.ecarts_liste, poses):
-            w.configure(text=texte, foreground=encre)
+            self.ecarts_liste.append(tk.Label(t, padx=px(3), pady=0, borderwidth=0, foreground=NOIR, anchor="e", font=tableaux.NORMAL))
+        for w, (i, texte, fond, (x, y, large, haut)) in zip(self.ecarts_liste, poses):
+            w.configure(text=texte, background=fond)
             w.bind("<Button-1>", lambda _e, i=i: t.selection_set(i))
             w.place(x=x, y=y, width=large - 1, height=haut - 1)   # le quadrillage reste visible
             w.lift()
@@ -173,14 +173,15 @@ class VueFiches(onglet_etapes.VueEtape):
         onglet_etapes.colonnes(self.arbre_detail, titres, largeurs=largeurs)
         self.arbre_detail.reglage.apres = self._colorer
         self.arbre_detail.delete(*self.arbre_detail.get_children())
+        banque = [x["code"] for x in self.postes if x["code"].startswith((paye.BANQUE, paye.JOUR, paye.ETIQUETTE))]
         for x in self.postes:
             total = round(sum(v or 0 for v in x["mois"]), 2) if not any(isinstance(v, str) for v in x["mois"]) else ""
             montants = [*x["mois"], total]
             self.arbre_detail.insert("", "end", iid=x["code"], values=[x["libelle"], *map(_montant, montants)],
                                      tags=("titre",) if x["code"].split()[0] in (paye.BANQUE, paye.FICHE, paye.ECART, fiches_odoo.BRUT, "ODOO NET", "VERSE") else ())
-            if x["code"] in (paye.BANQUE, paye.JOUR):
+            if x["code"] in banque:
                 self.arbre_detail.item(x["code"], tags=(*self.arbre_detail.item(x["code"], "tags"), "banque"))
-            if x["code"] == paye.JOUR:
+            if x["code"] == banque[-1]:
                 self.arbre_detail.insert("", "end", iid=VIDE, values=[""] * len(titres))
         if self.choisie and self.choisie[1] not in [t for t, _g in titres]:
             self.choisie = None
@@ -268,13 +269,13 @@ class VueFiches(onglet_etapes.VueEtape):
             poses += self._signaler()
         if self.choisie and self.postes and t.exists(self.choisie[0]) and t.winfo_viewable():
             poste, mois = self.choisie
-            couleur = _encre(self._total_ecart() if mois == "Total" else next((c["ecart"] for c in self.vue["cases"][self.employe] if c["titre"] == mois), None))
+            couleur = _fond(self._total_ecart() if mois == "Total" else next((c["ecart"] for c in self.vue["cases"][self.employe] if c["titre"] == mois), None))
             colonne = next(c for c in t["columns"] if t.heading(c, "text") == mois)
             boites = {x: b for x in t.get_children() if x != VIDE and (b := t.bbox(x, colonne))}
             if boites:
                 x, y, large, _h = next(iter(boites.values()))
                 poses.append((mois, BLEU, "white", "center", (x, 0, large, y), None))
-            poses += [(t.set(p, colonne), BLEU if p == poste else CLAIR, "white" if p == poste else couleur if p == paye.ECART and couleur else NOIR, "e", b, p) for p, b in boites.items()]
+            poses += [(t.set(p, colonne), BLEU if p == poste else couleur if p == paye.ECART and couleur else CLAIR, "white" if p == poste else NOIR, "e", b, p) for p, b in boites.items()]
             if boite := t.bbox(poste, "0"):
                 poses.append((t.set(poste, "0"), CLAIR, NOIR, "w", boite, None))
         def mois_de(x: int) -> str:
@@ -303,28 +304,27 @@ class VueFiches(onglet_etapes.VueEtape):
 
     def _colorer_total(self) -> None:
         """L'écart de l'année, aussi quand la colonne du total est gardée à droite."""
-        t, encre = self.arbre_detail, _encre(self._total_ecart()) if self.postes else ""
-        boite = t.bbox(paye.ECART, t["columns"][-1]) if encre and t.winfo_viewable() else ""
+        t, fond = self.arbre_detail, _fond(self._total_ecart()) if self.postes else ""
+        boite = t.bbox(paye.ECART, t["columns"][-1]) if fond and t.winfo_viewable() else ""
         fixe = t.reglage.fixe if t.reglage.fixe and t.reglage.fixe.winfo_manager() else None
-        ligne = t.bbox(paye.ECART) if fixe and encre else ""
+        ligne = t.bbox(paye.ECART) if fixe and fond else ""
         if not (boite or ligne) or self.choisie and self.choisie[1] == "Total":
             self.total_ecart.place_forget()
             return
         x, large = (fixe.winfo_x(), fixe.winfo_width()) if fixe else (boite[0], boite[2])
         _x, y, _l, haut = ligne or boite
-        self.total_ecart.configure(text=t.set(paye.ECART, t["columns"][-1]), foreground=encre, font=self.polices[1])
+        self.total_ecart.configure(text=t.set(paye.ECART, t["columns"][-1]), background=fond, font=self.polices[1])
         self.total_ecart.place(x=x + bool(fixe), y=y, width=large - 1 - bool(fixe), height=haut - 1)   # le quadrillage reste visible
         self.total_ecart.lift()
 
     def _signaler(self) -> list[tuple]:
-        """Un écart de 0 en vert, un autre en orange, un nom seulement proposé en bleu. La colonne choisie garde ses couleurs."""
+        """La seule couleur des chiffres : la case de l'écart, verte à 0, sinon orange. La colonne choisie est dessinée avec le mois."""
         t, poses = self.arbre_detail, []
         for i, c in enumerate(self.vue["cases"].get(self.employe, []), 1):
             if self.choisie and self.choisie[1] == c["titre"]:
                 continue
-            for poste, encre in ((paye.ECART, _encre(c["ecart"])), (paye.JOUR, BLEU if any(v["propose"] for v in c["versements"]) else "")):
-                if encre and (boite := t.bbox(poste, str(i))):
-                    poses.append((t.set(poste, str(i)), VIOLET if poste == paye.JOUR else "white", encre, "e", boite, poste))
+            if (fond := _fond(c["ecart"])) and (boite := t.bbox(paye.ECART, str(i))):
+                poses.append((t.set(paye.ECART, str(i)), fond, NOIR, "e", boite, paye.ECART))
         return poses
 
     def montrer_mois(self, m: int | None = None, rang: int = 0) -> None:

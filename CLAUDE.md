@@ -19,7 +19,7 @@ V doit savoir d'où vient chaque information, où elle va, et qu'en bout de cha�
 3. Chaque lien a sa preuve dans `tests/test_chaine_preuves.py` : changer la source change la page.
 4. Chaque page a son badge « Vérifié », et ne peut être vérifiée que si les pages avant elle le sont.
 5. Le vert et ✔ veulent dire « vérifié par V » et viennent de `bandeau_verification.signe` ou `couleur`, jamais d'un calcul (des chiffres égaux ne sont pas vérifiés).
-   Seule exception, demandée par V : un écart de 0 dans Salaires, 4. Fiches et payé est en vert, sans ✔ (D128).
+   Seule exception, demandée par V : la case d'un écart de 0 dans Salaires, 4. Fiches et payé est verte, sans ✔ (D128).
 6. Vérifier : `python outils/contrats.py` puis `python outils/contrats.py --verifier`. Le hook de `.claude/settings.json` et GitHub le lancent aussi.
 
 ## Documentation vivante (obligatoire à chaque modification du code)

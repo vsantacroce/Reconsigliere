@@ -11,6 +11,7 @@ from .releve import MOIS
 from .travail import PROPOSE
 
 SALAIRE, CORRECTION, A_PRECISER = "Salaire", "Correction", "À préciser"
+HORS_TRAVAIL = "Non classé"   # versé à un employé d'après l'Excel de paie, mais pas classé comme tel dans Travail
 _GENRES = (("Bonus", r"\bbonus|\bprime"), ("Remboursement", r"\brmb|reimb|rembours"), ("Allocations", r"allocation|allowance"),
            ("Prêt", r"\bloan|\bpret\b|\bavance|\badvance"))
 _NOMS_MOIS = ("janvier|january|jan", "fevrier|february|feb|fev", "mars|march|mar", "avril|april|apr|avr", "mai|may", "juin|june|jun",

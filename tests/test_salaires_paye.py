@@ -84,6 +84,20 @@ class TestRanger(unittest.TestCase):
         c = self.cases([v], annee(m1=[une_fiche(1, 5040.0, c6000=40.0)]))["janv"]
         self.assertEqual((c["hors"], c["ecart"], c["long"]), (0.0, 0.0, "Salaire, notes de frais 40.00"))
 
+    def test_l_etiquette_de_travail_est_comparee_a_la_fiche(self):
+        fiches = annee(m1=[une_fiche(1, 5000.0, c1204=500.0)], m2=[une_fiche(2, 5000.0)], m3=[une_fiche(3, 5000.0, c1204=500.0)])
+        c = self.cases([verse("2026-01-29", 5000.0, "Salaire janvier"), verse("2026-02-26", 5000.0, "Bonus"), verse("2026-03-27", 5000.0)
+                        | {"etiquettes": [("Salaire mars", False), ("Bonus", True)]}], fiches)
+        self.assertEqual([c[m]["etiquettes"] for m in ("janv", "févr", "mars")], [["Salaire"], ["Bonus"], ["Salaire ?", "Bonus"]])
+        self.assertEqual(c["janv"]["desaccords"], ["bonus de 500.00 dans la fiche, pas dans l'étiquette"])
+        self.assertEqual(c["févr"]["desaccords"], ["étiquette « Bonus », la fiche n'en a pas"])
+        self.assertEqual((c["janv"]["courts"], c["mars"]["courts"], c["mars"]["desaccords"]), (["Bonus", "À comparer"], ["Bonus"], []))
+        self.assertIn("Bonus de 500.00 dans la fiche, pas dans l'étiquette", [x["valeurs"][0] for x in paye.detail(c["janv"])])
+
+    def test_un_autre_mois_que_l_etiquette_est_dit(self):
+        c = self.cases([verse("2026-01-29", 4000.0, "Salaire mars"), verse("2026-02-26", 5000.0, "Salaire mars")], annee(m2=[une_fiche(2, 5000.0)]))
+        self.assertEqual((c["févr"]["etiquettes"], c["févr"]["desaccords"]), (["Salaire mars"], ["étiquette « Salaire mars », fiche de février"]))
+
     def test_le_detail_d_une_case(self):
         c = self.cases([verse("2026-01-29", 5040.0, propose=True)], annee(m1=[une_fiche(7, 5000.0, c6000=40.0)]))["janv"]
         textes = [x["valeurs"][0] for x in paye.detail(c)]
@@ -123,8 +137,16 @@ class TestPage(unittest.TestCase):
         wb = openpyxl.load_workbook(salaires.exporter_paye(2025))
         self.assertEqual(wb.sheetnames, ["Payé 2025", "Par mois", "Versements"])
         ligne = [c.value for c in wb["Par mois"][5]]
-        self.assertEqual((ligne[3], ligne[5], ligne[7], ligne[8]), (4745.0, 4735.0, 10.0, "Salaire, 10.00 payé en plus que la fiche"))
+        self.assertEqual((ligne[3], ligne[6], ligne[8], ligne[9]), (4745.0, 4735.0, 10.0, "Salaire, 10.00 payé en plus que la fiche"))
         self.assertIn("pas encore vérifiée", wb["Payé 2025"]["A2"].value)
+
+    def test_une_etiquette_changee_dans_travail_change_la_page(self):
+        deposer_releve(2025, [("Janvier", "Alice Durand", 1, fiche_du_releve())])
+        [numero] = banques_fictives.deposer(self.recus, (("2025-01-29", "Alice Durand", 4735.0, "Salaire - Durand"),), verifie=False)
+        case = lambda: next(x for x in self.vue()["cases"]["Alice Durand"] if x["mois"] == 1)  # noqa: E731
+        self.assertEqual(case()["desaccords"], [])
+        banques_fictives.corriger([(numero, "note", "Étiquettes : Salaire janvier, Bonus")])
+        self.assertEqual((case()["etiquettes"], case()["desaccords"]), (["Salaire", "Bonus"], ["étiquette « Bonus », la fiche n'en a pas"]))
 
     def test_tout_ce_qui_est_montre_est_verifie(self):
         """Une fiche ou un versement qui change se voit dans la comparaison avec la copie vérifiée."""

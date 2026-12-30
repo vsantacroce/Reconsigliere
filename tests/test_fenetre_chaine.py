@@ -337,7 +337,7 @@ class TestVueChaine(unittest.TestCase):
         self.remplir()
         for cle, onglet in self.pages():
             for quoi, option, couleur in self.couleurs(self.f.cadres[onglet].master):
-                if (onglet, option, couleur) == ("salaires", "foreground", onglet_fiches.ECART_NUL):
+                if (onglet, option, couleur) == ("salaires", "background", onglet_fiches.ECART_NUL):
                     continue   # un écart de 0, seule exception demandée par V (D128)
                 rgb = [v // 256 for v in self.f.tk.winfo_rgb(couleur)] if couleur else [0, 0, 0]
                 self.assertFalse(rgb[1] >= rgb[0] + 12 and rgb[1] >= rgb[2] + 12, (cle, quoi, option, couleur))
