@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import tkinter as tk
 from collections.abc import Callable
 from datetime import date
@@ -9,7 +10,7 @@ from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, installation, verification
+from . import annee_choisie, apercu_pdf, assurances, bandeau_verification, installation, onglet_etapes, saisie_assurance, telecommande, verification
 from .bandeau_verification import GRIS, ROUGE
 from .salaires import fiche, lectures
 
@@ -25,22 +26,13 @@ class PasEnregistre(Exception):
     """Les cases à l'écran ne sont pas celles du fichier."""
 
 
-def _texte(v: float | None, unite: str) -> str:
-    if v is None:
-        return ""
-    if unite == "%":
-        texte = f"{v:.4f}".rstrip("0")
-        entier, decimales = texte.split(".")
-        return f"{entier}.{decimales.ljust(2, '0')}"
-    return f"{v:.2f}" if v % 1 else f"{v:.0f}"
-
-
 class OngletAssurances:
     def __init__(self, parent, fenetre, apres: Callable[[], None]) -> None:
         self.f, self.apres = fenetre, apres      # apres : recalculer les étapes quand une page est vérifiée ou révoquée
         self.cle, self.annee = "", 0             # la page ouverte ; vide : le tableau croisé
         self.enregistre: list[dict] = []         # ce que contient le fichier, tel qu'il s'écrit dans les cases
         self.saisie: list[dict] = []             # [{des, textes: {code: texte}}] : ce qui est à l'écran
+        self.depart: list[dict] = []             # les cases telles que la page les a montrées en s'ouvrant
         self.serie, self.verrouillee, self.repris = 0, False, False
         self.lu: dict | None = None
         self.boutons: dict[tuple[str, int], tk.Button] = {}
@@ -195,6 +187,8 @@ class OngletAssurances:
         if lieu == self.lieu():
             return
         if self.cle:
+            if not self.saisie_de_v():
+                self.saisie = self.enregistre   # une proposition que V n'a pas touchée se quitte sans question
             self.fermer()
         if lieu:
             self.ouvrir(*lieu)
@@ -217,13 +211,17 @@ class OngletAssurances:
         return assurances.ASSURANCES[self.cle].unite
 
     def _unite_de(self, code: str) -> str:
-        return "CHF" if code in (x[1] for x in assurances.ASSURANCES[self.cle].limites) else self.unite
+        return saisie_assurance.unite(self.cle, code)
 
     def _en_textes(self, periodes: list[dict]) -> list[dict]:
-        return [{"des": p["des"], "textes": {c: _texte(v, self._unite_de(c)) for c, v in p["valeurs"].items()}} for p in periodes]
+        return [{"des": p["des"], "textes": {c: saisie_assurance.en_texte(v, self._unite_de(c)) for c, v in p["valeurs"].items()}} for p in periodes]
 
     def _modifie(self) -> bool:
         return bool(self.cle) and not self.verrouillee and self.saisie != self.enregistre
+
+    def saisie_de_v(self) -> bool:
+        """V a écrit dans les cases. Une proposition reprise du classeur de paie n'est pas une saisie."""
+        return self._modifie() and self.saisie != self.depart
 
     def _charger(self, garder_saisie: bool = False) -> None:
         """Relit la page. `garder_saisie` : ce qui est dans les cases n'est pas remplacé."""
@@ -240,6 +238,7 @@ class OngletAssurances:
         self.enregistre = self._en_textes(contenu["periodes"]) if contenu else []
         if self.verrouillee or not garder_saisie:
             self.saisie = [{"des": p["des"], "textes": dict(p["textes"])} for p in self.enregistre] or self._en_textes(self._proposition())
+            self.depart = copy.deepcopy(self.saisie)
         self._montrer_serie(min(self.serie, len(self.saisie) - 1))
         self._montrer_pdf(contenu)
         if erreur:
@@ -263,7 +262,7 @@ class OngletAssurances:
         self.choix_serie.current(i)
         for w in self.cases.winfo_children():
             w.destroy()
-        self.vars, self.totaux, self.entrees = {}, [], {}
+        self.vars, self.totaux, self.entrees, self.entourees = {}, [], {}, []
         textes = self.saisie[i]["textes"]
         for c, t in enumerate(["", f"Employé, {self.unite}", f"Employeur, {self.unite}", f"Total, {self.unite}"]):
             ttk.Label(self.cases, text=t, style="Doux.TLabel").grid(row=0, column=c, sticky="e", padx=(0, 8), pady=(0, 4))
@@ -315,7 +314,7 @@ class OngletAssurances:
         for etiquette, codes in self.totaux:
             try:
                 montants = [assurances.nombre(textes.get(c, ""), self.unite) for c in codes]
-                texte = "" if None in montants else _texte(round(sum(montants), 4), self.unite)
+                texte = "" if None in montants else saisie_assurance.en_texte(round(sum(montants), 4), self.unite)
             except assurances.SaisieInvalide:
                 texte = ""
             etiquette.configure(text=texte)
@@ -346,11 +345,44 @@ class OngletAssurances:
 
     # ------------------------------------------------------------ boutons
 
+    def _en_periodes(self, saisie: list[dict]) -> list[dict]:
+        return [{"des": p["des"], "valeurs": {c: assurances.nombre(t, self._unite_de(c)) for c, t in p["textes"].items()}} for p in saisie]
+
+    def modifier(self, changements: list[dict]) -> tuple[list[dict], dict]:
+        """Ce que Claude écrit à la demande de V, puis « Enregistrer ». Tout, ou rien si une seule case est refusée.
+        Rend ce qui a changé, et de quoi l'annuler : {avant, apres} pour chaque assurance touchée."""
+        self._charger()
+        saisie, pdf, faits = saisie_assurance.appliquer(self.cle, self.saisie, changements)
+        source = telecommande.fichier(pdf) if pdf else None
+        if source:
+            assurances.lire_pdf(source)   # contrôlé avant d'écrire quoi que ce soit
+        avant, taux = assurances.brutes(self.annee), any(x["faire"] != "pdf" for x in changements)
+        if taux and not self.enregistre and (n := sum(bool(t) for p in self.saisie for t in p["textes"].values())):
+            faits.noter("Repris du classeur de paie", "", f"{n} valeur{'s' if n > 1 else ''}")
+        if taux:
+            assurances.enregistrer(self.cle, self.annee, self._en_periodes(saisie))
+        if source:
+            ancien = ((avant[self.cle] or {}).get("document") or {}).get("nom", "")
+            autres = assurances.garder_pdf(self.cle, self.annee, source)
+            faits.noter("PDF", ancien, source.name + (f", aussi pour {', '.join(autres)}" if autres else ""))
+        apres = assurances.brutes(self.annee)
+        self._charger()
+        if faits.cases:
+            des = faits.cases[0][0]
+            self._montrer_serie(next(i for i, p in enumerate(self.saisie) if p["des"] == des))
+            self.entourees = [c for d, c in faits.cases if d == des and c in self.entrees]
+            for c in self.entourees:
+                onglet_etapes.entourer(self.entrees[c])
+        touchees = [c for c in avant if avant[c] != apres[c]]
+        return faits.notes, {"avant": {c: avant[c] for c in touchees}, "apres": {c: apres[c] for c in touchees}}
+
+    def montrer_entourees(self) -> None:
+        if self.entourees:
+            onglet_etapes.faire_voir(self.entrees[self.entourees[0]], self.cases.master)
+
     def _enregistrer(self) -> bool:
         try:
-            periodes = [{"des": p["des"], "valeurs": {c: assurances.nombre(t, self._unite_de(c)) for c, t in p["textes"].items()}}
-                        for p in self.saisie]
-            assurances.enregistrer(self.cle, self.annee, periodes)
+            assurances.enregistrer(self.cle, self.annee, self._en_periodes(self.saisie))
         except ERREURS as e:
             messagebox.showerror(TITRE, str(e), parent=self.f.tk)
             return False
@@ -365,9 +397,7 @@ class OngletAssurances:
         if any(p["des"] == mois for p in self.saisie):
             messagebox.showinfo(TITRE, f"Il y a déjà une série dès {assurances.MOIS[mois - 1]}.", parent=self.f.tk)
             return
-        avant = [p for p in self.saisie if p["des"] < mois][-1]
-        nouvelle = {"des": mois, "textes": dict(avant["textes"])}
-        self.saisie = sorted([*self.saisie, nouvelle], key=lambda p: p["des"])
+        nouvelle = saisie_assurance.ajouter_serie(self.saisie, mois)
         self._montrer_serie(self.saisie.index(nouvelle))
 
     def _retirer_serie(self) -> None:

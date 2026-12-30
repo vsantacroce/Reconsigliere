@@ -22,7 +22,6 @@ AIDE = ("Seuls les employés qui ont un contrat dans l'année sont ici. Clique s
         "modification.")
 AIDE_MOIS = "Un mois reprend le contrat du mois d'avant. Change le menu d'un mois : les mois suivants suivent, jusqu'au prochain contrat."
 LARGEURS = {"date": 11, "mois": 9, "chf": 10, "taux": 6, "semaines": 5, "texte": 17}
-CLAUDE = "#1d4ed8"   # le cadre d'une case changée par la télécommande
 REPRIS = ("salaire", "taux", "vacances")   # ce qu'une nouvelle ligne de contrat reprend de la précédente
 COURTS = {"salaire": "Annuel 100 %", "vacances": "Vac., sem."}   # titres des cases des contrats, à côté du PDF
 NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -659,11 +658,8 @@ class OngletEmployes:
     def montrer_entourees(self) -> None:
         """Fait défiler jusqu'à la première case changée, si elle est sous les douze mois."""
         case = next((self.entrees[s, i, c] for s, i, c in self.entourees if s != "contrats"), None)
-        if case is None:
-            return
-        self.f.tk.update_idletasks()
-        interieur = self.grille_mois.master
-        interieur.master.yview_moveto((case.winfo_rooty() - interieur.winfo_rooty() - px(4)) / max(1, interieur.winfo_reqheight()))
+        if case is not None:
+            onglet_etapes.faire_voir(case, self.grille_mois.master)
 
     def _entourer(self, s: str, debut: str, champ: str) -> None:
         """Un cadre bleu autour d'une case que Claude vient de changer ; il disparaît au prochain changement de la page."""
@@ -671,11 +667,8 @@ class OngletEmployes:
         i = next((i for i, x in enumerate(self.saisie[s]) if saisie_employe.pareil(x[premier.champ], debut, premier)), None)
         if i is None:
             return
-        case = self.entrees[s, i, champ]
         self.entourees.append((s, i, champ))
-        for x, y, large, haut in ((0, 0, 1, 0), (0, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1)):   # les quatre côtés
-            tk.Frame(case.master, background=CLAUDE).place(in_=case, relx=x, rely=y, anchor="ne" if x else "sw" if y else "nw",
-                                                           relwidth=large, relheight=haut, width=0 if large else px(3), height=0 if haut else px(3), bordermode="outside")
+        onglet_etapes.entourer(self.entrees[s, i, champ])
 
     def _enregistrer(self) -> bool:
         try:

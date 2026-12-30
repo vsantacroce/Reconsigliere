@@ -476,6 +476,17 @@ class OngletBanques:
         self._choisir_mois()
         return True
 
+    def montrer_ligne(self, numero: str) -> None:
+        """Choisit cette ligne de Travail et la rend visible. Un filtre qui la cache est retiré."""
+        self._recharger()
+        if not self.arbre_travail.exists(numero):
+            self.choix_etat.set(TOUS_ETATS)
+            self.v_recherche.set("")
+            self._remplir_listes()
+        if self.arbre_travail.exists(numero):
+            self.arbre_travail.selection_set(numero)
+            self.arbre_travail.see(numero)
+
     def _verrouiller(self) -> None:
         m = self._mois()
         if m is None:

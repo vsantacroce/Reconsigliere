@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from .. import verification
 from . import journal, officiel
 from .lecteurs import lire_montant, normaliser
@@ -14,6 +16,10 @@ PENDANT_VERIFICATION = "La page était vérifiée : déverrouille la page, puis 
 
 class AnnulationImpossible(Exception):
     """Le changement a été refusé, ou un autre l'a remplacé depuis."""
+
+
+class CorrectionRefusee(Exception):
+    """Une correction ne peut pas être appliquée. Le message dit laquelle et pourquoi."""
 
 
 def _texte(valeur) -> str:
@@ -113,14 +119,53 @@ def construire(compte: str, annee: int) -> dict:
             "categories": dict(sorted(categories.items(), key=lambda c: normaliser(c[0]))), "comptage": comptage}
 
 
+def corriger(compte: str, annee: int, changements: list[dict], demande: str) -> tuple[str, list[dict]]:
+    """Dépose ce que V a dicté : [{numero, champ, avant, apres}]. Tout, ou rien si un seul changement serait refusé.
+    `avant` : la valeur affichée. Rend (le lot, [{numero, champ, avant, apres, etat_avant}])."""
+    par_numero = {l["numero"]: l for l in construire(compte, annee)["lignes"]}
+    lot, faits, vus = [], [], set()
+    for x in changements:
+        numero, champ, l = x["numero"].strip(), x["champ"], par_numero.get(x["numero"].strip())
+        if (numero, champ) in vus:
+            raise CorrectionRefusee(f"N° {numero} : « {champ} » est changé deux fois dans la même demande.")
+        vus.add((numero, champ))
+        connue = bool(l and champ in CHAMPS)
+        montree, etat = (l[champ], l["etats"][champ]) if connue else ("", "")
+        # Le nom donné par la banque est affiché sans être une correction : pour le journal, la case est encore vide.
+        ancienne = montree if etat else ""
+        avant, apres = x["avant"].strip(), x["apres"].strip()
+        if connue and apres == montree and (etat == VALIDE or not apres):
+            raise CorrectionRefusee(f"N° {numero}, {CHAMPS[champ].lower()} : c'est déjà « {montree or 'vide'} ». Rien n'a été changé.")
+        if montree and not etat and not apres:
+            raise CorrectionRefusee(f"N° {numero} : « {montree} » est le nom donné par la banque, il ne peut pas être vidé. Rien n'a été changé.")
+        lot.append({"numero": numero, "champ": champ, "ancienne": ancienne if avant == montree else avant, "nouvelle": apres,
+                    "etat": VALIDE, "motif": "dicté"})
+        faits.append({"numero": numero, "champ": champ, "avant": montree, "apres": apres, "etat_avant": etat})
+    lots, _illisibles = journal.lire(compte, annee)
+    essai = {"lot": "", "le": datetime.now().astimezone(), "auteur": "V", "demande": demande, "changements": lot}
+    _valeurs, historique = _rejouer([*lots, essai], par_numero, [])
+    if raison := next((h["raison"] for h in historique[-len(lot):] if h["raison"]), None):
+        raise CorrectionRefusee(f"{raison} Rien n'a été changé.")
+    return journal.ecrire(compte, annee, lot, "V", demande).stem, faits
+
+
+def annuler_lot(compte: str, annee: int, lot: str, demande: str) -> None:
+    """Annule tous les changements d'un lot, ou aucun si l'un d'eux a été remplacé depuis."""
+    _deposer_l_inverse(compte, annee, [h for h in construire(compte, annee)["historique"] if h["lot"] == lot], demande)
+
+
 def annuler(compte: str, annee: int, lot: str, rang: int) -> None:
+    """Annule un seul changement."""
+    _deposer_l_inverse(compte, annee, [h for h in construire(compte, annee)["historique"] if (h["lot"], h["rang"]) == (lot, rang)], "Annulation depuis la fenêtre")
+
+
+def _deposer_l_inverse(compte: str, annee: int, faits: list[dict], demande: str) -> None:
     """Dépose le changement inverse. Rien n'est effacé ; l'état d'avant (validé ou proposé) est rétabli aussi."""
-    h = next((h for h in construire(compte, annee)["historique"] if (h["lot"], h["rang"]) == (lot, rang)), None)
-    if h is None or not h["annulable"]:
+    if not faits or not all(h["annulable"] for h in faits):
         raise AnnulationImpossible("Ce changement a été refusé, ou un autre l'a remplacé depuis : il ne peut pas être annulé.")
-    inverse = {"numero": h["numero"], "champ": h["champ"], "ancienne": h["nouvelle"], "nouvelle": h["ancienne"],
-               "etat": h["etat_avant"], "motif": f"Annulation du changement du {h['le']:%d.%m.%Y à %H:%M}", "annule": [lot, rang]}
-    journal.ecrire(compte, annee, [inverse], "V", "Annulation depuis la fenêtre")
+    journal.ecrire(compte, annee, [
+        {"numero": h["numero"], "champ": h["champ"], "ancienne": h["nouvelle"], "nouvelle": h["ancienne"], "etat": h["etat_avant"],
+         "motif": f"Annulation du changement du {h['le']:%d.%m.%Y à %H:%M}", "annule": [h["lot"], h["rang"]]} for h in faits], "V", demande)
 
 
 def filtrer(lignes: list[dict], etat: str = "", recherche: str = "") -> list[dict]:

@@ -14,8 +14,9 @@ from datetime import datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, saisie_employe, tableaux, telecommande, verification, vue_chaine
-from .banques import releve
+from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
+from .banques import depot, releve, travail
+from .changements import dire
 from .contrats import CONTRATS
 from .onglet_impot_source import DETAIL
 from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
@@ -26,7 +27,8 @@ DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": 
            "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "odoo", "payes", "calcul", "reconciliation")}}
 SANS_BANDEAU = ("annee",)   # son cadenas ne passe pas encore par la télécommande
 LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
-ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError)
+ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError,
+           assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible)
 
 
 @dataclass
@@ -122,7 +124,8 @@ class Pilote:
 
     def _en_saisie(self):
         """La page qui a des cases pas enregistrées, affichée ou non."""
-        return next((p for p in (self.f.employes, self.f.salaires.assurances) if p._modifie()), None)
+        a = self.f.salaires.assurances
+        return self.f.employes if self.f.employes._modifie() else a if a.saisie_de_v() else None
 
     def empeche(self) -> str:
         """Pourquoi Claude ne doit toucher à rien maintenant. Vide : la place est libre."""
@@ -149,6 +152,7 @@ class Pilote:
         action = demande["action"]
         faire = {telecommande.MONTRER: self._montrer, telecommande.LIRE: self._lire, telecommande.MODIFIER: self._modifier,
                  telecommande.NOUVEAU: self._nouvel_employe, telecommande.RETIRER: self._retirer_employe, telecommande.ANNULER: self._annuler,
+                 telecommande.CORRIGER: self._corriger_banque, telecommande.RELEVE: self._ajouter_releve, telecommande.ASSURANCE: self._modifier_assurance,
                  telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
         try:
             if action not in (telecommande.MONTRER, telecommande.LIRE):
@@ -301,7 +305,8 @@ class Pilote:
         self.f.tk.update_idletasks()
         lignes = [x for x in textes(self.f.tk) if x]
         suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES}
-        return {**suite, **self._cases()} if navigation.lieu(self.f)[1] == "employes" else suite
+        montre = self.montre()["page"]
+        return {**suite, **(self._cases() if montre == "employes" else self._cases_assurance() if montre == "salaires/assurances" else {})}
 
     # ------------------------------------------------------------ Données de l'employé
 
@@ -315,19 +320,69 @@ class Pilote:
         avant, fiche = employes.lire(cle), employes.brute(cle)
         verification.exiger_modifiable(employes.page(cle, annee), demande["mots"], employes.titre(avant["nom"], annee))
         changements = page.modifier(demande["changements"])
-        donnees = {"employe": cle, "annee": annee, "avant": fiche, "apres": employes.lire(cle)}
+        donnees = {"genre": "employe", "employe": cle, "annee": annee, "avant": fiche, "apres": employes.lire(cle)}
         self._dire(demande["id"], changements, depart)
+        page.montrer_entourees()   # après la bande, qui prend de la hauteur
         return {"changements": changements, "donnees": donnees, **self._cases()}
 
     def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
         n = len(changements) - 1
         reste = f" (et {n} autre{'s' if n > 1 else ''})" if n else ""
-        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {saisie_employe.dire(changements[0])}{reste}.",
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {dire(changements[0])}{reste}.",
                            [("Annuler", lambda: self._annuler_par_v(ident)), *self._liste_et_retour(depart)])
-        self.f.employes.montrer_entourees()
 
     def _liste_et_retour(self, depart: tuple) -> list:
         return [("Tout ce que Claude a fait", self.ouvrir_liste), *self._retour(depart)]
+
+    # ------------------------------------------------------------ Banques
+
+    def _corriger_banque(self, demande: dict) -> dict:
+        depart, compte, annee, changements = navigation.lieu(self.f), demande["compte"], demande["annee"], demande["changements"]
+        for x in changements:
+            if not isinstance(x, dict) or set(x) != {"numero", "champ", "avant", "apres"} or any(type(v) is not str for v in x.values()):
+                raise Refus("Un changement de Banques doit contenir seulement : numero, champ, avant, apres, en texte.")
+        self.aller({"page": "banques", "compte": compte, "annee": annee})
+        lot, faits = travail.corriger(compte, annee, changements, demande["mots"])
+        self.f.banques.montrer_ligne(faits[0]["numero"])
+        notes = [self._note_banque(x) for x in faits]
+        self._dire(demande["id"], notes, depart)
+        return {"changements": notes, "donnees": {"genre": "banque", "compte": compte, "annee": annee, "lot": lot, "numero": faits[0]["numero"]}}
+
+    @staticmethod
+    def _note_banque(x: dict) -> dict:
+        quoi = f"N° {x['numero']}, {travail.CHAMPS[x['champ']].lower()}"
+        if x["avant"] == x["apres"]:   # V accepte une proposition, ou le nom donné par la banque
+            return {"quoi": quoi, "avant": f"{x['avant']} ({x['etat_avant'] or 'nom de la banque'})", "apres": f"{x['apres']} ({travail.VALIDE})"}
+        return {"quoi": quoi, "avant": x["avant"], "apres": x["apres"]}
+
+    def _ajouter_releve(self, demande: dict) -> dict:
+        depart, source = navigation.lieu(self.f), telecommande.fichier(demande["fichier"])
+        message, touches = depot.ajouter_un(source, demande.get("compte", ""))
+        compte, annee = max(touches, key=lambda x: x[1]) if touches else ("", self.f.choix_annee.valeur)
+        self.f.banques.actualiser()
+        self.aller({"page": "releve_bancaire", "annee": annee, **({"compte": compte} if compte else {})})
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {' '.join(message.split())}", self._liste_et_retour(depart))
+        return {"message": message, "changements": [{"quoi": "Relevé ajouté", "avant": "", "apres": source.name}] if touches else []}
+
+    # ------------------------------------------------------------ Assurances
+
+    def _cases_assurance(self) -> dict:
+        a = self.f.salaires.assurances
+        if not a.cle:
+            return {}
+        return {"cases": a.saisie, "libelles": assurances.libelles(a.cle, [{"valeurs": p["textes"]} for p in a.saisie]), "enregistre": not a._modifie()}
+
+    def _modifier_assurance(self, demande: dict) -> dict:
+        depart, cle, annee = navigation.lieu(self.f), demande["assurance"], demande["annee"]
+        self.aller({"page": "salaires/assurances", "assurance": cle, "annee": annee})
+        verification.exiger_modifiable(assurances.page(cle, annee), demande["mots"], assurances.titre(cle, annee))
+        page = self.f.salaires.assurances
+        changements, donnees = page.modifier(demande["changements"])
+        self._dire(demande["id"], changements, depart)
+        page.montrer_entourees()
+        return {"changements": changements, "donnees": {"genre": "assurance", "assurance": cle, "annee": annee, **donnees}, **self._cases_assurance()}
+
+    # ------------------------------------------------------------ employés, annuler
 
     def _nouvel_employe(self, demande: dict) -> dict:
         depart, annee = navigation.lieu(self.f), demande["annee"]
@@ -351,11 +406,24 @@ class Pilote:
         donnees = telecommande.annulable(ident)
         if donnees is None:
             raise Refus(f"La demande « {ident} » ne peut pas être annulée : elle n'a rien changé qui se remet, ou elle est déjà annulée.")
-        employes.remettre(donnees["employe"], donnees["avant"], donnees["apres"])
-        self.aller({"page": "employes", "employe": donnees["employe"], "annee": donnees["annee"]})
+        # Une demande faite avec la 0.33 n'a pas de genre : seul un employé pouvait alors être modifié.
+        annee, cases, genre = donnees["annee"], {}, donnees.get("genre", "employe")
+        if genre == "banque":
+            travail.annuler_lot(donnees["compte"], annee, donnees["lot"], demande["mots"])
+            self.aller({"page": "banques", "compte": donnees["compte"], "annee": annee})
+            self.f.banques.montrer_ligne(donnees["numero"])
+        elif genre == "assurance":
+            assurances.remettre(annee, donnees["avant"], donnees["apres"])
+            self.aller({"page": "salaires/assurances", "assurance": donnees["assurance"], "annee": annee})
+            self.f.salaires.assurances._charger()
+            cases = self._cases_assurance()
+        else:
+            employes.remettre(donnees["employe"], donnees["avant"], donnees["apres"])
+            self.aller({"page": "employes", "employe": donnees["employe"], "annee": annee})
+            cases = self._cases()
         faits = next(x["changements"] for x in telecommande.lire_journal() if x["id"] == ident)
         self.montrer_bande("Annulé : les valeurs d'avant sont remises.", self._liste_et_retour(depart))
-        return {"changements": [{"quoi": x["quoi"], "avant": x["apres"], "apres": x["avant"]} for x in faits], "annule": ident, **self._cases()}
+        return {"changements": [{"quoi": x["quoi"], "avant": x["apres"], "apres": x["avant"]} for x in faits], "annule": ident, **cases}
 
     def _annuler_par_v(self, ident: str) -> None:
         """Le bouton « Annuler » de la bande ou de la liste."""
@@ -529,7 +597,7 @@ class Liste:
         self.journal = {str(i): x for i, x in enumerate(telecommande.lire_journal())}
         for i, x in self.journal.items():
             self.arbre.insert("", "end", iid=i, values=[f"{datetime.fromisoformat(x['le']):%d.%m.%Y %H:%M}", x["demande"].get("mots", ""),
-                                                        " ; ".join(saisie_employe.dire(c) for c in x["changements"]), x["etat"]])
+                                                        " ; ".join(dire(c) for c in x["changements"]), x["etat"]])
         self.arbre.bind("<<TreeviewSelect>>", lambda _e: self._choisir())
         tableaux.regler(self.arbre)
 
@@ -544,7 +612,7 @@ class Liste:
     def _choisir(self) -> None:
         x = self._choisi()
         if x:
-            self.lbl.configure(text="\n".join([*(saisie_employe.dire(c) for c in x["changements"]), *([x["message"]] if x["message"] else [])]))
+            self.lbl.configure(text="\n".join([*(dire(c) for c in x["changements"]), *([x["message"]] if x["message"] else [])]))
             self.btn_annuler.state(["!disabled" if telecommande.annulable(x["id"]) else "disabled"])
 
     def _annuler(self) -> None:

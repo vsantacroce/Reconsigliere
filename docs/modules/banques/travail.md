@@ -12,9 +12,12 @@ La liste officielle ([banques.officiel](officiel.md)) et les lots ([banques.jour
 
 ## Ce qu'il écrit
 
-Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui remet la valeur d'avant.
+Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à Claude ([pilote](../pilote.md)), à l'état « validé ». « Annuler ce changement » (`annuler`) et l'annulation d'une demande entière (`annuler_lot`) ajoutent un lot qui remet la valeur d'avant.
 
 ## Ce qui casse si on le change
+
+- **`corriger` essaie tout le lot avant d'écrire** : un seul changement impossible et rien n'est déposé. La valeur d'avant est celle affichée, aussi quand c'est le nom donné par la banque.
+- **`annuler_lot`** remet toutes les lignes de la demande, ou aucune si l'une d'elles a changé depuis.
 
 - **Champs modifiables** (`CHAMPS`) : libellé corrigé, partenaire, catégorie, sous-catégorie, employé, mois concerné, note. Y ajouter un montant ou une date permettrait de fausser les chiffres de la banque.
 - **Ancienne valeur** : un changement dont l'ancienne valeur n'est plus la bonne est refusé. Sans ce contrôle, une correction tardive effacerait une correction plus récente.
@@ -29,15 +32,18 @@ Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/travail.py` (140 lignes)
+- **Fichier :** `src/reconsigliere/banques/travail.py` (185 lignes)
 - **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [verification](../verification.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
 
 - `AnnulationImpossible` : Le changement a été refusé, ou un autre l'a remplacé depuis.
+- `CorrectionRefusee` : Une correction ne peut pas être appliquée. Le message dit laquelle et pourquoi.
 - `construire` : Liste de travail, historique, totaux par catégorie et nombre de lignes par état.
-- `annuler` : Dépose le changement inverse. Rien n'est effacé ; l'état d'avant (validé ou proposé) est rétabli aussi.
+- `corriger` : Dépose ce que V a dicté : [{numero, champ, avant, apres}]. Tout, ou rien si un seul changement serait refusé.
+- `annuler_lot` : Annule tous les changements d'un lot, ou aucun si l'un d'eux a été remplacé depuis.
+- `annuler` : Annule un seul changement.
 - `filtrer` : Lignes dans l'état demandé et contenant le texte, le montant ou le numéro cherché.
 <!-- fin-auto -->

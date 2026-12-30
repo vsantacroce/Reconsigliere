@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
 | LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
@@ -70,6 +71,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Claude peut corriger une ligne de Travail, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
+- **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
+- **Dans quel but** : Dicter les corrections de banque et les taux sans les saisir, et les voir changer.
+- **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D116 et D117.
+- **Non vérifié / reste à faire** : L'aperçu sous Windows et l'accord de V pour installer. Les autres onglets restent à faire.
 
 ## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
 
@@ -633,6 +643,6 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 **À construire**
 
-8. Télécommande : modifier Banques et Assurances, puis les autres onglets (LP-0057).
+8. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

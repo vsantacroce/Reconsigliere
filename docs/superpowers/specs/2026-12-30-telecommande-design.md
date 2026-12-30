@@ -78,5 +78,5 @@ Aucun contrat d'onglet ne change : les chiffres entrent par les mêmes pages. Co
 ## Livraisons
 
 1. Le nom en haut, le passage demande et réponse, afficher et lire toutes les pages, Données de l'employé, la trace et « Annuler », le cadenas. Essai avec V sur son PC.
-2. Banques et Assurances.
+2. Banques (corriger une ligne de Travail, ajouter un relevé) et Assurances (taux, séries, employés de la LPP, PDF), avec « Annuler » sauf pour un relevé.
 3. Le reste du tableau.

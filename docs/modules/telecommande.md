@@ -6,11 +6,11 @@ Le passage entre la discussion et le programme ouvert. V écrit une demande à C
 
 Ce module lit les demandes, refuse celles qui ne sont pas prévues, écrit les réponses et garde la trace de ce qui modifie quelque chose. Il ne connaît pas la fenêtre : c'est [pilote](pilote.md) qui fait.
 
-Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_employe`, `nouvel_employe`, `retirer_employe`, `annuler`, `verrouiller`, `deverrouiller`. Aucune ne lance une commande sur le PC.
+Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_employe`, `nouvel_employe`, `retirer_employe`, `corriger_banque`, `ajouter_releve`, `modifier_assurance`, `annuler`, `verrouiller`, `deverrouiller`. Aucune ne lance une commande sur le PC.
 
 ## Ce qu'il lit
 
-`telecommande/demandes/*.json` dans le dossier de travail (forme dans [donnees.md](../donnees.md)), chaque seconde, seulement les demandes qui nomment ce PC. `telecommande/fichiers` : les PDF déposés avec une demande.
+`telecommande/demandes/*.json` dans le dossier de travail (forme dans [donnees.md](../donnees.md)), chaque seconde, seulement les demandes qui nomment ce PC. `telecommande/fichiers` : les PDF et les relevés déposés avec une demande.
 
 ## Ce qu'il écrit
 
@@ -23,7 +23,7 @@ Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_e
 - **Une demande n'est jamais faite deux fois** : une réponse existe déjà pour son numéro, donc elle est passée, même si OneDrive remet le fichier. Après une panne, elle est « interrompue » et pas refaite.
 - **Une demande de plus de deux minutes est refusée** : sinon une demande oubliée changerait une page des heures plus tard. L'heure doit porter son fuseau.
 - **Une information non prévue fait refuser toute la demande** : l'ignorer ferait croire qu'elle a été suivie.
-- **Le numéro est le nom du fichier**, et un PDF joint ne peut venir que de `fichiers` : sans cela, une demande pourrait viser un autre fichier du PC.
+- **Le numéro est le nom du fichier**, et un PDF ou un relevé ne peut venir que de `fichiers` : sans cela, une demande pourrait viser un autre fichier du PC.
 - Les durées viennent de [config](config.md). Qui peut écrire dans ce dossier OneDrive peut envoyer une demande, comme il peut déjà modifier les fichiers eux-mêmes.
 
 ## Dépendances (automatique)
@@ -31,9 +31,9 @@ Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_e
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/telecommande.py` (183 lignes)
+- **Fichier :** `src/reconsigliere/telecommande.py` (187 lignes)
 - **Dépend de :** [config](config.md), [contrats](contrats.md), [nuage](nuage.md)
-- **Utilisé par :** [pilote](pilote.md), [saisie_employe](saisie_employe.md)
+- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [saisie_employe](saisie_employe.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

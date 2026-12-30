@@ -1,5 +1,13 @@
 # Changements
 
+## 0.35.0 — Claude modifie Banques et Assurances par la télécommande
+
+- Banques, page Travail : tu dictes une correction, Claude la fait devant toi, sur la bonne ligne. Tu peux aussi lui faire ajouter un relevé.
+- Assurances : les taux, un taux changé en cours d'année, les employés de la LPP et le PDF. Les cases changées sont entourées de bleu.
+- « Annuler » remet tout ce qu'une demande a changé. Un relevé ajouté ne s'annule pas.
+- Une page verrouillée n'est pas modifiée. Si une seule valeur est refusée, rien ne change.
+- Assurances : une page qui montre les taux repris du classeur de paie se quitte sans question tant que tu n'y as rien écrit.
+
 ## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
 
 - Si Windows refuse de mettre la nouvelle version en place, le programme réessaie, puis ouvre la version d'avant. La mise à jour est retentée à l'ouverture suivante.
