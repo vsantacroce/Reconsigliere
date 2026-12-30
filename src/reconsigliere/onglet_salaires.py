@@ -242,6 +242,8 @@ class OngletSalaires:
             return
         contenu = self.bandeau.montrer(copie.page(choisie, annee), copie.titre(choisie, annee),
                                        copie.a_verifier(self.actuels.get(choisie)), self.erreur) or self.actuels.get(choisie)
+        if choisie == "odoo" and ((contenu or {}).get("vue") or {}).get("fiches"):   # le classeur de paie n'y sert plus : la place va au tableau
+            self.section_annee.pack_forget()
         if contenu != self.affiches.get(choisie):   # vérifiée ou révoquée ailleurs depuis l'affichage
             self._remplir(choisie, contenu)
 

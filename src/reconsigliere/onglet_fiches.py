@@ -1,4 +1,4 @@
-"""4. Fiches Odoo : le détail d'un employé, avec chaque fiche PDF à côté des montants lus dedans."""
+"""4. Fiches Odoo : la liste des employés et, pour celui choisi, son année par mois et par poste."""
 
 from __future__ import annotations
 
@@ -7,18 +7,27 @@ from tkinter import ttk
 from . import config, onglet_etapes
 from .affichage import px
 from .apercu_pdf import ApercuPdf
+from .salaires import fiches_odoo
 from .salaires.lecture_paie import MOIS
 
 
+def _pdf(fiche: dict) -> str:
+    """Le PDF d'une fiche, vide si elle vient seulement du relevé Excel."""
+    return fiche.get("pdf") or (fiche["fichier"] if fiche["fichier"].lower().endswith(".pdf") else "")
+
+
 class VueFiches(onglet_etapes.VueEtape):
-    """Les douze mois de l'employé, puis, d'un clic sur un mois, sa fiche. « Tous les mois » revient au tableau."""
+    """Les noms à gauche, l'année de l'employé à droite. Un mois qui a un PDF s'ouvre à côté de ses montants ; « Tous les mois » revient au tableau."""
 
     def __init__(self, parent, ouvrir_source, ouvrir_pdf) -> None:
         super().__init__(parent, ouvrir_source, "Ouvrir le dossier des fiches")
+        # Le nom choisi est déjà en évidence dans la liste : sa ligne de titre laisse la place à la dernière ligne du tableau.
+        self.lbl_detail.master.pack_forget()
+        self.btn_liste = ttk.Button(self.lbl_message.master, text="←  Tous les employés", command=self.montrer_liste)
         self.mois: int | None = None   # le mois dont la fiche est montrée
+        self.mois_de: list[int] = []   # le mois de chaque colonne du tableau
         self.rang = 0                  # laquelle, quand il y en a plusieurs ce mois-là
         self.barre_mois = ttk.Frame(self.page_detail)
-        self.barre_mois.pack(fill="x", pady=(0, 6), before=self.arbre_detail.master)
         self.btn_tous = ttk.Button(self.barre_mois, text="Tous les mois", command=self.montrer_mois)
         self.btn_tous.pack(side="left", padx=(0, 8))
         self.boutons = [ttk.Button(self.barre_mois, text=nom, width=6, command=lambda m=m: self.montrer_mois(m)) for m, nom in enumerate(MOIS)]
@@ -35,38 +44,75 @@ class VueFiches(onglet_etapes.VueEtape):
         self.btn_autre = ttk.Button(haut, text="Fiche suivante", command=self._autre)
         self.arbre_fiche = onglet_etapes.tableau(gauche, 14)
         onglet_etapes.colonnes(self.arbre_fiche, [("Sur la fiche", "texte"), ("Montant", "chf")], largeurs={0: 300})
-        self.btn_ouvrir = ttk.Button(gauche, text="Ouvrir le PDF", command=lambda: ouvrir_pdf(self._chemin()))
-        self.btn_ouvrir.pack(anchor="w", pady=(6, 0))
-        self.droite = ttk.Frame(self.page_fiche)
-        self.apercu = ApercuPdf(self.droite, sans_marge=True)
+        ttk.Button(gauche, text="Ouvrir le PDF", command=lambda: ouvrir_pdf(self._chemin())).pack(anchor="w", pady=(6, 0))
+        droite = ttk.Frame(self.page_fiche)
+        droite.pack(side="left", fill="both", expand=True)
+        self.apercu = ApercuPdf(droite, sans_marge=True)
+        for t in (self.arbre, self.arbre_detail):
+            onglet_etapes.defilement_discret(t)
         self.arbre_detail.bind("<ButtonRelease-1>", self._cliquer)
 
     def _fiches(self, m: int | None) -> list[dict]:
+        """Les fiches du mois qui ont un PDF à montrer."""
         douze = (self.vue or {}).get("fiches", {}).get(self.employe)
-        return douze[m] if douze and m is not None else []
+        return [x for x in douze[m] if _pdf(x)] if douze and m is not None else []
 
     def _chemin(self):
         fiches = self._fiches(self.mois)
-        if not fiches:
-            return None
-        return config.DOSSIER_FICHES_ODOO / fiches[self.rang].get("pdf", fiches[self.rang]["fichier"])
+        return config.DOSSIER_FICHES_ODOO / _pdf(fiches[self.rang]) if fiches else None
 
     def _cliquer(self, e) -> None:
-        """Un clic dans la colonne d'un mois ouvre la fiche de ce mois."""
-        colonne = self.arbre_detail.identify_column(e.x)
-        if self.arbre_detail.identify_region(e.x, e.y) == "cell" and self._fiches(m := int(colonne[1:]) - 2 if 2 <= int(colonne[1:]) <= 13 else None):
-            self.montrer_mois(m)
+        """Un clic dans la colonne d'un mois ouvre son PDF, s'il en a un."""
+        rang = self.arbre_detail.identify_column(e.x)[1:]
+        if self.arbre_detail.identify_region(e.x, e.y) == "cell" and rang.isdigit() and 0 <= int(rang) - 2 < len(self.mois_de):
+            self.montrer_mois(self.mois_de[int(rang) - 2])
+
+    def montrer_liste(self) -> None:
+        super().montrer_liste()
+        self.arbre.configure(displaycolumns="#all")
+        self.btn_liste.pack_forget()
+        self.page_liste.pack(side="top", fill="both", expand=True)
+
+    def _choisir(self) -> None:
+        choix = self.arbre.selection()
+        if choix and self.vue["lignes"][int(choix[0])]["valeurs"][0] != self.employe:
+            super()._choisir()
 
     def montrer_detail(self, employe: str) -> None:
+        """La liste des noms reste à gauche ; à droite, l'année de l'employé : un poste par ligne, un mois par colonne."""
         super().montrer_detail(employe)
-        self.montrer_mois()   # le tableau des douze mois revient avant de replacer les boutons au-dessus
-        if self.vue.get("fiches", {}).get(employe):
+        self.arbre.configure(displaycolumns=("0",))
+        self.arbre.selection_set([str(i) for i, x in enumerate(self.vue["lignes"]) if x["valeurs"][0] == employe])
+        self.btn_liste.pack(side="right", padx=(0, 8))
+        self.page_detail.pack_forget()
+        self.page_liste.pack(side="left", fill="y", padx=(0, 10))
+        self.page_detail.pack(side="left", fill="both", expand=True)
+        douze = self.vue.get("fiches", {}).get(employe)
+        self.mois_de = []
+        if douze:
+            self._tableau_de_l_annee(douze)
+        else:   # une année de l'Excel de paie
+            onglet_etapes.colonnes(self.arbre_detail, self.vue["colonnes_detail"], etroites=True)
+        self.montrer_mois()   # le tableau revient avant de replacer les boutons au-dessus
+        if any(self._fiches(m) for m in range(12)):
             self.barre_mois.pack(fill="x", pady=(0, 6), before=self.arbre_detail.master)
-        else:   # une année de l'Excel de paie n'a pas de PDF
+        else:
             self.barre_mois.pack_forget()
         for m, b in enumerate(self.boutons):
             b.state(["!disabled" if self._fiches(m) else "disabled"])
-        self.montrer_mois()
+
+    def _tableau_de_l_annee(self, douze: list[list[dict]]) -> None:
+        mois = fiches_odoo.colonnes(douze)
+        self.mois_de = [MOIS.index(titre.split(" ")[0]) for titre, _x in mois]
+        titres = [("Poste", "texte"), *((titre, "chf") for titre, _x in mois), ("Total", "chf")]
+        onglet_etapes.colonnes(self.arbre_detail, titres, largeurs={0: 215, **{i: 76 if " " not in x[0] else 90 for i, x in enumerate(mois, 1)}, len(mois) + 1: 88})
+        self.arbre_detail.delete(*self.arbre_detail.get_children())
+        series = fiches_odoo.lignes([fiches for _t, fiches in mois])
+        self.arbre_detail.configure(height=len(series))   # toutes les lignes, jusqu'au total de la fiche
+        for x in series:
+            montants = [*x["mois"], round(sum(v or 0 for v in x["mois"]), 2)]
+            self.arbre_detail.insert("", "end", values=[x["libelle"], *map(onglet_etapes.lisible, montants)],
+                                     tags=("titre",) if x["code"] in (fiches_odoo.BRUT, "ODOO NET", "VERSE") else ())
 
     def montrer_mois(self, m: int | None = None, rang: int = 0) -> None:
         fiches = self._fiches(m)
@@ -86,11 +132,7 @@ class VueFiches(onglet_etapes.VueEtape):
         self.arbre_detail.master.pack_forget()
         self.page_fiche.pack(fill="both", expand=True)
         chemin = self._chemin()
-        en_pdf = chemin.suffix.lower() == ".pdf"
-        self.btn_ouvrir.configure(text="Ouvrir le PDF" if en_pdf else "Ouvrir le relevé Odoo")
-        self.droite.pack(side="left", fill="both", expand=True) if en_pdf else self.droite.pack_forget()
-        if en_pdf:
-            self.apercu.montrer(*((chemin, "") if chemin.is_file() else (None, "Ce PDF n'est plus dans le dossier.")))
+        self.apercu.montrer(*((chemin, "") if chemin.is_file() else (None, "Ce PDF n'est plus dans le dossier.")))
 
     def _autre(self) -> None:
         self.montrer_mois(self.mois, (self.rang + 1) % len(self._fiches(self.mois)))

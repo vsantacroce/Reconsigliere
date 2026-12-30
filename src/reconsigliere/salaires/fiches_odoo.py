@@ -28,7 +28,8 @@ LIBELLES = {"1000": "Salaire mensuel", "3000": "Allocations enfants", BRUT: "Sal
 # Les rubriques du relevé Excel qui font le net, sous le numéro des fiches PDF. Les bases, plafonds et parts de l'employeur n'en font pas partie.
 RUBRIQUES = {"GROSS_SALARY": BRUT, "AVS": "5010", "AC": "5020", "AANP": "5040", "LAAC1": "5041", "LPP": "5050", "IS": "5060",
              "IS_MANUAL_CORR": "5061", "CAF": "5070", "EXPENSES": "6000", "EXP6000": "6001", "NET": NET}
-LIBELLES_RELEVE = {"5041": "Assurance accident complémentaire", "5061": "Correction de l'impôt à la source", "6001": "Arriérés nets"}
+LIBELLES_RELEVE = {"1001": "Correction de salaire", "1130": "Prime d'engagement", "1204": "Bonus", "1210": "Bonus", "1301": "Salaire en cas de maladie",
+                   "5041": "LAA complémentaire", "5061": "Correction de l'impôt à la source", "6001": "Arriérés nets"}
 COLONNES = ("Employé", "Fiche n°", "Ligne", "Code Odoo", "Total (CHF)")
 _MOIS_ECRITS = [("jan",), ("fev", "feb"), ("mar",), ("avr", "apr"), ("mai", "may"), ("juin", "jun"), ("juil", "jul"), ("aou", "aug"), ("sep",),
                 ("oct",), ("nov",), ("dec",)]
@@ -280,12 +281,12 @@ def _libelle(fiche: dict, x: dict) -> str:
 
 
 def lignes(douze: list[list[dict]]) -> list[dict]:
-    """Les fiches d'un employé sous la forme de l'onglet ODOO du classeur : une ligne par rubrique, douze mois."""
+    """Les fiches d'un employé sous la forme de l'onglet ODOO du classeur : une ligne par rubrique, une colonne par mois."""
     libelles: dict[str, str] = {}
     montants: dict[str, list] = {}
 
     def ajouter(code: str, m: int, montant: float) -> None:
-        serie = montants.setdefault(code, [None] * 12)
+        serie = montants.setdefault(code, [None] * len(douze))
         serie[m] = _r((serie[m] or 0) + montant)
     avec_frais = any(frais(x) for fiches in douze for x in fiches)
     for m, fiches in enumerate(douze):
@@ -302,6 +303,23 @@ def lignes(douze: list[list[dict]]) -> list[dict]:
     return [{"code": c, "libelle": libelles[c], "ligne": None, "mois": montants[c]} for c in sorted(montants, key=rang)]
 
 
+def colonnes(douze: list[list[dict]]) -> list[tuple[str, list[dict]]]:
+    """Les colonnes du tableau d'un employé : [(titre, fiches)], une par mois, ou une par fiche quand un mois en a plusieurs."""
+    return [(nom if len(fiches) < 2 else f"{nom} n° {x['numero']}" if x.get("numero") else f"{nom} ({i})", [x] if x else [])
+            for nom, fiches in zip(MOIS, douze) for i, x in enumerate(fiches or [None], 1)]
+
+
+def _noms_des_pages() -> dict[str, str]:
+    """{clé : nom} de Données de l'employé. Une page illisible est signalée là-bas : ici, le nom reste celui d'Odoo."""
+    noms = {}
+    for c in employes.liste():
+        try:
+            noms[c] = employes.lire(c)["nom"]
+        except FormatInconnu:
+            continue
+    return noms
+
+
 def _net(series: list[dict]) -> float | None:
     mois = [v for x in series if x["code"] == "ODOO NET" for v in x["mois"] if v is not None]
     return _r(sum(mois)) if mois else None
@@ -316,7 +334,7 @@ def appliquer(annee: int, lecture: dict | None) -> dict | None:
     lecture = lecture or calcul.sans_classeur(annee)
     valeurs = lecture["valeurs"]
     presents = {employes.cle(e["nom"]): e["nom"] for e in valeurs["employes"]}
-    connus = {**{c: employes.lire(c)["nom"] for c in employes.liste()}, **presents}   # Odoo n'écrit pas les noms comme Données de l'employé
+    connus = {**_noms_des_pages(), **presents}   # Odoo n'écrit pas les noms comme Données de l'employé
     noms = {nom: connus.get(employes.cle(nom)) or next((n for n in connus.values() if _meme_personne(n, nom)), nom) for nom in par_nom}
     fiches = {noms[nom]: douze for nom, douze in par_nom.items()}
     points = [{**p, "employe": noms.get(p["employe"], p["employe"])} for p in points]

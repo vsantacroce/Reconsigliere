@@ -57,7 +57,7 @@ flowchart LR
     VER["11_verifications<br/>copies vérifiées, journal"]
     ASS["12_assurances<br/>taux et PDF par année"]
     EMP["13_employes<br/>contrats et situation"]
-    FOD["14_fiches_odoo<br/>fiches de salaire PDF"]
+    FOD["14_fiches_odoo<br/>fiches de salaire, Excel ou PDF"]
     IMP["06_societe/imports/AAAA<br/>classeurs normalisés"]
     EXE["06_societe/exercices/AAAA<br/>référentiel verrouillé"]
   end

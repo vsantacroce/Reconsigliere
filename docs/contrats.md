@@ -7,7 +7,7 @@ Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort e
 ```mermaid
 flowchart LR
   c0(["Classeur de paie"])
-  c1(["Fiches de salaire Odoo (PDF)"])
+  c1(["Fiches de salaire Odoo (relevé Excel ou PDF)"])
   c2(["Tes corrections de la fiche de salaires"])
   c3(["Polices et notices des assurances"])
   c4(["Tableau de l'impôt à la source"])
@@ -133,7 +133,7 @@ Ce qui sort :
 - Notes de frais → Salaires 7. Réconciliation
 - Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
 
-## Fiches de salaire Odoo (PDF)
+## Fiches de salaire Odoo (relevé Excel ou PDF)
 
 Vient de l'extérieur : `entrees/14_fiches_odoo`.
 
@@ -297,7 +297,7 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (PDF)
+- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (relevé Excel ou PDF)
 - Fiches de paie Odoo ← Classeur de paie
 
 Ce qui sort :

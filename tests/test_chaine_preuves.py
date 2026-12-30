@@ -115,6 +115,8 @@ class TestSalaires(Preuves):
         fiches_odoo_fictives.deposer("Durand Alice", 2025, 1)
         with self.change():
             fiches_odoo_fictives.deposer("Durand Alice", 2025, 2)
+        with self.change():
+            fiches_odoo_fictives.deposer_releve(2025, [("Mars", "Alice Durand", 1, fiches_odoo_fictives.fiche_du_releve())])
 
     @preuve("ext/paie", "salaires/payes")
     def test_virement_du_classeur_de_paie(self):

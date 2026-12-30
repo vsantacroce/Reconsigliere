@@ -83,7 +83,7 @@ class TestOngletSalaires(unittest.TestCase):
         self.tk.update()
         self.assertIn("Meier Bruno", vue.lbl_detail.cget("text"))
         self.assertTrue(vue.page_detail.winfo_manager())
-        self.assertFalse(vue.page_liste.winfo_manager())
+        self.assertEqual(vue.arbre.cget("displaycolumns"), ("0",))   # les noms restent à gauche, sans leurs totaux
         net = next(v for v in self.valeurs(vue.arbre_detail) if v[0].startswith("Salaire NET"))
         self.assertEqual((net[1], net[4], net[13]), ("", "4'885.50", "9'771.00"))
 
@@ -107,6 +107,25 @@ class TestOngletSalaires(unittest.TestCase):
         self.assertTrue(vue.arbre_detail.master.winfo_manager())
         vue.montrer_detail("Meier Bruno")   # sans fiche : ses chiffres viennent de l'Excel de paie
         self.assertFalse(vue.barre_mois.winfo_manager())
+
+    def test_l_annee_par_mois_et_par_poste(self):
+        rubriques = fiches_odoo_fictives.fiche_du_releve
+        fiches_odoo_fictives.deposer_releve(2025, [("Mars", "Alice Durand", 7, rubriques()), ("Mars", "Alice Durand", 8, rubriques(brut=1000.0))])
+        self.lire()
+        self.o.v_page.set("odoo")
+        self.o._montrer()
+        vue = self.o.etapes["odoo"]
+        vue.montrer_detail("Durand Alice")
+        self.assertEqual([vue.arbre_detail.heading(c, "text") for c in vue.arbre_detail["columns"]][3:6], ["mars n° 7", "mars n° 8", "avr"])
+        net = next(v for v in self.valeurs(vue.arbre_detail) if v[0] == "Salaire net")
+        self.assertEqual((net[3], net[4], net[5], net[-1]), ("4'735.00", "735.00", "", "5'470.00"))
+        self.assertFalse(vue.barre_mois.winfo_manager())
+        self.assertFalse(self.o.section_annee.winfo_manager())
+        self.tk.update()
+        self.assertTrue(vue.page_liste.winfo_manager())   # les noms restent à gauche
+        self.assertEqual(vue.arbre.item(vue.arbre.selection()[0], "values")[0], "Durand Alice")
+        vue.montrer_liste()
+        self.assertFalse(vue.page_detail.winfo_manager())
 
     def test_revenir_a_tous_les_employes(self):
         self.lire()

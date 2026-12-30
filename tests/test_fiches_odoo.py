@@ -1,4 +1,4 @@
-"""Tests des fiches de salaire Odoo en PDF (données inventées)."""
+"""Tests des fiches de salaire Odoo, relevé Excel et PDF (données inventées)."""
 
 import sys
 import tempfile
@@ -12,7 +12,7 @@ for d in ("src", "tests", "outils"):
 import paie_fictive  # noqa: E402
 import ranger_fiches_odoo  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
-from fiches_odoo_fictives import deposer, lignes  # noqa: E402
+from fiches_odoo_fictives import deposer, deposer_releve, fiche_du_releve, lignes  # noqa: E402
 from pdf_fictif import ecrire_pdf  # noqa: E402
 from reconsigliere import config, installation, salaires, verification  # noqa: E402
 from reconsigliere.salaires import fiches_odoo, lectures  # noqa: E402
@@ -121,6 +121,51 @@ class TestAnnee(Dossier):
     def test_exporter_sans_classeur(self):
         deposer("Durand Alice", 2025, 1)
         self.assertTrue(salaires.exporter_etapes(2025).exists())
+
+
+class TestReleve(Dossier):
+    def test_par_employe_et_par_mois(self):
+        ajouter("Durand Alice Marie", 2025, contrat("2025-01-01"))
+        deposer_releve(2025, [("Janvier", "Alice Durand", 1, fiche_du_releve(frais=40.0, arrieres=10.0)),
+                              ("Février", "Alice Durand", 2, fiche_du_releve(impot=-100.0, correction=30.0)),
+                              ("Août", "Bruno Meier", 3, fiche_du_releve(brut=1000.0, avs=-53.0))])
+        v = self.vue()
+        self.assertEqual([x["valeurs"] for x in v["lignes"]],
+                         [["Durand Alice Marie", 10000.0, -600.0, 9400.0, "2"], ["Bruno Meier", 1000.0, -53.0, 947.0, "1"]])
+        self.assertEqual(v["source"], "releve.xlsx")
+        self.assertEqual(v["fiches"]["Bruno Meier"][7][0]["numero"], 3)
+        self.assertEqual([x[1:3] for x in v["detail"]["Durand Alice Marie"] if x[0].startswith("Total de la fiche")], [[4785.0, 4665.0]])
+        self.assertEqual(self.points(), [])
+
+    def test_deux_fiches_dont_une_sans_brut(self):
+        deposer_releve(2025, [("Novembre", "Alice Durand", 1, fiche_du_releve()),
+                              ("Novembre", "Alice Durand", 2, fiche_du_releve(brut=0.0, avs=0.0, correction=70.0))])
+        self.assertEqual(self.vue()["lignes"][0]["valeurs"][3], 4805.0)
+        self.assertEqual(self.points(), ["2 fiches Odoo en nov : elles sont additionnées."])
+
+    def test_ce_qui_ne_tombe_pas_juste_est_dit(self):
+        deposer_releve(2025, [("Mars", "Alice Durand", 7, fiche_du_releve(net=1.0)), ("Mars", "Bruno Meier", 8, fiche_du_releve()[:-1])])
+        (config.DOSSIER_FICHES_ODOO / "2025" / "vide.xlsx").write_bytes(b"rien")
+        points = " ".join(self.points())
+        for quoi in ("n° 7 de mars : ses lignes font 4'735.00, son net est 1.00", "n° 8 de mars : elle n'a pas un brut et un net", "vide.xlsx : illisible"):
+            self.assertIn(quoi, points)
+
+    def test_une_fiche_dans_deux_releves_compte_une_fois(self):
+        for nom in ("a.xlsx", "b.xlsx"):
+            deposer_releve(2025, [("Mars", "Alice Durand", 7, fiche_du_releve())], nom)
+        self.assertEqual(self.vue()["lignes"][0]["valeurs"][1], 5000.0)
+        self.assertIn("elle est aussi dans a.xlsx", self.points()[0])
+
+    def test_le_releve_passe_avant_les_pdf(self):
+        deposer("Durand Alice", 2025, 1)
+        deposer("Durand Alice", 2025, 2, brut=6000.0)
+        deposer("Durand Alice", 2025, 3)
+        deposer_releve(2025, [(m, "Alice Durand", i, fiche_du_releve()) for i, m in enumerate(("Janvier", "Février"), 1)])
+        douze = self.vue()["fiches"]["Durand Alice"]
+        self.assertEqual(douze[0][0]["pdf"], "2025/Durand Alice/2025-01.pdf")   # même net : le PDF reste montré
+        self.assertNotIn("pdf", douze[1][0])
+        self.assertEqual(self.vue()["lignes"][0]["valeurs"][1], 15000.0)
+        self.assertEqual(self.points(), ["févr : le PDF 2025-02.pdf donne un net de 5'735.00, le relevé Odoo 4'735.00. Le relevé est utilisé."])
 
 
 class TestRanger(Dossier):
