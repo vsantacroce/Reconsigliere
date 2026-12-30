@@ -846,6 +846,7 @@ class OngletBanques:
                     etiquettes.texte(l["etiquettes"]), chf(-l["montant"]), jour(l["date"]), l["banque"], par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
         self._garder_choix(self.arbre_versements, remplir)
         self._au_plus_juste(self.arbre_versements, "0", "1")
+        self.f.choix_annee.montrer_employe()   # le nom en haut suit la liste, même sans clic
 
     @staticmethod
     def _au_plus_juste(arbre, *colonnes: str) -> None:

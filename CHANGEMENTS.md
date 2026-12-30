@@ -12,7 +12,7 @@
 - Le programme se rouvre sur le même écran, à la même taille, en plein écran s'il l'était.
 - Banques : après deux changements de la même étiquette, on peut annuler le deuxième, puis le premier.
 - Relevé bancaire : redemander le mois déjà ouvert remonte à son premier jour.
-- « Par employé » : un nom long se lit en entier dans la liste de gauche.
+- « Par employé » : un nom long se lit en entier dans la liste de gauche, et le nom en haut suit toujours la personne choisie.
 
 ## 0.39.0 — Banques s'ouvre sur une liste de transactions
 

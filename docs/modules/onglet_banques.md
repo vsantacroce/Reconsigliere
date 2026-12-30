@@ -38,7 +38,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 - **`_cadre_voulu`** dit quelle page va avec l'étape et le compte choisis.
 - **La barre des étapes** suit `v_page` et `v_vue` : « Par employé » est `v_page` = travail et `v_vue` = employes. Le retour à la souris et la télécommande passent par eux.
 - **Les couleurs** : une entrée d'argent n'est pas en vert, car le texte vert veut dire « vérifié ».
-- **`choisir_employe`** sert à la télécommande : elle ouvre « Par employé » sur une personne. Son nom s'écrit en haut, à côté de l'année (`employe_montre`).
+- **`choisir_employe`** sert à la télécommande : elle ouvre « Par employé » sur une personne. Son nom s'écrit en haut, à côté de l'année (`employe_montre`), et change en même temps que la liste, même quand la ligne est choisie sans clic. Sinon le haut et la liste nommeraient deux personnes.
 - **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
 - **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre. Dans « Par employé », elle suit les fichiers de tous les comptes.
@@ -54,7 +54,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (1031 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (1032 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

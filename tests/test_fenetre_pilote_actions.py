@@ -68,6 +68,7 @@ class Lancer(Cas):
         r = self.lancer("lire_documents", annee=2023)
         self.assertEqual(r["etat"], "refusée")
         self.assertIn("Aucun classeur de paie 2023", r["message"])
+        self.assertNotIn(str(config.RACINE), r["message"])   # le nom du dossier suffit
 
     def test_banques(self):
         r = self.lancer("exporter_banque", compte="ZKB-CHF", annee=2025)
@@ -133,8 +134,17 @@ class Ouvrir(Cas):
         self.assertIn("Claude a ouvert paie_2025.xlsx", self.bande())
         self.assertEqual(telecommande.lire_journal(), [])   # rien n'est modifié
 
+    def test_un_classeur_de_paie_pas_encore_lu_s_ouvre(self):
+        with mock.patch("reconsigliere.salaires.lectures.derniere", return_value=None):
+            self.assertEqual(self.demander("ouvrir", quoi="classeur_paie", annee=2025).get("fichier"), "paie_2025.xlsx")
+
+    def test_chaque_fichier_a_son_nom_en_francais(self):
+        from reconsigliere import pilote_actions
+        self.assertEqual(set(pilote_actions.NOMS), set(pilote_actions.FICHIERS))
+
     def test_ce_qui_ne_s_ouvre_pas(self):
-        for suite, texte in (({"quoi": "C:/Windows/cmd.exe"}, "ne s'ouvre pas"), ({"quoi": "rapport"}, "n'existe pas encore"),
+        for suite, texte in (({"quoi": "C:/Windows/cmd.exe"}, "ne s'ouvre pas"), ({"quoi": "rapport"}, "Le rapport de réconciliation n'existe pas encore."),
+                             ({"quoi": "classeur_paie", "annee": 2023}, "Le classeur de paie 2023 n'existe pas encore."),
                              ({"quoi": "contrat", "annee": 2025, "employe": "Rossi Paul", "ligne": "1"}, "Aucun PDF pour ce contrat"),
                              ({"quoi": "contrat", "annee": 2025, "employe": "Rossi Paul", "ligne": "7"}, "de 1 à 1"),
                              ({"quoi": "document_source", "document": "../x.pdf"}, "n'est pas importé"),

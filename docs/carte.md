@@ -472,6 +472,7 @@ flowchart LR
   m_pilote_actions --> m_importation__classement
   m_pilote_actions --> m_installation
   m_pilote_actions --> m_salaires__fiche
+  m_pilote_actions --> m_salaires__lecture_paie
   m_pilote_actions --> m_salaires__lectures
   m_pilote_actions --> m_salaires__reconciliation
   m_pilote_actions --> m_societe
@@ -620,7 +621,7 @@ flowchart LR
 | [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 165 | apprentissage, assurances, banques.export, banques.journal, banques.lecteurs, banques.officiel, copies, corrections, employes, exercices, fenetre, importation.pipeline, importation.sorties, installation, resultats, salaires.export_etapes, salaires.fiche, salaires.fiches_odoo, salaires.lectures, salaires.reconciliation, societe, sorties, telecommande, verification |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 232 | fenetre |
 | [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 447 | onglet_salaires |
-| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 1031 | fenetre, pilote |
+| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 1032 | fenetre, pilote |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 173 | onglet_salaires |
 | [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 173 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 305 | fenetre |
@@ -634,7 +635,7 @@ flowchart LR
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
 | [petit_detail](modules/petit_detail.md) | `src/reconsigliere/petit_detail.py` | 89 | onglet_fiches, onglet_impot_source |
 | [pilote](modules/pilote.md) | `src/reconsigliere/pilote.py` | 766 | fenetre |
-| [pilote_actions](modules/pilote_actions.md) | `src/reconsigliere/pilote_actions.py` | 343 | pilote |
+| [pilote_actions](modules/pilote_actions.md) | `src/reconsigliere/pilote_actions.py` | 352 | pilote |
 | [place_fenetre](modules/place_fenetre.md) | `src/reconsigliere/place_fenetre.py` | 88 | fenetre |
 | [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre, pilote, verification |
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
@@ -649,7 +650,7 @@ flowchart LR
 | [salaires.fiche](modules/salaires/fiche.md) | `src/reconsigliere/salaires/fiche.py` | 213 | banques.export, onglet_assurances, onglet_banques, onglet_salaires, pilote_actions, salaires.export_etapes, salaires.lecture_paie, salaires.paiements, salaires.reconciliation |
 | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md) | `src/reconsigliere/salaires/fiches_odoo.py` | 378 | chaine, onglet_fiches, salaires.etapes, salaires.paiements, salaires.paye |
 | [salaires.lecture_etapes](modules/salaires/lecture_etapes.md) | `src/reconsigliere/salaires/lecture_etapes.py` | 162 | salaires.calcul, salaires.etapes |
-| [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | onglet_fiches, salaires.etapes, salaires.fiches_odoo, salaires.lecture_etapes, salaires.lectures, salaires.paye |
+| [salaires.lecture_paie](modules/salaires/lecture_paie.md) | `src/reconsigliere/salaires/lecture_paie.py` | 333 | onglet_fiches, pilote_actions, salaires.etapes, salaires.fiches_odoo, salaires.lecture_etapes, salaires.lectures, salaires.paye |
 | [salaires.lectures](modules/salaires/lectures.md) | `src/reconsigliere/salaires/lectures.py` | 99 | onglet_assurances, onglet_salaires, pilote_actions |
 | [salaires.paiements](modules/salaires/paiements.md) | `src/reconsigliere/salaires/paiements.py` | 196 | salaires.etapes |
 | [salaires.paye](modules/salaires/paye.md) | `src/reconsigliere/salaires/paye.py` | 346 | onglet_fiches, salaires.copie, salaires.etapes, salaires.export_etapes |

@@ -114,7 +114,8 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
 - **Dans quel but** : Ne plus chercher le bouton : V le dit, Claude le fait devant V.
 - **Preuves** : Essais dans `tests/test_fenetre_pilote_actions.py`, `tests/test_place_fenetre.py` et `tests/test_banques.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D123 et D124.
-- **Non vérifié / reste à faire** : L'aperçu sous Windows, surtout la fenêtre rouverte sur le deuxième écran, puis l'accord de V pour installer. Le dossier de travail et la clé de l'IA restent hors de la télécommande, comme prévu dans la conception.
+- **Aperçu sous Windows** : fait le 30.12.2026 sur une copie, sans défaut bloquant, fenêtre rouverte à sa place comprise. Corrigé ensuite : dans « Par employé », le nom en haut pouvait rester celui de la personne d'avant ; deux refus de la télécommande montraient un nom interne ou un chemin.
+- **Non vérifié / reste à faire** : L'ouverture réelle d'Excel et la croix de la fenêtre, puis l'accord de V pour installer. Le dossier de travail et la clé de l'IA restent hors de la télécommande, comme prévu dans la conception.
 
 ## LP-0063 — La version 0.35.0 est en service · 30.12.2026
 

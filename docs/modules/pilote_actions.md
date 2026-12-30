@@ -25,13 +25,16 @@ Rien directement : chaque demande appelle la fonction du bouton ([salaires](sala
 - **Reconstruire une année** efface ses changements : c'est refusé sans `effacer_changements`.
 - Ces demandes n'ont pas de bouton « Annuler ». Pour une règle ou un changement de l'année, la demande inverse remet la valeur.
 
+- **Un fichier qui n'existe pas** est nommé en français avec son année (`NOMS`), jamais par son nom interne ni son chemin.
+- **Le classeur de paie** s'ouvre même s'il est déposé et pas encore lu.
+
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/pilote_actions.py` (343 lignes)
-- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [config](config.md), [contrats](contrats.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [telecommande](telecommande.md)
+- **Fichier :** `src/reconsigliere/pilote_actions.py` (352 lignes)
+- **Dépend de :** [apprentissage](apprentissage.md), [assurances](assurances.md), [banques.copie](banques/copie.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [config](config.md), [contrats](contrats.md), [corrections](corrections.md), [employes](employes.md), [exercices](exercices.md), [importation.catalogue](importation/catalogue.md), [importation.classement](importation/classement.md), [installation](installation.md), [salaires.fiche](salaires/fiche.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [societe](societe.md), [telecommande](telecommande.md)
 - **Utilisé par :** [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 

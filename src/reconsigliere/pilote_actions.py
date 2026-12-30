@@ -15,7 +15,7 @@ from .banques.lecteurs import lire_montant
 from .contrats import CONTRATS
 from .importation import catalogue
 from .importation.classement import LIBELLES
-from .salaires import fiche, lectures, reconciliation
+from .salaires import fiche, lecture_paie, lectures, reconciliation
 from .telecommande import Refus
 
 RECONCILIATION, IMPORT, LECTURE, FIDUCIAIRE, ETAPES, PAYE, REFAIRE, EXPORT_BANQUE, TABLEAU_DE_BORD, CONSTRUIRE = (
@@ -40,6 +40,15 @@ FICHIERS = {
     "classeur_paie": ("annee",), "fiche_salaires": ("annee",), "fiche_fiduciaire": ("annee",), "listes_annee": ("annee",),
     "contrat": ("annee", "employe", "ligne"), "assurance": ("annee", "assurance"),
     "document_source": ("document",), "document_classeur": ("document",), "document_page": ("document",),
+}
+# Le nom de chaque fichier dans une phrase, avec son année ou son document.
+NOMS = {
+    "rapport": "Le rapport de réconciliation", "rapport_excel": "L'Excel de la réconciliation", "pieces_a_comptabiliser": "Le dossier des pièces à comptabiliser",
+    "pieces_renommees": "Le dossier des pièces renommées", "corrections": "Le fichier de tes corrections", "apprentissage": "L'Excel de l'apprentissage",
+    "societe": "Le classeur de la société", "classeur_paie": "Le classeur de paie {annee}", "fiche_salaires": "La fiche des salaires {annee}",
+    "fiche_fiduciaire": "La fiche de la fiduciaire {annee}", "listes_annee": "L'Excel des listes de {annee}", "contrat": "Le PDF du contrat",
+    "assurance": "Le PDF de l'assurance", "document_source": "Le document d'origine « {document} »", "document_classeur": "L'Excel de « {document} »",
+    "document_page": "La page de « {document} »",
 }
 _BOUTONS = {"rapport": "html", "rapport_excel": "xlsx", "pieces_a_comptabiliser": "a_compta", "pieces_renommees": "renommes", "corrections": "corrections"}
 _FORMES = {"document_source": "chemin_source", "document_classeur": "classeur", "document_page": "html"}
@@ -179,7 +188,7 @@ class Actions:
         _exiger(demande, FICHIERS[quoi], (), _TOUJOURS)
         chemin = _essayer(lambda: self._chemin(quoi, demande))
         if chemin is None or not Path(chemin).exists():
-            raise Refus(f"« {quoi} » n'existe pas encore.")
+            raise Refus(f"{NOMS[quoi].format(**demande)} n'existe pas encore.")
         _essayer(lambda: installation.ouvrir(Path(chemin)))
         self.p.montrer_bande(f"Claude a ouvert {Path(chemin).name} à {datetime.now():%H:%M}.", [])
         return {"fichier": Path(chemin).name}
@@ -203,7 +212,7 @@ class Actions:
             return self._pdf(assurances.pdf(assurances.contenu(demande["assurance"], annee)))
         if quoi == "classeur_paie":
             lecture = lectures.derniere(annee)
-            return config.DOSSIER_SALAIRES / lecture["classeur"] if lecture else None
+            return config.DOSSIER_SALAIRES / lecture["classeur"] if lecture else lecture_paie.trouver_classeur(annee)
         if quoi == "listes_annee":
             if annee not in exercices.lister():
                 raise Refus(f"L'année {annee} n'est pas encore construite.")

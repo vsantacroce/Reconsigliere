@@ -437,6 +437,16 @@ class Banques(Cas):
         self.attendre()
         self.assertEqual(b.arbre_ecritures.yview()[0], 0)
 
+    def test_le_nom_en_haut_suit_la_liste_des_employes(self):
+        """Quelle que soit la façon dont la ligne est choisie : clic, clavier, ou liste relue."""
+        self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        b, haut = self.f.banques, self.f.choix_annee.lbl_employe
+        self.assertEqual(haut.cget("text"), "Alice Exemple")
+        autre = next(n for n in b.arbre_employes.get_children() if n not in ("Alice Exemple", "Sans nom"))
+        b.arbre_employes.selection_set(autre)
+        self.attendre()
+        self.assertEqual((haut.cget("text"), b.lbl_employe.cget("text").split(" : ")[0]), (autre, autre))
+
     def test_annuler_deux_etiquettes_de_suite(self):
         self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
         texte = lambda: next(v["etiquettes"] for v in self.f.banques.versements_montres() if v["numero"] == "4.1")
