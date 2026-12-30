@@ -56,10 +56,12 @@ class Onglet(unittest.TestCase):
         installation.memoriser(racine)
         installation.ecrire_reglage("annee", 2025)   # l'année du haut
         self.tk = tk.Tk()
+        echelle = self.tk.tk.call("tk", "scaling")
         if self.POINTS_PAR_POUCE:
             self.tk.tk.call("tk", "scaling", self.POINTS_PAR_POUCE / 72)
         self.f = fenetre.Fenetre(self.tk)
         self.addCleanup(self.f._fermer)
+        self.addCleanup(self.tk.tk.call, "tk", "scaling", echelle)   # elle reste réglée pour les fenêtres suivantes
         self.o = self.f.banques
 
     def ajouter(self):

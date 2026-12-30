@@ -6,7 +6,8 @@
 - Tu écris une demande dans la discussion et Claude la fait dans le programme ouvert, devant toi, sans prendre la souris ni l'écran : ouvrir une page, lire ce qui est affiché, modifier Données de l'employé.
 - La case changée est entourée de bleu. Une bande dit la valeur d'avant et la nouvelle, avec « Annuler » et « Tout ce que Claude a fait ».
 - Si ta saisie n'est pas enregistrée, Claude attend. Une page verrouillée n'est pas modifiée.
-- Verrouiller ou déverrouiller par Claude : le programme te pose la question, et rien ne bouge sans ton clic.
+- Verrouiller ou déverrouiller par Claude, aussi les mois du Relevé bancaire : le programme te pose la question, et rien ne bouge sans ton clic.
+- Données de l'employé : le badge est sur la ligne du haut et les boutons du bas prennent une seule ligne. Les douze mois restent visibles avec la bande de Claude.
 - Banques, Assurances et les autres onglets : Claude peut les afficher et les lire, pas encore les modifier.
 
 ## 0.32.0 — Relevé bancaire, verrouillé mois par mois

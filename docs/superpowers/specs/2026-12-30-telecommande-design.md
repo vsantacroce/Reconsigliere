@@ -69,7 +69,7 @@ Limite : qui peut écrire dans ce dossier OneDrive peut envoyer une demande. Cet
 ## À mesurer sur le PC, avant tout le reste
 
 - L'accès au dossier OneDrive n'est pas ouvert d'avance dans chaque fil (contrôlé dans ce fil le 30.12.2026) : V peut devoir l'autoriser une fois par fil. Pour l'éviter, un seul fil tient la télécommande et les autres lui passent les demandes.
-- Le temps entre la demande et l'écran : 1 à 2 secondes attendues dans le programme, plus le temps de Claude pour lire la demande et écrire. Pas encore mesuré.
+- Le temps entre la demande et l'écran : 1 à 2 secondes attendues dans le programme, plus le temps de Claude pour lire la demande et écrire. Mesuré sous Windows le 30.12.2026 : 1,2 à 2,1 secondes du dépôt à l'écran.
 
 ## Contrats et chaîne
 

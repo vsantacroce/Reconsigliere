@@ -41,7 +41,7 @@ Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré 
 - **La page d'une année remplace ses lignes et celles des années suivantes** (`lignes_de`) : passer seulement les lignes de l'année à `enregistrer` effacerait les suivantes.
   Les lignes finies avant l'année ne bougent jamais. `contenu` ne garde que l'année : une ligne de 2027 ne change ni les chiffres ni la copie vérifiée de 2026.
 - **Une fin au 31 décembre ou plus tard n'entre pas dans le calcul ni dans la copie vérifiée** de l'année : sinon un nouveau contrat au 1er janvier changerait l'année précédente déjà vérifiée. L'onglet montre quand même la vraie date (`avec_les_fins`), et l'Excel dit « pas avant le 31.12 ».
-- **`remettre`** annule une modification seulement si l'employé est encore tel qu'elle l'a laissé, et suit la même règle pour les années vérifiées.
+- **`remettre`** annule une modification seulement si l'employé est encore tel qu'elle l'a laissé. La fiche redevient identique (`brute`), même si elle date d'avant la 0.26.0. Il suit la même règle pour les années vérifiées.
 - **`verifiees`** est la seule fonction à utiliser pour calculer un salaire. `dus` montre aussi des données pas encore vérifiées : il ne sert qu'à comparer.
 - **Le choix d'un mois** est gardé avec la date de début du contrat (`choix`). Un contrat encore choisi pour un mois ne peut pas être enlevé ; un fichier dont le
   choix ne correspond à aucun contrat est déclaré illisible.
@@ -56,7 +56,7 @@ Les mêmes fichiers, quand tu enregistres dans la fenêtre. Un employé retiré 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/employes.py` (540 lignes)
+- **Fichier :** `src/reconsigliere/employes.py` (548 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
 - **Utilisé par :** [chaine](chaine.md), [impot_source](impot_source.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [pilote](pilote.md), [saisie_employe](saisie_employe.md), [salaires.bruts](salaires/bruts.md), [salaires.calcul](salaires/calcul.md), [salaires.paiements](salaires/paiements.md)
 - **Bibliothèques externes :** aucune
@@ -73,6 +73,7 @@ Fonctions et classes publiques :
 - `chemin`
 - `liste` : Les clés de tous les employés.
 - `lire` : {nom, contrats, impot, etat_civil, enfants, primes, choix} : toutes les années. Les dates sont écrites AAAA-MM-JJ.
+- `brute` : La fiche telle qu'elle est écrite dans le fichier, pour la remettre à l'identique.
 - `creer` : Ajoute un employé sans contrat. Rend sa clé.
 - `retirer` : Sort l'employé de la liste ; son fichier est gardé dans « retires ». Refusé si une de ses années est vérifiée.
 - `choix_de` : {« 3 » : début du contrat choisi pour mars} : les choix faits dans l'année, sans ceux qui en découlent.
@@ -89,7 +90,7 @@ Fonctions et classes publiques :
 - `depuis_texte` : L'inverse : « 16.3.2026 » → « 2026-03-16 », « 96'000 » → 96000.0. Case vide → None si c'est permis.
 - `essayer` : La page telle qu'elle serait après « Enregistrer », sans rien écrire.
 - `enregistrer` : Remplace ce que montre la page de l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
-- `remettre` : Annule une modification : remet `avant`, seulement si l'employé est encore tel que la modification l'a laissé (`apres`).
+- `remettre` : Annule une modification : remet `avant` (voir `brute`), seulement si l'employé est encore tel que la modification l'a laissé (`apres`).
 - `garder_pdf` : Copie le PDF dans le programme, sous son empreinte. Rend de quoi l'attacher à un contrat.
 - `pdf` : (chemin du PDF, problème). Un PDF modifié en dehors du programme est signalé et n'est pas montré.
 - `du_jour` : {employé : contenu actuel} de ceux qui ont un contrat cette année-là.

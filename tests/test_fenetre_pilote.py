@@ -11,6 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from employes_fictifs import contrat, verifier  # noqa: E402
 from reconsigliere import config, employes, telecommande, verification  # noqa: E402
+from reconsigliere.affichage import px  # noqa: E402
+from reconsigliere.banques import releve  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
 from test_fenetre_retour import ECRAN, Gestes  # noqa: E402
 
@@ -167,12 +169,38 @@ class Modifier(Cas):
         self.assertEqual((x["etat"], x["demande"]["mots"], len(x["changements"])), ("faite", "change-le", 1))
 
     def test_une_case_plus_bas_dans_la_page_devient_visible(self):
-        self.f.tk.geometry("1440x800")   # plus petite, la liste n'a plus de hauteur avec certaines polices
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
         self.changer({"faire": "ajouter", "section": "primes", "valeurs": {"mois": "11.2025", "montant": "1000"}})
         self.f.tk.update()
         case, toile = self.e.entrees["primes", 0, "montant"], self.e.grille_mois.master.master
         haut, bas = toile.winfo_rooty(), toile.winfo_rooty() + toile.winfo_height()
         self.assertTrue(haut <= case.winfo_rooty() < bas, f"case à {case.winfo_rooty()}, page visible de {haut} à {bas}, défilée à {toile.yview()}")
+
+    def test_les_douze_mois_restent_visibles_avec_la_bande(self):
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.changer({"faire": "changer", "section": "contrats", "ligne": 1, "champ": "salaire", "avant": "60000", "apres": "75000"},
+                     {"faire": "ajouter", "section": "contrats", "valeurs": {"debut": "01.07.2025", "salaire": "80000", "taux": "100"}})
+        self.f.tk.update()
+        toile = self.e.grille_mois.master.master
+        self.assertNotEqual(self.bande(), "")
+        self.assertLessEqual(self.e.grille_mois.winfo_reqheight(), toile.winfo_height())
+
+    def test_annuler_remet_le_fichier_a_l_identique(self):
+        """Une fiche d'avant la version 0.26.0 n'a ni choix ni vacances : elle les perd de nouveau."""
+        f = employes.chemin(PAUL)
+        ancienne = {k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if k != "choix"}
+        f.write_text(json.dumps(ancienne), encoding="utf-8")
+        self.salaire()
+        self.boutons()["Annuler"].invoke()
+        self.assertEqual(json.loads(f.read_text(encoding="utf-8")), ancienne)
+
+    def test_un_refus_ne_touche_pas_a_l_historique_des_verifications(self):
+        verifier(PAUL, 2025)
+        avant = sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))
+        self.assertEqual(self.salaire()["etat"], "refusée")
+        self.assertEqual(self.demander("retirer_employe", employe="Rossi Paul", mots="x")["etat"], "refusée")
+        self.assertEqual(sorted(config.DOSSIER_VERIFICATIONS.rglob("*")), avant)
+        self.assertEqual([x["etat"] for x in telecommande.lire_journal()], ["refusée", "refusée"])
 
     def test_annuler_remet_la_valeur_d_avant(self):
         self.salaire()
@@ -301,6 +329,43 @@ class Cadenas(Cas):
         self.assertEqual(self.verrou("deverrouiller", employe="Blanc Anne")["etat"], "refusée")
         self.assertEqual(self.demander("verrouiller", page="employes", mots="x", annee=2025)["etat"], "refusée")
         self.assertIn("pas encore", self.demander("verrouiller", page="annee", mots="x", annee=2025)["message"])
+
+    def test_dix_minutes_sans_reponse_annulent_la_question(self):
+        self.verrou()
+        self.p.regarder(datetime.now().astimezone() + timedelta(seconds=599))
+        self.assertIn("Verrouiller", self.boutons())
+        self.p.regarder(datetime.now().astimezone() + timedelta(seconds=601))
+        self.assertEqual((self.reponse("d-0001")["etat"], self.verifiee(), self.bande()), ("abandonnée", False, ""))
+
+    def mois(self, action, mois, **suite):
+        return self.demander(action, page="releve_bancaire", compte="ZKB-CHF", annee=2025, mois=mois, mots="verrouille jusqu'à novembre", **suite)
+
+    def verrouilles(self):
+        return [m for m in range(1, 13) if verification.etat(releve.page("ZKB-CHF", 2025, m)).verifiee]
+
+    def test_les_mois_du_releve_bancaire(self):
+        self.assertEqual((self.mois("verrouiller", 11)["etat"], self.verrouilles()), ("en attente", []))
+        self.assertEqual(self.bande(), "Verrouiller ZKB-CHF jusqu'à novembre 2025 ?")
+        self.boutons()["Verrouiller"].invoke()
+        self.assertEqual((self.verrouilles(), self.reponse("d-0001")["etat"]), (list(range(1, 12)), "faite"))
+        self.assertEqual(self.reponse("d-0001")["montre"]["mois_verrouilles"], list(range(1, 12)))
+        self.mois("deverrouiller", 11)
+        self.assertEqual(self.bande(), "Déverrouiller ZKB-CHF novembre 2025 ?")
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertEqual(self.verrouilles(), list(range(1, 11)))
+
+    def test_un_autre_mois_choisi_annule_la_question(self):
+        self.mois("verrouiller", 11)
+        self.f.banques.choisir_mois(3)
+        self.p.regarder()
+        self.assertEqual((self.reponse("d-0001")["etat"], self.verrouilles(), self.bande()), ("abandonnée", [], ""))
+
+    def test_un_mois_qui_ne_se_verrouille_pas(self):
+        self.assertIn("il faut", self.demander("verrouiller", page="releve_bancaire", compte="ZKB-CHF", annee=2025, mots="x")["message"])
+        self.assertEqual(self.mois("deverrouiller", 5)["etat"], "refusée")
+        self.assertIn("1 à 12", self.mois("verrouiller", 13)["message"])
+        self.assertIn("1 à 12", self.demander("montrer", page="employes", mois=3)["message"])
+        self.assertEqual(self.verrouilles(), [])
 
     def test_les_autres_pages(self):
         r = self.demander("verrouiller", page="impot_source", annee=2025, mots="verrouille l'impôt")

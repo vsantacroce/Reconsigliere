@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -107,11 +108,26 @@ def _raison(e: Etat) -> str:
             "Réessaie dans un instant.")
 
 
+_refus_notes = True
+
+
+@contextmanager
+def refus_ailleurs():
+    """Pendant une demande de la télécommande : un refus va dans sa trace, rien n'est écrit dans l'historique des vérifications."""
+    global _refus_notes
+    _refus_notes = False
+    try:
+        yield
+    finally:
+        _refus_notes = True
+
+
 def exiger_modifiable(page: str, demande: str, titre: str = "") -> None:
     """À appeler avant toute écriture. Le refus est noté dans le journal de la page. `titre` : la page, si le message ne suffit pas à la dire."""
     e = etat(page)
     if e.verrouillee:
-        _noter(page, REFUS, demande)
+        if _refus_notes:
+            _noter(page, REFUS, demande)
         raise PageVerrouillee(f"{titre} : {_raison(e)}" if titre else _raison(e))
 
 

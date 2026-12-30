@@ -50,19 +50,6 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.tag_configure("reste", foreground=bandeau_verification.ORANGE)
 
 
-def _defilement_discret(t: ttk.Treeview) -> None:
-    """La barre du bas ne prend de la place que si des colonnes dépassent."""
-    barre = next(w for w in t.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "horizontal")
-
-    def placer(debut: str, fin: str) -> None:
-        barre.set(debut, fin)
-        if float(debut) <= 0 and float(fin) >= 0.99:   # valeur fixe : les deux points du bord du tableau ne comptent pas
-            barre.grid_remove()
-        else:
-            barre.grid()
-    t.configure(xscrollcommand=placer)
-
-
 class OngletBanques:
     def __init__(self, parent, fenetre) -> None:
         self.f = fenetre
@@ -172,7 +159,7 @@ class OngletBanques:
         haut = ttk.Frame(parent)
         haut.grid(row=1, sticky="nsew")
         self.arbre_mois = onglet_etapes.tableau(haut, len(releve.MOIS))
-        _defilement_discret(self.arbre_mois)
+        onglet_etapes.defilement_discret(self.arbre_mois)
         _colonnes(self.arbre_mois, COLONNES_MOIS)
         self.arbre_mois.configure(selectmode="browse", style=tableaux.SERRE)
         self.arbre_mois.bind("<<TreeviewSelect>>", lambda _e: self._choisir_mois())
@@ -181,7 +168,7 @@ class OngletBanques:
         bas = ttk.Frame(parent)
         bas.grid(row=3, sticky="nsew")
         self.arbre_ecritures = onglet_etapes.tableau(bas, 8)
-        _defilement_discret(self.arbre_ecritures)
+        onglet_etapes.defilement_discret(self.arbre_ecritures)
         _colonnes(self.arbre_ecritures, COLONNES_ECRITURES)
 
     def _detailler(self, texte: str) -> None:
@@ -479,6 +466,15 @@ class OngletBanques:
                     "" if l["parent"] else jour(l["date"]), f"      {l['libelle']}" if l["parent"] else l["libelle"], chf(l["montant"]),
                     "" if l["parent"] else chf(l["solde"])])
         self._garder_choix(self.arbre_ecritures, remplir)
+
+    def choisir_mois(self, mois: int) -> bool:
+        """Faux si ce mois n'est pas dans la liste."""
+        if not any(m["mois"] == mois for m in self.mois):
+            return False
+        self.arbre_mois.selection_set(str(mois))
+        self.arbre_mois.see(str(mois))
+        self._choisir_mois()
+        return True
 
     def _verrouiller(self) -> None:
         m = self._mois()

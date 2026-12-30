@@ -67,8 +67,7 @@ class OngletEmployes:
         self.choix = ttk.Combobox(haut, state="readonly", width=7)
         self.choix.pack(side="left", padx=(6, 12))
         self.choix.bind("<<ComboboxSelected>>", lambda _e: self._changer_annee())
-        self.lbl_titre = ttk.Label(haut, style="Chemin.TLabel", text="")
-        self.lbl_titre.pack(side="left")
+        self.haut, self.nom_montre = haut, ""   # le nom est écrit en haut de la fenêtre
         self.btn_nouveau = ttk.Button(haut, text="+ Nouvel employé…", command=self._nouvel_employe)
         self.btn_nouveau.pack(side="right")
         self._construire_liste(parent)
@@ -167,15 +166,29 @@ class OngletEmployes:
 
     def _construire_page(self, parent) -> None:
         self.page_detail = ttk.Frame(parent)
-        self.bandeau = bandeau_verification.Bandeau(self.page_detail, self.f, bandeau_verification.Page(
+        self.bandeau = bandeau_verification.Bandeau(self.haut, self.f, bandeau_verification.Page(
             relire=self._relire, valeurs=employes.valeurs, actualiser=lambda: self._charger(garder_saisie=self._modifie()),
             exporter=employes.exporter, cause="Les données de l'employé ont changé"))
+        self.bandeau.place.pack_forget()   # sur la ligne du haut, quand un employé est ouvert : les douze mois ont besoin de la hauteur
         bas = ttk.Frame(self.page_detail)
         bas.pack(side="bottom", fill="x")
-        self.lbl_changements = ttk.Label(bas, text="", foreground=ORANGE_TEXTE, justify="left")
-        self.lbl_changements.pack(fill="x", anchor="w", pady=(4, 2))
-        self.f._texte_souple(self.lbl_changements)
+        # Une seule ligne pour les boutons, l'état et les changements : les douze mois ont besoin de la hauteur.
+        actions = ttk.Frame(bas)
+        actions.pack(fill="x", pady=(2, 2))
+        self.btn_enregistrer = ttk.Button(actions, text="Enregistrer", style="Verrou.TButton", command=self._enregistrer)
+        self.btn_enregistrer.pack(side="left")
+        self.btn_retirer = ttk.Button(actions, text="Retirer l'employé…", command=self._retirer_employe)
+        self.btn_retirer.pack(side="right", padx=(10, 0))
+        textes = ttk.Frame(actions)
+        textes.pack(side="left", fill="x", expand=True, padx=(10, 0))
+        self.lbl_etat = ttk.Label(textes, text="", justify="left")
+        self.lbl_etat.pack(fill="x", anchor="w")
+        self.lbl_changements = ttk.Label(textes, text="", foreground=ORANGE_TEXTE, justify="left")
+        self.lbl_changements.pack(fill="x", anchor="w")
+        for etiquette in (self.lbl_etat, self.lbl_changements):
+            self.f._texte_souple(etiquette)
         self.arbre = onglet_etapes.tableau(bas, 4)
+        onglet_etapes.defilement_discret(self.arbre)
         onglet_etapes.colonnes(self.arbre, [("À payer", "texte"), *((m, "chf") for m in employes.MOIS), ("Année", "chf")], etroites=True)
         corps = ttk.Frame(self.page_detail)
         corps.pack(fill="both", expand=True)
@@ -186,14 +199,6 @@ class OngletEmployes:
         gauche.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
         droite.grid(row=0, column=1, sticky="nsew")
 
-        actions = ttk.Frame(gauche)
-        actions.pack(side="bottom", fill="x", pady=(6, 0))
-        self.btn_enregistrer = ttk.Button(actions, text="Enregistrer", style="Grand.TButton", command=self._enregistrer)
-        self.btn_enregistrer.pack(side="left")
-        self.lbl_etat = ttk.Label(actions, text="", wraplength=px(400), justify="left")
-        self.lbl_etat.pack(side="left", padx=(10, 0))
-        self.btn_retirer = ttk.Button(actions, text="Retirer l'employé…", command=self._retirer_employe)
-        self.btn_retirer.pack(side="right")
         zone = ttk.Frame(gauche)
         zone.pack(fill="both", expand=True)
         dedans = self.f._page_defilante(zone, large=True)
@@ -282,7 +287,7 @@ class OngletEmployes:
 
     def employe_montre(self) -> str:
         """Le nom de l'employé ouvert, montré en haut de la fenêtre. Vide : la liste."""
-        return self.lbl_titre.cget("text") if self.employe else ""
+        return self.nom_montre if self.employe else ""
 
     def saisie_en_attente(self) -> bool:
         return self._modifie()
@@ -335,6 +340,8 @@ class OngletEmployes:
         self.page_liste.pack_forget()
         self.btn_nouveau.pack_forget()
         self.btn_retour.pack(side="left", padx=(0, 12), before=self.lbl_annee)
+        self.bandeau.place.pack(side="left", fill="x", expand=True)
+        self.haut.pack_configure(pady=0)   # le bandeau a déjà sa marge
         self.page_detail.pack(fill="both", expand=True)
         self._charger()
 
@@ -342,7 +349,9 @@ class OngletEmployes:
         if not self._quitter():
             return
         self.employe, self.donnees, self.saisie, self.enregistre = "", None, {}, {}
-        self.lbl_titre.configure(text="")
+        self.nom_montre = ""
+        self.bandeau.place.pack_forget()
+        self.haut.pack_configure(pady=(0, 8))
         self.page_detail.pack_forget()
         self.btn_retour.pack_forget()
         self.btn_nouveau.pack(side="right")
@@ -361,7 +370,7 @@ class OngletEmployes:
         except employes.FormatInconnu as e:
             erreur = str(e)
         nom = self.donnees["nom"] if self.donnees else self.employe
-        self.lbl_titre.configure(text=nom)
+        self.nom_montre = nom
         self.contenu = self.bandeau.montrer(employes.page(self.employe, self.annee), employes.titre(nom, self.annee), actuel, erreur)
         etat = self.bandeau.etat
         self.verrouillee = etat.verrouillee or bool(erreur)   # un fichier illisible ne doit pas être remplacé
@@ -686,7 +695,7 @@ class OngletEmployes:
         return employes.contenu(self.employe, employes.lire(self.employe), self.annee)
 
     def _retirer_employe(self) -> None:
-        if not messagebox.askyesno(TITRE, f"Retirer {self.lbl_titre.cget('text')} de la liste, pour toutes les années ? "
+        if not messagebox.askyesno(TITRE, f"Retirer {self.nom_montre} de la liste, pour toutes les années ? "
                                           "Son fichier est gardé dans le dossier « retires ».", parent=self.f.tk):
             return
         try:

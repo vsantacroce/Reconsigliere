@@ -30,7 +30,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
   les années. Une ligne finie avant l'année est enregistrée, mais se voit sur son année ; la page le dit.
 - **La page ne défile pas toute seule** quand une ligne est ajoutée ou retirée. Avant la 0.28.2 elle remontait, et la première ligne semblait supprimée avec la deuxième.
 - **Un choix égal au contrat normal du mois n'est pas gardé** : le mois continue ainsi de suivre le mois d'avant.
-- **Les douze mois tiennent dans une fenêtre de 1440 × 800** (à 100 %) : agrandir les lignes ou les titres du tableau oblige à le faire défiler. La ligne « Année » reste visible en bas ([tableaux](tableaux.md)).
+- **Les douze mois tiennent dans une fenêtre de 1440 × 800** (à 100 %), aussi avec la bande de Claude. C'est pour cela que le badge est sur la ligne du haut, et que les boutons, l'état et les changements partagent une seule ligne : agrandir les lignes ou les titres du tableau oblige à le faire défiler. La ligne « Année » reste visible en bas ([tableaux](tableaux.md)).
 - Quand le mois change, les chiffres s'affichent d'abord ; un PDF déjà montré n'est pas relu.
 - **La molette de la souris ne change aucun menu** : elle fait défiler la page. Sans cela, un contrat changerait sans que tu le voies.
 - **La fin d'un contrat qui dépasse l'année** (31 décembre ou plus tard) n'est pas dans la copie vérifiée. La colonne « Fin » et la case la lisent dans le fichier :
@@ -48,7 +48,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (742 lignes)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (751 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [saisie_employe](saisie_employe.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
