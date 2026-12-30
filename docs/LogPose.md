@@ -80,7 +80,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
 - **Dans quel but** : Dicter les corrections de banque et les taux sans les saisir, et les voir changer.
 - **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D117 et D118.
-- **Non vérifié / reste à faire** : L'aperçu sous Windows et l'accord de V pour installer. Les autres onglets restent à faire.
+- **Non vérifié / reste à faire** : Un premier aperçu sous Windows a donné trois corrections, à revoir sous Windows : question inutile dans Assurances, message de refus, hauteur du Relevé bancaire. Puis l'accord de V pour installer. Les autres onglets restent à faire.
 
 ## LP-0060 — Les versements aux employés, sur fond vert et par employé · 30.12.2026
 

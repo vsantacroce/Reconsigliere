@@ -3,6 +3,7 @@
 import json
 import sys
 import unittest
+from unittest import mock
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -322,6 +323,10 @@ class Banques(Cas):
                 self.assertEqual((r["etat"], self.lots()), ("refusée", []))
         self.assertEqual(self.demander("corriger_banque", compte=self.COMPTE, annee=2025, mots="x", changements=[{"numero": 3}])["etat"], "refusée")
 
+    def test_le_refus_dit_ce_que_v_voit(self):
+        r = self.corriger(("3", "partenaire", "Autre SA", "X"))
+        self.assertIn(f"affichée est « {self.ligne('3')['partenaire']} » et non « Autre SA »", r["message"])
+
     def test_accepter_une_proposition(self):
         journal.ecrire(self.COMPTE, 2025, [{"numero": "3", "champ": "categorie", "ancienne": "", "nouvelle": "Loyer", "etat": "proposé", "motif": "x"}],
                        "Reconsigliere", "")
@@ -367,6 +372,7 @@ class Banques(Cas):
                     self.assertTrue(page == "banques" or b.arbre_mois.bbox("12"))
 
     def test_par_employe(self):
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")   # sinon le nom du haut est coupé sur un petit écran
         self.corriger(("3", "note", "", "x"))   # V était dans Travail
         r = self.demander("montrer", page="banques", annee=2025, employe="Exemple Alice")
         self.assertEqual((r["etat"], r["message"], r["montre"]["vue"]), ("faite", "", "employes"))
@@ -500,8 +506,9 @@ class Assurances(Cas):
 
     def proposition(self):
         """Une page jamais enregistrée : elle montre les taux repris du classeur de paie."""
-        self.deverrouiller()
-        assurances.chemin("ac", 2025).unlink()
+        if verification.etat(assurances.page("ac", 2025)).verifiee:
+            self.deverrouiller()
+        assurances.chemin("ac", 2025).unlink(missing_ok=True)
         self.demander("montrer", page="salaires/assurances", assurance="ac", annee=2025)
         self.assertTrue(self.a._modifie())
 
@@ -511,6 +518,23 @@ class Assurances(Cas):
             with self.subTest(page):
                 self.assertEqual(self.demander("montrer", page=page, annee=2025)["etat"], "faite")
         self.question.askyesno.assert_not_called()
+
+    def test_une_proposition_se_quitte_sans_question(self):
+        for geste in (self.a.fermer, lambda: self.f.choix_annee.choisir(2026), lambda: self.lateral(8), self.f._demander_fermeture):
+            with self.subTest(geste):
+                self.proposition()
+                with mock.patch.object(self.f, "_fermer") as fermer:
+                    self.clic(geste)
+                self.question.askyesno.assert_not_called()
+        fermer.assert_called_once()
+
+    def test_ce_que_v_a_ecrit_sur_une_proposition_se_quitte_avec_une_question(self):
+        self.proposition()
+        self.a.vars["AC SAL"].set("9")
+        self.question.askyesno.return_value = False
+        self.a.fermer()
+        self.question.askyesno.assert_called_once()
+        self.assertEqual(self.a.vars["AC SAL"].get(), "9")
 
     def test_ce_que_v_tape_sur_une_proposition_n_est_jamais_touche(self):
         self.proposition()

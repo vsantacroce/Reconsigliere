@@ -126,7 +126,7 @@ class Pilote:
     def _en_saisie(self):
         """La page qui a des cases pas enregistrées, affichée ou non."""
         a = self.f.salaires.assurances
-        return self.f.employes if self.f.employes._modifie() else a if a.saisie_de_v() else None
+        return self.f.employes if self.f.employes.saisie_en_attente() else a if a.saisie_en_attente() else None
 
     def empeche(self) -> str:
         """Pourquoi Claude ne doit toucher à rien maintenant. Vide : la place est libre."""
@@ -616,10 +616,12 @@ class Pilote:
         for b in self.boutons:
             b.pack(side="left", padx=px(4))
         self.bande.pack(fill="x", pady=(0, 2), before=self.place)
+        self.f.banques.partager(True)
         self.lieu_bande = navigation.lieu(self.f)
 
     def cacher(self) -> None:
         self.bande.pack_forget()
+        self.f.banques.partager(False)
         self.lieu_bande = None
 
 

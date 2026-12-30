@@ -16,7 +16,7 @@ Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à
 
 ## Ce qui casse si on le change
 
-- **`corriger` essaie tout le lot avant d'écrire** : un seul changement impossible et rien n'est déposé. La valeur d'avant est celle affichée, aussi quand c'est le nom donné par la banque.
+- **`corriger` essaie tout le lot avant d'écrire** : un seul changement impossible et rien n'est déposé. La valeur d'avant est celle affichée, aussi quand c'est le nom donné par la banque ; si elle est fausse, le refus dit ce que l'écran montre.
 - **`annuler_lot`** remet toutes les lignes de la demande, ou aucune si l'une d'elles a changé depuis.
 
 - **Champs modifiables** (`CHAMPS`) : libellé corrigé, partenaire, catégorie, sous-catégorie, employé, mois concerné, note. Y ajouter un montant ou une date permettrait de fausser les chiffres de la banque.
@@ -33,7 +33,7 @@ Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/travail.py` (206 lignes)
+- **Fichier :** `src/reconsigliere/banques/travail.py` (209 lignes)
 - **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [config](../config.md), [verification](../verification.md)
 - **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.par_employe](par_employe.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
 - **Bibliothèques externes :** aucune

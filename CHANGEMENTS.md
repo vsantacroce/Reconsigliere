@@ -7,7 +7,8 @@
 - Assurances : les taux, un taux changé en cours d'année, les employés de la LPP et le PDF. Les cases changées sont entourées de bleu.
 - « Annuler » remet tout ce qu'une demande a changé. Un relevé ajouté ne s'annule pas.
 - Une page verrouillée n'est pas modifiée. Si une seule valeur est refusée, rien ne change.
-- Assurances : une page qui montre les taux repris du classeur de paie se quitte sans question tant que tu n'y as rien écrit.
+- Assurances : une page qui montre les taux repris du classeur de paie se quitte sans question tant que tu n'y as rien écrit, aussi par la croix ou en changeant d'année.
+- Relevé bancaire : quand la bande de Claude est affichée, les écritures du mois gardent au moins cinq lignes visibles en plein écran.
 
 ## 0.34.0 — les versements aux employés, sur fond vert et par employé
 

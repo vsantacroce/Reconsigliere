@@ -136,11 +136,14 @@ def corriger(compte: str, annee: int, changements: list[dict], demande: str, nom
         # Le nom donné par la banque est affiché sans être une correction : pour le journal, la case est encore vide.
         ancienne = montree if etat else ""
         avant, apres = x["avant"].strip(), x["apres"].strip()
+        if connue and avant != montree:
+            raise CorrectionRefusee(f"N° {numero}, {CHAMPS[champ].lower()} : la valeur affichée est « {montree or 'vide'} » et non « {avant or 'vide'} ». "
+                                    "Rien n'a été changé.")
         if connue and apres == montree and (etat == VALIDE or not apres):
             raise CorrectionRefusee(f"N° {numero}, {CHAMPS[champ].lower()} : c'est déjà « {montree or 'vide'} ». Rien n'a été changé.")
         if montree and not etat and not apres:
             raise CorrectionRefusee(f"N° {numero} : « {montree} » est le nom donné par la banque, il ne peut pas être vidé. Rien n'a été changé.")
-        lot.append({"numero": numero, "champ": champ, "ancienne": ancienne if avant == montree else avant, "nouvelle": apres,
+        lot.append({"numero": numero, "champ": champ, "ancienne": ancienne, "nouvelle": apres,
                     "etat": VALIDE, "motif": "dicté"})
         faits.append({"numero": numero, "champ": champ, "avant": montree, "apres": apres, "etat_avant": etat})
     lots, _illisibles = journal.lire(compte, annee)

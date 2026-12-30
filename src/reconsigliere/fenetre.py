@@ -805,7 +805,7 @@ class Fenetre:
                 if not messagebox.askyesno(TITRE, f"Cette petite fenêtre n'est pas enregistrée. {question}", parent=w):
                     return
         for onglet, page in (("employes", self.employes), ("salaires", self.salaires.assurances)):
-            if page._modifie():
+            if page.saisie_en_attente():
                 if onglet == "salaires":
                     self.salaires.v_page.set(onglet_salaires_module.ASSURANCES)
                 self.montrer_onglet(onglet)

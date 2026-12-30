@@ -167,7 +167,7 @@ class OngletAssurances:
     def poser_annee(self, annee: int) -> None:
         """L'assurance ouverte passe à cette année. Une saisie pas enregistrée garde la page et son année."""
         self.choisie = annee
-        if self.cle and annee != self.annee and not self._modifie():
+        if self.cle and annee != self.annee and not self.saisie_en_attente():
             self.ouvrir(self.cle, annee)
 
     def lieu(self) -> tuple:
@@ -187,14 +187,12 @@ class OngletAssurances:
         if lieu == self.lieu():
             return
         if self.cle:
-            if not self.saisie_de_v():
-                self.saisie = self.enregistre   # une proposition que V n'a pas touchée se quitte sans question
             self.fermer()
         if lieu:
             self.ouvrir(*lieu)
 
     def _quitter(self, question: str = "Quitter quand même la page ?") -> bool:
-        return not self._modifie() or messagebox.askyesno(TITRE, f"Ce qui est dans les cases n'est pas enregistré. {question}", parent=self.f.tk)
+        return not self.saisie_en_attente() or messagebox.askyesno(TITRE, f"Ce qui est dans les cases n'est pas enregistré. {question}", parent=self.f.tk)
 
     def fermer(self) -> None:
         if not self._quitter():
@@ -219,7 +217,7 @@ class OngletAssurances:
     def _modifie(self) -> bool:
         return bool(self.cle) and not self.verrouillee and self.saisie != self.enregistre
 
-    def saisie_de_v(self) -> bool:
+    def saisie_en_attente(self) -> bool:
         """V a écrit dans les cases. Une proposition reprise du classeur de paie n'est pas une saisie."""
         return self._modifie() and self.saisie != self.depart
 

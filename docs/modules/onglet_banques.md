@@ -30,6 +30,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 ## Ce qui casse si on le change
 
 - **`montrer_lignes`** sert à la télécommande : elle choisit la ligne corrigée ou demandée, dans Travail ou dans le relevé, et retire un filtre qui la cacherait. L'affichage des lignes ne change pas.
+- **`partager`** : sous la bande de Claude, les écritures du mois gardent cinq lignes entières et ce sont les mois qui défilent. Sans la bande, les douze mois passent d'abord. Le détail de l'écriture choisie tient sur une ligne pour la même raison.
 - **`choisir_employe`** sert à la télécommande : elle ouvre « Par employé » sur une personne. Son nom s'écrit en haut, à côté de l'année (`employe_montre`).
 - **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
@@ -46,7 +47,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (805 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (818 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

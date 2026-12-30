@@ -18,6 +18,7 @@ TITRE = "Banques"
 TOUS = "Tous les comptes"
 TOUS_ETATS = "Toutes les lignes"
 SURVEILLER_MS = 3000
+LIGNES_SOUS_LA_BANDE = 5
 EMPLOYES = "employes"   # dans Travail : les versements réunis par employé
 VUES = [("ecritures", "Toutes les écritures"), (EMPLOYES, "Par employé")]
 PAGES = [("releve", "Relevé bancaire"), ("travail", "Travail"), ("historique", "Historique")]
@@ -521,6 +522,17 @@ class OngletBanques:
         self._choisir_mois()
         return True
 
+    def partager(self, bande: bool) -> None:
+        """La bande de Claude prend de la hauteur : les écritures du mois gardent alors quelques lignes entières, et ce sont les mois qui défilent."""
+        page, voulu = self.pages["releve"], px(90)
+        if bande:
+            self.f.tk.update_idletasks()
+            tableaux_ouverts = [a.master for a in (self.arbre_mois, self.arbre_ecritures)]
+            ligne = ttk.Style(self.f.tk).lookup("Treeview", "rowheight") or px(24)
+            place = sum(c.winfo_height() for c in tableaux_ouverts) - px(110)   # les mois gardent leur minimum
+            voulu = max(voulu, min(int(ligne) * (LIGNES_SOUS_LA_BANDE + 1) + px(12), place))   # une ligne de plus pour les titres
+        page.rowconfigure(3, minsize=voulu)
+
     def lignes_choisies(self) -> list[dict]:
         arbre = self._arbre_des_lignes()
         return [{"numero": n, "date": arbre.set(n, 1 if arbre is self.arbre_travail else 0)} for n in arbre.selection()] if arbre else []
@@ -546,6 +558,7 @@ class OngletBanques:
     def voir_lignes_choisies(self) -> None:
         """À refaire quand la bande de Claude a pris de la hauteur au tableau. Une deuxième fois quand le détail de la ligne est écrit en bas."""
         self._voir()
+        self.partager(self._arbre_des_lignes() is self.arbre_ecritures)
         self.f.tk.after(50, self._voir)  # valeur fixe : le temps que Tk annonce la ligne choisie
 
     def _voir(self) -> None:
@@ -585,7 +598,7 @@ class OngletBanques:
         l = next((l for l in m["ecritures"] if choix and l["numero"] == choix[0]), None) if m else None
         if l:
             suite = [f"{titre} : {l[c]}" for titre, c in (("Contrepartie", "contrepartie"), ("Référence", "reference")) if l[c] and l[c] != l["libelle"]]
-            self._detailler("\n".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
+            self._detailler("  ·  ".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
 
     # ------------------------------------------------------------ versements par employé
 

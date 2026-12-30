@@ -140,6 +140,21 @@ class TestTailles(Onglet):
             for bouton in self.o.choix_vue.winfo_children()[:2]:
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
 
+    def test_sous_la_bande_de_claude_les_ecritures_gardent_des_lignes_entieres(self):
+        self.ouvrir_zkb()
+        self.taille_du_pc(2880, 1640)
+        self.f.pilote.montrer_bande("Claude a affiché cette page.", [])
+        self.tk.update()
+        self.assertGreaterEqual(len(self.entieres(self.o.arbre_ecritures)), 5)
+        self.o.arbre_ecritures.selection_set("3")
+        self.tk.update()
+        self.assertGreaterEqual(len(self.entieres(self.o.arbre_ecritures)), 5)
+        self.f.pilote.cacher()
+        self.o.arbre_ecritures.selection_set(())
+        self.o._detailler("")
+        self.tk.update()
+        self.assertEqual(len(self.entieres(self.o.arbre_mois)), 12)   # sans la bande, les douze mois passent d'abord
+
     def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
         from tkinter import font
         from reconsigliere import tableaux

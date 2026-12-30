@@ -169,7 +169,7 @@ class OngletSalaires:
         return self.v_page.get() != ASSURANCES or a.laisser((a.cle, annee))
 
     def saisie_en_attente(self) -> bool:
-        return self.v_page.get() == ASSURANCES and self.assurances._modifie()
+        return self.v_page.get() == ASSURANCES and self.assurances.saisie_en_attente()
 
     def employe_montre(self) -> str:
         """Le nom de l'employé ouvert dans l'étape affichée, montré en haut de la fenêtre."""
