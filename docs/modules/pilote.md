@@ -19,6 +19,7 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 ## Ce qui casse si on le change
 
 - **Le cadenas** : `_valider` n'est appelé que par le bouton de la bande. L'appeler depuis une demande verrouillerait sans V, et le vert ne voudrait plus dire « vérifié par V ».
+- **Le bouton de la page** répond aussi à la question : si V verrouille ou ouvre depuis la page pendant qu'elle attend, elle se ferme avec la réponse « par V ».
 - **Impôt à la source** : une demande sans mois est refusée, sinon elle verrouillerait l'année entière avec le mois en cours. Verrouiller prend aussi les mois ouverts d'avant.
 - **Relevé bancaire** : la question vaut pour un compte et un mois. Verrouiller prend aussi les mois ouverts d'avant, comme le bouton ; déverrouiller n'ouvre qu'un mois. Choisir un autre mois annule la question.
 - **Les pages de Salaires** qu'une demande peut ouvrir sur un employé sont dans `DETAILS`, avec le nom de leur contrat : « salaires/paye » pour 4. Fiches et payé.

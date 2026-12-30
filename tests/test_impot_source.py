@@ -601,12 +601,24 @@ class TestOnglet(Dossier):
     def test_verrouiller_jusqu_a_novembre_laisse_decembre_ouvert(self):
         self._jour(2026, 12, 30)
         self._preparer()
-        self.assertEqual((self.o.btn_mois.cget("text"), self.o.bandeau.btn_action.winfo_manager()), ("Verrouiller jusqu'à novembre", ""))
+        self.assertEqual((self.o.btn_mois.cget("text"), self.o.choix_mois.get(), self.o.bandeau.btn_action.winfo_manager()), ("Verrouiller jusqu'à", "novembre", ""))
         self.o.btn_mois.invoke()
         self.assertEqual(list(impot_source.verrous(2026)), list(range(1, 12)))
         self.assertEqual((self.o.bandeau.badge.cget("text"), self.o.btn_mois.winfo_manager()), ("À VÉRIFIER : 11 mois sur 12", ""))
         self.assertEqual([self.couleur("employe-a", m) for m in (1, 11, 12)], [bandeau.VERT, bandeau.VERT, "#8fb4f0"])
         self.assertEqual(bandeau.messagebox.mock_calls, [])
+
+    def test_choisir_octobre(self):
+        self._jour(2026, 12, 30)
+        self._preparer()
+        self.o.choix_mois.set("octobre")
+        self.o.choix_mois.event_generate("<<ComboboxSelected>>")
+        self.assertEqual(impot_source.verrous(2026), {})                # choisir ne verrouille pas
+        self.o.actualiser()
+        self.assertEqual(self.o.choix_mois.get(), "octobre")            # la page se réaffiche : le choix reste
+        self.o.btn_mois.invoke()
+        self.assertEqual(list(impot_source.verrous(2026)), list(range(1, 11)))
+        self.assertEqual((self.o.choix_mois.get(), self.o.choix_mois.cget("values")), ("novembre", ("novembre",)))
 
     def test_un_clic_ferme_et_un_clic_ouvre(self):
         self._preparer()

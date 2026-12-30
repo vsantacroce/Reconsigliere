@@ -84,7 +84,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 ## LP-0072 — L'impôt à la source verrouillé par mois · 30.12.2026
 
 - **Type** : demande + commit
-- **Ce qu'on a fait** : Dans Salaires, 3. Impôt à la source, chaque mois a son cadenas, pour tous les employés du tableau (0.42.0, D134). Un bouton verrouille d'un coup tous les mois terminés.
+- **Ce qu'on a fait** : Dans Salaires, 3. Impôt à la source, chaque mois a son cadenas, pour tous les employés du tableau (0.42.0, D134). Un bouton verrouille d'un coup les mois terminés, jusqu'à celui choisi. Une question de la télécommande se ferme quand V verrouille avec le bouton de la page.
 - **Pourquoi** : Le verrou prenait toute l'année, donc aussi décembre, qui n'était pas terminé.
 - **Dans quel but** : Verrouiller janvier à novembre, et laisser décembre ouvert.
 - **Preuves** : Essais dans `tests/test_impot_source.py` et `tests/test_fenetre_pilote.py`, sur des employés inventés. Aucun contrat de page ne change.

@@ -604,6 +604,26 @@ class Cadenas(Cas):
         self.boutons()["Déverrouiller"].invoke()
         self.assertEqual((self.verifiee(), self.reponse("d-0002")["etat"]), (False, "faite"))
 
+    def test_le_bouton_de_la_page_repond_a_la_question(self):
+        self.verrou()
+        verification.verifier(employes.page(PAUL, 2025), employes.du_jour(2025)[PAUL])   # ce que fait le bouton de la page
+        self.p.regarder()
+        r = self.reponse("d-0001")
+        self.assertEqual((r["etat"], r["message"], self.bande()), ("faite", "Verrouillé par V avec le bouton de la page.", ""))
+        self.verrou("deverrouiller")
+        verification.revoquer(employes.page(PAUL, 2025))
+        self.p.regarder()
+        self.assertEqual((self.reponse("d-0002")["etat"], self.reponse("d-0002")["message"][:12]), ("faite", "Déverrouillé"))
+
+    def test_verrouiller_seulement_le_dernier_mois_ne_repond_pas_a_jusqu_a(self):
+        self.demander("verrouiller", page="impot_source", annee=2025, mois=11, mots="x")
+        self.f.impot_source.basculer(11)
+        self.p.regarder()
+        self.assertEqual((self.reponse("d-0001")["etat"], "Verrouiller" in self.boutons()), ("en attente", True))
+        self.f.impot_source.btn_mois.invoke()   # le reste, avec le bouton de la page
+        self.p.regarder()
+        self.assertEqual(self.reponse("d-0001")["etat"], "faite")
+
     def test_non_ou_une_autre_page_annule(self):
         self.verrou()
         self.boutons()["Non"].invoke()

@@ -92,6 +92,10 @@ class Pilote:
             self.occupe = False
 
     def _suivre(self, maintenant: datetime) -> None:
+        if self.question and self.question["cadenas"].verifiee() == self.question["fermer"]:   # V a répondu avec le bouton de la page
+            q, self.question = self.question, None
+            self.cacher()
+            self._dire_fait(q, f"{'Verrouillé' if q['fermer'] else 'Déverrouillé'} par V avec le bouton de la page.")
         if self.lieu_bande is not None and navigation.lieu(self.f) != self.lieu_bande and not self.attente:
             if self.question:
                 self._abandonner_question("V est allé sur une autre page.")
@@ -610,9 +614,9 @@ class Pilote:
         o = self.f.impot_source
         if o.tableau is None:
             return None
-        annee, page = o._annee(), impot_source.page_du_mois(o._annee(), mois)
+        annee, demandes = o._annee(), range(1, mois + 1) if fermer else [mois]
         titre = f"{CONTRATS['impot_source'].titre}, {'jusqu\'à ' if fermer else ''}{impot_source.MOIS_ENTIERS[mois - 1]} {annee}"
-        return Cadenas(titre, (o.tableau.get("alertes") or []), verifiee=lambda: verification.etat(page).verifiee,
+        return Cadenas(titre, (o.tableau.get("alertes") or []), verifiee=lambda: all(verification.etat(impot_source.page_du_mois(annee, m)).verifiee for m in demandes),
                        empeche=lambda: "l'année entière est verrouillée." if o.bandeau.etat.verrouillee else "",
                        agir=(lambda: o._verrouiller(o._ouverts(mois))) if fermer else (lambda: o.basculer(mois)))
 
@@ -646,8 +650,11 @@ class Pilote:
         if c.verifiee() != q["fermer"]:
             self._finir(q["demande"], REFUSEE, "Le programme a refusé : la raison est affichée à V.")
             return
+        self._dire_fait(q, "V a validé dans le programme.")
+
+    def _dire_fait(self, q: dict, message: str) -> None:
         etats = ("déverrouillée", "verrouillée") if q["fermer"] else ("verrouillée", "déverrouillée")
-        self._finir(q["demande"], FAITE, "V a validé dans le programme.", [{"quoi": c.titre, "avant": etats[0], "apres": etats[1]}])
+        self._finir(q["demande"], FAITE, message, [{"quoi": q["cadenas"].titre, "avant": etats[0], "apres": etats[1]}])
 
     def _refuser(self) -> None:
         q, self.question = self.question, None

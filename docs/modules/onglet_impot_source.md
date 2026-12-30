@@ -13,7 +13,7 @@ Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'ann�
   différents, et pourquoi rien n'est vert. Un bouton ouvre ses contrats.
 - **Tableau complet** : cinq lignes par employé (PBI, PNR, IS, barème, Cor), le total de l'année après décembre, toujours visible, et celui de tous les employés.
 
-Au-dessus : le total de l'impôt de l'année, les totaux à vérifier et le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)). « Verrouiller jusqu'à … » verrouille tous les mois terminés, sans question.
+Au-dessus : le total de l'impôt de l'année, les totaux à vérifier et le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)). « Verrouiller jusqu'à » verrouille d'un clic les mois ouverts jusqu'au mois choisi à côté : le dernier mois terminé, sauf si tu en choisis un autre.
 Une année verrouillée en entier avant la version 0.42.0 garde son bouton « Déverrouiller » ; ses cadenas par mois reviennent ensuite. « Journal de la page » réunit les événements de l'année et de ses mois. Deux boutons ouvrent le fichier
 Excel de l'année et son dossier.
 

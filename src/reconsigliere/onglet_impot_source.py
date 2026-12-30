@@ -52,7 +52,10 @@ class OngletImpotSource:
             cause="Le tableau a changé"))
         self.fermes: dict[int, verification.Etat] = {}     # les mois verrouillés de l'année montrée
         self.cadenas: dict[int, tk.Label] = {}
-        self.btn_mois = ttk.Button(self.bandeau.badge.master, text="", style="Verrou.TButton", compound="left", command=self._verrouiller_les_finis)
+        self.btn_mois = ttk.Button(self.bandeau.badge.master, text="", style="Verrou.TButton", compound="left", command=self._verrouiller_jusqu_a)
+        self.choix_mois = ttk.Combobox(self.bandeau.badge.master, state="readonly", width=10)   # le dernier mois à verrouiller
+        self.mois_voulu: tuple | None = None               # (année, mois) choisi par V, gardé si la page se réaffiche avant son clic
+        self.choix_mois.bind("<<ComboboxSelected>>", lambda _e: self._choisir_mois())
         self.bandeau.btn_journal.configure(command=self._journal)
         self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=px(960), justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
@@ -196,8 +199,9 @@ class OngletImpotSource:
         return [m for m, _nom in enumerate(impot_source.MOIS, 1) if m <= jusqu_a and m not in self.fermes]
 
     def _montrer_boutons(self) -> None:
-        """Une année verrouillée en entier garde son bouton. Sinon : un cadenas par mois, et un bouton pour tous les mois finis."""
+        """Une année verrouillée en entier garde son bouton. Sinon : un cadenas par mois, et un bouton pour les mois finis, jusqu'à celui choisi."""
         self.btn_mois.pack_forget()
+        self.choix_mois.pack_forget()
         entiere = self.bandeau.etat.verrouillee
         self.bandeau.nommer("", cacher=not entiere)
         if entiere or self.tableau is None:
@@ -207,10 +211,13 @@ class OngletImpotSource:
         if self.fermes:
             etat = chaine.Chaine().etat_page(impot_source.page(annee))
             bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{len(self.fermes)} mois sur {len(impot_source.MOIS)}"))
-        if self._ouverts(fini):
-            self.btn_mois.configure(text=f"Verrouiller jusqu'à {impot_source.MOIS_ENTIERS[fini - 1]}",
-                                    image=cadenas.image(self.btn_mois, True, bandeau_verification.GRIS))
+        if ouverts := self._ouverts(fini):
+            self.choix_mois.configure(values=[impot_source.MOIS_ENTIERS[m - 1] for m in ouverts])
+            voulu = self.mois_voulu[1] if self.mois_voulu and self.mois_voulu[0] == annee and self.mois_voulu[1] in ouverts else ouverts[-1]
+            self.choix_mois.set(impot_source.MOIS_ENTIERS[voulu - 1])
+            self.btn_mois.configure(text="Verrouiller jusqu'à", image=cadenas.image(self.btn_mois, True, bandeau_verification.GRIS))
             self.btn_mois.pack(side="left", padx=(12, 0), before=self.bandeau.btn_journal)
+            self.choix_mois.pack(side="left", padx=(4, 4), before=self.bandeau.btn_journal)
 
     def _poser_cadenas(self, titres: list[tk.Label], etats: chaine.Chaine) -> None:
         if self.bandeau.etat.verrouillee:
@@ -229,8 +236,12 @@ class OngletImpotSource:
         else:
             self._verrouiller([mois])
 
-    def _verrouiller_les_finis(self) -> None:
-        self._verrouiller(self._ouverts(impot_source.dernier_mois_fini(self._annee())))
+    def _choisir_mois(self) -> None:
+        self.mois_voulu = self._annee(), impot_source.MOIS_ENTIERS.index(self.choix_mois.get()) + 1
+        self.choix_mois.selection_clear()
+
+    def _verrouiller_jusqu_a(self) -> None:
+        self._verrouiller(self._ouverts(impot_source.MOIS_ENTIERS.index(self.choix_mois.get()) + 1))
 
     def _verrouiller(self, les_mois: list[int]) -> None:
         self._essayer(lambda: impot_source.verrouiller(self._annee(), les_mois, self.tableau))
