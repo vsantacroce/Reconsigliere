@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from .. import verification
+from .. import config, verification
 from . import journal, officiel
 from .lecteurs import lire_montant, normaliser
 
@@ -166,6 +166,25 @@ def _deposer_l_inverse(compte: str, annee: int, faits: list[dict], demande: str)
     journal.ecrire(compte, annee, [
         {"numero": h["numero"], "champ": h["champ"], "ancienne": h["nouvelle"], "nouvelle": h["ancienne"], "etat": h["etat_avant"],
          "motif": f"Annulation du changement du {h['le']:%d.%m.%Y à %H:%M}", "annule": [h["lot"], h["rang"]]} for h in faits], "V", demande)
+
+
+def versements_employes(lignes: list[dict]) -> set[str]:
+    """Les numéros des versements envoyés aux employés : classés en salaires, ou avec un employé, ou pas encore classés mais nommés « salary »
+    par la banque. Le total d'un paiement groupé en fait partie si tous ses détails en sont."""
+    totaux, details = {l["numero"]: l for l in lignes}, {}
+    for l in lignes:
+        if l["parent"]:
+            details.setdefault(l["parent"], []).append(l["numero"])
+
+    def verse(l: dict) -> bool:
+        if (l["montant"] or 0) >= 0:
+            return False
+        if l["employe"] or l["categorie"]:
+            return bool(l["employe"]) or normaliser(l["categorie"]).startswith(config.CATEGORIE_SALAIRES)
+        return normaliser(totaux.get(l["parent"], l)["libelle"]).startswith(config.LIBELLE_SALAIRE)
+
+    trouves = {l["numero"] for l in lignes if l["numero"] not in details and verse(l)}
+    return trouves | {total for total, siens in details.items() if trouves.issuperset(siens)}
 
 
 def filtrer(lignes: list[dict], etat: str = "", recherche: str = "") -> list[dict]:

@@ -32,6 +32,7 @@ Rien directement : les vérifications passent par [verification](verification.md
 ## Ce qui casse si on le change
 
 - **`deja_demande`** saute la question du bouton, seulement quand V vient d'y répondre dans la bande de Claude ([pilote](pilote.md)). Tous les contrôles restent. `fenetre.bandeaux` garde chaque badge pour le retrouver.
+- **Une seule exception**, choisie par V : le fond vert clair des versements aux employés dans Banques. Le contrôle l'accepte comme fond, dans cette page seulement.
 - **`VERT` ne s'utilise pas ailleurs** : `outils/contrats.py` refuse une couleur verte ou une coche écrite dans un autre module. Deux chiffres égaux, un contrôle
   automatique juste ou une case remplie ne sont pas des vérifications : ils prennent une autre couleur.
 - **La relecture juste avant de vérifier** : si le fichier a changé depuis l'affichage, rien n'est vérifié. La retirer permettrait de certifier

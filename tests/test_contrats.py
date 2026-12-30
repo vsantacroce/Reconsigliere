@@ -134,6 +134,15 @@ def problemes(): return []
         self.ecrire("src/reconsigliere/b.py", "from . import a\nc = ('#1d4ed8', '#f2f4f7', '#b35900', 'VERT')\n")
         self.assertEqual(controle.verifier(self.d), [])
 
+    def test_seul_fond_vert_accepte_par_v(self):
+        """Le fond des versements aux employés, dans Banques. La même couleur en texte ou ailleurs reste refusée."""
+        self.ecrire("src/reconsigliere/onglet_banques.py", 't.tag_configure("employe", background="#c9efd3")\n')
+        self.assertFalse([p for p in controle.verifier(self.d) if "#c9efd3" in p])
+        self.ecrire("src/reconsigliere/onglet_banques.py", 't.tag_configure("employe", foreground="#c9efd3")\n')
+        self.signale("onglet_banques.py:1 : « #c9efd3 »")
+        self.ecrire("src/reconsigliere/b.py", 'from . import a\nc = dict(background="#c9efd3")\n')
+        self.signale("b.py:2 : « #c9efd3 »")
+
     def test_contrat_change_sans_accord(self):
         self.ecrire("src/reconsigliere/contrats.py", self.CONTRATS.replace('sorties=("x",)', 'sorties=("x", "y")'))
         controle.main(["--racine", str(self.d)])

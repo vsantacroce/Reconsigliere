@@ -350,6 +350,29 @@ class Banques(Cas):
         self.corriger(("3", "categorie", "", "Loyer"))
         self.assertEqual(self.f.banques.arbre_travail.selection(), ("3",))
 
+    def test_aller_a_une_ligne_ou_a_une_date(self):
+        b = self.f.banques
+        for page, arbre in (("banques", b.arbre_travail), ("releve_bancaire", b.arbre_ecritures)):
+            for ou, attendu in (({"ligne": "3"}, ("3",)), ({"ligne": "2.1"}, ("2.1",)), ({"date": "10.12.2025"}, ("3",)), ({"date": "11.12.2025"}, ("3",))):
+                with self.subTest((page, ou)):
+                    b.v_recherche.set("introuvable")
+                    r = self.demander("montrer", page=page, compte=self.COMPTE, annee=2025, **ou)
+                    self.assertEqual((r["etat"], r["message"], arbre.selection()), ("faite", "", attendu))
+                    self.assertEqual([l["numero"] for l in r["montre"]["lignes"]], list(attendu))
+                    self.attendre()
+                    self.attendre()
+                    place = arbre.bbox(attendu[0])
+                    self.assertTrue(place and place[1] + place[3] <= arbre.winfo_height(), place)   # visible en entier
+                    self.assertTrue(page == "banques" or b.arbre_mois.bbox("12"))
+
+    def test_une_ligne_ou_une_date_impossible_ne_bouge_rien(self):
+        avant = self.n.ici
+        bon = {"page": "banques", "compte": self.COMPTE, "annee": 2025}
+        for suite in ({**bon, "ligne": "99"}, {**bon, "date": "2025-12-10"}, {**bon, "date": "10.12.2024"}, {**bon, "date": "10.12.2025", "ligne": "3"},
+                      {"page": "banques", "ligne": "3"}, {"page": "employes", "ligne": "3"}, {**bon, "page": "releve_bancaire", "mois": 1, "ligne": "3"}):
+            with self.subTest(suite):
+                self.assertEqual((self.demander("montrer", **suite)["etat"], self.n.ici), ("refusée", avant))
+
     def test_ajouter_un_releve(self):
         rf.excel(self.d / "fichiers" / "BCV CHF.xlsx", rf.BCV)
         r = self.demander("ajouter_releve", fichier="BCV CHF.xlsx", mots="ajoute")

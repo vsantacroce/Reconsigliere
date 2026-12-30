@@ -12,6 +12,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
+| LP-0060 | 30.12.2026 | Les versements aux employés sur fond vert |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
 | LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
@@ -75,11 +76,21 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 ## LP-0061 — La télécommande pour Banques et Assurances · 30.12.2026
 
 - **Type** : commit
-- **Ce qu'on a fait** : Claude peut corriger une ligne de Travail, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
+- **Ce qu'on a fait** : Claude peut aller à une date ou à une ligne de Banques, corriger une ligne de Travail, ajouter un relevé, et remplir une assurance (taux, série en cours d'année, employés de la LPP, PDF) dans le programme ouvert, avec la valeur d'avant et « Annuler » (0.35.0).
 - **Pourquoi** : Demande de V, LP-0057 : tout ce qui se fait dans le programme doit pouvoir se faire en l'écrivant dans la discussion.
 - **Dans quel but** : Dicter les corrections de banque et les taux sans les saisir, et les voir changer.
 - **Preuves** : Essais dans `tests/test_fenetre_pilote.py`, données fictives. Aucun contrat d'onglet ne change. Décisions D116 et D117.
 - **Non vérifié / reste à faire** : L'aperçu sous Windows et l'accord de V pour installer. Les autres onglets restent à faire.
+
+## LP-0060 — Les versements aux employés sur fond vert · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Aucun contrat d'onglet ne change et rien n'est validé.
+- **Pourquoi** : Demande de V.
+- **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés.
+- **Preuves** : Essais dans `tests/test_banques.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
+- **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis son accord pour installer. Une partie des versements de 2026 n'a pas de nom : il faut le CSV de la ZKB depuis le 01.04.2026.
+- **Décisions de V** : « Oui, un fond vert. »
 
 ## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
 
@@ -628,7 +639,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Correction de la mise à jour, 0.33.1 : accord pour installer (LP-0059).
+2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
 **À faire par V dans la fenêtre**

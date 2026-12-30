@@ -45,6 +45,7 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.tag_configure(travail.A_COMPLETER, foreground="#b35900")
     t.tag_configure("refusé", foreground="#b42318")
     t.tag_configure("groupe", foreground="#667085")
+    t.tag_configure("employe", background="#c9efd3")   # versement à un employé : le fond seulement, le texte vert veut dire « vérifié par V »
     t.tag_configure("ouvert", background="#fff4e5")    # mois pas encore verrouillé dans Relevé bancaire
     t.tag_configure(releve.COMPLET, foreground=bandeau_verification.BLEU)
     t.tag_configure("reste", foreground=bandeau_verification.ORANGE)
@@ -476,16 +477,42 @@ class OngletBanques:
         self._choisir_mois()
         return True
 
-    def montrer_ligne(self, numero: str) -> None:
-        """Choisit cette ligne de Travail et la rend visible. Un filtre qui la cache est retiré."""
+    def lignes_choisies(self) -> list[dict]:
+        arbre = self._arbre_des_lignes()
+        return [{"numero": n, "date": arbre.set(n, 1 if arbre is self.arbre_travail else 0)} for n in arbre.selection()] if arbre else []
+
+    def montrer_lignes(self, numeros: list[str]) -> bool:
+        """Choisit ces lignes dans Travail, ou dans le mois choisi du relevé, et les rend visibles. Un filtre qui en cache une est retiré.
+        Faux si l'une n'est pas dans la page."""
         self._recharger()
-        if not self.arbre_travail.exists(numero):
+        arbre = self._arbre_des_lignes()
+        if arbre is self.arbre_travail and not all(arbre.exists(n) for n in numeros):
             self.choix_etat.set(TOUS_ETATS)
             self.v_recherche.set("")
             self._remplir_listes()
-        if self.arbre_travail.exists(numero):
-            self.arbre_travail.selection_set(numero)
-            self.arbre_travail.see(numero)
+        if not all(arbre.exists(n) for n in numeros):
+            return False
+        arbre.selection_set(numeros)
+        self.voir_lignes_choisies()
+        return True
+
+    def _arbre_des_lignes(self) -> ttk.Treeview | None:
+        return {"releve": self.arbre_ecritures, "travail": self.arbre_travail}.get(self.v_page.get())
+
+    def voir_lignes_choisies(self) -> None:
+        """À refaire quand la bande de Claude a pris de la hauteur au tableau. Une deuxième fois quand le détail de la ligne est écrit en bas."""
+        self._voir()
+        self.f.tk.after(50, self._voir)  # valeur fixe : le temps que Tk annonce la ligne choisie
+
+    def _voir(self) -> None:
+        if (arbre := self._arbre_des_lignes()) is None:
+            return
+        self.f.tk.update_idletasks()   # la hauteur du tableau, sinon il ne défile pas assez
+        for a in (self.arbre_mois, arbre):
+            for n in reversed(a.selection()):
+                a.see(n)
+                if (place := a.bbox(n)) and place[1] + place[3] > a.winfo_height():
+                    a.yview_scroll(1, "units")   # la dernière ligne n'était montrée qu'à moitié
 
     def _verrouiller(self) -> None:
         m = self._mois()
@@ -536,12 +563,14 @@ class OngletBanques:
         lignes = travail.filtrer(self.vue["lignes"], etat, self.v_recherche.get())
         nouvelles = {h["numero"] for h in self.vue["historique"] if h["lot"] not in self.lots_connus and h["resultat"] == "appliqué"}
 
+        employes = travail.versements_employes(self.vue["lignes"])
         ouverts = {m["mois"] for m in self.mois if not m["verrouille"]}
 
         def remplir_travail() -> None:
             for l in lignes:
                 ouvert = int(l["date"][5:7]) in ouverts  # valeur fixe : le mois dans AAAA-MM-JJ
-                tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "ouvert" if ouvert else "", l["etat"] or "groupe") if t]
+                fond = "nouveau" if l["numero"] in nouvelles else "employe" if l["numero"] in employes else "ouvert" if ouvert else ""
+                tags = [t for t in (fond, l["etat"] or "groupe") if t]
                 self.arbre_travail.insert("", "end", iid=l["numero"], tags=tags, values=[
                     l["numero"], jour(l["date"]) if not l["parent"] else "", l.get("libelle_corrige") or l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
                     l["categorie"], l["sous_categorie"], l["employe"], l["periode"], l["note"]])

@@ -5,11 +5,12 @@
 Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : soldes, entrées, sorties, contrôle, jusqu'à quel mois le relevé est verrouillé, lignes à compléter. Un clic ouvre le compte, avec trois pages :
 
 - **Relevé bancaire** : une ligne par mois ([banques.releve](banques/releve.md)) et, dessous, les écritures du mois choisi, avec les libellés de la banque. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
-- **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les lignes d'un mois pas encore verrouillé ont un fond orange.
+- **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les versements aux employés ont un fond vert, les autres lignes d'un mois pas encore verrouillé un fond orange.
 - **Les deux tableaux de « Relevé bancaire »** se partagent la hauteur. Les douze mois passent d'abord : à 200 % avec des tableaux à 130 %, ils se voient tous en plein écran. Dans une fenêtre plus petite, la liste commence à janvier et les écritures du mois gardent quelques lignes. Un essai le vérifie aux tailles du PC de V.
 - **Les colonnes de « Relevé bancaire »** tiennent dans la fenêtre à sa taille d'ouverture. Dans « Tous les comptes », « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
 - **Le mois proposé** par le bouton est le dernier mois complet, ou le mois choisi. Un mois pas terminé grise le bouton.
 - **Le vert d'un mois** vient de son verrou, jamais du calcul : un mois complet mais ouvert est bleu.
+- **Le fond vert** ne colore que le fond. Le texte vert et ✔ restent réservés à ce que tu as vérifié. Une correction qui vient d'arriver garde son fond jaune.
 - **Historique** : les corrections.
 
 La fenêtre ne sert pas à saisir : tu dictes tes corrections à Claude. Elle relit le dossier toutes les 3 secondes et surligne en jaune ce qui vient d'arriver. La seule action possible sur une correction est « Annuler ce changement ».
@@ -26,7 +27,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 
 ## Ce qui casse si on le change
 
-- **`montrer_ligne`** sert à la télécommande : elle choisit la ligne corrigée et retire un filtre qui la cacherait. L'affichage des lignes ne change pas.
+- **`montrer_lignes`** sert à la télécommande : elle choisit la ligne corrigée ou demandée, dans Travail ou dans le relevé, et retire un filtre qui la cacherait. L'affichage des lignes ne change pas.
 - **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
 - **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre.
@@ -42,7 +43,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (680 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (709 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

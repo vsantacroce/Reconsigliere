@@ -10,12 +10,12 @@ import sys
 import tkinter as tk
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
 from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
-from .banques import depot, releve, travail
+from .banques import depot, officiel, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
 from .onglet_impot_source import DETAIL
@@ -204,6 +204,8 @@ class Pilote:
                   "verifiee": bandeau.etat.verifiee if bandeau else None, "saisie_en_attente": self._en_saisie() is not None}
         if page == "releve_bancaire" and self.f.banques.mois:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
+        if onglet == "banques" and trouve["compte"]:
+            trouve["lignes"] = self.f.banques.lignes_choisies() or ""
         return {k: v for k, v in trouve.items() if v not in ("", None)}
 
     # ------------------------------------------------------------ montrer et lire
@@ -238,6 +240,7 @@ class Pilote:
         """La page demandée, son année et ce qu'elle ouvre, par les mêmes chemins qu'un clic. V peut revenir en arrière."""
         f, page, annee = self.f, demande["page"], demande.get("annee", self.f.choix_annee.valeur)
         voulu = self._controler_endroit(page, annee, demande)
+        lignes = self._lignes_voulues(page, annee, demande)
         f.navigation.noter()
         f.choix_annee.remettre(annee)
         vue_chaine.montrer_page(f, page, annee)
@@ -251,6 +254,11 @@ class Pilote:
             f.banques.aller((voulu, annee, f.banques.v_page.get()))
             if "mois" in demande and not f.banques.choisir_mois(demande["mois"]):
                 raise Refus(f"« {voulu} » n'a pas de relevé en {annee}.")
+            if lignes:
+                if page == "releve_bancaire":
+                    f.banques.choisir_mois(int(lignes[0]["date"][5:7]))
+                if not f.banques.montrer_lignes([l["numero"] for l in lignes]):
+                    raise Refus("La page est ouverte, mais cette ligne n'y est pas.")
         elif voulu:
             ouvert = self._ouvrir_employe(page, annee, voulu)
         f.choix_annee.montrer_bande()
@@ -258,6 +266,29 @@ class Pilote:
         self._devant()
         if ouvert != voulu:
             raise Refus(f"La page est ouverte, mais « {demande[DETAILS[page]]} » n'y est pas en {annee}.")
+
+    @staticmethod
+    def _lignes_voulues(page: str, annee: int, demande: dict) -> list[dict]:
+        """Les lignes de banque désignées par leur numéro ou leur date. Aucune écriture ce jour-là : celles du jour le plus proche."""
+        if "ligne" not in demande and "date" not in demande:
+            return []
+        if page not in ("banques", "releve_bancaire") or "compte" not in demande or "mois" in demande or ("ligne" in demande and "date" in demande):
+            raise Refus("« ligne » ou « date » sert seulement à Travail et au Relevé bancaire d'un compte, sans « mois », et une seule des deux.")
+        lignes = [l for l in officiel.lire(demande["compte"], annee)["lignes"] if l["date"]]
+        if "ligne" in demande:
+            trouvees = [l for l in lignes if l["numero"] == demande["ligne"].strip()]
+            if not trouvees:
+                raise Refus(f"Il n'y a pas de ligne n° {demande['ligne']} dans « {demande['compte']} » en {annee}.")
+            return trouvees
+        try:
+            jour = datetime.strptime(demande["date"].strip(), "%d.%m.%Y").date()
+        except ValueError:
+            raise Refus(f"« {demande['date']} » n'est pas une date comme 15.03.2026.") from None
+        lignes = [l for l in lignes if not l["parent"]]
+        if jour.year != annee or not lignes:
+            raise Refus(f"Il n'y a rien au {demande['date']} dans « {demande['compte']} » pour l'année {annee}.")
+        proche = min((l["date"] for l in lignes), key=lambda d: abs(date.fromisoformat(d) - jour))
+        return [l for l in lignes if l["date"] == proche]
 
     def _ouvrir_employe(self, page: str, annee: int, cle: str) -> str:
         """Le détail d'un employé dans une page qui en montre plusieurs. Rend sa clé s'il est vraiment ouvert."""
@@ -291,6 +322,8 @@ class Pilote:
         depart = navigation.lieu(self.f)
         self.aller(demande)
         self.montrer_bande(f"Claude a affiché cette page à {datetime.now():%H:%M}.", self._retour(depart))
+        if "ligne" in demande or "date" in demande:
+            self.f.banques.voir_lignes_choisies()   # après la bande, qui prend de la hauteur
         return {}
 
     def _retour(self, depart: tuple) -> list:
@@ -343,9 +376,10 @@ class Pilote:
                 raise Refus("Un changement de Banques doit contenir seulement : numero, champ, avant, apres, en texte.")
         self.aller({"page": "banques", "compte": compte, "annee": annee})
         lot, faits = travail.corriger(compte, annee, changements, demande["mots"])
-        self.f.banques.montrer_ligne(faits[0]["numero"])
+        self.f.banques.montrer_lignes([faits[0]["numero"]])
         notes = [self._note_banque(x) for x in faits]
         self._dire(demande["id"], notes, depart)
+        self.f.banques.voir_lignes_choisies()
         return {"changements": notes, "donnees": {"genre": "banque", "compte": compte, "annee": annee, "lot": lot, "numero": faits[0]["numero"]}}
 
     @staticmethod
@@ -411,7 +445,7 @@ class Pilote:
         if genre == "banque":
             travail.annuler_lot(donnees["compte"], annee, donnees["lot"], demande["mots"])
             self.aller({"page": "banques", "compte": donnees["compte"], "annee": annee})
-            self.f.banques.montrer_ligne(donnees["numero"])
+            self.f.banques.montrer_lignes([donnees["numero"]])
         elif genre == "assurance":
             assurances.remettre(annee, donnees["avant"], donnees["apres"])
             self.aller({"page": "salaires/assurances", "assurance": donnees["assurance"], "annee": annee})
@@ -423,6 +457,8 @@ class Pilote:
             cases = self._cases()
         faits = next(x["changements"] for x in telecommande.lire_journal() if x["id"] == ident)
         self.montrer_bande("Annulé : les valeurs d'avant sont remises.", self._liste_et_retour(depart))
+        if genre == "banque":
+            self.f.banques.voir_lignes_choisies()
         return {"changements": [{"quoi": x["quoi"], "avant": x["apres"], "apres": x["avant"]} for x in faits], "annule": ident, **cases}
 
     def _annuler_par_v(self, ident: str) -> None:

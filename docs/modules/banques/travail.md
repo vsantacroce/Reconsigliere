@@ -25,6 +25,7 @@ Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à
 - **Proposé et validé** : une proposition ne remplace jamais une valeur validée.
 - **Paiement groupé** : les corrections portent sur les détails, et les totaux par catégorie comptent les détails à la place du total. Si la somme des détails est fausse, c'est l'inverse.
 - **Page vérifiée** : une correction datée pendant que la page était vérifiée est refusée, et le reste après « Déverrouiller ». Sans cela, déverrouiller appliquerait d'un coup des corrections que tu n'as pas revues.
+- **Versement à un employé** (`versements_employes`) : une sortie d'argent classée en salaires, avec un employé, ou pas encore classée et nommée « Debit salary » par la ZKB. La catégorie que tu donnes passe avant le libellé de la banque. Le total d'un paiement groupé en est un si tous ses détails en sont. Cela ne sert qu'à la couleur : Salaires 5. Payé par la banque a sa propre règle.
 - **À compléter** : une ligne sans catégorie, ou sans partenaire ni nom donné par la banque.
 
 ## Dépendances (automatique)
@@ -32,8 +33,8 @@ Rien pour l'affichage. `corriger` dépose dans le journal ce que V a demandé à
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/travail.py` (185 lignes)
-- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [verification](../verification.md)
+- **Fichier :** `src/reconsigliere/banques/travail.py` (204 lignes)
+- **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [config](../config.md), [verification](../verification.md)
 - **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
 - **Bibliothèques externes :** aucune
 
@@ -45,5 +46,6 @@ Fonctions et classes publiques :
 - `corriger` : Dépose ce que V a dicté : [{numero, champ, avant, apres}]. Tout, ou rien si un seul changement serait refusé.
 - `annuler_lot` : Annule tous les changements d'un lot, ou aucun si l'un d'eux a été remplacé depuis.
 - `annuler` : Annule un seul changement.
+- `versements_employes` : Les numéros des versements envoyés aux employés : classés en salaires, ou avec un employé, ou pas encore classés mais nommés « salary »
 - `filtrer` : Lignes dans l'état demandé et contenant le texte, le montant ou le numéro cherché.
 <!-- fin-auto -->
