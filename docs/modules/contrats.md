@@ -43,7 +43,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
   qu'un compte existe pour l'année, « Payé par la banque » attend qu'il soit vérifié.
 - **Module commun** : [affichage](affichage.md) (taille du texte) et [tableaux](tableaux.md) (taille des tableaux) sont rangés avec ce que toutes les parties utilisent.
 - **[navigation](navigation.md)** (retour à la souris) y est aussi : aucun chiffre n'y passe.
-- **[changements](changements.md)** (phrases de la télécommande) y est aussi ; [saisie_assurance](saisie_assurance.md) est rangé avec Salaires, comme la page Assurances.
+- **[changements](changements.md)** (phrases de la télécommande) y est aussi ; [saisie_assurance](saisie_assurance.md) est rangé avec Salaires, comme la page Assurances. [lpp](lpp.md) et [vue_lpp](vue_lpp.md) aussi.
 - **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
 - **[petit_detail](petit_detail.md)** (détail au clic) y est aussi : il montre les lignes que la page lui donne, sans en lire aucune.
 
