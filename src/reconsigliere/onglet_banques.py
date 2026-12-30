@@ -34,7 +34,7 @@ COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 
                  ("Écritures", 72, "e"), ("État", 180, "w")]
 COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
 COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 68, "e"), ("Envoyé", 112, "e")]
-COLONNES_VERSEMENTS = [("Date", 84, "w"), ("Compte", 76, "w"), ("Libellé", 130, "w"), ("Envoyé", 90, "e")]
+COLONNES_VERSEMENTS = [("Date", 84, "w"), ("Compte", 74, "w"), ("Envoyé", 82, "e"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -43,7 +43,7 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur, ancre) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus") or definition is COLONNES_MOIS and titre == "État")
+        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus") or (definition, titre) in ((COLONNES_MOIS, "État"), (COLONNES_EMPLOYES, "Employé")))
     tableaux.regler(t)
     t.tag_configure("nouveau", background="#fff3bf")
     t.tag_configure(travail.PROPOSE, foreground="#1d4ed8")
@@ -177,6 +177,7 @@ class OngletBanques:
             _colonnes(arbre, colonnes)
         self.arbre_employes.configure(selectmode="browse")
         self.arbre_employes.bind("<<TreeviewSelect>>", lambda _e: self._montrer_versements())
+        self.arbre_versements.bind("<<TreeviewSelect>>", lambda _e: self._decrire_versement())
 
     def _construire_releve(self, parent) -> None:
         ligne = ttk.Frame(parent)
@@ -627,12 +628,19 @@ class OngletBanques:
 
         def remplir() -> None:
             for nom, g in self.employes.items():
-                self.arbre_employes.insert("", "end", iid=nom, tags=("reste",) if nom == par_employe.SANS_NOM else (), values=[
+                self.arbre_employes.insert("", "end", iid=nom, tags=self._etat_du_nom(g), values=[
                     nom, len(g["lignes"]), self._sommes(g["totaux"])])
         self._garder_choix(self.arbre_employes, remplir)
         if self.employes and not self.arbre_employes.selection():
             self.arbre_employes.selection_set(next(iter(self.employes)))
         self._montrer_versements()
+
+    @staticmethod
+    def _etat_du_nom(g: dict) -> tuple[str, ...]:
+        """Orange : sans nom. Bleu : au moins un nom proposé, à confirmer."""
+        if g["nom"] == par_employe.SANS_NOM:
+            return (travail.A_COMPLETER,)
+        return (travail.PROPOSE,) if any(l["origine"] == par_employe.PROPOSE for l in g["lignes"]) else ()
 
     @staticmethod
     def _sommes(totaux: dict[str, float]) -> str:
@@ -645,9 +653,17 @@ class OngletBanques:
 
         def remplir() -> None:
             for l in g["lignes"] if g else []:
-                self.arbre_versements.insert("", "end", iid=f"{l['banque']} {l['numero']}", values=[
-                    jour(l["date"]), l["banque"], l.get("libelle_corrige") or l["libelle"], chf(-l["montant"])])
+                self.arbre_versements.insert("", "end", iid=f"{l['banque']} {l['numero']}", tags=(travail.PROPOSE,) if l["origine"] == par_employe.PROPOSE else (), values=[
+                    jour(l["date"]), l["banque"], chf(-l["montant"]), par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
         self._garder_choix(self.arbre_versements, remplir)
+
+    def _decrire_versement(self) -> None:
+        """Pourquoi ce nom, et le texte entier de la banque."""
+        choix = self.arbre_versements.selection()
+        l = next((l for g in self.employes.values() for l in g["lignes"] if choix and f"{l['banque']} {l['numero']}" == choix[0]), None)
+        if l:
+            textes = [f"{l['banque']}, n° {l['numero']}", f"Nom {l['origine']} : {l['raison']}" if l["raison"] else "", l["contrepartie"]]
+            self._detailler("\n".join(t for t in textes if t))
 
     # ------------------------------------------------------------ travail et historique
 
@@ -671,7 +687,7 @@ class OngletBanques:
 
         employes = travail.versements_employes(self.vue["lignes"])
         verts = [l for l in self.vue["lignes"] if l["numero"] in employes and l["compte"]]
-        self.noms = noms = dict(zip((l["numero"] for l in verts), par_employe.noms(verts)))   # à l'affichage seulement : rien n'est écrit
+        self.noms = noms = dict(((l["numero"], nom) for l, (nom, _origine) in zip(verts, par_employe.noms(verts))))   # à l'affichage seulement : rien n'est écrit
         ouverts = {m["mois"] for m in self.mois if not m["verrouille"]}
 
         def remplir_travail() -> None:

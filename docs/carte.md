@@ -524,7 +524,7 @@ flowchart LR
 | [banques.journal](modules/banques/journal.md) | `src/reconsigliere/banques/journal.py` | 53 | banques.export, banques.regles, banques.reprise, banques.travail, onglet_banques |
 | [banques.lecteurs](modules/banques/lecteurs.md) | `src/reconsigliere/banques/lecteurs.py` | 366 | banques.copie, banques.depot, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, onglet_banques, salaires.paiements |
 | [banques.officiel](modules/banques/officiel.md) | `src/reconsigliere/banques/officiel.py` | 355 | banques.copie, banques.depot, banques.journal, banques.regles, banques.releve, banques.reprise, banques.travail, onglet_banques, pilote |
-| [banques.par_employe](modules/banques/par_employe.md) | `src/reconsigliere/banques/par_employe.py` | 60 | onglet_banques, pilote |
+| [banques.par_employe](modules/banques/par_employe.md) | `src/reconsigliere/banques/par_employe.py` | 83 | onglet_banques, pilote |
 | [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 57 | banques.depot |
 | [banques.releve](modules/banques/releve.md) | `src/reconsigliere/banques/releve.py` | 172 | banques.officiel, chaine, onglet_banques, pilote |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
@@ -557,7 +557,7 @@ flowchart LR
 | [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 165 | apprentissage, assurances, banques.export, banques.journal, banques.lecteurs, banques.officiel, copies, corrections, employes, exercices, fenetre, importation.pipeline, importation.sorties, installation, resultats, salaires.export_etapes, salaires.fiche, salaires.lectures, salaires.reconciliation, societe, sorties, telecommande, verification |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 222 | fenetre |
 | [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 447 | onglet_salaires |
-| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 818 | fenetre, pilote |
+| [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 834 | fenetre, pilote |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 173 | onglet_salaires |
 | [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 173 | fenetre |
 | [onglet_documents](modules/onglet_documents.md) | `src/reconsigliere/onglet_documents.py` | 305 | fenetre |

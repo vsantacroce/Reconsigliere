@@ -11,7 +11,7 @@ from reconsigliere.banques import par_employe  # noqa: E402
 
 def l(numero, montant, contrepartie="", sous="", employe="", categorie="Salaires & RH", libelle="Debit salary", parent="", compte=True, date="2025-03-25"):
     return {"numero": numero, "parent": parent, "montant": montant, "libelle": libelle, "contrepartie": contrepartie, "categorie": categorie,
-            "sous_categorie": sous, "employe": employe, "compte": compte, "date": date, "libelle_corrige": ""}
+            "sous_categorie": sous, "employe": employe, "etats": {"employe": "validé" if employe else ""}, "compte": compte, "date": date, "libelle_corrige": ""}
 
 
 def contenu(devise, *lignes):
@@ -40,6 +40,32 @@ class TestParEmploye(unittest.TestCase):
     def test_nom_inconnu_jusqu_a_la_virgule_et_adresses_differentes(self):
         g = self.groupes(ZKB_CHF=contenu("CHF", l("1", -1, "Carla Modele, Rue A 1", categorie=""), l("2", -2, "carla  modele, Rue B 2", categorie="")))
         self.assertEqual([(n, x["totaux"]) for n, x in g.items()], [("Carla Modele", {"CHF": 3})])
+
+    def test_le_nom_de_la_banque_reste_entier_sans_l_adresse(self):
+        g = self.groupes(ZKB_CHF=contenu("CHF", l("1", -1, "Modele, Carla Fictive, Rue A 1, 1000 Lausanne", categorie=""),
+                                         l("2", -2, "Modele, Chemin B 2, 1000 Lausanne", categorie="")))
+        self.assertEqual({n: x["totaux"]["CHF"] for n, x in g.items()}, {"Modele, Carla Fictive": 1, "Modele": 2})
+
+    def test_chaque_versement_dit_d_ou_vient_son_nom(self):
+        propose = {**l("4", -4, employe="Exemplaire", categorie=""), "etats": {"employe": "proposé"}}
+        c = contenu("CHF", l("1", -1, sous="Salaire - Exemplaire"), l("2", -2, "Alice Exemplaire, Rue A 1", categorie=""),
+                    l("3", -3, "Alice Exemplairexx, Rue A 1", categorie=""), propose, l("5", -5, "Bob Fictif, Rue B", categorie=""),
+                    l("6", -6, categorie=""))
+        c["historique"] = [{"numero": "4", "champ": "employe", "resultat": "appliqué", "motif": "même montant qu'en avril"},
+                           {"numero": "4", "champ": "employe", "resultat": "refusé", "motif": "autre"}]
+        lignes = {x["numero"]: x for g in par_employe.grouper({"ZKB-CHF": c}) for x in g["lignes"]}
+        self.assertEqual({n: x["origine"] for n, x in lignes.items()},
+                         {"1": "donné", "2": "rapproché", "3": "rapproché", "4": "proposé", "5": "banque", "6": ""})
+        self.assertEqual((lignes["4"]["raison"], lignes["1"]["raison"]), ("même montant qu'en avril", ""))
+
+    def test_nom_ecrit_en_entier_par_la_banque_n_est_pas_rapproche(self):
+        c = contenu("CHF", l("1", -1, employe="Bob Fictif"), l("2", -2, "BOB Fictif, Rue B 1", categorie=""))
+        self.assertEqual([x["origine"] for g in par_employe.grouper({"ZKB-CHF": c}) for x in g["lignes"]], ["donné", "banque"])
+
+    def test_un_pret_ne_passe_pas_pour_un_salaire(self):
+        self.assertEqual([par_employe.nature(x) for x in (l("1", -1, sous="Salaire - Exemplaire"), l("2", -1, sous="Prêt / Avance"),
+                                                          l("3", -1), l("4", -1, categorie=""))],
+                         ["Salaire", "Prêt / Avance", "Salaires & RH", "à classer"])
 
     def test_sans_nom_a_la_fin_et_rien_ne_manque(self):
         lignes = [l("1", -1, categorie=""), l("2", -90, compte=False, libelle="Debit salary (2)", categorie=""),
