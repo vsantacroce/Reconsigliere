@@ -26,13 +26,14 @@ Rien.
 - **Partage de la page** : la liste prend la largeur de ses cases, le détail le reste. `corps` garde la taille de la page (`grid_propagate(False)`) : sans cela,
   l'onglet s'ouvrait vide la première fois.
 - **Retour à la souris** : `lieu` dit l'année et l'employé ouverts, `aller` y retourne ([navigation](navigation.md)).
+- **`employe_montre`** donne le nom écrit en haut de la fenêtre ([annee_choisie](annee_choisie.md)) : vide quand aucun employé n'est ouvert.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_controle.py` (169 lignes)
+- **Fichier :** `src/reconsigliere/onglet_controle.py` (173 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [controle_canton](controle_canton.md), [employes](employes.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

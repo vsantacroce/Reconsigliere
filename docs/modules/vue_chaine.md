@@ -39,7 +39,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/vue_chaine.py` (307 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md)
-- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md)
+- **Utilisé par :** [fenetre](fenetre.md), [ligne_chaine](ligne_chaine.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

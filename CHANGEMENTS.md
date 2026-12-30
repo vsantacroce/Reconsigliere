@@ -1,5 +1,14 @@
 # Changements
 
+## 0.33.0 — la télécommande, et le nom de l'employé en haut
+
+- Le nom de l'employé ouvert est écrit en haut, à côté de l'année.
+- Tu écris une demande dans la discussion et Claude la fait dans le programme ouvert, devant toi, sans prendre la souris ni l'écran : ouvrir une page, lire ce qui est affiché, modifier Données de l'employé.
+- La case changée est entourée de bleu. Une bande dit la valeur d'avant et la nouvelle, avec « Annuler » et « Tout ce que Claude a fait ».
+- Si ta saisie n'est pas enregistrée, Claude attend. Une page verrouillée n'est pas modifiée.
+- Verrouiller ou déverrouiller par Claude : le programme te pose la question, et rien ne bouge sans ton clic.
+- Banques, Assurances et les autres onglets : Claude peut les afficher et les lire, pas encore les modifier.
+
 ## 0.32.0 — Relevé bancaire, verrouillé mois par mois
 
 - Banques a trois pages : « Relevé bancaire », « Travail » et « Historique ». Les deux premières remplacent « Liste officielle » et « Liste de travail ».

@@ -43,7 +43,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/assurances.py` (277 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [salaires.calcul](salaires/calcul.md)
+- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

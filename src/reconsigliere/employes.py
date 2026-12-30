@@ -435,11 +435,23 @@ def enregistrer(employe: str, annee: int, sections: dict) -> None:
     """Remplace ce que montre la page de l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
     `sections` : les lignes de chaque section et, si V en a changé, « choix » (voir `choix_de`)."""
     avant = lire(employe)
-    apres = _fusionner(avant, annee, sections)
+    _remplacer(employe, avant, _fusionner(avant, annee, sections), f"Modification depuis la page {annee}")
+
+
+def remettre(employe: str, avant: dict, apres: dict) -> None:
+    """Annule une modification : remet `avant`, seulement si l'employé est encore tel que la modification l'a laissé (`apres`)."""
+    actuel = lire(employe)
+    if actuel != apres:
+        raise SaisieInvalide(f"{actuel['nom']} a encore changé depuis : annuler effacerait aussi ce changement.")
+    _remplacer(employe, actuel, avant, "Annulation d'une modification")
+
+
+def _remplacer(employe: str, avant: dict, apres: dict, demande: str) -> None:
+    """Écrit `apres`. Refusé si une année vérifiée changerait."""
     for p in verification.pages(f"{ONGLET}/{employe}"):
         a = int(p.rsplit("/", 1)[1])
         if contenu(employe, avant, a) != contenu(employe, apres, a):
-            verification.exiger_modifiable(p, f"Modification depuis la page {annee}", titre(avant["nom"], a))
+            verification.exiger_modifiable(p, demande, titre(avant["nom"], a))
     _ecrire(employe, apres)
 
 

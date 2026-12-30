@@ -3,13 +3,14 @@ chaque mois, les contrats de l'année et leur PDF, l'impôt à la source, la fam
 
 from __future__ import annotations
 
+import copy
 import tkinter as tk
 from datetime import date
 from pathlib import Path
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import apercu_pdf, bandeau_verification, cadenas, chaine, employes, installation, onglet_etapes, tableaux, verification
+from . import apercu_pdf, bandeau_verification, cadenas, chaine, employes, installation, onglet_etapes, saisie_employe, tableaux, verification
 from .bandeau_verification import GRIS, ROUGE
 
 TITRE = "Données de l'employé"
@@ -21,6 +22,7 @@ AIDE = ("Seuls les employés qui ont un contrat dans l'année sont ici. Clique s
         "modification.")
 AIDE_MOIS = "Un mois reprend le contrat du mois d'avant. Change le menu d'un mois : les mois suivants suivent, jusqu'au prochain contrat."
 LARGEURS = {"date": 11, "mois": 9, "chf": 10, "taux": 6, "semaines": 5, "texte": 17}
+CLAUDE = "#1d4ed8"   # le cadre d'une case changée par la télécommande
 REPRIS = ("salaire", "taux", "vacances")   # ce qu'une nouvelle ligne de contrat reprend de la précédente
 COURTS = {"salaire": "Annuel 100 %", "vacances": "Vac., sem."}   # titres des cases des contrats, à côté du PDF
 NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
@@ -277,6 +279,10 @@ class OngletEmployes:
 
     def laisser_annee(self, annee: int) -> bool:
         return self.laisser((annee, self.employe))
+
+    def employe_montre(self) -> str:
+        """Le nom de l'employé ouvert, montré en haut de la fenêtre. Vide : la liste."""
+        return self.lbl_titre.cget("text") if self.employe else ""
 
     def saisie_en_attente(self) -> bool:
         return self._modifie()
@@ -592,9 +598,7 @@ class OngletEmployes:
         self.entrees[s, len(self.saisie[s]) - 1, employes.SECTIONS[s].colonnes[0].champ].focus_set()
 
     def _retirer(self, s: str, i: int) -> None:
-        del self.saisie[s][i]
-        if s == "contrats":   # les mois rattachés à ce contrat reprennent celui du mois d'avant
-            self.saisie["choix"] = {m: j - (j > i) for m, j in self.saisie["choix"].items() if j != i}
+        saisie_employe.retirer(self.saisie, s, i)
         self.contrat = max(0, min(self.contrat, len(self.saisie["contrats"]) - 1))
         self._montrer_cases()
 
@@ -621,6 +625,48 @@ class OngletEmployes:
                     debuts[i] = lues[s][-1]["debut"]
         lues["choix"] = {m: debuts[i] for m, i in self.saisie["choix"].items()}
         return lues
+
+    def modifier(self, changements: list[dict]) -> list[dict]:
+        """Ce que Claude écrit dans les cases à la demande de V, puis « Enregistrer ». Tout, ou rien si une seule case est refusée.
+        Rend ce qui a changé : [{quoi, avant, apres}], relu dans le fichier."""
+        avant = copy.deepcopy(self.enregistre)
+        try:
+            self.saisie, faits = saisie_employe.appliquer(
+                avant, changements, [(self._rangs(m) or [None])[-1] for m in range(1, 13)])
+            if any(self._vide(s, i) for s in employes.SECTIONS for i in range(len(self.saisie[s]))):
+                raise employes.SaisieInvalide("Une ligne resterait vide. Pour enlever une ligne, demande de la retirer.")
+            employes.enregistrer(self.employe, self.annee, self._lire_cases())
+        except Exception:
+            self.saisie = copy.deepcopy(avant)
+            self._montrer_cases()
+            raise
+        self._charger()
+        self.entourees: list[tuple[str, int, str]] = []
+        for s, debut, champ in faits.cases:
+            self._entourer(s, debut, champ)
+        ecrites = [x["quoi"] for x in faits.notes]
+        return [*faits.notes, *(x for x in saisie_employe.fermees(avant, self.saisie) if x["quoi"].replace("fin écrite par le programme", "fin") not in ecrites)]
+
+    def montrer_entourees(self) -> None:
+        """Fait défiler jusqu'à la première case changée, si elle est sous les douze mois."""
+        case = next((self.entrees[s, i, c] for s, i, c in self.entourees if s != "contrats"), None)
+        if case is None:
+            return
+        self.f.tk.update_idletasks()
+        interieur = self.grille_mois.master
+        interieur.master.yview_moveto((case.winfo_rooty() - interieur.winfo_rooty() - px(4)) / max(1, interieur.winfo_reqheight()))
+
+    def _entourer(self, s: str, debut: str, champ: str) -> None:
+        """Un cadre bleu autour d'une case que Claude vient de changer ; il disparaît au prochain changement de la page."""
+        premier = employes.SECTIONS[s].colonnes[0]
+        i = next((i for i, x in enumerate(self.saisie[s]) if saisie_employe.pareil(x[premier.champ], debut, premier)), None)
+        if i is None:
+            return
+        case = self.entrees[s, i, champ]
+        self.entourees.append((s, i, champ))
+        for x, y, large, haut in ((0, 0, 1, 0), (0, 1, 1, 0), (0, 0, 0, 1), (1, 0, 0, 1)):   # les quatre côtés
+            tk.Frame(case.master, background=CLAUDE).place(in_=case, relx=x, rely=y, anchor="ne" if x else "sw" if y else "nw",
+                                                           relwidth=large, relheight=haut, width=0 if large else px(3), height=0 if haut else px(3), bordermode="outside")
 
     def _enregistrer(self) -> bool:
         try:

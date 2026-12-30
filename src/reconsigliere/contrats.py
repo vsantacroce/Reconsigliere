@@ -172,12 +172,12 @@ SOCLE = "socle"   # ce que toutes les parties utilisent, et la fenêtre qui les 
 # Début du nom d'un module → partie du programme. Un module absent d'ici est signalé par le contrôle.
 MODULES = {
     **dict.fromkeys(("__main__", "affichage", "annee_choisie", "apercu_pdf", "bandeau_verification", "cadenas", "chaine", "config", "contrats", "copies", "fenetre", "installation", "ligne_chaine",
-                     "navigation", "nuage", "onglet_etapes", "outils", "petit_detail", "presence", "tableaux", "verification", "vue_chaine"), SOCLE),
+                     "navigation", "nuage", "onglet_etapes", "outils", "petit_detail", "pilote", "presence", "tableaux", "telecommande", "verification", "vue_chaine"), SOCLE),
     **dict.fromkeys(("chargement", "corrections", "pdf_extraction", "rapprochement", "resultats", "sorties"), "reconciliation"),
     **dict.fromkeys(("apprentissage", "onglet_apprentissage"), "apprentissage"),
     **dict.fromkeys(("banques", "onglet_banques"), "banques"),
     **dict.fromkeys(("importation", "onglet_documents"), "documents"),
-    **dict.fromkeys(("employes", "onglet_employes"), "employes"),
+    **dict.fromkeys(("employes", "onglet_employes", "saisie_employe"), "employes"),
     **dict.fromkeys(("controle_canton", "onglet_controle"), "controle_canton"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
     **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_salaires", "salaires"), "salaires"),

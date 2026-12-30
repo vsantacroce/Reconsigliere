@@ -23,6 +23,7 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 
 - **On ne vérifie que ce qui est enregistré** : le bouton du badge est gris tant que les cases sont différentes du fichier, et dit à côté ce qu'il attend.
 - **La saisie n'est jamais perdue en silence** : changer d'année ou revenir à la liste demande confirmation ; une date fausse laisse les cases comme elles sont.
+- **`modifier`** écrit dans les cases ce que V a demandé à Claude ([pilote](pilote.md)), enregistre comme le bouton, puis entoure de bleu ce qui a changé et le fait défiler à l'écran. Une case refusée : rien n'est enregistré et la page reste comme avant.
 - **Une ligne laissée vide n'est pas enregistrée** et ne bloque rien. Pour un contrat, le salaire, le taux et les vacances repris par « + » ne comptent pas comme écrits.
   Une ligne vide choisie dans le menu d'un mois, ou remplie à moitié, est refusée.
 - **Les lignes des années suivantes sont montrées aussi**, avec « compte dès 2027 » (contrats : « Contrats de 2026 et après »). Retirer une telle ligne l'enlève de toutes
@@ -47,8 +48,8 @@ Rien lui-même : « Enregistrer », le choix d'un PDF et « Retirer l'employé�
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_employes.py` (696 lignes)
-- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_employes.py` (742 lignes)
+- **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [installation](installation.md), [onglet_etapes](onglet_etapes.md), [saisie_employe](saisie_employe.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

@@ -29,13 +29,14 @@ Rien directement : le cadenas passe par le même bandeau que les autres pages ([
 - La colonne Employé prend la largeur des noms ([tableaux](tableaux.md)).
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows.
 - **Année** : les contrats d'un employé s'ouvrent sur l'année regardée ici, même si celle du haut est différente.
+- **`employe_montre`** donne le nom écrit en haut de la fenêtre ([annee_choisie](annee_choisie.md)) : vide quand aucun employé n'est ouvert.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_bruts.py` (165 lignes)
+- **Fichier :** `src/reconsigliere/onglet_bruts.py` (173 lignes)
 - **Dépend de :** [affichage](affichage.md), [bandeau_verification](bandeau_verification.md), [cadenas](cadenas.md), [chaine](chaine.md), [employes](employes.md), [onglet_etapes](onglet_etapes.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

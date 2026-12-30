@@ -67,6 +67,10 @@ class OngletControle:
     def annee_montree(self) -> int:
         return self.annee
 
+    def employe_montre(self) -> str:
+        """Le nom de l'employé dont le détail est ouvert, montré en haut de la fenêtre."""
+        return next((x["nom"] for x in self.affiche["employes"] if x["employe"] == self.employe), "") if self.affiche else ""
+
     def poser_annee(self, annee: int) -> None:
         self.annee = annee
 

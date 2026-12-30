@@ -282,6 +282,20 @@ class TestSaisie(Dossier):
         f.write_bytes(b"%PDF autre")
         self.assertIn("modifié", employes.pdf(document)[1])
 
+    def test_remettre_seulement_si_rien_n_a_bouge_depuis(self):
+        cle = ajouter("A", 2026, contrat("2026-01-01"), verifie=False)
+        avant = employes.lire(cle)
+        self.modifier(cle, 2026, contrats=[contrat("2026-01-01", 72000)])
+        apres = employes.lire(cle)
+        verifier(cle, 2026)
+        with self.assertRaises(verification.PageVerrouillee):
+            employes.remettre(cle, avant, apres)
+        verification.revoquer(employes.page(cle, 2026))
+        employes.remettre(cle, avant, apres)
+        self.assertEqual(employes.lire(cle), avant)
+        with self.assertRaises(employes.SaisieInvalide):
+            employes.remettre(cle, avant, apres)
+
     def test_excel_et_comparaison(self):
         cle = ajouter("A", 2026, contrat("2026-01-01"), verifie=False)
         avant = employes.valeurs(self.contenu(cle))

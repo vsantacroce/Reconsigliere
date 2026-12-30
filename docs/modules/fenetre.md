@@ -73,6 +73,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **Boutons latéraux de la souris** : [navigation](navigation.md) retient les endroits visités ; choisir un autre dossier de travail les oublie.
 - **`actualise`** : tkinter annonce un changement d'onglet après coup. Un onglet déjà actualisé ne l'est pas une deuxième fois, sinon le détail rouvert par un retour se refermerait.
 - **`rafraichir_chaine`** recalcule la ligne du bas ; le badge de chaque page l'appelle quand il change.
+- **Télécommande** : [pilote](pilote.md) regarde les demandes chaque seconde et place sa bande au-dessus de la page. Il est prévenu quand le dossier de travail est choisi (`_utiliser`).
 - **Année du haut** : `_onglet_change` la donne à l'onglet qui s'ouvre ([annee_choisie](annee_choisie.md)). `montrer_onglet(onglet, année)` ouvre sur une autre année, pour un lien.
 - **« Voir les listes de l'année »** ouvre l'année de l'onglet où est le bouton.
 
@@ -81,8 +82,8 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/fenetre.py` (1383 lignes)
-- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/fenetre.py` (1387 lignes)
+- **Dépend de :** [__main__](__main__.md), [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [exercices](exercices.md), [importation.classement](importation/classement.md), [importation.ia](importation/ia.md), [importation.pipeline](importation/pipeline.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [navigation](navigation.md), [nuage](nuage.md), [onglet_apprentissage](onglet_apprentissage.md), [onglet_banques](onglet_banques.md), [onglet_controle](onglet_controle.md), [onglet_documents](onglet_documents.md), [onglet_employes](onglet_employes.md), [onglet_salaires](onglet_salaires.md), [onglets_societe](onglets_societe.md), [pilote](pilote.md), [presence](presence.md), [resultats](resultats.md), [societe](societe.md), [tableaux](tableaux.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** aucun module (point d'entrée)
 - **Bibliothèques externes :** aucune
 

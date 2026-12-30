@@ -24,7 +24,7 @@ from . import onglet_apprentissage as onglet_apprentissage_module
 from . import onglet_banques as onglet_banques_module
 from . import onglet_controle as onglet_controle_module
 from . import onglet_documents as onglet_documents_module
-from . import ligne_chaine, navigation, onglets_societe, vue_chaine
+from . import ligne_chaine, navigation, onglets_societe, pilote, vue_chaine
 
 from . import onglet_employes as onglet_employes_module
 from . import onglet_salaires as onglet_salaires_module
@@ -63,6 +63,7 @@ class Fenetre:
         self.messages: queue.Queue = queue.Queue()
         self.en_cours = False
         self.autres_pc: set[str] = set()
+        self.bandeaux: list[bandeau_verification.Bandeau] = []
 
         racine_tk.title(f"{TITRE} — réconciliation et état de la société")
         self._icone()
@@ -86,6 +87,7 @@ class Fenetre:
 
         racine_tk.bind("<FocusIn>", lambda _e: self._actualiser_compteurs())
         racine_tk.after(100, self._lire_messages)
+        self.pilote.surveiller()
 
     # ------------------------------------------------------------ construction
 
@@ -152,6 +154,7 @@ class Fenetre:
         self.onglets = ttk.Notebook(principal, style="SansOnglets.TNotebook")
         self.onglets.pack(fill="both", expand=True)
         self.choix_annee.construire_bande(principal, self.onglets)
+        self.pilote = pilote.Pilote(principal, self, self.onglets)   # la télécommande
         self.v_onglet = tk.StringVar()
         self.cadres: dict[str, ttk.Frame] = {}
         for i, (cle, titre) in enumerate(onglets_societe.ONGLETS):
@@ -855,6 +858,7 @@ class Fenetre:
         installation.memoriser(cible)
         self._actualiser()
         self.navigation.vider()
+        self.pilote.ouvrir()
 
     # ------------------------------------------------------------ état de l'interface
 

@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
 | LP-0056 | 30.12.2026 | La version 0.32.0 est en service |
 | LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
 | LP-0054 | 28.12.2026 | Le relevé bancaire verrouillé mois par mois |
@@ -67,6 +68,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0057 — La télécommande et le nom de l'employé en haut · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : V écrit dans la discussion et Claude agit dans le programme ouvert, par des fichiers. Première livraison (0.33.0, D110 à D112) : nom de l'employé en haut, afficher et lire toutes les pages, modifier Données de l'employé avec « Annuler » et une trace, cadenas après le clic de V. Aucun contrat d'onglet ne change.
+- **Pourquoi** : Demande de V, LP-0044, élargie aux modifications. V ne veut pas que Claude prenne possession de son PC.
+- **Dans quel but** : Voir tout de suite dans le programme ce qui est demandé dans la discussion, et savoir de quel employé on parle.
+- **Preuves** : Essais dans `tests/test_telecommande.py` et `tests/test_fenetre_pilote.py`.
+- **Non vérifié / reste à faire** : Pas encore essayé sous Windows ni avec OneDrive ; le délai réel n'est pas mesuré. Aperçu sur le PC de V, puis son accord pour installer. Ensuite Banques et Assurances, puis les autres onglets.
+- **Décisions de V** : « Je peux verrouiller, moi. Mais si je te demande explicitement (tu dois me demander et je dois valider), alors tu peux aussi verrouiller. »
 
 ## LP-0056 — La version 0.32.0 est en service · 30.12.2026
 
@@ -586,7 +597,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
+2. Télécommande et nom de l'employé en haut : aperçu à regarder sur son PC, puis accord pour installer (LP-0044, LP-0057).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
 **À faire par V dans la fenêtre**
