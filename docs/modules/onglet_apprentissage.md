@@ -41,7 +41,7 @@ dit que les règles ont changé. Annuler et rétablir une règle sont refusés t
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (222 lignes)
+- **Fichier :** `src/reconsigliere/onglet_apprentissage.py` (232 lignes)
 - **Dépend de :** [affichage](affichage.md), [apprentissage](apprentissage.md), [bandeau_verification](bandeau_verification.md), [config](config.md), [corrections](corrections.md), [exercices](exercices.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

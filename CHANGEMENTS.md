@@ -8,6 +8,20 @@
 - Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
 - Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
 
+## 0.40.0 — la télécommande dans tous les onglets
+
+- Tu l'écris dans la discussion et Claude le lance dans le programme : la réconciliation, l'import des documents, la lecture du classeur de paie, la fiche de la fiduciaire, le document de Fiches et payé, les exports en Excel, le tableau de bord.
+- Claude ouvre à l'écran l'Excel ou le PDF que tu demandes : rapport, classeur de paie, contrat d'un employé, assurance, document importé.
+- Brevets : Claude ajoute une ligne au journal de la société.
+- Année comptable : construire l'année, la modifier, appliquer une suggestion. Le cadenas passe aussi par la télécommande, et c'est toi qui cliques.
+- Apprentissage : annuler, rétablir ou reporter une règle.
+- Impôt à la source : Claude peut ouvrir le détail d'un chiffre.
+- Import par la télécommande : si une page n'est pas reconnue, Claude te demande ce que c'est, puis relance.
+- Le programme se rouvre sur le même écran, à la même taille, en plein écran s'il l'était.
+- Banques : après deux changements de la même étiquette, on peut annuler le deuxième, puis le premier.
+- Relevé bancaire : redemander le mois déjà ouvert remonte à son premier jour.
+- « Par employé » : un nom long se lit en entier dans la liste de gauche, et le nom en haut suit toujours la personne choisie.
+
 ## 0.39.1 — le mode d'emploi du dossier des fiches d'Odoo
 
 - Le LISEZMOI du dossier des fiches d'Odoo dit que le relevé Excel est lu aussi, pas seulement les PDF. Un LISEZMOI déjà créé n'est pas remplacé.

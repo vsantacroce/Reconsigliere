@@ -14,12 +14,13 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
+from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
 from .onglet_banques import EMPLOYES
 from .onglet_impot_source import DETAIL
+from .pilote_actions import Actions
 from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
 
 BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5"
@@ -27,7 +28,6 @@ BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5
 ETIQUETTES = "etiquettes"   # se corrige comme un champ de Banques, et s'écrit dans la note de la ligne
 DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": "employe", "banques": "compte", "releve_bancaire": "compte",
            "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "paye", "calcul", "reconciliation")}}
-SANS_BANDEAU = ("annee",)   # son cadenas ne passe pas encore par la télécommande
 LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
 ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError,
            assurances.SaisieInvalide, assurances.FormatInconnu, depot.PasAjoute, travail.CorrectionRefusee, travail.AnnulationImpossible)
@@ -41,6 +41,7 @@ class Cadenas:
     verifiee: Callable[[], bool]
     empeche: Callable[[], str]   # pourquoi le bouton est gris ; vide : V peut cliquer
     agir: Callable[[], None]
+    bilan: str = ""   # ce que V doit savoir avant de cliquer
 
 
 class Pilote:
@@ -54,6 +55,7 @@ class Pilote:
         self.occupe = False
         self.lieu_bande: tuple | None = None                 # la bande disparaît quand V va ailleurs
         self.liste: Liste | None = None
+        self.actions = Actions(self)
         self.bande = tk.Frame(parent, highlightthickness=1)
         self.lbl = tk.Label(self.bande, font=("Segoe UI", 12, "bold"), justify="left", anchor="w")
         self.cadre_boutons = tk.Frame(self.bande)
@@ -155,9 +157,11 @@ class Pilote:
         faire = {telecommande.MONTRER: self._montrer, telecommande.LIRE: self._lire, telecommande.MODIFIER: self._modifier,
                  telecommande.NOUVEAU: self._nouvel_employe, telecommande.RETIRER: self._retirer_employe, telecommande.ANNULER: self._annuler,
                  telecommande.CORRIGER: self._corriger_banque, telecommande.RELEVE: self._ajouter_releve, telecommande.ASSURANCE: self._modifier_assurance,
+                 telecommande.LANCER: self.actions.lancer, telecommande.OUVRIR: self.actions.ouvrir, telecommande.JOURNAL: self.actions.ajouter_journal,
+                 telecommande.ANNEE: self.actions.changer_annee, telecommande.REGLE: self.actions.changer_regle,
                  telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
         try:
-            if action not in (telecommande.MONTRER, telecommande.LIRE):
+            if action not in telecommande.SANS_TRACE:
                 telecommande.repondre(demande["id"], self.pc, COMMENCEE)   # si cette ligne échoue, rien n'est commencé
             with verification.refus_ailleurs():
                 suite = faire(demande)
@@ -166,7 +170,7 @@ class Pilote:
         except Exception as e:  # noqa: BLE001 - une demande ne doit jamais arrêter le programme de V
             self._finir(demande, REFUSEE, f"Erreur inattendue ({type(e).__name__} : {e}). Lis la page avant de recommencer.")
         else:
-            if suite is not None:   # None : la question est posée à V
+            if suite is not None:   # None : la question est posée à V, ou un traitement tourne encore
                 self._finir(demande, FAITE, **suite)
 
     # ------------------------------------------------------------ répondre
@@ -187,7 +191,7 @@ class Pilote:
         self._essayer(lambda: telecommande.repondre(demande["id"], self.pc, etat, message, montre=montre, **suite))
 
     def _finir(self, demande: dict, etat: str, message: str = "", changements: list[dict] = (), donnees: dict | None = None, annule: str = "", **suite) -> None:
-        if demande["action"] not in (telecommande.MONTRER, telecommande.LIRE):   # la trace d'abord : la réponse retire la demande
+        if demande["action"] not in telecommande.SANS_TRACE:   # la trace d'abord : la réponse retire la demande
             self._essayer(lambda: telecommande.noter(demande, self.pc, etat, message, changements, donnees, annule))
         self._repondre(demande, etat, message, **({"changements": list(changements)} if changements else {}), **suite)
 
@@ -230,8 +234,8 @@ class Pilote:
             return self._controler_par_employe(page, annee, demande)
         if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
-        if "mois" in demande and not (page == "releve_bancaire" and "compte" in demande and 1 <= demande["mois"] <= len(releve.MOIS)):
-            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte.")
+        if "mois" in demande and not ((page, genre in demande) in (("releve_bancaire", True), ("impot_source", True)) and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte et à l'impôt à la source d'un employé.")
         voulu = demande.get(genre, "")
         if not voulu:
             return ""
@@ -294,6 +298,9 @@ class Pilote:
                     f.banques.choisir_mois(int(lignes[0]["date"][5:7]))
                 if not f.banques.montrer_lignes([l["numero"] for l in lignes]):
                     raise Refus("La page est ouverte, mais cette ligne n'y est pas.")
+        elif voulu and "mois" in demande:   # le petit détail d'un chiffre, ouvert après la bande
+            if (voulu, demande["mois"]) not in f.salaires.impot_source.montants:
+                raise Refus(f"Il n'y a pas de chiffre pour « {demande['employe']} » ce mois-là.")
         elif voulu:
             ouvert = self._ouvrir_employe(page, annee, voulu)
         f.choix_annee.montrer_bande()
@@ -359,6 +366,8 @@ class Pilote:
         self.montrer_bande(f"Claude a affiché cette page à {datetime.now():%H:%M}.", self._retour(depart))
         if "ligne" in demande or "date" in demande:
             self.f.banques.voir_lignes_choisies()   # après la bande, qui prend de la hauteur
+        if demande["page"] == "impot_source" and "mois" in demande:
+            self.f.salaires.impot_source.montrer_chiffre(self._employe(demande["employe"]), demande["mois"])
         return {}
 
     def _retour(self, depart: tuple) -> list:
@@ -373,8 +382,9 @@ class Pilote:
         self.f.tk.update_idletasks()
         lignes = [x for x in textes(self.f.tk) if x]
         suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES}
-        montre = self.montre()["page"]
-        return {**suite, **(self._cases() if montre == "employes" else self._cases_assurance() if montre == "salaires/assurances" else {})}
+        montre = self.montre()
+        lire = {"employes": self._cases, "salaires/assurances": self._cases_assurance, "annee": lambda: self.actions.lire_annee(montre["annee"])}
+        return {**suite, **lire.get(montre["page"], dict)()}
 
     # ------------------------------------------------------------ Données de l'employé
 
@@ -393,10 +403,28 @@ class Pilote:
         page.montrer_entourees()   # après la bande, qui prend de la hauteur
         return {"changements": changements, "donnees": donnees, **self._cases()}
 
-    def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
+    def lieu(self) -> tuple:
+        return navigation.lieu(self.f)
+
+    def dire_fait(self, texte: str, depart: tuple) -> None:
+        """Ce qui est fait et ne s'annule pas."""
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {texte}", self._liste_et_retour(depart))
+
+    def dire_changements(self, changements: list[dict], depart: tuple) -> None:
+        self.dire_fait(self._resumer(changements), depart)
+
+    def finir_traitement(self, demande: dict, texte: str, erreur: bool, depart: tuple) -> None:
+        """La réconciliation ou l'import vient de finir."""
+        self.dire_fait(texte, depart)
+        self._finir(demande, REFUSEE if erreur else FAITE, texte, [] if erreur else [{"quoi": texte, "avant": "", "apres": ""}])
+
+    @staticmethod
+    def _resumer(changements: list[dict]) -> str:
         n = len(changements) - 1
-        reste = f" (et {n} autre{'s' if n > 1 else ''})" if n else ""
-        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {dire(changements[0])}{reste}.",
+        return f"{dire(changements[0])}{f' (et {n} autre{'s' if n > 1 else ''})' if n else ''}."
+
+    def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {self._resumer(changements)}",
                            [("Annuler", lambda: self._annuler_par_v(ident)), *self._liste_et_retour(depart)])
 
     def _liste_et_retour(self, depart: tuple) -> list:
@@ -565,12 +593,11 @@ class Pilote:
     def _demander_cadenas(self, demande: dict) -> None:
         """Ouvre la page et pose la question à V. Rien n'est verrouillé ici."""
         fermer = demande["action"] == telecommande.VERROUILLER
-        if demande["page"] in SANS_BANDEAU:
-            raise Refus("Le cadenas de cette page ne passe pas encore par la télécommande : V clique dans la page.")
         if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
             raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
         self.aller(demande)
-        c = self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_la_page(demande["page"])
+        c = (self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_l_annee() if demande["page"] == "annee"
+             else self._cadenas_de_la_page(demande["page"]))
         if c is None:
             raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
         if c.verifiee() == fermer:
@@ -579,7 +606,7 @@ class Pilote:
             raise Refus(f"Le bouton du cadenas est gris : {raison}")
         verbe = "Verrouiller" if fermer else "Déverrouiller"
         alertes = c.alertes if fermer else []
-        texte = f"{verbe} {c.titre} ?" + (f" {len(alertes)} point(s) à vérifier : {' '.join(alertes[:5])}" if alertes else "")   # valeur fixe : comme la question du bouton
+        texte = f"{verbe} {c.titre} ?" + (f" {c.bilan}" if c.bilan else "") + (f" {len(alertes)} point(s) à vérifier : {' '.join(alertes[:5])}" if alertes else "")   # valeur fixe : comme la question du bouton
         self.question = {"demande": demande, "cadenas": c, "fermer": fermer, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
         self.montrer_bande(texte, [(verbe, self._valider), ("Non", self._refuser)])
         self._repondre(demande, ATTENTE, "La question est posée à V dans le programme.")
@@ -596,6 +623,17 @@ class Pilote:
         return Cadenas(b.titre, (b.affiche or {}).get("alertes") or [], verifiee=lambda: verification.etat(nom).verifiee,
                        empeche=lambda: "la page a changé." if b.nom != nom else (b.lbl_raison.cget("text") or "la page a changé.") if b.btn_action.instate(["disabled"]) else "",
                        agir=lambda: b._agir(deja_demande=True))
+
+    def _cadenas_de_l_annee(self) -> Cadenas:
+        """Année comptable a son propre verrou : la verrouiller ouvre l'année suivante."""
+        f, annee = self.f, self.f._annee()
+        if annee is None:
+            raise Refus("Cette année n'est pas encore construite.")
+        ouverte = not exercices.est_valide(annee)
+        return Cadenas(f"Année comptable {annee}", [], verifiee=lambda: exercices.est_valide(annee),
+                       empeche=lambda: "la page a changé." if f._annee() != annee else f.empeche_validation(annee) if ouverte else "",
+                       agir=(lambda: f._valider_exercice(deja_demande=True)) if ouverte else f._rouvrir_exercice,
+                       bilan=f.bilan_annee(annee) if ouverte else "")
 
     def _cadenas_du_mois(self, fermer: bool) -> Cadenas | None:
         """Le bouton du relevé bancaire : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""

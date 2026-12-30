@@ -16,6 +16,8 @@ class Faits:
 
 def dire(x: dict) -> str:
     """Un changement en une phrase : la valeur d'avant et la nouvelle, sauf pour ce qui est ajouté ou retiré."""
+    if not x["avant"] and not x["apres"]:   # un traitement lancé : la phrase dit tout
+        return x["quoi"].rstrip(".")
     if not x["avant"] and x["quoi"].endswith(("ajoutée", "ajouté", "écrite par le programme", "classeur de paie")):
         return f"{x['quoi']} : {x['apres']}"
     if not x["apres"] and x["quoi"].endswith(("retirée", "retiré")):

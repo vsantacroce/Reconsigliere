@@ -29,6 +29,7 @@ import re
 import shutil
 import stat
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -455,6 +456,19 @@ def demander_changement(annee: int, action: str, liste: str, cle: str, valeurs: 
     listes["Changements"].extend(nouvelles)
     _ecrire(annee, listes)
     return nouvelles
+
+
+@contextmanager
+def tout_ou_rien(annee: int):
+    """Si un changement de la série est refusé, l'année redevient ce qu'elle était."""
+    f = fichier_referentiel(annee)
+    avant = f.read_bytes()
+    try:
+        yield
+    except Exception:
+        if f.read_bytes() != avant:
+            nuage.ecrire_fichier(f, avant)
+        raise
 
 
 # ---------------------------------------------------------------- écarts entre deux exercices

@@ -6,7 +6,7 @@ Le passage entre la discussion et le programme ouvert. V écrit une demande à C
 
 Ce module lit les demandes, refuse celles qui ne sont pas prévues, écrit les réponses et garde la trace de ce qui modifie quelque chose. Il ne connaît pas la fenêtre : c'est [pilote](pilote.md) qui fait.
 
-Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_employe`, `nouvel_employe`, `retirer_employe`, `corriger_banque`, `ajouter_releve`, `modifier_assurance`, `annuler`, `verrouiller`, `deverrouiller`. Aucune ne lance une commande sur le PC.
+Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_employe`, `nouvel_employe`, `retirer_employe`, `corriger_banque`, `ajouter_releve`, `modifier_assurance`, `lancer` un traitement, `ouvrir` un fichier, `ajouter_journal`, `changer_annee_comptable`, `changer_regle`, `annuler`, `verrouiller`, `deverrouiller`. Aucune ne lance une commande sur le PC.
 
 ## Ce qu'il lit
 
@@ -31,9 +31,9 @@ Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_e
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/telecommande.py` (187 lignes)
+- **Fichier :** `src/reconsigliere/telecommande.py` (194 lignes)
 - **Dépend de :** [config](config.md), [contrats](contrats.md), [nuage](nuage.md)
-- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [saisie_employe](saisie_employe.md)
+- **Utilisé par :** [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [pilote_actions](pilote_actions.md), [saisie_employe](saisie_employe.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
