@@ -399,12 +399,14 @@ flowchart LR
   m_onglet_impot_source --> m_affichage
   m_onglet_impot_source --> m_annee_choisie
   m_onglet_impot_source --> m_bandeau_verification
+  m_onglet_impot_source --> m_cadenas
   m_onglet_impot_source --> m_chaine
   m_onglet_impot_source --> m_config
   m_onglet_impot_source --> m_impot_source
   m_onglet_impot_source --> m_onglet_etapes
   m_onglet_impot_source --> m_petit_detail
   m_onglet_impot_source --> m_tableaux
+  m_onglet_impot_source --> m_verification
   m_onglet_salaires --> m_affichage
   m_onglet_salaires --> m_annee_choisie
   m_onglet_salaires --> m_bandeau_verification
@@ -455,6 +457,7 @@ flowchart LR
   m_pilote --> m_config
   m_pilote --> m_contrats
   m_pilote --> m_employes
+  m_pilote --> m_impot_source
   m_pilote --> m_navigation
   m_pilote --> m_onglet_banques
   m_pilote --> m_onglet_etapes
@@ -588,8 +591,8 @@ flowchart LR
 | [banques.releve](modules/banques/releve.md) | `src/reconsigliere/banques/releve.py` | 172 | banques.etiquettes, banques.officiel, chaine, onglet_banques, pilote |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
 | [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 209 | banques.copie, banques.etiquettes, banques.export, banques.par_employe, banques.regles, banques.reprise, onglet_banques, pilote |
-| [cadenas](modules/cadenas.md) | `src/reconsigliere/cadenas.py` | 59 | bandeau_verification, onglet_banques, onglet_bruts, onglet_employes, vue_lpp |
-| [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 534 | annee_choisie, bandeau_verification, fenetre, ligne_chaine, onglet_assurances, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_impot_source, onglet_salaires, vue_chaine, vue_lpp |
+| [cadenas](modules/cadenas.md) | `src/reconsigliere/cadenas.py` | 59 | bandeau_verification, onglet_banques, onglet_bruts, onglet_employes, onglet_impot_source, vue_lpp |
+| [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 558 | annee_choisie, bandeau_verification, fenetre, ligne_chaine, onglet_assurances, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_impot_source, onglet_salaires, vue_chaine, vue_lpp |
 | [changements](modules/changements.md) | `src/reconsigliere/changements.py` | 23 | pilote, saisie_assurance, saisie_employe |
 | [chargement](modules/chargement.md) | `src/reconsigliere/chargement.py` | 146 | __main__ |
 | [config](modules/config.md) | `src/reconsigliere/config.py` | 102 | __main__, apprentissage, assurances, banques.copie, banques.etiquettes, banques.export, banques.lecteurs, banques.officiel, banques.travail, chaine, chargement, controle_canton, copies, corrections, employes, fenetre, importation.catalogue, importation.extracteurs, importation.pages, importation.pipeline, impot_source, lpp, onglet_apprentissage, onglet_banques, onglet_fiches, onglet_impot_source, onglet_salaires, pdf_extraction, pilote, rapprochement, resultats, salaires.bruts, salaires.calcul, salaires.etapes, salaires.export_etapes, salaires.fiche, salaires.fiches_odoo, salaires.lecture_etapes, salaires.lecture_paie, salaires.lectures, salaires.paiements, salaires.paye, salaires.reconciliation, societe, sorties, telecommande, verification, vue_chaine |
@@ -609,7 +612,7 @@ flowchart LR
 | [importation.pages](modules/importation/pages.md) | `src/reconsigliere/importation/pages.py` | 147 | importation.classement, importation.continuite, importation.extracteurs, importation.pipeline |
 | [importation.pipeline](modules/importation/pipeline.md) | `src/reconsigliere/importation/pipeline.py` | 186 | __main__, fenetre |
 | [importation.sorties](modules/importation/sorties.md) | `src/reconsigliere/importation/sorties.py` | 126 | importation.catalogue, importation.pipeline |
-| [impot_source](modules/impot_source.md) | `src/reconsigliere/impot_source.py` | 296 | chaine, controle_canton, onglet_controle, onglet_impot_source, salaires.calcul |
+| [impot_source](modules/impot_source.md) | `src/reconsigliere/impot_source.py` | 400 | chaine, controle_canton, onglet_controle, onglet_impot_source, pilote, salaires.calcul |
 | [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 198 | __main__, annee_choisie, bandeau_verification, fenetre, importation.ia, onglet_assurances, onglet_employes, onglet_salaires, societe, tableaux |
 | [ligne_chaine](modules/ligne_chaine.md) | `src/reconsigliere/ligne_chaine.py` | 140 | fenetre, onglet_salaires |
 | [lpp](modules/lpp.md) | `src/reconsigliere/lpp.py` | 172 | assurances, chaine, onglet_assurances, vue_lpp |
@@ -624,13 +627,13 @@ flowchart LR
 | [onglet_employes](modules/onglet_employes.md) | `src/reconsigliere/onglet_employes.py` | 744 | fenetre |
 | [onglet_etapes](modules/onglet_etapes.md) | `src/reconsigliere/onglet_etapes.py` | 147 | bandeau_verification, onglet_assurances, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_fiches, onglet_impot_source, onglet_salaires, petit_detail, pilote |
 | [onglet_fiches](modules/onglet_fiches.md) | `src/reconsigliere/onglet_fiches.py` | 351 | onglet_salaires |
-| [onglet_impot_source](modules/onglet_impot_source.md) | `src/reconsigliere/onglet_impot_source.py` | 320 | onglet_salaires, pilote |
+| [onglet_impot_source](modules/onglet_impot_source.md) | `src/reconsigliere/onglet_impot_source.py` | 410 | onglet_salaires, pilote |
 | [onglet_salaires](modules/onglet_salaires.md) | `src/reconsigliere/onglet_salaires.py` | 524 | fenetre |
 | [onglets_societe](modules/onglets_societe.md) | `src/reconsigliere/onglets_societe.py` | 266 | chaine, fenetre |
 | [outils](modules/outils.md) | `src/reconsigliere/outils.py` | 79 | apprentissage, chargement, corrections, importation.catalogue, importation.classement, importation.continuite, importation.extracteurs, importation.ia, importation.pages, importation.pipeline, importation.sorties, pdf_extraction, rapprochement, sorties |
 | [pdf_extraction](modules/pdf_extraction.md) | `src/reconsigliere/pdf_extraction.py` | 104 | __main__, importation.pages |
 | [petit_detail](modules/petit_detail.md) | `src/reconsigliere/petit_detail.py` | 89 | onglet_fiches, onglet_impot_source |
-| [pilote](modules/pilote.md) | `src/reconsigliere/pilote.py` | 728 | fenetre |
+| [pilote](modules/pilote.md) | `src/reconsigliere/pilote.py` | 747 | fenetre |
 | [presence](modules/presence.md) | `src/reconsigliere/presence.py` | 59 | fenetre, pilote, verification |
 | [rapprochement](modules/rapprochement.md) | `src/reconsigliere/rapprochement.py` | 159 | __main__, apprentissage, sorties |
 | [resultats](modules/resultats.md) | `src/reconsigliere/resultats.py` | 54 | __main__, chaine, fenetre |
@@ -653,7 +656,7 @@ flowchart LR
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
 | [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 500 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_etapes, onglet_fiches, onglet_impot_source, onglet_salaires, onglets_societe, petit_detail, pilote, vue_lpp |
 | [telecommande](modules/telecommande.md) | `src/reconsigliere/telecommande.py` | 187 | onglet_assurances, pilote, saisie_employe |
-| [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 150 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, chaine, corrections, employes, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, lpp, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglets_societe, pilote, salaires.bruts, salaires.copie, vue_lpp |
+| [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 150 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, chaine, corrections, employes, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, lpp, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglet_impot_source, onglets_societe, pilote, salaires.bruts, salaires.copie, vue_lpp |
 | [vue_chaine](modules/vue_chaine.md) | `src/reconsigliere/vue_chaine.py` | 321 | fenetre, ligne_chaine, pilote |
 | [vue_lpp](modules/vue_lpp.md) | `src/reconsigliere/vue_lpp.py` | 235 | onglet_assurances |
 | [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 318 | — |

@@ -19,6 +19,7 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 ## Ce qui casse si on le change
 
 - **Le cadenas** : `_valider` n'est appelé que par le bouton de la bande. L'appeler depuis une demande verrouillerait sans V, et le vert ne voudrait plus dire « vérifié par V ».
+- **Impôt à la source** : une demande sans mois est refusée, sinon elle verrouillerait l'année entière avec le mois en cours. Verrouiller prend aussi les mois ouverts d'avant.
 - **Relevé bancaire** : la question vaut pour un compte et un mois. Verrouiller prend aussi les mois ouverts d'avant, comme le bouton ; déverrouiller n'ouvre qu'un mois. Choisir un autre mois annule la question.
 - **Les pages de Salaires** qu'une demande peut ouvrir sur un employé sont dans `DETAILS`, avec le nom de leur contrat : « salaires/paye » pour 4. Fiches et payé.
 - **Un refus** est noté dans la trace de la télécommande, jamais dans l'historique des vérifications.
@@ -36,8 +37,8 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/pilote.py` (728 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/pilote.py` (747 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [impot_source](impot_source.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

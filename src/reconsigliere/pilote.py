@@ -14,7 +14,7 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
+from . import annee_choisie, assurances, bandeau_verification, config, employes, impot_source, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
@@ -206,6 +206,8 @@ class Pilote:
                   "verifiee": bandeau.etat.verifiee if bandeau else None, "saisie_en_attente": self._en_saisie() is not None}
         if page == "releve_bancaire" and self.f.banques.mois:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
+        if page == "impot_source" and self.f.impot_source.fermes:
+            trouve["mois_verrouilles"] = list(self.f.impot_source.fermes)
         if onglet == "banques" and trouve["compte"]:
             trouve["lignes"] = self.f.banques.lignes_choisies() or ""
             if self.f.banques.lieu()[2] == EMPLOYES:
@@ -230,8 +232,9 @@ class Pilote:
             return self._controler_par_employe(page, annee, demande)
         if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
-        if "mois" in demande and not (page == "releve_bancaire" and "compte" in demande and 1 <= demande["mois"] <= len(releve.MOIS)):
-            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte.")
+        verrou_impot = page == "impot_source" and "employe" not in demande and demande["action"] in (telecommande.VERROUILLER, telecommande.DEVERROUILLER)
+        if "mois" in demande and not ((verrou_impot or (page == "releve_bancaire" and "compte" in demande)) and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte et aux cadenas de l'impôt à la source.")
         voulu = demande.get(genre, "")
         if not voulu:
             return ""
@@ -570,7 +573,12 @@ class Pilote:
         if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
             raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
         self.aller(demande)
-        c = self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_la_page(demande["page"])
+        if demande["page"] == "impot_source" and "mois" not in demande and not self.f.impot_source.bandeau.etat.verrouillee:
+            raise Refus("L'impôt à la source se verrouille par mois : il faut « mois ».")
+        if demande["page"] == "impot_source" and "mois" in demande:
+            c = self._cadenas_de_l_impot(demande["mois"], fermer)
+        else:
+            c = self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_la_page(demande["page"])
         if c is None:
             raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
         if c.verifiee() == fermer:
@@ -596,6 +604,17 @@ class Pilote:
         return Cadenas(b.titre, (b.affiche or {}).get("alertes") or [], verifiee=lambda: verification.etat(nom).verifiee,
                        empeche=lambda: "la page a changé." if b.nom != nom else (b.lbl_raison.cget("text") or "la page a changé.") if b.btn_action.instate(["disabled"]) else "",
                        agir=lambda: b._agir(deja_demande=True))
+
+    def _cadenas_de_l_impot(self, mois: int, fermer: bool) -> Cadenas | None:
+        """Les cadenas des mois de l'impôt : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""
+        o = self.f.impot_source
+        if o.tableau is None:
+            return None
+        annee, page = o._annee(), impot_source.page_du_mois(o._annee(), mois)
+        titre = f"{CONTRATS['impot_source'].titre}, {'jusqu\'à ' if fermer else ''}{impot_source.MOIS_ENTIERS[mois - 1]} {annee}"
+        return Cadenas(titre, (o.tableau.get("alertes") or []), verifiee=lambda: verification.etat(page).verifiee,
+                       empeche=lambda: "l'année entière est verrouillée." if o.bandeau.etat.verrouillee else "",
+                       agir=(lambda: o._verrouiller(o._ouverts(mois))) if fermer else (lambda: o.basculer(mois)))
 
     def _cadenas_du_mois(self, fermer: bool) -> Cadenas | None:
         """Le bouton du relevé bancaire : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""

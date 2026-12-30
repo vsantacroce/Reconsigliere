@@ -22,7 +22,9 @@ ne bloquent pas cette page, qui se vérifie contre la page du canton : ils bloqu
 
 `detail` dit de quoi est fait un montant de la page, pour un employé ou pour tous, un mois ou l'année : c'est ce que montre un clic sur un chiffre.
 
-Si la page de l'année est vérifiée ([verification](verification.md)), il refuse d'écrire un nouveau tableau et le refus est noté.
+Un mois se verrouille seul, pour tous les employés. Sa copie remplace le fichier partout : sur la page, dans [Contrôle canton](controle_canton.md) et dans 5. Calcul.
+
+Si l'année est vérifiée ([verification](verification.md)), il refuse d'écrire un nouveau tableau. Si des mois sont verrouillés, il refuse seulement un tableau qui change l'un d'eux. Le refus est noté.
 
 ## Ce qu'il lit
 
@@ -31,6 +33,8 @@ Si la page de l'année est vérifiée ([verification](verification.md)), il refu
 ## Ce qu'il écrit
 
 Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêtre ne le modifie jamais.
+
+`entrees/11_verifications/impot_source/mois_MM/AAAA` : le verrou d'un mois et sa copie, seulement après un clic de V.
 
 `sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` : une copie vérifiée, rouverte depuis le journal de la page.
 
@@ -46,6 +50,8 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 - **`detail`** ajoute les lignes d'une même personne, comme la page : sinon le détail ne donnerait pas le montant cliqué.
 - **La copie vérifiée** garde seulement le tableau. La comparaison est refaite avec les contrats du jour, même sur une page vérifiée. Les copies d'avant la version 0.28.5 contiennent
   aussi les contrats : ils sont ignorés, sinon un contrat modifié ferait passer la page à « À revoir ».
+- **Les mois verrouillés** : `tenir` met leur copie à la place du fichier. Lire le fichier avec `lire` au lieu de `du_jour` donnerait des chiffres non vérifiés.
+- **Une personne** est reconnue par son nom sans « (inactif) » : sinon un départ mettrait à revoir tous les mois verrouillés.
 - `ecrire` remplace le fichier entier : relire l'année avant d'ajouter un mois.
 - Les tolérances (`CENTIME`) viennent de [config](config.md) : elles sont les mêmes dans tout le programme et ne se changent que là.
 
@@ -54,9 +60,9 @@ Le même fichier, quand Claude y dépose les chiffres lus sur l'image. La fenêt
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/impot_source.py` (296 lignes)
+- **Fichier :** `src/reconsigliere/impot_source.py` (400 lignes)
 - **Dépend de :** [config](config.md), [employes](employes.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [controle_canton](controle_canton.md), [onglet_controle](onglet_controle.md), [onglet_impot_source](onglet_impot_source.md), [salaires.calcul](salaires/calcul.md)
+- **Utilisé par :** [chaine](chaine.md), [controle_canton](controle_canton.md), [onglet_controle](onglet_controle.md), [onglet_impot_source](onglet_impot_source.md), [pilote](pilote.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** openpyxl
 
 Fonctions et classes publiques :
@@ -70,9 +76,20 @@ Fonctions et classes publiques :
 - `ecrire` : Écrit le tableau de l'année. `employes` : [{nom, PBI, PNR, IS, Cor, Barème : 12 valeurs chacun, annee : {rubrique: total}}].
 - `exporter_copie` : Écrit en Excel la copie gardée par une vérification, pour la rouvrir sans toucher au tableau de l'année.
 - `lire` : {employes, total, alertes} de l'année, ou None si le fichier n'existe pas.
+- `MoisChange` : Le tableau n'est plus celui que V a sous les yeux : aucun mois n'a été verrouillé.
+- `page_du_mois` : Le nom d'un mois (1 à 12) dans l'historique des vérifications.
+- `mois_de` : « impot_source/mois_03/2026 » → 3. None pour la page de l'année.
+- `contenu_du_mois` : Ce que garde la copie d'un mois : les cinq valeurs de chaque employé qui en a une ce mois-là.
+- `valeurs_du_mois`
+- `extraire_mois` : Les valeurs d'un seul mois, prises dans celles de l'année (voir `valeurs`).
+- `verrous` : {mois : état} des mois verrouillés de l'année.
+- `avancement` : (mois verrouillés, un mois verrouillé n'est plus comme sa copie).
+- `tenir` : Le tableau, avec la copie de chaque mois verrouillé à la place du fichier. Sans fichier, il reste les mois verrouillés.
+- `dernier_mois_fini` : 12 pour une année passée, le mois d'avant pour l'année en cours, 0 pour une année à venir.
+- `verrouiller` : Verrouille ces mois pour tous les employés. `vu` : le tableau à l'écran ; si le fichier a changé depuis, rien n'est verrouillé.
 - `contenu` : La page de l'année : le tableau, tel que la source le donne. C'est ce que garde une vérification.
 - `comparer` : Le tableau avec sa comparaison aux contrats du jour, même s'il vient d'une copie vérifiée.
-- `du_jour` : Le tableau qui va dans le calcul des salaires : la copie vérifiée, sinon le fichier du jour.
+- `du_jour` : Le tableau qui va dans le calcul des salaires : la copie vérifiée de l'année ou de chaque mois verrouillé, sinon le fichier du jour.
 - `dernier_mois` : Jusqu'où comparer : décembre pour une année finie, sinon le dernier mois rempli dans le tableau.
 - `cumuls` : Le total de janvier à chaque mois.
 - `etats` : Une case par mois : égal si les totaux depuis janvier sont les mêmes, écart sinon, vide s'il n'y a rien ce mois-là ou plus de tableau.

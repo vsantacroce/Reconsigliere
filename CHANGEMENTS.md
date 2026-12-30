@@ -1,5 +1,12 @@
 # Changements
 
+## 0.42.0 — l'impôt à la source se verrouille par mois
+
+- Salaires, 3. Impôt à la source : un cadenas à côté de chaque mois, pour tous les employés de ce mois. Un clic verrouille, un clic déverrouille.
+- « Verrouiller jusqu'à novembre » verrouille d'un coup tous les mois terminés. Le mois en cours reste ouvert.
+- Un mois verrouillé garde sa copie, et le dépôt d'un tableau qui le change est refusé. Les autres mois se complètent normalement.
+- Les douze mois verrouillés : la page est vérifiée. Une année déjà verrouillée en entier le reste, avec son bouton « Déverrouiller ».
+
 ## 0.41.0 — la LPP par année, employé par employé
 
 - Salaires, 2. Assurances, LPP : l'année en haut à la place de « Valable dès », et une ligne par employé. Si ses mois sont différents, la ligne montre le plus récent, en orange.

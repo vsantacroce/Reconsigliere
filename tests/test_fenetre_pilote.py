@@ -15,7 +15,7 @@ import banques_fictives  # noqa: E402
 import pdf_fictif  # noqa: E402
 import releves_fictifs as rf  # noqa: E402
 from employes_fictifs import contrat, verifier  # noqa: E402
-from reconsigliere import assurances, config, employes, telecommande, verification  # noqa: E402
+from reconsigliere import assurances, config, employes, impot_source, telecommande, verification  # noqa: E402
 from reconsigliere.affichage import px  # noqa: E402
 from reconsigliere.banques import journal, officiel, releve, travail  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
@@ -669,11 +669,26 @@ class Cadenas(Cas):
         self.assertIn("1 à 12", self.demander("montrer", page="employes", mois=3)["message"])
         self.assertEqual(self.verrouilles(), [])
 
-    def test_les_autres_pages(self):
-        r = self.demander("verrouiller", page="impot_source", annee=2025, mots="verrouille l'impôt")
-        self.assertEqual((r["etat"], r["message"]), ("en attente", "La question est posée à V dans le programme."))
+    def test_les_mois_de_l_impot(self):
+        r = self.demander("verrouiller", page="impot_source", annee=2025, mois=11, mots="verrouille l'impôt jusqu'à novembre")
+        self.assertEqual((r["etat"], r["message"], impot_source.verrous(2025)), ("en attente", "La question est posée à V dans le programme.", {}))
+        self.assertEqual(self.bande(), "Verrouiller Salaires 3. Impôt à la source, jusqu'à novembre 2025 ?")
         self.boutons()["Verrouiller"].invoke()
-        self.assertTrue(verification.etat("impot_source/2025").verifiee)
+        self.assertEqual((list(impot_source.verrous(2025)), self.reponse("d-0001")["montre"]["mois_verrouilles"]), (list(range(1, 12)),) * 2)
+        self.demander("deverrouiller", page="impot_source", annee=2025, mois=4, mots="ouvre avril")
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertNotIn(4, impot_source.verrous(2025))
+        self.assertEqual(self.demander("verrouiller", page="impot_source", annee=2025, mois=3, mots="x")["etat"], "refusée")   # déjà fait
+
+    def test_l_impot_sans_mois_ne_verrouille_pas_l_annee(self):
+        self.assertIn("il faut « mois »", self.demander("verrouiller", page="impot_source", annee=2025, mots="x")["message"])
+        self.assertIn("1 à 12", self.demander("verrouiller", page="impot_source", annee=2025, mois=13, mots="x")["message"])
+        verification.verifier("impot_source/2025", impot_source.contenu(2025))   # un verrou d'avant la version 0.42.0
+        self.demander("deverrouiller", page="impot_source", annee=2025, mots="x")
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertFalse(verification.etat("impot_source/2025").verifiee)
+
+    def test_les_autres_pages(self):
         verifier(ANNE, 2025)
         self.demander("verrouiller", page="salaires/employes", employe="Blanc Anne", annee=2025, mots="x")
         self.boutons()["Verrouiller"].invoke()

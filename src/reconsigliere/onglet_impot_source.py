@@ -179,6 +179,8 @@ class OngletImpotSource:
             self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],
                               tags=(x["rubrique"], *(["pair"] if x["bloc"] % 2 and x["rubrique"] != impot_source.TOTAL else [])))
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
+        if erreur and self.fermes:   # le fichier ne se lit pas : il ne reste que les mois verrouillés
+            sans_contrats = " ".join(filter(None, [f"Lecture impossible du tableau {annee} : {erreur} Seuls les mois verrouillés sont montrés.", sans_contrats]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
                                                   *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else []),
                                                   *([sans_contrats] if sans_contrats else [])]))
@@ -217,7 +219,7 @@ class OngletImpotSource:
             ferme = m in self.fermes
             ton = bandeau_verification.couleur(impot_source.page_du_mois(self._annee(), m), bandeau_verification.ORANGE, etats) if ferme else SEPARE
             c = self.cadenas[m] = tk.Label(titre, image=cadenas.image(self.grille, ferme, ton, CADENAS), background=FOND_TITRES, cursor="hand2", borderwidth=0)
-            c.place(x=px(4), rely=0.5, anchor="w")
+            c.place(x=px(4), rely=0.5, anchor="w")  # valeur fixe : au milieu de la hauteur
             c.bind("<Button-1>", lambda _e, m=m: self.basculer(m))
 
     def basculer(self, mois: int) -> None:

@@ -11,6 +11,9 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0072 | 30.12.2026 | L'impôt à la source verrouillé par mois |
+| LP-0071 | 30.12.2026 | Journal privé |
+| LP-0070 | 30.12.2026 | Journal privé |
 | LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
@@ -77,6 +80,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0072 — L'impôt à la source verrouillé par mois · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Dans Salaires, 3. Impôt à la source, chaque mois a son cadenas, pour tous les employés du tableau (0.42.0, D134). Un bouton verrouille d'un coup tous les mois terminés.
+- **Pourquoi** : Le verrou prenait toute l'année, donc aussi décembre, qui n'était pas terminé.
+- **Dans quel but** : Verrouiller janvier à novembre, et laisser décembre ouvert.
+- **Preuves** : Essais dans `tests/test_impot_source.py` et `tests/test_fenetre_pilote.py`, sur des employés inventés. Aucun contrat de page ne change.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
+- **Décisions de V** : « Oui, cadenas par mois. »
 
 ## LP-0069 — La LPP par année, employé par employé · 30.12.2026
 
@@ -696,20 +709,21 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
 5. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
+6. Impôt à la source par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0072).
 
 **À faire par V dans la fenêtre**
 
-6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
-7. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+7. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
+8. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
-8. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
-9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+9. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+10. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+11. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-11. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
+12. Télécommande : Banques et Assurances sont construites, à installer (LP-0061). Puis les autres onglets (LP-0057).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.
