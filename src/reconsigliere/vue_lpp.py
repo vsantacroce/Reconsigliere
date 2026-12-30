@@ -11,6 +11,7 @@ from .assurances import MOIS
 
 CADENAS = 17                 # valeur fixe : hauteur du cadenas dans une ligne, à 100 %
 FOND_ORANGE = "#ffe2b8"      # les mois ne sont pas tous pareils
+LIGNE = 2                    # valeur fixe : blanc au-dessus et au-dessous d'un texte ; les douze mois et leur total se voient ensemble
 CREUX = "#98a2b3"            # un mois sans montant
 
 
@@ -22,16 +23,16 @@ class VueLpp:
         self.employe = ""                      # vide : la liste
         self.fond = ttk.Style(parent).lookup("TFrame", "background") or parent.winfo_toplevel().cget("background")
         self.vars: dict[str, StringVar] = {}
-        self.entrees: dict[str, ttk.Entry] = {}
+        self.entrees: dict[str, tk.Entry] = {}
 
     # ------------------------------------------------------------ outils
 
     def _texte(self, r: int, c: int, texte: str, fond: str = "", gras: bool = False, couleur: str = "", colle: str = "e") -> tk.Label:
-        etiquette = tk.Label(self.parent, text=texte, font=tableaux.GRAS if gras else tableaux.NORMAL, anchor=colle, padx=px(6), pady=px(4))
+        etiquette = tk.Label(self.parent, text=texte, font=tableaux.GRAS if gras else tableaux.NORMAL, anchor=colle, padx=px(6), pady=px(LIGNE))
         etiquette.configure(background=fond or self.fond)
         if couleur:
             etiquette.configure(foreground=couleur)
-        etiquette.grid(row=r, column=c, sticky="ew", padx=1, pady=1)
+        etiquette.grid(row=r, column=c, sticky="ew", padx=1, pady=(0, 1))
         return etiquette
 
     @staticmethod
@@ -59,7 +60,7 @@ class VueLpp:
         self.fermes, self.etats = {} if self.o.verrouillee else lpp.verrous(self.o.annee), chaine.Chaine()
         if self.employe not in lpp.noms(self.o.saisie):
             self.employe = ""
-        self.o.montrer_annee(not self.employe)
+        self.o.montrer_liste_lpp(not self.employe)
         self._detail() if self.employe else self._liste()
 
     def ouvrir(self, nom: str) -> None:
@@ -71,6 +72,8 @@ class VueLpp:
     def _liste(self) -> None:
         for c, t in enumerate(["", "Employé", "Employeur", "Total, CHF", "Mois connus", ""]):
             self._texte(0, c, t, couleur=bandeau_verification.GRIS, colle="w" if c > 3 else "e")
+        self.lbl_annee = ttk.Label(self.parent, text=str(self.o.annee), style="Titre.TLabel")
+        self.lbl_annee.grid(row=0, column=0, sticky="w", padx=(px(6), 0))
         sommes, r = [0.0, 0.0], 0
         for r, nom in enumerate(lpp.noms(self.o.saisie), 1):
             x = lpp.resumer(self._nombres(nom))
@@ -105,7 +108,7 @@ class VueLpp:
     def _detail(self) -> None:
         nom, annee = self.employe, self.o.annee
         haut = ttk.Frame(self.parent)
-        haut.grid(row=0, column=0, columnspan=6, sticky="ew", pady=(0, 8))
+        haut.grid(row=0, column=0, columnspan=6, sticky="ew", pady=(0, 2))
         ttk.Button(haut, text="←  Tous les employés", command=lambda: self.ouvrir("")).pack(side="left")
         ttk.Label(haut, text=f"{nom}, {annee}", style="ListeBanque.TLabel").pack(side="left", padx=(12, 0))
         for c, t in enumerate(["", "Employé", "Employeur", "Total, CHF"]):
@@ -122,8 +125,9 @@ class VueLpp:
                     self._texte(r, c, self._chf(paire[c - 1]))
                     continue
                 v = StringVar(master=self.o.f.tk, value=lpp.douze(self.o.saisie, nom)[m - 1][c - 1] or "")
-                e = ttk.Entry(self.parent, textvariable=v, width=10, justify="right")
-                e.grid(row=r, column=c, padx=(0, 6), pady=2)
+                e = tk.Entry(self.parent, textvariable=v, width=9, justify="right", font=tableaux.NORMAL, relief="flat", background="#ffffff",
+                             highlightthickness=1, highlightbackground=CREUX, highlightcolor=bandeau_verification.BLEU)
+                e.grid(row=r, column=c, sticky="e", padx=px(3))
                 v.trace_add("write", lambda *_a, m=m, code=code, v=v: self._ecrire(m, code, v.get()))
                 self.vars[f"{m}|{code}"], self.entrees[f"{m}|{code}"] = v, e
             self.totaux[m] = self._texte(r, 3, "")
@@ -138,14 +142,14 @@ class VueLpp:
         self.annuels = [self._texte(r, c, "", gras=True) for c in (1, 2, 3)]
         if not self.o.verrouillee:
             ouverts = [m for m in recent.connus if lpp.page(nom, annee, m) not in self.fermes]
-            tous = ttk.Button(haut, text=f"Verrouiller {len(ouverts)} mois" if ouverts else "Verrouiller", style="Verrou.TButton", compound="left",
+            tous = ttk.Button(haut, text=f"Verrouiller ses {len(ouverts)} mois" if len(ouverts) > 1 else "Verrouiller son mois", style="Verrou.TButton", compound="left",
                               command=lambda: self._verrouiller(ouverts))
             tous.configure(image=(cadenas.image(tous, True, bandeau_verification.GRIS), "disabled", cadenas.image(tous, True, bandeau_verification.INACTIF)))
             tous.state(["!disabled" if ouverts else "disabled"])
-            tous.pack(side="right")
+            tous.pack(side="right", padx=(12, 0))
             if not any(lpp.page(nom, annee, m) in self.fermes for m, _t in enumerate(MOIS, 1)):
                 ttk.Button(self.parent, text="Retirer cet employé", command=lambda: self.o._retirer_employe(nom)).grid(
-                    row=r + 1, column=0, columnspan=6, sticky="w", pady=(10, 0))
+                    row=r, column=4, columnspan=2, sticky="e")
         self._peindre()
 
     def _cadenas(self, r: int, m: int, ferme: bool) -> None:
@@ -178,11 +182,21 @@ class VueLpp:
         self._peindre()
 
     def _recopier(self, m: int) -> None:
-        """Ce mois est recopié sur les suivants, sauf ceux qui sont verrouillés."""
-        valeurs = dict(zip(assurances.codes_lpp(self.employe), lpp.douze(self.o.saisie, self.employe)[m - 1]))
-        for suivant in range(m + 1, len(MOIS) + 1):
-            if lpp.page(self.employe, self.o.annee, suivant) not in self.fermes:
-                self.o.saisie = lpp.poser(self.o.saisie, suivant, valeurs)
+        """Ce mois est recopié sur les suivants qui sont vides. Un autre montant n'est remplacé que si V le dit ; un mois verrouillé, jamais."""
+        textes, nombres = lpp.douze(self.o.saisie, self.employe), self._nombres(self.employe)
+        if None in nombres[m - 1]:
+            return
+        ouverts = [s for s in range(m + 1, len(MOIS) + 1) if lpp.page(self.employe, self.o.annee, s) not in self.fermes]
+        autres = [s for s in ouverts if any(textes[s - 1]) and nombres[s - 1] != nombres[m - 1]]
+        if autres:
+            reponse = messagebox.askyesnocancel("Assurances", f"Il y a déjà un autre montant en {', '.join(MOIS[s - 1] for s in autres)}.\n\n"
+                                                "Oui : le remplacer aussi.\nNon : remplir seulement les mois vides.", parent=self.o.f.tk)
+            if reponse is None:
+                return
+            if not reponse:
+                ouverts = [s for s in ouverts if s not in autres]
+        for s in ouverts:
+            self.o.saisie = lpp.poser(self.o.saisie, s, dict(zip(assurances.codes_lpp(self.employe), textes[m - 1])))
         self.o._montrer_serie(self.o.serie)
 
     def _verrouiller(self, les_mois: list[int]) -> None:

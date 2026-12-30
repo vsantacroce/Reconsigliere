@@ -119,7 +119,8 @@ class Bandeau:
         self.empeche = ""   # pourquoi la page ne peut pas être verrouillée, quelle que soit la saisie
         self.lbl_raison = ttk.Label(ligne, foreground=ORANGE, text="")
         self.lbl_raison.pack(side="left", padx=(8, 0))
-        ttk.Button(ligne, text="Journal de la page", command=self._journal).pack(side="left", padx=(8, 0))
+        self.btn_journal = ttk.Button(ligne, text="Journal de la page", command=self._journal)
+        self.btn_journal.pack(side="left", padx=(8, 0))
         self.lbl_detail = ttk.Label(self.cadre, style="Doux.TLabel", text="", wraplength=px(960), justify="left")
         self.lbl_alerte = ttk.Label(self.cadre, foreground=ROUGE, text="", wraplength=px(960), justify="left")
 
@@ -177,6 +178,16 @@ class Bandeau:
         raison = "" if self.etat.verifiee else raison or self.empeche
         self.lbl_raison.configure(text=raison)
         self.btn_action.state(["disabled" if raison else "!disabled"])
+
+    def nommer(self, texte: str, cacher: bool = False) -> None:
+        """Après `montrer` : ce que verrouille ce bouton, quand la page a aussi d'autres cadenas. `cacher` : seulement les autres."""
+        if texte:
+            self.btn_action.configure(text=texte)
+        for w in (self.btn_action, self.lbl_raison):
+            w.pack_forget()
+        if not cacher:
+            self.btn_action.pack(side="left", padx=(12, 0), before=self.btn_journal)
+            self.lbl_raison.pack(side="left", padx=(8, 0), before=self.btn_journal)
 
     def _avant(self) -> list[str]:
         """Les pages à vérifier avant celle-ci, d'après les contrats."""

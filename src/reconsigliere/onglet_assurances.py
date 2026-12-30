@@ -46,7 +46,7 @@ class OngletAssurances:
         self.grille.pack(anchor="nw")
 
         self.page_detail = ttk.Frame(parent)
-        haut = ttk.Frame(self.page_detail)
+        haut = self.haut = ttk.Frame(self.page_detail)
         haut.pack(fill="x", pady=(0, 6))
         ttk.Button(haut, text="←  Toutes les assurances", command=self.fermer).pack(side="left")
         self.lbl_titre = ttk.Label(haut, style="Chemin.TLabel", text="")
@@ -66,16 +66,12 @@ class OngletAssurances:
         self.page_tableau.pack(fill="both", expand=True)
 
     def _construire_taux(self, parent) -> None:
-        bas = ttk.Frame(parent)
-        bas.pack(side="bottom", fill="x", pady=(8, 0))
+        bas = self.bas = ttk.Frame(self.page_detail)     # en bas des taux ; pour la LPP, en haut de la page (voir _placer_boutons)
         self.btn_enregistrer = ttk.Button(bas, text="Enregistrer les taux", style="Grand.TButton", command=self._enregistrer)
         self.btn_enregistrer.pack(side="left")
         self.btn_employe = ttk.Button(bas, text="Ajouter un employé…", command=self._ajouter_employe)
-        self.lbl_etat = ttk.Label(parent, text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
-        self.lbl_etat.pack(side="bottom", anchor="w", pady=(8, 0))
+        self.lbl_etat = ttk.Label(self.page_detail, text="", justify="left")
         self.lbl_aide = ttk.Label(parent, style="Doux.TLabel", text="", wraplength=px(LARGEUR_TAUX - 20), justify="left")
-        self.lbl_aide.pack(side="bottom", anchor="w")
-        self.lbl_annee = ttk.Label(parent, style="Titre.TLabel", text="")     # LPP : l'année entière, pas « valable dès »
         ligne = self.ligne_serie = ttk.Frame(parent)
         ligne.pack(fill="x", pady=(0, 8))
         ttk.Label(ligne, text="Valable dès").pack(side="left")
@@ -164,26 +160,32 @@ class OngletAssurances:
         self.btn_enregistrer.configure(text="Enregistrer les montants" if cle == "lpp" else "Enregistrer les taux")
         self.lpp.employe = employe
         self.gauche.configure(width=px(LARGEUR_LPP if cle == "lpp" else LARGEUR_TAUX))
-        self.lbl_aide.pack_forget()
-        if assurances.ASSURANCES[cle].aide:
-            self.lbl_aide.pack(side="bottom", anchor="w", before=self.zone_cases)
-        self.lbl_annee.pack_forget()
-        self.ligne_serie.pack_forget()
-        if cle == "lpp":
-            self.lbl_annee.configure(text=str(annee))
-            self.btn_employe.pack(side="left", padx=(8, 0))
-        else:
-            self.ligne_serie.pack(fill="x", pady=(0, 8), before=self.zone_cases)
-            self.btn_employe.pack_forget()
+        self._placer_boutons(cle == "lpp")
         self.page_tableau.pack_forget()
         self.page_detail.pack(fill="both", expand=True)
         self._charger()
 
-    def montrer_annee(self, oui: bool) -> None:
-        """L'année en grand, en haut de la liste LPP. Dans un employé, elle est à côté de son nom."""
-        self.lbl_annee.pack_forget()
-        if oui:
-            self.lbl_annee.pack(anchor="w", pady=(0, 8), before=self.zone_cases)
+    def _placer_boutons(self, en_haut: bool) -> None:
+        """`en_haut` (LPP) : l'enregistrement est sur la ligne du titre, toute la hauteur va aux employés et aux douze mois."""
+        for w in (self.bas, self.lbl_etat, self.lbl_aide, self.ligne_serie, self.btn_employe):
+            w.pack_forget()
+        self.btn_enregistrer.configure(style="TButton" if en_haut else "Grand.TButton")
+        self.lbl_etat.configure(wraplength=0 if en_haut else px(LARGEUR_TAUX - 20))
+        if en_haut:
+            self.bas.pack(in_=self.haut, side="left", padx=(24, 0))
+            self.lbl_etat.pack(in_=self.haut, side="left", padx=(12, 0))
+            self.btn_employe.pack(side="left", padx=(8, 0))
+        else:
+            self.bas.pack(in_=self.gauche, side="bottom", fill="x", pady=(8, 0), before=self.zone_cases)
+            self.lbl_etat.pack(in_=self.gauche, side="bottom", anchor="w", pady=(8, 0), before=self.zone_cases)
+            self.lbl_aide.pack(side="bottom", anchor="w", before=self.zone_cases)
+            self.ligne_serie.pack(fill="x", pady=(0, 8), before=self.zone_cases)
+        self.bas.lift()
+        self.lbl_etat.lift()
+
+    def montrer_liste_lpp(self, oui: bool) -> None:
+        """Dans la liste, un seul cadenas pour tous les employés ; chez un employé, seulement les siens."""
+        self.bandeau.nommer("Vérifier et verrouiller tous les employés…" if oui and not self.verrouillee else "", cacher=not oui and not self.verrouillee)
 
     def poser_annee(self, annee: int) -> None:
         """L'assurance ouverte passe à cette année. Une saisie pas enregistrée garde la page et son année."""
@@ -261,6 +263,7 @@ class OngletAssurances:
             erreur = str(e)
         montre = self.bandeau.montrer(assurances.page(self.cle, self.annee), assurances.titre(self.cle, self.annee),
                                       assurances.a_verifier(self.lu), erreur)
+        self.bandeau.nommer("")
         etat = self.bandeau.etat
         self.verrouillee = etat.verrouillee or bool(erreur)   # un fichier illisible ne doit pas être remplacé
         contenu = montre if etat.verifiee and etat.intacte else self.lu
@@ -279,7 +282,7 @@ class OngletAssurances:
         faits, total, _change = lpp.avancement(self.annee) if self.cle == "lpp" and not self.verrouillee else (0, 0, False)
         if faits:
             etat = chaine.Chaine().etat_page(assurances.page("lpp", self.annee))
-            bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{faits} mois sur {total}"))
+            bandeau_verification.poser_badge(self.bandeau.badge, *bandeau_verification.badge_ensemble(etat, f"{faits} mois verrouillé{'s' if faits > 1 else ''} sur {total}"))
             if faits == total:
                 self.bandeau.bloquer("Chaque mois est déjà verrouillé.")
 
