@@ -40,7 +40,7 @@ def _haut_du_texte(ppm: bytes) -> float:
     entete, pixels = ppm.split(b"\n", 1)
     encre = re.search(rb"[\x00-\xc8]", pixels)
     largeur, hauteur = (int(x) for x in entete.split()[1:3])
-    return encre.start() // (3 * largeur) / hauteur if encre else 0.0
+    return encre.start() // (3 * largeur) / hauteur if encre else 0.0   # valeur fixe : trois octets par point de l'image
 
 
 class ApercuPdf:
