@@ -413,6 +413,18 @@ class TestTravail(Base):
         self.assertEqual(v["categories"], {"Divers": -30.0})
         self.assertEqual(len(v["officiel"]["alertes"]), 1)
 
+    def test_versements_aux_employes(self):
+        """Reconnus au libellé de la banque, à la catégorie ou à l'employé donné ; jamais une entrée d'argent."""
+        def l(numero, montant, libelle="Achat", parent="", categorie="", employe=""):
+            return {"numero": numero, "parent": parent, "montant": montant, "libelle": libelle, "categorie": categorie, "employe": employe}
+        lignes = [l("1", -100, "Debit salary"), l("2", -90, "Debit salary (2)"), l("2.1", -50, "Alice Exemple", "2"), l("2.2", -40, "Bob Modele", "2"),
+                  l("3", -10, categorie="Salaires & RH"), l("4", -10, employe="Alice Exemple"),
+                  l("5", 100, "Credit salary: BANQUE FICTIVE"), l("6", 10, categorie="Salaires & RH"), l("7", -10, categorie="Loyer & Locaux"),
+                  l("8", -30, "10 PAIEMENTS"), l("8.1", -10, "Alice Exemple", "8", "Salaires & RH"), l("8.2", -20, "Loyer", "8", "Loyer & Locaux"),
+                  l("9", None, "Debit salary"), l("11", -10, "Debit salary", categorie="Loyer & Locaux"),   # classée par V : son choix compte
+                  l("10", -30, "Virement"), l("10.1", -30, "Alice Exemple", "10", "Salaires & RH")]
+        self.assertEqual(travail.versements_employes(lignes), {"1", "2", "2.1", "2.2", "3", "4", "8.1", "10", "10.1"})
+
     def test_regles_unanimes_seulement(self):
         self.lot(ch("4.1", "categorie", "Salaires"), ch("4.1", "partenaire", "Alice"), ch("2.1", "categorie", "Port"))
         suite = ["05.02.2026;Debit x;;;Y2;;5.00;;05.02.2026;4463.90;;Transport Exemple SA;",

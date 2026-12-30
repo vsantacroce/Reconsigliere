@@ -37,6 +37,7 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 
 ## Ce qui casse si on le change
 
+- **`saisie_en_attente`** : seule une assurance où V a écrit garde sa page et son année. Des taux seulement proposés suivent l'année choisie en haut.
 - **Les signes** (`_signes`) sont ceux du jour et ne font pas partie de la copie : sinon vérifier une source ferait passer la page à « À revoir ».
 - **L'ordre des pages** est dans `PAGES`, leurs numéros dans `TITRES` de [salaires.etapes](salaires/etapes.md) et dans les contrats : un test vérifie qu'ils disent la même chose.
 - Assurances et Impôt à la source ont leur propre badge ; celui des étapes est caché quand elles sont ouvertes.

@@ -26,7 +26,11 @@ que les copies vérifiées et intactes.
 Les deux mêmes endroits, après « Enregistrer les taux » ou « Choisir le PDF… ». Un PDF n'est jamais remplacé : un nouveau s'ajoute à côté.
 Rien n'est écrit si la page est vérifiée ; l'essai est noté dans le journal de la page.
 
+Pour annuler une modification demandée à Claude, `remettre` remet le contenu d'avant (`brutes`) de chaque assurance touchée, à l'identique.
+
 ## Ce qui casse si on le change
+
+- **`remettre`** refuse si une seule des assurances touchées a changé depuis : annuler effacerait ce changement. Un PDF ajouté reste dans `documents`, sans servir.
 
 - **Les codes des taux** (`AVS SAL`, `AANP SAL`, `LAAC EMP`…) sont ceux du classeur de paie et du calcul ([salaires.calcul](salaires/calcul.md)) : en
   changer un fait disparaître la cotisation du calcul.
@@ -41,9 +45,9 @@ Rien n'est écrit si la page est vérifiée ; l'essai est noté dans le journal 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/assurances.py` (277 lignes)
+- **Fichier :** `src/reconsigliere/assurances.py` (310 lignes)
 - **Dépend de :** [config](config.md), [copies](copies.md), [nuage](nuage.md), [verification](verification.md)
-- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [salaires.calcul](salaires/calcul.md)
+- **Utilisé par :** [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [saisie_assurance](saisie_assurance.md), [salaires.calcul](salaires/calcul.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -57,13 +61,17 @@ Fonctions et classes publiques :
 - `annees` : Années qui ont des taux enregistrés ou un historique de vérification.
 - `lignes` : [libellé, code employé, code employeur] ; pour la LPP, une ligne par employé.
 - `codes_lpp`
+- `libelles` : {code : libellé complet} de toutes les cases de la page.
 - `lire` : Tout ce que la page montre, ou None si rien n'est enregistré pour cette année.
 - `manquants` : Les cases vides : une page qui en a ne peut pas être vérifiée.
 - `a_verifier` : Le contenu si toutes ses cases sont remplies.
 - `nombre` : « 4.35 », « 4,35 % » ou « 148'200 » → nombre ; case vide → None.
 - `enregistrer` : Remplace les séries de taux de la page. Refusé si elle est vérifiée.
+- `lire_pdf`
 - `garder_pdf` : Copie le PDF dans le programme et l'attache à la page. La notice de la caisse AVS est aussi attachée aux autres pages de la caisse
 - `pdf` : (chemin du PDF de la page, problème). Un PDF modifié en dehors du programme est signalé et n'est pas montré.
+- `brutes` : {assurance : ce qui est écrit dans son fichier, ou None s'il n'existe pas}, pour le remettre à l'identique.
+- `remettre` : Annule une modification : remet `avant`, seulement si ces pages sont encore telles que la modification les a laissées (`apres`).
 - `proposer` : Séries à montrer quand rien n'est enregistré : les taux du classeur de paie de l'année, sinon des cases vides.
 - `verifiees` : {assurance: contenu vérifié} pour les copies intactes.
 - `du_jour` : {assurance: contenu} des pages remplies : la copie vérifiée, sinon les taux du jour. Une page qui a une case vide n'y est pas.

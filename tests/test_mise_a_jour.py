@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 RACINE = Path(__file__).resolve().parents[1]
 
@@ -65,6 +66,73 @@ class TestMiseAJour(unittest.TestCase):
         with self.assertRaises(Exception):
             self.lanceur.mettre_a_jour("zzz", lambda texte: None)
         self.assertTrue((self.base / "app" / "garde").exists())
+
+    # Le 30.12.2026, Windows a refusé de renommer le nouveau dossier : plus aucun « app », et le programme ne s'ouvrait plus.
+
+    def installer(self, version, dossier="app"):
+        (self.base / dossier / "src" / "reconsigliere").mkdir(parents=True)
+        (self.base / dossier / "src" / "reconsigliere" / "__init__.py").write_text(version)
+
+    def version(self, dossier="app"):
+        return (self.base / dossier / "src" / "reconsigliere" / "__init__.py").read_text()
+
+    def refuser(self, combien, refuse=lambda source, but: source.parent.name == "app.nouveau"):
+        """Windows répond « Accès refusé » les `combien` premières fois, comme quand l'antivirus lit encore un fichier."""
+        self.lanceur.PAUSE_RENOMMAGE = 0
+        self.lanceur.requete = lambda url, accept=None: archive("abc123", "9.9.9")
+        self.lanceur.dernier_commit = lambda branche: "abc123"
+        vrai, self.refus = Path.rename, 0
+
+        def rename(source, but):
+            if refuse(source, Path(but)) and self.refus < combien:
+                self.refus += 1
+                raise PermissionError(13, "Accès refusé")
+            return vrai(source, but)
+        p = mock.patch.object(Path, "rename", rename)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_dossier_occupe_un_instant(self):
+        self.installer("ancienne")
+        self.refuser(3)
+        self.lanceur.verifier_mise_a_jour()
+        self.assertIn("9.9.9", self.version())
+        self.assertEqual((self.refus, (self.base / "version.txt").read_text()), (3, "abc123"))
+        self.assertFalse((self.base / "app.ancien").exists())
+
+    def test_dossier_toujours_occupe_l_ancienne_version_revient(self):
+        self.installer("ancienne")
+        (self.base / "version.txt").write_text("vieux")
+        self.refuser(10**6)
+        self.lanceur.verifier_mise_a_jour()
+        self.assertEqual((self.version(), (self.base / "version.txt").read_text()), ("ancienne", "vieux"))
+        self.assertIn("Accès refusé", (self.base / "journal.txt").read_text(encoding="utf-8"))
+
+    def test_l_ancienne_ne_revient_pas_non_plus_elle_s_ouvre_ou_elle_est(self):
+        self.installer("ancienne")
+        self.refuser(10**6, lambda source, but: but.name == "app")
+        self.lanceur.verifier_mise_a_jour()
+        self.assertEqual((self.version("app.ancien"), self.lanceur.programme_a_ouvrir()), ("ancienne", self.base / "app.ancien"))
+
+    def test_arret_au_mauvais_moment_puis_sans_reseau(self):
+        """Le PC s'est éteint entre les deux renommages : il ne reste que « app.ancien »."""
+        self.installer("ancienne", "app.ancien")
+
+        def panne(branche):
+            raise OSError("pas de réseau")
+        self.lanceur.dernier_commit = panne
+        self.lanceur.verifier_mise_a_jour()
+        self.assertEqual((self.lanceur.programme_a_ouvrir(), self.version()), (self.base / "app", "ancienne"))
+
+    def test_l_ancienne_n_est_pas_effacee_si_le_telechargement_echoue(self):
+        self.installer("ancienne", "app.ancien")
+        self.refuser(0)
+        self.lanceur.requete = lambda url, accept=None: b"PK\x05\x06" + b"\0" * 18  # zip vide
+        self.lanceur.verifier_mise_a_jour()
+        self.assertEqual(self.version(), "ancienne")
+
+    def test_rien_d_installe(self):
+        self.assertIsNone(self.lanceur.programme_a_ouvrir())
 
 
 class TestUneSeuleOuverture(unittest.TestCase):

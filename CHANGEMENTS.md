@@ -1,5 +1,29 @@
 # Changements
 
+## 0.35.0 — Claude modifie Banques et Assurances par la télécommande
+
+- Banques, page Travail : tu dictes une correction, Claude la fait devant toi, sur la bonne ligne. Tu peux aussi lui faire ajouter un relevé.
+- Banques : Claude peut aller à une date ou à une ligne, dans Travail et dans Relevé bancaire. Sans écriture ce jour-là, il montre le jour le plus proche. Il peut aussi ouvrir « Par employé » sur une personne, dont le nom s'écrit en haut, et changer les étiquettes d'un versement.
+- Relevé bancaire : un autre mois s'ouvre toujours à son premier jour.
+- Assurances : les taux, un taux changé en cours d'année, les employés de la LPP et le PDF. Les cases changées sont entourées de bleu.
+- « Annuler » remet tout ce qu'une demande a changé. Un relevé ajouté ne s'annule pas.
+- Une page verrouillée n'est pas modifiée. Si une seule valeur est refusée, rien ne change.
+- Assurances : une page qui montre les taux repris du classeur de paie se quitte sans question tant que tu n'y as rien écrit, aussi par la croix ou en changeant d'année.
+- Relevé bancaire : quand la bande de Claude est affichée, les écritures du mois gardent au moins cinq lignes visibles en plein écran.
+
+## 0.34.0 — les versements aux employés, sur fond vert et par employé
+
+- Banques, page Travail : chaque versement envoyé à un employé a un fond vert. Il est reconnu à sa catégorie « Salaires & RH », à l'employé donné, ou au libellé « Debit salary » de la ZKB s'il n'est pas encore classé.
+- Le texte garde sa couleur : le fond vert ne veut pas dire « vérifié ». Rien n'est validé et aucun montant ne change.
+- Dans Travail, le bouton « Par employé » montre la liste des employés avec le total envoyé. Un clic sur un nom montre tous ses versements, de tous les comptes de l'année. Ceux sans nom sont réunis dans « Sans nom ».
+- Chaque versement dit sa nature (salaire, prêt…) et d'où vient le nom : donné, écrit par la banque, rapproché, ou proposé par Claude. Un nom proposé est en bleu ; un clic dit pourquoi.
+- À gauche de chaque versement, des étiquettes : « Salaire janvier », « Bonus », « Remboursement », « Prêt »… Un « ? » veut dire déduit, « À préciser » que rien ne le dit. Pour en changer, dicte-les.
+- La colonne « Employé » montre aussi le nom écrit dans la sous-catégorie ou par la banque.
+
+## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
+
+- Si Windows refuse de mettre la nouvelle version en place, le programme réessaie, puis ouvre la version d'avant. La mise à jour est retentée à l'ouverture suivante.
+
 ## 0.33.0 — la télécommande, et le nom de l'employé en haut
 
 - Le nom de l'employé ouvert est écrit en haut, à côté de l'année.

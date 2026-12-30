@@ -118,6 +118,11 @@ def _codes(cle: str, periodes: list[dict]) -> list[tuple[str, str]]:
     return codes + [(code, libelle) for libelle, code in ASSURANCES[cle].limites]
 
 
+def libelles(cle: str, periodes: list[dict]) -> dict[str, str]:
+    """{code : libellé complet} de toutes les cases de la page."""
+    return dict(_codes(cle, periodes))
+
+
 def lire(cle: str, annee: int) -> dict | None:
     """Tout ce que la page montre, ou None si rien n'est enregistré pour cette année."""
     lu = _fichier(cle, annee)
@@ -166,13 +171,18 @@ def enregistrer(cle: str, annee: int, periodes: list[dict]) -> None:
 
 # ------------------------------------------------------------ PDF de la caisse
 
+def lire_pdf(source: Path) -> bytes:
+    contenu = nuage.reessayer(lambda: Path(source).read_bytes())
+    if b"%PDF" not in contenu[:1024]:
+        raise FormatInconnu(f"{Path(source).name} n'est pas un PDF.")
+    return contenu
+
+
 def garder_pdf(cle: str, annee: int, source: Path) -> list[str]:
     """Copie le PDF dans le programme et l'attache à la page. La notice de la caisse AVS est aussi attachée aux autres pages de la caisse
     qui n'ont pas encore de PDF. Rend les titres de ces autres pages."""
     verification.exiger_modifiable(page(cle, annee), f"Changement du PDF pour {Path(source).name}", titre(cle, annee))
-    contenu = nuage.reessayer(lambda: Path(source).read_bytes())
-    if b"%PDF" not in contenu[:1024]:
-        raise FormatInconnu(f"{Path(source).name} n'est pas un PDF.")
+    contenu = lire_pdf(source)
     empreinte = hashlib.sha256(contenu).hexdigest()
     document = {"nom": Path(source).name, "fichier": f"{empreinte[:12]}.pdf", "empreinte": empreinte}
     cible = _dossier_documents() / document["fichier"]
@@ -203,6 +213,29 @@ def pdf(contenu: dict | None) -> tuple[Path | None, str]:
     if not intact:
         return None, f"Le PDF « {document['nom']} » a été modifié en dehors de Reconsigliere."
     return f, ""
+
+
+# ------------------------------------------------------------ revenir en arrière
+
+def brutes(annee: int) -> dict[str, dict | None]:
+    """{assurance : ce qui est écrit dans son fichier, ou None s'il n'existe pas}, pour le remettre à l'identique."""
+    return {cle: json.loads(nuage.reessayer(lambda: chemin(cle, annee).read_text(encoding="utf-8"))) if chemin(cle, annee).exists() else None
+            for cle in ASSURANCES}
+
+
+def remettre(annee: int, avant: dict[str, dict | None], apres: dict[str, dict | None]) -> None:
+    """Annule une modification : remet `avant`, seulement si ces pages sont encore telles que la modification les a laissées (`apres`)."""
+    actuelles = brutes(annee)
+    for cle in avant:
+        if actuelles[cle] != apres[cle]:
+            raise SaisieInvalide(f"{titre(cle, annee)} a encore changé depuis : annuler effacerait aussi ce changement.")
+    for cle in avant:
+        verification.exiger_modifiable(page(cle, annee), "Annulation d'une modification", titre(cle, annee))
+    for cle, contenu in avant.items():
+        if contenu is None:
+            nuage.reessayer(lambda: chemin(cle, annee).unlink(missing_ok=True))
+        else:
+            nuage.ecrire_fichier(chemin(cle, annee), json.dumps(contenu, ensure_ascii=False, indent=1).encode("utf-8"))
 
 
 # ------------------------------------------------------------ première proposition
