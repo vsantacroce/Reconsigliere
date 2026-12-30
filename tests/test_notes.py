@@ -164,6 +164,32 @@ class Fenetre(Cas):
         self.assertEqual(self.demander("modifier_note", note=n["id"], mots="x")["etat"], "refusée")
         self.assertEqual(notes.lister()[0], [n])
 
+    def test_une_note_changee_sur_l_autre_pc_garde_les_deux_textes(self):
+        n = notes.creer("un", page=ASSURANCES)
+        self.v.ouvrir(n["id"])
+        self.petite().texte.insert("end", " de V")
+        f = config.DOSSIER_NOTES / f"{n['id']}.json"
+        f.write_text(json.dumps({**n, "texte": "autre PC", "le": "2026-12-30T10:00:00+01:00"}), encoding="utf-8")
+        self.petite().enregistrer()
+        self.message.showwarning.assert_called_once()
+        self.assertEqual((self.petite().valeurs()["texte"], notes.lire(n["id"])["texte"]), ("un de V", "autre PC"))
+        self.message.askyesno.return_value = True
+        self.petite().effacer()
+        self.assertEqual(notes.lire(n["id"])["texte"], "autre PC")
+        self.petite().destroy()
+        self.demander("montrer", page=ASSURANCES, annee=2026)
+        self.assertIn("autre PC", self.bande())
+
+    def test_les_bandes_ont_partout_le_meme_ordre_et_les_onglets_la_meme_hauteur(self):
+        notes.creer("a", PAUL, ASSURANCES, 2026)
+        for suite in ({"page": ASSURANCES}, {"page": "employes", "employe": "Rossi Paul"}):
+            self.demander("montrer", annee=2026, **suite)
+            self.f.tk.update()
+            self.assertLess(self.p.bande.winfo_y(), self.v.bande.winfo_y())
+            self.assertLess(self.v.bande.winfo_y(), self.f.onglets.winfo_y())
+        hauteurs = {b.winfo_height() for b in self.f.barre_onglets.winfo_children()}
+        self.assertLessEqual(max(hauteurs) - min(hauteurs), 1)
+
     def test_une_chose_a_faire_se_coche_et_se_decoche(self):
         r = self.demander("noter", texte="Taux à corriger", etat="a_faire", page=ASSURANCES, annee=2026, mots="à corriger")
         self.assertIn("☐", self.bande())

@@ -30,7 +30,7 @@ Rien directement : tout passe par [notes](notes.md).
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/vue_notes.py` (293 lignes)
+- **Fichier :** `src/reconsigliere/vue_notes.py` (301 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [chaine](chaine.md), [contrats](contrats.md), [employes](employes.md), [notes](notes.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune

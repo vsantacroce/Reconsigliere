@@ -85,6 +85,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
 
+## LP-0074 — Des notes et des choses à faire dans le programme · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : Un bouton « Notes », une bande jaune au-dessus des pages et une petite fenêtre pour écrire (0.42.0, D134 à D136). Trois demandes de plus pour la télécommande. Une note peut être à faire, puis faite.
+- **Pourquoi** : Ce que V dit dans la discussion sur un employé ou une page ne se voyait nulle part dans le programme.
+- **Dans quel but** : Retrouver l'explication à l'endroit du chiffre, et la liste de ce qui reste à corriger.
+- **Preuves** : Essais dans `tests/test_notes.py`, sur des employés inventés : écrire, modifier, effacer, cocher, annuler, page verrouillée inchangée. Aperçu ouvert sur le PC de V, sur une copie. Les notes ne changent aucun contrat.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. Puis écrire les vraies notes, gardées hors du dépôt.
+- **Décisions de V** : « Rajoute aussi un endroit Notes dans le programme. Je te demande de noter des trucs et tu les mets directement dedans. » Puis : « OK. Note ces trucs à corriger dans les notes. »
+
 ## LP-0069 — La LPP par année, employé par employé · 30.12.2026
 
 - **Type** : demande + commit
@@ -732,19 +742,20 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Revenus attendus : dire d'où ils viennent (LP-0010).
 3. « Fiches et payé » et nouvel aspect de Banques, installés dans la 0.39.0 : dire ce qui est à changer (LP-0065, LP-0067, LP-0068).
 4. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
+5. Notes : dire si l'endroit convient, puis accepter l'installation (LP-0074).
 
 **À faire par V dans la fenêtre**
 
-5. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
+6. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056). Possible aussi par la télécommande, avec le clic de V (LP-0058).
 
 **Il manque un document ou une saisie**
 
-6. Assurances : perte de gain 2025, LPP 2026 de juillet à décembre, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
-7. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-8. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+7. Assurances : perte de gain 2025, LPP 2026 de juillet à décembre, PDF de la LPP 2025. Sans elles, 5. Calcul reste vide (LP-0024, LP-0037).
+8. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **À construire**
 
-9. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
+10. Télécommande dans tous les onglets : construite, à montrer à V puis à installer (LP-0064).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

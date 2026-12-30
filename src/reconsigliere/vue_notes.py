@@ -50,6 +50,9 @@ class Notes:
         self.btn_plus.pack(side="right", fill="y", padx=(2, 0))
         self.btn_liste = tk.Button(cadre, text=TITRE, command=self.ouvrir_liste, **style)
         self.btn_liste.pack(side="left", fill="both", expand=True)
+        large, haut = (f(self.btn_plus) + f(self.btn_liste) for f in (tk.Misc.winfo_reqwidth, tk.Misc.winfo_reqheight))
+        cadre.configure(width=large, height=1 if colonne else haut // 2)   # la hauteur est celle des onglets d'à côté
+        cadre.pack_propagate(False)
 
     def construire_bande(self, parent, avant) -> None:
         self.avant, self.bande = avant, tk.Frame(parent, background=BORD)
@@ -95,6 +98,11 @@ class Notes:
             b.pack(fill="x", padx=1, pady=(0, 1))
             b.bind("<Button-1>", lambda _e: self.ouvrir_liste())
         self.bande.pack(fill="x", pady=(0, 6), before=self.avant)
+
+    def placer(self) -> None:
+        """Toujours juste au-dessus de la page, sous la bande de l'année et celle de Claude : à appeler quand l'une d'elles s'affiche."""
+        if self.bande.winfo_manager():
+            self.bande.pack(before=self.avant)
 
     def _ligne(self, n: dict, employe: str, lettres: int) -> None:
         ligne = tk.Frame(self.bande, background=FOND, cursor="hand2")

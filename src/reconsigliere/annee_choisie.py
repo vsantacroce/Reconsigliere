@@ -154,3 +154,4 @@ class AnneeChoisie:
         self.lbl_bande.configure(text=texte)
         self.btn_revenir.configure(text=f"Revenir à {self.valeur}")
         self.bande.pack(fill="x", pady=(0, 8), before=self.avant)
+        self.f.notes.placer()

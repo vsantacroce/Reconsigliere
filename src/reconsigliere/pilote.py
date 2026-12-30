@@ -779,6 +779,7 @@ class Pilote:
         for b in self.boutons:
             b.pack(side="left", padx=px(4))
         self.bande.pack(fill="x", pady=(0, 2), before=self.place)
+        self.f.notes.placer()
         self.lieu_bande = navigation.lieu(self.f)
 
     def cacher(self) -> None:
