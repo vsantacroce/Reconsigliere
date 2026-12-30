@@ -126,6 +126,12 @@ class TestTailles(Onglet):
         from tkinter import font, ttk
         from reconsigliere import tableaux
         self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        self.o.v_vue.set("employes")
+        self.o._montrer_page()
+        numero = self.o.arbre_versements.get_children()[0].split(" ", 1)[1]
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "note", "Étiquettes : Salaire septembre, Remboursement")], "V", "dictée")
+        self.o._recharger()
         for taille in ((2880, 1640), (2106, 1500)):
             tableaux.agrandir(self.tk, 0)
             self.taille_du_pc(*taille)
@@ -137,9 +143,11 @@ class TestTailles(Onglet):
                 self.assertTrue(self.entieres(arbre), taille)
                 self.assert_colonnes_entieres(arbre, 3)   # l'étiquette, la date et le montant se voient sans défiler
             police = font.nametofont(tableaux.NORMAL, root=self.tk)
-            for arbre, texte in ((self.o.arbre_versements, "Salaire septembre + Remboursement"), (self.o.arbre_employes, "Oleandre Exemplaire")):
-                self.assertLess(police.measure(texte), arbre.column("0", "width"), texte)
-            self.assertLess(police.measure("116'965.70 CHF"), self.o.arbre_employes.column("2", "width"))
+            self.assertIn("Salaire septembre + Remboursement", [self.o.arbre_versements.set(i, "0") for i in self.o.arbre_versements.get_children()])
+            for arbre, colonnes in ((self.o.arbre_versements, "01"), (self.o.arbre_employes, "2")):
+                for i in arbre.get_children():
+                    for c in colonnes:   # chaque texte se lit en entier, quelle que soit la police
+                        self.assertLess(police.measure(arbre.set(i, c)), arbre.column(c, "width"), arbre.set(i, c))
             gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
             for bouton in self.o.choix_vue.winfo_children()[:2]:
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier

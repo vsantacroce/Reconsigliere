@@ -35,7 +35,7 @@ COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 
                  ("Écritures", 72, "e"), ("État", 180, "w")]
 COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
 COLONNES_EMPLOYES = [("Employé", 134, "w"), ("Nombre", 68, "e"), ("Envoyé", 112, "e")]
-COLONNES_VERSEMENTS = [("Étiquettes", 240, "w"), ("Envoyé", 82, "e"), ("Date", 84, "w"), ("Compte", 74, "w"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
+COLONNES_VERSEMENTS = [("Étiquettes", 170, "w"), ("Envoyé", 82, "e"), ("Date", 80, "w"), ("Compte", 74, "w"), ("Nature", 104, "w"), ("Nom", 72, "w"), ("Libellé", 130, "w")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -669,6 +669,7 @@ class OngletBanques:
                 self.arbre_employes.insert("", "end", iid=nom, tags=self._etat_du_nom(g), values=[
                     nom, len(g["lignes"]), self._sommes(g["totaux"])])
         self._garder_choix(self.arbre_employes, remplir)
+        self._au_plus_juste(self.arbre_employes, "2")
         if self.employes and not self.arbre_employes.selection():
             self.arbre_employes.selection_set(next(iter(self.employes)))
         self._montrer_versements()
@@ -694,6 +695,14 @@ class OngletBanques:
                 self.arbre_versements.insert("", "end", iid=f"{l['banque']} {l['numero']}", tags=(travail.PROPOSE,) if l["origine"] == par_employe.PROPOSE else (), values=[
                     etiquettes.texte(l["etiquettes"]), chf(-l["montant"]), jour(l["date"]), l["banque"], par_employe.nature(l), l["origine"], l.get("libelle_corrige") or l["libelle"]])
         self._garder_choix(self.arbre_versements, remplir)
+        self._au_plus_juste(self.arbre_versements, "0", "1")
+
+    @staticmethod
+    def _au_plus_juste(arbre, *colonnes: str) -> None:
+        """Ces colonnes se lisent en entier et ne prennent pas plus de place que leur texte, quelle que soit la police du PC."""
+        if arbre.get_children():
+            for colonne in colonnes:
+                arbre.reglage.ajuster(colonne)
 
     def _decrire_versement(self) -> None:
         """Pourquoi ce nom, et le texte entier de la banque."""
