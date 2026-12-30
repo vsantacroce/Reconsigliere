@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 from reconsigliere.importation import extracteurs  # noqa: E402
 from reconsigliere.importation.continuite import Section  # noqa: E402

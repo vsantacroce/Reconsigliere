@@ -8,6 +8,7 @@ from pathlib import Path
 
 for d in ("src", "tests"):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / d))
+import isolement  # noqa: E402
 
 import openpyxl  # noqa: E402
 

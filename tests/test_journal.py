@@ -1,8 +1,12 @@
 """Tests du journal du projet (docs/LogPose.md) : python -m unittest discover -s tests"""
 
 import re
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 JOURNAL = Path(__file__).resolve().parents[1] / "docs" / "LogPose.md"
 

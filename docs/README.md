@@ -169,6 +169,8 @@ Le lanceur Windows ([modules/windows/demarrer.md](modules/windows/demarrer.md)) 
 - Tes **données** sont dans le dossier de travail (`Reconsigliere` dans le OneDrive de l'entreprise, sinon `Documents\Reconsigliere`), jamais dans le dépôt GitHub.
 - Les **réglages** (dossier choisi, clé API, modèle d'IA) sont dans `%APPDATA%\Reconsigliere\reglages.json`.
 - Les **tests** sont dans `tests/`, sur des données fictives ; ils tournent sur GitHub à chaque envoi.
+  `tests/isolement.py` les enferme dans un dossier temporaire et arrête la série à la première écriture ailleurs. Chaque fichier de tests l'importe
+  avant le programme ; un test le contrôle.
 
 ## Comment cette documentation reste à jour
 
