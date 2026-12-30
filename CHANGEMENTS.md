@@ -1,5 +1,10 @@
 # Changements
 
+## 0.34.0 — les versements aux employés sur fond vert
+
+- Banques, page Travail : chaque versement envoyé à un employé a un fond vert. Il est reconnu à sa catégorie « Salaires & RH », à l'employé donné, ou au libellé « Debit salary » de la ZKB s'il n'est pas encore classé.
+- Le texte garde sa couleur : le fond vert ne veut pas dire « vérifié ». Rien n'est validé et aucun montant ne change.
+
 ## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
 
 - Si Windows refuse de mettre la nouvelle version en place, le programme réessaie, puis ouvre la version d'avant. La mise à jour est retentée à l'ouverture suivante.

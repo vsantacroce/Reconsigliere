@@ -245,6 +245,19 @@ class TestOngletBanques(Onglet):
         self.ouvrir_travail()
         self.assertNotIn("ouvert", self.o.arbre_travail.item("1", "tags"))
 
+    def test_versements_aux_employes_sur_fond_vert(self):
+        """Le fond est vert, le texte garde la couleur de son état : le texte vert reste celui d'une page vérifiée."""
+        from reconsigliere import bandeau_verification
+        self.ouvrir_zkb()
+        a = self.o.arbre_travail
+        verts = [i for i in a.get_children() if "employe" in a.item(i, "tags")]
+        salaires = [i for i in a.get_children() if str(a.item(i, "values")[2]).startswith("Debit salary")]
+        self.assertEqual(verts, [salaires[0], f"{salaires[0]}.1", f"{salaires[0]}.2"])
+        self.assertNotIn("ouvert", a.item(verts[0], "tags"))
+        self.assertEqual(str(a.tag_configure("employe", "foreground")), "")
+        self.assertNotEqual(str(a.tag_configure("employe", "background")), bandeau_verification.VERT)
+        self.assertIn(travail.A_COMPLETER, a.item(verts[1], "tags"))
+
     def test_libelle_corrige_dans_travail_seulement(self):
         self.ouvrir_zkb()
         journal.ecrire("ZKB-CHF", 2025, [ch("1", "libelle_corrige", "Frais du compte")], "V", "")

@@ -45,6 +45,7 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.tag_configure(travail.A_COMPLETER, foreground="#b35900")
     t.tag_configure("refusé", foreground="#b42318")
     t.tag_configure("groupe", foreground="#667085")
+    t.tag_configure("employe", background="#c9efd3")   # versement à un employé : le fond seulement, le texte vert veut dire « vérifié par V »
     t.tag_configure("ouvert", background="#fff4e5")    # mois pas encore verrouillé dans Relevé bancaire
     t.tag_configure(releve.COMPLET, foreground=bandeau_verification.BLEU)
     t.tag_configure("reste", foreground=bandeau_verification.ORANGE)
@@ -525,12 +526,14 @@ class OngletBanques:
         lignes = travail.filtrer(self.vue["lignes"], etat, self.v_recherche.get())
         nouvelles = {h["numero"] for h in self.vue["historique"] if h["lot"] not in self.lots_connus and h["resultat"] == "appliqué"}
 
+        employes = travail.versements_employes(self.vue["lignes"])
         ouverts = {m["mois"] for m in self.mois if not m["verrouille"]}
 
         def remplir_travail() -> None:
             for l in lignes:
                 ouvert = int(l["date"][5:7]) in ouverts  # valeur fixe : le mois dans AAAA-MM-JJ
-                tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "ouvert" if ouvert else "", l["etat"] or "groupe") if t]
+                fond = "nouveau" if l["numero"] in nouvelles else "employe" if l["numero"] in employes else "ouvert" if ouvert else ""
+                tags = [t for t in (fond, l["etat"] or "groupe") if t]
                 self.arbre_travail.insert("", "end", iid=l["numero"], tags=tags, values=[
                     l["numero"], jour(l["date"]) if not l["parent"] else "", l.get("libelle_corrige") or l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
                     l["categorie"], l["sous_categorie"], l["employe"], l["periode"], l["note"]])

@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0060 | 30.12.2026 | Les versements aux employés sur fond vert |
 | LP-0059 | 30.12.2026 | Une mise à jour qui échoue laisse l'ancienne version |
 | LP-0058 | 30.12.2026 | La version 0.33.0 est en service |
 | LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
@@ -70,6 +71,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0060 — Les versements aux employés sur fond vert · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Aucun contrat d'onglet ne change et rien n'est validé.
+- **Pourquoi** : Demande de V.
+- **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés.
+- **Preuves** : Essais dans `tests/test_banques.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
+- **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis son accord pour installer. Une partie des versements de 2026 n'a pas de nom : il faut le CSV de la ZKB depuis le 01.04.2026.
+- **Décisions de V** : « Oui, un fond vert. »
 
 ## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
 
@@ -618,7 +629,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Correction de la mise à jour, 0.33.1 : accord pour installer (LP-0059).
+2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
 **À faire par V dans la fenêtre**
