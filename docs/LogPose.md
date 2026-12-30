@@ -75,12 +75,12 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 ## LP-0060 — Les versements aux employés, sur fond vert et par employé · 30.12.2026
 
 - **Type** : demande + décision + commit
-- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Le bouton « Par employé » montre la liste des employés ; un clic sur un nom montre tous ses versements, de tous les comptes de l'année (D116). La colonne « Employé » montre aussi le nom lu dans la sous-catégorie ou chez la banque, sans l'enregistrer. Aucun contrat d'onglet ne change et rien n'est validé.
+- **Ce qu'on a fait** : Dans Banques, page Travail, chaque versement envoyé à un employé a un fond vert (0.34.0, D115). Le bouton « Par employé » montre la liste des employés ; un clic sur un nom montre tous ses versements, de tous les comptes de l'année (D116). La colonne « Employé » montre aussi le nom lu dans la sous-catégorie ou chez la banque, sans l'enregistrer. Chaque versement a ses étiquettes à gauche : mois du salaire, bonus, remboursement, prêt. Aucun contrat d'onglet ne change et rien n'est validé.
 - **Pourquoi** : Demande de V.
 - **Dans quel but** : Repérer d'un coup d'œil ce qui a été envoyé aux employés, et voir tout ce qu'une personne a reçu.
-- **Preuves** : Essais dans `tests/test_banques.py`, `tests/test_par_employe.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
+- **Preuves** : Essais dans `tests/test_banques.py`, `tests/test_par_employe.py`, `tests/test_etiquettes.py` et `tests/test_fenetre_banques.py`. Image faite avec les relevés déposés, montrée à V avant de construire.
 - **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis son accord pour installer. Une partie des versements de 2026 n'a pas de nom : il faut le CSV de la ZKB depuis le 01.04.2026.
-- **Décisions de V** : « Oui, un fond vert. » Puis, après l'aperçu, demande de V : un sous-onglet dans Travail, trié par employé, où un clic sur un employé donne la liste de tout ce qui lui a été envoyé.
+- **Décisions de V** : « Oui, un fond vert. » Puis, après l'aperçu, demande de V : un sous-onglet dans Travail, trié par employé, où un clic sur un employé donne la liste de tout ce qui lui a été envoyé. Puis, devant l'aperçu, demande d'étiquettes à gauche : salaire de janvier, bonus, etc.
 
 ## LP-0059 — Une mise à jour qui échoue laisse l'ancienne version · 30.12.2026
 

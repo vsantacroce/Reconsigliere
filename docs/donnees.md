@@ -53,7 +53,7 @@ correction est un nouveau fichier.
 ```
 
 - `auteur` : `V` (dicté), `Claude` (trouvé par Claude), `regle`, `reprise`. `etat` : `validé` si V l'a dicté ou accepté, sinon `proposé`.
-- `champ` : `libelle_corrige` (depuis la 0.32.0), `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`.
+- `champ` : `libelle_corrige` (depuis la 0.32.0), `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`. Une note qui contient « Étiquettes : Salaire novembre, Bonus » donne les étiquettes du versement dans « Par employé » (jusqu'au point).
 - `ancienne` : la valeur actuelle de la liste de travail, vide si aucune correction n'a encore été faite, même si la banque donne un nom.
 - `numero` : entre guillemets, car 12.1 et 12.10 sont deux lignes différentes.
 - Pour accepter une proposition : même valeur dans `ancienne` et `nouvelle`, `etat` à `validé`.

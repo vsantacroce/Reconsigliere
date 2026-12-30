@@ -13,6 +13,8 @@ Il prend exactement les lignes sur fond vert de [banques.travail](travail.md). C
 
 Chaque versement dit aussi sa nature (salaire, prêt, remboursement) : un prêt ne passe pas pour un salaire.
 
+À gauche, ses étiquettes viennent de [banques.etiquettes](etiquettes.md).
+
 Un versement dont personne n'a donné le nom va dans « Sans nom », à la fin : rien ne manque au total.
 
 ## Ce qu'il lit
@@ -35,8 +37,8 @@ Rien. Le nom trouvé sert à l'affichage : il n'entre pas dans le journal et n'a
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/par_employe.py` (83 lignes)
-- **Dépend de :** [banques.travail](travail.md)
+- **Fichier :** `src/reconsigliere/banques/par_employe.py` (85 lignes)
+- **Dépend de :** [banques.etiquettes](etiquettes.md), [banques.travail](travail.md)
 - **Utilisé par :** [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 

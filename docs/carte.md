@@ -57,6 +57,7 @@ flowchart LR
   subgraph banques
   m_banques__copie["copie"]
   m_banques__depot["depot"]
+  m_banques__etiquettes["etiquettes"]
   m_banques__export["export"]
   m_banques__journal["journal"]
   m_banques__lecteurs["lecteurs"]
@@ -140,6 +141,9 @@ flowchart LR
   m_banques__depot --> m_banques__regles
   m_banques__depot --> m_banques__reprise
   m_banques__depot --> m_verification
+  m_banques__etiquettes --> m_banques__releve
+  m_banques__etiquettes --> m_banques__travail
+  m_banques__etiquettes --> m_config
   m_banques__export --> m_banques__journal
   m_banques__export --> m_banques__travail
   m_banques__export --> m_config
@@ -156,6 +160,7 @@ flowchart LR
   m_banques__officiel --> m_config
   m_banques__officiel --> m_nuage
   m_banques__officiel --> m_verification
+  m_banques__par_employe --> m_banques__etiquettes
   m_banques__par_employe --> m_banques__travail
   m_banques__regles --> m_banques__journal
   m_banques__regles --> m_banques__lecteurs
@@ -307,6 +312,7 @@ flowchart LR
   m_onglet_banques --> m_bandeau_verification
   m_onglet_banques --> m_banques__copie
   m_onglet_banques --> m_banques__depot
+  m_onglet_banques --> m_banques__etiquettes
   m_onglet_banques --> m_banques__journal
   m_onglet_banques --> m_banques__lecteurs
   m_onglet_banques --> m_banques__officiel
@@ -506,19 +512,20 @@ flowchart LR
 | [bandeau_verification](modules/bandeau_verification.md) | `src/reconsigliere/bandeau_verification.py` | 339 | fenetre, ligne_chaine, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_impot_source, onglet_salaires, onglets_societe, pilote, vue_chaine |
 | [banques.copie](modules/banques/copie.md) | `src/reconsigliere/banques/copie.py` | 88 | chaine, onglet_banques, salaires.paiements |
 | [banques.depot](modules/banques/depot.md) | `src/reconsigliere/banques/depot.py` | 76 | onglet_banques |
+| [banques.etiquettes](modules/banques/etiquettes.md) | `src/reconsigliere/banques/etiquettes.py` | 110 | banques.par_employe, onglet_banques |
 | [banques.export](modules/banques/export.md) | `src/reconsigliere/banques/export.py` | 103 | banques.copie |
 | [banques.journal](modules/banques/journal.md) | `src/reconsigliere/banques/journal.py` | 53 | banques.export, banques.regles, banques.reprise, banques.travail, onglet_banques |
 | [banques.lecteurs](modules/banques/lecteurs.md) | `src/reconsigliere/banques/lecteurs.py` | 366 | banques.copie, banques.depot, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, onglet_banques, salaires.paiements |
 | [banques.officiel](modules/banques/officiel.md) | `src/reconsigliere/banques/officiel.py` | 355 | banques.copie, banques.depot, banques.journal, banques.regles, banques.releve, banques.reprise, banques.travail, onglet_banques |
-| [banques.par_employe](modules/banques/par_employe.md) | `src/reconsigliere/banques/par_employe.py` | 83 | onglet_banques |
+| [banques.par_employe](modules/banques/par_employe.md) | `src/reconsigliere/banques/par_employe.py` | 85 | onglet_banques |
 | [banques.regles](modules/banques/regles.md) | `src/reconsigliere/banques/regles.py` | 57 | banques.depot |
-| [banques.releve](modules/banques/releve.md) | `src/reconsigliere/banques/releve.py` | 172 | banques.officiel, chaine, onglet_banques, pilote |
+| [banques.releve](modules/banques/releve.md) | `src/reconsigliere/banques/releve.py` | 172 | banques.etiquettes, banques.officiel, chaine, onglet_banques, pilote |
 | [banques.reprise](modules/banques/reprise.md) | `src/reconsigliere/banques/reprise.py` | 147 | banques.depot |
-| [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 159 | banques.copie, banques.export, banques.par_employe, banques.regles, banques.reprise, onglet_banques |
+| [banques.travail](modules/banques/travail.md) | `src/reconsigliere/banques/travail.py` | 159 | banques.copie, banques.etiquettes, banques.export, banques.par_employe, banques.regles, banques.reprise, onglet_banques |
 | [cadenas](modules/cadenas.md) | `src/reconsigliere/cadenas.py` | 59 | bandeau_verification, onglet_banques, onglet_bruts, onglet_employes |
 | [chaine](modules/chaine.md) | `src/reconsigliere/chaine.py` | 488 | annee_choisie, bandeau_verification, fenetre, ligne_chaine, onglet_banques, onglet_bruts, onglet_controle, onglet_employes, onglet_impot_source, onglet_salaires, vue_chaine |
 | [chargement](modules/chargement.md) | `src/reconsigliere/chargement.py` | 146 | __main__ |
-| [config](modules/config.md) | `src/reconsigliere/config.py` | 98 | __main__, apprentissage, assurances, banques.copie, banques.export, banques.lecteurs, banques.officiel, banques.travail, chaine, chargement, controle_canton, copies, corrections, employes, fenetre, importation.catalogue, importation.extracteurs, importation.pages, importation.pipeline, impot_source, onglet_apprentissage, onglet_banques, onglet_impot_source, onglet_salaires, pdf_extraction, pilote, rapprochement, resultats, salaires.bruts, salaires.calcul, salaires.etapes, salaires.export_etapes, salaires.fiche, salaires.lecture_etapes, salaires.lecture_paie, salaires.lectures, salaires.paiements, salaires.reconciliation, societe, sorties, telecommande, verification, vue_chaine |
+| [config](modules/config.md) | `src/reconsigliere/config.py` | 101 | __main__, apprentissage, assurances, banques.copie, banques.etiquettes, banques.export, banques.lecteurs, banques.officiel, banques.travail, chaine, chargement, controle_canton, copies, corrections, employes, fenetre, importation.catalogue, importation.extracteurs, importation.pages, importation.pipeline, impot_source, onglet_apprentissage, onglet_banques, onglet_impot_source, onglet_salaires, pdf_extraction, pilote, rapprochement, resultats, salaires.bruts, salaires.calcul, salaires.etapes, salaires.export_etapes, salaires.fiche, salaires.lecture_etapes, salaires.lecture_paie, salaires.lectures, salaires.paiements, salaires.reconciliation, societe, sorties, telecommande, verification, vue_chaine |
 | [contrats](modules/contrats.md) | `src/reconsigliere/contrats.py` | 274 | chaine, ligne_chaine, onglet_salaires, pilote, telecommande, vue_chaine |
 | [controle_canton](modules/controle_canton.md) | `src/reconsigliere/controle_canton.py` | 83 | chaine, onglet_controle |
 | [copies](modules/copies.md) | `src/reconsigliere/copies.py` | 110 | apprentissage, assurances, bandeau_verification, chaine, controle_canton, employes, importation.catalogue, onglet_documents, onglet_salaires, onglets_societe, resultats, salaires.bruts, salaires.copie, salaires.export_etapes |

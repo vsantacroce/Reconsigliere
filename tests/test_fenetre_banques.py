@@ -321,6 +321,17 @@ class TestOngletBanques(Onglet):
         self.o.aller(lieu)
         self.assertEqual(self.o.lieu(), lieu)
 
+    def test_etiquette_a_gauche_puis_celle_que_v_dicte(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        arbre = self.o.arbre_versements
+        self.assertEqual(arbre.heading(arbre["columns"][0], "text"), "Étiquettes")
+        numero = arbre.get_children()[0].split(" ", 1)[1]
+        self.assertTrue(arbre.item(arbre.get_children()[0], "values")[0].startswith("Salaire"))
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "note", "Étiquettes : Bonus, Prêt")], "V", "dictée")
+        self.o._recharger()
+        self.assertEqual(arbre.item(f"ZKB-CHF {numero}", "values")[0], "Bonus + Prêt")
+
     def test_nom_de_l_employe_affiche_sans_etre_enregistre(self):
         self.ouvrir_zkb()
         a = self.o.arbre_travail

@@ -170,7 +170,7 @@ class OngletBanques:
         self.employes: dict[str, dict] = {}
         parent.rowconfigure(1, weight=1)
         parent.columnconfigure(0, weight=1)   # les employés gardent presque leur largeur, les versements prennent ou cèdent le reste
-        parent.columnconfigure(1, weight=24, minsize=px(260))
+        parent.columnconfigure(1, weight=99, minsize=px(260))
         self.lbl_employe = ttk.Label(parent, style="Chemin.TLabel", text="")
         self.lbl_employe.grid(row=0, column=1, sticky="w", padx=(10, 0), pady=(0, 4))
         gauche, droite = ttk.Frame(parent), ttk.Frame(parent)

@@ -6,6 +6,7 @@
 - Le texte garde sa couleur : le fond vert ne veut pas dire « vérifié ». Rien n'est validé et aucun montant ne change.
 - Dans Travail, le bouton « Par employé » montre la liste des employés avec le total envoyé. Un clic sur un nom montre tous ses versements, de tous les comptes de l'année. Ceux sans nom sont réunis dans « Sans nom ».
 - Chaque versement dit sa nature (salaire, prêt…) et d'où vient le nom : donné, écrit par la banque, rapproché, ou proposé par Claude. Un nom proposé est en bleu ; un clic dit pourquoi.
+- À gauche de chaque versement, des étiquettes : « Salaire janvier », « Bonus », « Remboursement », « Prêt »… Un « ? » veut dire déduit, « À préciser » que rien ne le dit. Pour en changer, dicte-les.
 - La colonne « Employé » montre aussi le nom écrit dans la sous-catégorie ou par la banque.
 
 ## 0.33.1 — une mise à jour qui échoue n'empêche plus d'ouvrir le programme
