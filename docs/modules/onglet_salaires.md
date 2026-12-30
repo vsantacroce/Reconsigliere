@@ -55,7 +55,7 @@ Sur une page vérifiée, « Lire les documents » garde la nouvelle lecture mais
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_salaires.py` (524 lignes)
+- **Fichier :** `src/reconsigliere/onglet_salaires.py` (527 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [contrats](contrats.md), [copies](copies.md), [employes](employes.md), [installation](installation.md), [ligne_chaine](ligne_chaine.md), [onglet_assurances](onglet_assurances.md), [onglet_bruts](onglet_bruts.md), [onglet_etapes](onglet_etapes.md), [onglet_fiches](onglet_fiches.md), [onglet_impot_source](onglet_impot_source.md), [salaires.bruts](salaires/bruts.md), [salaires.copie](salaires/copie.md), [salaires.etapes](salaires/etapes.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [salaires.reconciliation](salaires/reconciliation.md), [tableaux](tableaux.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

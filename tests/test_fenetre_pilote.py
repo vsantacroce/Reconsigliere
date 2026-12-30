@@ -426,6 +426,39 @@ class Banques(Cas):
         self.attendre()
         self.assertEqual(b.arbre_ecritures.yview()[0], 0)
 
+    def test_redemander_le_meme_mois_remonte_a_son_premier_jour(self):
+        b = self.f.banques
+        self.f.tk.geometry(f"{px(1440)}x{px(560)}")   # basse : les écritures du mois dépassent, quelle que soit la police
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        b.arbre_ecritures.yview_moveto(1)
+        self.assertGreater(b.arbre_ecritures.yview()[0], 0)
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        self.assertEqual(b.arbre_ecritures.yview()[0], 0)
+
+    def test_le_nom_en_haut_suit_la_liste_des_employes(self):
+        """Quelle que soit la façon dont la ligne est choisie : clic, clavier, ou liste relue."""
+        self.f.tk.geometry(f"{px(1800)}x{px(800)}")   # large : le nom tient en entier, quelle que soit la police
+        self.attendre()
+        self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        b, haut = self.f.banques, self.f.choix_annee.lbl_employe
+        self.assertEqual(haut.cget("text"), "Alice Exemple")
+        autre = next(n for n in b.arbre_employes.get_children() if n not in ("Alice Exemple", "Sans nom"))
+        b.arbre_employes.selection_set(autre)
+        self.attendre()
+        self.assertEqual((haut.cget("text"), b.lbl_employe.cget("text").split(" : ")[0]), (autre, autre))
+
+    def test_annuler_deux_etiquettes_de_suite(self):
+        self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        texte = lambda: next(v["etiquettes"] for v in self.f.banques.versements_montres() if v["numero"] == "4.1")
+        depart = texte()
+        premiere, seconde = (self.corriger(("4.1", "etiquettes", texte(), x)) for x in ("Salaire novembre", "Bonus"))
+        self.assertEqual((premiere["etat"], seconde["etat"], texte()), ("faite", "faite", "Bonus"))
+        for ident, attendu in ((seconde["id"], "Salaire novembre"), (premiere["id"], depart)):
+            r = self.demander("annuler", demande=ident, mots="annule")
+            self.assertEqual((r["etat"], texte()), ("faite", attendu), r["message"])
+
     def test_corriger_un_employe_lu_dans_le_libelle(self):
         self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE)
         lu = self.f.banques.arbre_travail.set("4.1", 8)

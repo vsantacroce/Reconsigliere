@@ -31,7 +31,7 @@ def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
     Le net dû est celui du calcul fait par le programme, sinon celui du classeur."""
     chemin = lecture_paie.trouver_classeur(annee)
     if chemin is None:
-        raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans {config.DOSSIER_SALAIRES} "
+        raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans le dossier « {config.DOSSIER_SALAIRES.name} » "
                              f"(l'exercice est lu dans la cellule B1 de l'onglet ANNEE).")
     lu = lecture_paie.lire(chemin)
     nets = calcul.nets(calcul.appliquer(annee, {"valeurs": lu_etapes or lecture_etapes.lire(chemin)}))
@@ -54,7 +54,7 @@ def lire_documents(annee: int) -> dict:
     """Lit le classeur de paie pour les cinq étapes et la fiche. Des virements illisibles n'empêchent pas de lire les étapes."""
     chemin = lecture_paie.trouver_classeur(annee)
     if chemin is None:
-        raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans {config.DOSSIER_SALAIRES} "
+        raise ClasseurAbsent(f"Aucun classeur de paie {annee} dans le dossier « {config.DOSSIER_SALAIRES.name} » "
                              f"(l'exercice est lu dans la cellule B1 de l'onglet ANNEE).")
     lu = lecture_etapes.lire(chemin)
     try:
@@ -107,7 +107,7 @@ def generer(annee: int) -> tuple[Path, dict]:
     f = fiches(annee)
     if f["n"] is None:
         raise ClasseurAbsent(f"Aucune fiche ni classeur de paie {annee} : dépose ton classeur de paie "
-                             f"dans {config.DOSSIER_SALAIRES}.")
+                             f"dans le dossier « {config.DOSSIER_SALAIRES.name} ».")
     copie.exiger_excel_fidele(annee, f)
     chemin = reconciliation.ecrire(annee, f["n"], f["prec"], f["suiv"], f["prec2"])
     return chemin, reconciliation.resume(annee, f["n"], f["prec"], f["suiv"], f["prec2"])

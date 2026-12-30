@@ -150,7 +150,7 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
@@ -158,6 +158,11 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 | `corriger_banque` | `compte`, `annee`, `changements`, `mots` | |
 | `ajouter_releve` | `fichier`, `mots` | `compte` (`BCV-CHF`), si le fichier ne le dit pas |
 | `modifier_assurance` | `assurance`, `annee`, `changements`, `mots` | |
+| `lancer` | `quoi`, `mots` | selon `quoi`, voir plus bas |
+| `ouvrir` | `quoi` | selon `quoi`, voir plus bas |
+| `ajouter_journal` | `date` (`15.03.2026`), `evenement`, `mots` | `categorie` (« Autre » sinon), `lien`, `montant` |
+| `changer_annee_comptable` | `annee`, `changements`, `mots` (gardés comme motif) | `date` (aujourd'hui sinon) |
+| `changer_regle` | `faire` (`annuler`, `retablir`, `reporter`), `partenaire`, `compte`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
 | `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
 
@@ -182,6 +187,29 @@ Un changement d'assurance dit quoi `faire`. `des` est le premier mois de la sér
 | `employe`, `retirer_employe` | `nom` (LPP seulement) |
 | `pdf` | `fichier` |
 
+`lancer` accepte dans `quoi` :
+
+| `quoi` | Il faut aussi | Peut avoir |
+|---|---|---|
+| `reconciliation`, `tableau_de_bord` | | |
+| `import_documents` | | `types` : `{"divers.pdf p.1": "annexe"}` pour les pages que la réponse précédente a citées |
+| `lire_documents`, `fiche_fiduciaire`, `exporter_etapes`, `sortir_paye` (Salaires ; `sortir_paye` = « Sortir le document » de Fiches et payé) | `annee` | |
+| `refaire_releve`, `exporter_banque` | `annee`, `compte` | |
+| `construire_annee` | `annee` | `effacer_changements` (`true`) si l'année existe déjà |
+
+La réconciliation et l'import répondent d'abord `commencée`, puis `faite` ou `refusée` à la fin.
+
+`ouvrir` accepte dans `quoi` : `rapport`, `rapport_excel`, `pieces_a_comptabiliser`, `pieces_renommees`, `corrections`, `apprentissage`, `societe` ; avec `annee` : `classeur_paie`, `fiche_salaires`, `fiche_fiduciaire`, `listes_annee` ; `contrat` avec `annee`, `employe` et `ligne` (numéro du contrat) ; `assurance` avec `annee` et `assurance` ; `document_source`, `document_classeur`, `document_page` avec `document` (nom du fichier importé).
+
+Un changement de l'année comptable a `faire`, `liste` (`PlanComptable`, `Partenaires`, `Brevets`, `Projets`, `Revenus`) et `element` (code, nom ou identifiant), puis :
+
+| `faire` | Contient aussi |
+|---|---|
+| `modification` | `champ`, `avant`, `apres` |
+| `ajout` | `valeurs` (champ et texte) |
+| `retrait` | |
+| `suggestion` | `champ` (vide pour un ajout ou un retrait) : applique ce que `lire` donne dans `suggestions` sur la page `annee` |
+
 La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
 La trace garde en plus la demande entière et de quoi annuler : les données d'un employé ou d'une assurance avant et après, ou le lot du journal de Banques : c'est ce qui permet d'annuler.
 
@@ -196,7 +224,7 @@ La trace garde en plus la demande entière et de quoi annuler : les données d'u
 
 | Chemin | Contenu | Module |
 |---|---|---|
-| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
+| `%APPDATA%\Reconsigliere\reglages.json` (Linux : `~/.config/Reconsigliere/`) | `dossier_travail`, `cle_api_anthropic`, `modele_ia`, `onedrive_refuse` (passage au OneDrive refusé), `annee` (année choisie en haut de la fenêtre), `fenetre` (place et taille de la fenêtre, écrites par [place_fenetre](modules/place_fenetre.md)), `tableaux` (`zoom`, et `largeurs` des colonnes de chaque tableau, écrits par [tableaux](modules/tableaux.md)) | [installation](modules/installation.md) |
 | `%LOCALAPPDATA%\Reconsigliere\` | `app/`, `app.ancien/` (version d'avant, pendant une mise à jour), `version.txt`, `branche.txt`, `requirements.installe`, `journal.txt` | [windows.demarrer](modules/windows/demarrer.md), [installer](modules/windows/installer.md) |
 
 ## Contrat entre l'import et l'Assistant société

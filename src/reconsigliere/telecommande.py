@@ -21,6 +21,8 @@ COMMENCEE, ATTENTE = "commencée", "en attente"   # pas encore finies
 MONTRER, LIRE, MODIFIER, NOUVEAU, RETIRER, ANNULER, VERROUILLER, DEVERROUILLER = (
     "montrer", "lire", "modifier_employe", "nouvel_employe", "retirer_employe", "annuler", "verrouiller", "deverrouiller")
 CORRIGER, RELEVE, ASSURANCE = "corriger_banque", "ajouter_releve", "modifier_assurance"
+LANCER, OUVRIR, JOURNAL, ANNEE, REGLE = "lancer", "ouvrir", "ajouter_journal", "changer_annee_comptable", "changer_regle"
+SANS_TRACE = (MONTRER, LIRE, OUVRIR)   # ne modifient rien
 _ENDROIT = {"annee": int, "employe": str, "compte": str, "assurance": str, "mois": int}
 # Pour chaque demande : (ce qu'elle doit contenir, ce qu'elle peut contenir). Toute autre information la fait refuser.
 ACTIONS = {
@@ -31,6 +33,11 @@ ACTIONS = {
     CORRIGER: ({"compte": str, "annee": int, "changements": list, "mots": str}, {}),
     RELEVE: ({"fichier": str, "mots": str}, {"compte": str}),
     ASSURANCE: ({"assurance": str, "annee": int, "changements": list, "mots": str}, {}),
+    LANCER: ({"quoi": str, "mots": str}, {"annee": int, "compte": str, "types": dict, "effacer_changements": bool}),
+    OUVRIR: ({"quoi": str}, {"annee": int, "employe": str, "ligne": str, "assurance": str, "document": str}),
+    JOURNAL: ({"date": str, "evenement": str, "mots": str}, {"categorie": str, "lien": str, "montant": str}),
+    ANNEE: ({"annee": int, "changements": list, "mots": str}, {"date": str}),
+    REGLE: ({"faire": str, "partenaire": str, "compte": str, "mots": str}, {}),
     RETIRER: ({"employe": str, "mots": str}, {}),
     ANNULER: ({"demande": str, "mots": str}, {}),
     VERROUILLER: ({"page": str, "mots": str}, _ENDROIT),
@@ -157,7 +164,7 @@ def fermer_les_interrompues(pc: str, maintenant: datetime | None = None) -> None
             etat, message = ((INTERROMPUE, "Le programme s'est arrêté pendant la demande : elle est peut-être faite à moitié. Lis la page avant de recommencer.")
                              if lu["etat"] == COMMENCEE else (ABANDONNEE, "Le programme a été fermé avant que la demande commence."))
             demande = _lire(_dossier("demandes") / f.name)
-            if demande and demande.get("action") not in (MONTRER, LIRE):
+            if demande and demande.get("action") not in SANS_TRACE:
                 noter(demande, pc, etat, message)
             repondre(f.stem, pc, etat, message)
         elif maintenant - datetime.fromisoformat(lu["le"]) > _GARDER:

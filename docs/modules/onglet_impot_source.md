@@ -15,6 +15,8 @@ Troisième page de l'onglet [Salaires](onglet_salaires.md). Trois vues de l'ann�
 Au-dessus : le total de l'impôt de l'année, les totaux à vérifier et le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)). Deux boutons ouvrent le fichier
 Excel de l'année et son dossier.
 
+La télécommande ouvre le même petit détail qu'un clic sur un chiffre (`montrer_chiffre`).
+
 ## Ce qu'il lit
 
 Le tableau préparé par [impot_source](impot_source.md), et l'état de la page de chaque employé ([chaine](chaine.md)). Si la page est vérifiée (« Déverrouiller » pour la modifier), il affiche la copie gardée par la vérification, pas le fichier ; la comparaison suit les contrats du jour.
@@ -41,7 +43,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (320 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (336 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [petit_detail](petit_detail.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
