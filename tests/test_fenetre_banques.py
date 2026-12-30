@@ -122,6 +122,24 @@ class TestTailles(Onglet):
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes)
 
+    def test_par_employe_tient_dans_les_deux_tailles(self):
+        from tkinter import font, ttk
+        from reconsigliere import tableaux
+        self.ouvrir_zkb()
+        for taille in ((2880, 1640), (2106, 1500)):
+            tableaux.agrandir(self.tk, 0)
+            self.taille_du_pc(*taille)
+            self.o.montrer_page("travail")
+            self.o.v_vue.set("employes")
+            self.o._montrer_page()
+            self.tk.update()
+            for arbre in (self.o.arbre_employes, self.o.arbre_versements):
+                self.assertTrue(self.entieres(arbre), taille)
+                self.assert_colonnes_entieres(arbre)
+            gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
+            for bouton in self.o.choix_vue.winfo_children()[:2]:
+                self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
+
     def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
         from tkinter import font
         from reconsigliere import tableaux
@@ -257,6 +275,47 @@ class TestOngletBanques(Onglet):
         self.assertEqual(str(a.tag_configure("employe", "foreground")), "")
         self.assertNotEqual(str(a.tag_configure("employe", "background")), bandeau_verification.VERT)
         self.assertIn(travail.A_COMPLETER, a.item(verts[1], "tags"))
+
+    def par_employe(self):
+        self.o.montrer_page("travail")
+        self.o.v_vue.set("employes")
+        self.o._montrer_page()
+
+    def test_par_employe_montre_tous_les_versements_de_la_personne_choisie(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        o = self.o
+        self.assertGreater(len(o.arbre_employes.get_children()), 1)
+        attendu = travail.versements_employes(o.vue["lignes"])
+        vus = []
+        for nom in o.arbre_employes.get_children():
+            o.arbre_employes.selection_set(nom)
+            self.tk.update()
+            self.assertEqual(len(o.arbre_versements.get_children()), int(o.arbre_employes.item(nom, "values")[1]))
+            self.assertTrue(o.lbl_employe.cget("text").startswith(nom))
+            vus += [i.split(" ", 1)[1] for i in o.arbre_versements.get_children()]
+        self.assertEqual(sorted(vus), sorted(l["numero"] for l in o.vue["lignes"] if l["numero"] in attendu and l["compte"]))
+
+    def test_par_employe_suit_une_correction_et_le_retour_a_la_souris(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        lieu = self.o.lieu()
+        numero = next(l["numero"] for l in self.o.vue["lignes"] if l["numero"] in travail.versements_employes(self.o.vue["lignes"]) and l["compte"])
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "employe", "Modele")], "V", "dictée")
+        self.o._recharger()
+        self.assertIn("Modele", self.o.arbre_employes.get_children())
+        self.o.montrer_page("travail")   # la chaîne et la télécommande ouvrent toutes les écritures
+        self.assertEqual(self.o.lieu()[2], "travail")
+        self.o.aller(lieu)
+        self.assertEqual(self.o.lieu(), lieu)
+
+    def test_nom_de_l_employe_affiche_sans_etre_enregistre(self):
+        self.ouvrir_zkb()
+        a = self.o.arbre_travail
+        verts = [i for i in a.get_children() if "employe" in a.item(i, "tags")]
+        colonne = [a.heading(c, "text") for c in a["columns"]].index("Employé")
+        self.assertTrue(a.item(verts[1], "values")[colonne])
+        self.assertEqual({l["employe"] for l in self.o.vue["lignes"]}, {""})
 
     def test_libelle_corrige_dans_travail_seulement(self):
         self.ouvrir_zkb()

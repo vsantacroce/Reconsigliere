@@ -32,7 +32,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/banques/travail.py` (159 lignes)
 - **Dépend de :** [banques.journal](journal.md), [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [config](../config.md), [verification](../verification.md)
-- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
+- **Utilisé par :** [banques.copie](copie.md), [banques.export](export.md), [banques.par_employe](par_employe.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
