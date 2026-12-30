@@ -130,7 +130,7 @@ class Fenetre:
             ("Radiobutton.label", {"sticky": "nswe"})]})])
         style.map("Onglet.TRadiobutton",
                   background=[("selected", "#1d4ed8"), ("active", "#cbd5e1")],
-                  foreground=[("selected", "#ffffff")],
+                  foreground=[("selected", "#ffffff"), ("disabled", "#98a2b3")],
                   font=[("selected", ("Segoe UI", 11, "bold"))])
 
     def _section(self, parent, titre: str, extensible: bool = False) -> ttk.Labelframe:

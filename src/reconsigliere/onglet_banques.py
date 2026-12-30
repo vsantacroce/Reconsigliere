@@ -116,30 +116,25 @@ class OngletBanques:
             fenetre._texte_souple(etiquette)
         self.btn_refaire = ttk.Button(haut, text="Refaire le relevé bancaire depuis les fichiers gardés", command=self._refaire)
 
-        self.cadre_comptes = ttk.Frame(parent)
-        self.cadre_comptes.columnconfigure(0, weight=1)
-        self.cadre_comptes.rowconfigure(1, weight=1000, minsize=px(120))
-        self.cadre_comptes.rowconfigure(3, weight=1, minsize=px(80))
-        self.lbl_toutes = ttk.Label(self.cadre_comptes, style="ListeBanque.TLabel", text="")
-        self.lbl_toutes.grid(row=0, sticky="w", pady=(0, 6))
-        self.lbl_soldes = ttk.Label(self.cadre_comptes, style="Chemin.TLabel", text="Soldes par compte")
-        self.lbl_soldes.grid(row=2, sticky="w", pady=(8, 4))
-        milieu, bas = ttk.Frame(self.cadre_comptes), ttk.Frame(self.cadre_comptes)
-        milieu.grid(row=1, sticky="nsew")
-        bas.grid(row=3, sticky="nsew")
-        self.arbre_toutes = onglet_etapes.tableau(milieu, 8)
-        self.arbre_comptes = onglet_etapes.tableau(bas, 4)
+        self.cadre_compte = ttk.Frame(parent)   # les étapes et leur page
+        self.cadre_compte.pack(fill="both", expand=True)
+        self._construire_compte(self.cadre_compte)
+        self._surveiller()
+
+    def _construire_tous(self, parent) -> None:
+        """« Tous les comptes » : toutes les transactions de l'année, ou dans Travail ce qui reste à faire par compte."""
+        self.cadre_toutes, self.cadre_comptes = ttk.Frame(parent), ttk.Frame(parent)
+        self.lbl_toutes = ttk.Label(self.cadre_toutes, style="ListeBanque.TLabel", text="")
+        self.lbl_soldes = ttk.Label(self.cadre_comptes, style="ListeBanque.TLabel", text="Soldes par compte")
+        for titre in (self.lbl_toutes, self.lbl_soldes):
+            titre.pack(anchor="w", pady=(0, 6))
+        self.arbre_toutes, self.arbre_comptes = onglet_etapes.tableau(self.cadre_toutes, 12), onglet_etapes.tableau(self.cadre_comptes, 12)
         for arbre, colonnes in ((self.arbre_toutes, COLONNES_TOUTES), (self.arbre_comptes, COLONNES_COMPTES)):
             onglet_etapes.defilement_discret(arbre)
             _colonnes(arbre, colonnes)
         self.arbre_toutes.configure(selectmode="browse")
         self.arbre_toutes.bind("<<TreeviewSelect>>", lambda _e: self._ouvrir_transaction())
         self.arbre_comptes.bind("<<TreeviewSelect>>", lambda _e: self._ouvrir_compte())
-
-        self.cadre_compte = ttk.Frame(parent)
-        self._construire_compte(self.cadre_compte)
-        self._montrer_cadre()
-        self._surveiller()
 
     def _construire_compte(self, parent) -> None:
         self.bandeau = bandeau_verification.Bandeau(parent, self.f, bandeau_verification.Page(
@@ -151,12 +146,15 @@ class OngletBanques:
         self.v_vue = StringVar(value=ECRITURES)      # dans Travail : toutes les lignes, ou par employé
         self.v_etape = StringVar(value="releve")     # le bouton choisi
         self.pages: dict[str, ttk.Frame] = {}
+        self.boutons: dict[str, ttk.Radiobutton] = {}
         for i, (cle, titre) in enumerate(ETAPES):
-            ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_etape, style="Onglet.TRadiobutton",
-                            command=self._changer_etape).grid(row=0, column=i, sticky="nsew", padx=(0, 4))
+            self.boutons[cle] = ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_etape, style="Onglet.TRadiobutton",
+                                                command=self._changer_etape)
+            self.boutons[cle].grid(row=0, column=i, sticky="nsew", padx=(0, 4))
             barre.columnconfigure(i, weight=1, uniform="banques")
         for cle in PAGES:
             self.pages[cle] = ttk.Frame(parent)
+        self._construire_tous(parent)
 
         self.filtres = ttk.Frame(parent)
         ttk.Label(self.filtres, text="Montrer").pack(side="left")
@@ -391,14 +389,15 @@ class OngletBanques:
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (compte, année, page du compte)."""
         page = EMPLOYES if self._par_employe() else self.v_page.get()
-        return self._compte(), self._annee(), page if self._compte() else ""
+        return self._compte(), self._annee(), page if self._compte() or page != "releve" else ""
 
     def _par_employe(self) -> bool:
         return self.v_page.get() == "travail" and self.v_vue.get() == EMPLOYES
 
     def aller(self, lieu: tuple) -> None:
         compte, annee, page = lieu
-        if page and page != self.lieu()[2]:
+        page = page or "releve"
+        if page != (self.lieu()[2] or "releve"):
             self.v_page.set("travail" if page == EMPLOYES else page)
             self.v_vue.set(EMPLOYES if page == EMPLOYES else ECRITURES)
             self._montrer_page()
@@ -427,9 +426,21 @@ class OngletBanques:
 
     def _montrer_cadre(self) -> None:
         un_compte = self._compte() is not None
-        (self.cadre_comptes if un_compte else self.cadre_compte).pack_forget()
-        (self.cadre_compte if un_compte else self.cadre_comptes).pack(fill="both", expand=True)
+        self.boutons["historique"].state(["!disabled" if un_compte else "disabled"])   # il y en a un par compte
+        if not un_compte and self.v_page.get() == "historique":
+            self.v_page.set("releve")
+        montre = next((c for c in self._cadres() if c.winfo_manager()), None)
+        if montre is not self._cadre_voulu():
+            self._montrer_page()
         self.btn_exporter.configure(state="normal" if un_compte else "disabled")
+
+    def _cadres(self) -> list[ttk.Frame]:
+        return [*self.pages.values(), self.cadre_toutes, self.cadre_comptes]
+
+    def _cadre_voulu(self) -> ttk.Frame:
+        if self._compte() or self._par_employe():   # « Par employé » réunit déjà tous les comptes
+            return self.pages[self.v_page.get()]
+        return self.cadre_comptes if self.v_page.get() == "travail" else self.cadre_toutes
 
     def montrer_page(self, cle: str) -> None:
         self.v_page.set(cle)
@@ -448,7 +459,7 @@ class OngletBanques:
 
     def _montrer_page(self) -> None:
         self.v_etape.set(EMPLOYES if self._par_employe() else self.v_page.get())
-        for cadre in self.pages.values():
+        for cadre in self._cadres():
             cadre.pack_forget()
         self.filtres.pack_forget()
         self.bandeau.place.pack_forget()
@@ -456,11 +467,11 @@ class OngletBanques:
             cadre.pack_forget()
         self.vues[self.v_vue.get()].pack(fill="both", expand=True)
         self._remplir_employes()
-        if self.v_page.get() != "releve" and not self._par_employe():   # le relevé se verrouille mois par mois ; « Par employé » réunit tous les comptes
+        if self._compte() and self.v_page.get() != "releve" and not self._par_employe():   # le relevé se verrouille mois par mois ; « Par employé » réunit tous les comptes
             self.bandeau.place.pack(fill="x", after=self.barre)
         if self.v_page.get() == "travail" and not self._par_employe():
             self.filtres.pack(in_=self.vues[ECRITURES], side="top", fill="x", pady=(0, 6), before=self.arbre_travail.master)
-        self.pages[self.v_page.get()].pack(fill="both", expand=True)
+        self._cadre_voulu().pack(fill="both", expand=True)
         self._detailler("")
         self._dire_message()
 
@@ -533,9 +544,8 @@ class OngletBanques:
             self.lbl_message.pack_forget()
         self.lbl_totaux.pack_forget()
         presents = [compte for compte, annees in comptes.items() if self._annee() in annees]
-        (self.lbl_soldes.grid if presents else self.lbl_soldes.grid_remove)()
-        self.arbre_comptes.configure(height=max(1, len(presents)))
         self._remplir_toutes(presents)
+        self._remplir_employes()
         for compte, annees in comptes.items():
             if self._annee() not in annees:
                 continue
@@ -778,7 +788,7 @@ class OngletBanques:
 
     def employe_montre(self) -> str:
         """Le nom choisi dans « Par employé », pour le haut de la fenêtre."""
-        choix = self.arbre_employes.selection() if self._par_employe() and self._compte() else ()
+        choix = self.arbre_employes.selection() if self._par_employe() else ()
         return choix[0] if choix and choix[0] != par_employe.SANS_NOM else ""
 
     def choisir_employe(self, nom: str) -> None:
@@ -956,7 +966,7 @@ class OngletBanques:
 
     def _surveiller(self) -> None:
         try:
-            if self.cadre_compte.winfo_viewable() or self.cadre_comptes.winfo_viewable():
+            if self.cadre_compte.winfo_viewable():
                 self._verifier()
         except OSError:
             pass   # OneDrive déplace un fichier : relu au passage suivant

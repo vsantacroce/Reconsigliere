@@ -1,5 +1,13 @@
 # Changements
 
+## 0.39.0 — Banques s'ouvre sur une liste de transactions
+
+- En haut, une carte par compte : son nom, son solde, son nombre de transactions. Un clic l'ouvre, la carte choisie est en bleu.
+- « Tous les comptes » montre toutes les transactions de l'année, mois par mois, la plus récente en haut. Un clic mène au relevé du compte et du mois.
+- Les entrées et les sorties ont chacune leur colonne, comme sur un relevé de banque.
+- Relevé bancaire : les mois à gauche, les transactions du mois à droite, avec les quatre totaux du mois au-dessus. Les totaux des autres mois se voient en faisant défiler la liste des mois.
+- Les étapes sont dans l'ordre : 1. Relevé bancaire, 2. Travail, 3. Par employé, puis Historique. Elles se voient dès l'ouverture, « Par employé » compris. Sans compte choisi, Travail montre les soldes et ce qui reste à compléter par compte.
+
 ## 0.38.0 — ce qui a été payé et la fiche, sur une seule page
 
 - Salaires, 4. Fiches et payé remplace Fiches Odoo et Payé par la banque. Calcul devient 5, Réconciliation 6.

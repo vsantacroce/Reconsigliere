@@ -118,6 +118,7 @@ class TestTailles(Onglet):
         self.assertEqual(self.entieres(self.o.arbre_mois), [str(m) for m in range(1, 13)])
         self.assertTrue(self.entieres(self.o.arbre_ecritures))
         self.o.choix_compte.set("Tous les comptes")
+        self.o.montrer_page("travail")
         self.o._changer()
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes)
@@ -189,6 +190,7 @@ class TestTailles(Onglet):
         for texte in ("En cours, jusqu'au 30.12", "Le relevé s'arrête au 30.12", "Il manque des écritures", "Verrouillé le 28.12.2026"):
             self.assertLess(police.measure(texte), self.o.arbre_mois.column("1", "width"), texte)
         self.o.choix_compte.set("Tous les comptes")
+        self.o.montrer_page("travail")
         self.o._changer()
         self.tk.update()
         self.assert_colonnes_entieres(self.o.arbre_comptes, 2)   # « Verrouillé jusqu'à » se voit sans défiler
@@ -221,6 +223,28 @@ class TestOngletBanques(Onglet):
         self.assertEqual((self.o.lieu(), self.o.mois_choisi), (("ZKB-CHF", 2025, "releve"), 12))
         self.assertEqual(self.o.arbre_ecritures.selection(), ("3",))
         self.assertEqual(self.o.lbl_mois.cget("text"), "Décembre 2025 : 4 transactions")
+
+    def test_les_etapes_se_voient_des_l_ouverture(self):
+        self.f.montrer_onglet("banques")
+        self.ajouter()
+        self.tk.update()
+        o = self.o
+        self.assertIsNone(o._compte())
+        self.assertTrue(all(b.winfo_viewable() for b in o.boutons.values()))
+        self.assertEqual((o.v_etape.get(), o.arbre_toutes.winfo_viewable(), o.arbre_comptes.winfo_viewable()), ("releve", 1, 0))
+        self.assertTrue(o.boutons["historique"].instate(["disabled"]))
+        for etape, arbre in (("employes", o.arbre_versements), ("travail", o.arbre_comptes), ("releve", o.arbre_toutes)):
+            o.boutons[etape].invoke()
+            self.tk.update()
+            self.assertTrue(arbre.winfo_viewable() and arbre.get_children(), etape)
+        o.boutons["employes"].invoke()
+        lieu = o.lieu()
+        o._choisir_compte("ZKB-CHF")
+        o.montrer_page("historique")
+        o._choisir_compte("Tous les comptes")   # l'historique vaut pour un seul compte
+        self.assertEqual((o.v_etape.get(), o.lieu()), ("releve", (None, 2025, "")))
+        o.aller(lieu)
+        self.assertEqual((o.v_etape.get(), o.lieu()), ("employes", (None, 2025, "employes")))
 
     def test_une_carte_par_compte(self):
         self.ajouter()

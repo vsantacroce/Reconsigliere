@@ -11,6 +11,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
 | LP-0062 | 30.12.2026 | Les fiches de salaire d'Odoo, par employé et par mois |
 | LP-0061 | 30.12.2026 | La télécommande pour Banques et Assurances |
@@ -74,6 +75,15 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0067 — L'onglet Banques montre des transactions · 30.12.2026
+
+- **Type** : demande + commit
+- **Ce qu'on a fait** : L'onglet Banques a un nouvel aspect (0.39.0, D132) : une carte par compte, la liste de toutes les transactions à l'ouverture, les mois à côté des transactions, et « Par employé » dans la barre des étapes.
+- **Pourquoi** : Demande de V : « Quand je clique sur l'onglet Banques, je veux que ce soit plus clair qu'il y a des listes de transactions. Comme c'est fait maintenant, on dirait que c'est juste une ligne Excel. Refais un peu la DA de cet onglet. »
+- **Dans quel but** : Reconnaître un relevé de banque du premier coup d'œil, et trouver tout ce qui a été versé à un employé.
+- **Preuves** : Essais dans `tests/test_fenetre_banques.py`, aux tailles de l'écran de V, sur des données inventées. Aucun contrat de page ne change.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu, puis son accord pour installer.
 
 ## LP-0065 — Une seule page pour la fiche et ce qui a été payé · 30.12.2026
 
@@ -663,7 +673,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
-4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065).
+4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
 
 **À faire par V dans la fenêtre**
 
