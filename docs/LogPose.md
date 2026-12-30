@@ -11,6 +11,9 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0073 | 30.12.2026 | Journal privé |
+| LP-0071 | 30.12.2026 | Journal privé |
+| LP-0070 | 30.12.2026 | Journal privé |
 | LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
 | LP-0068 | 30.12.2026 | La version 0.39.0 est en service |
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
@@ -87,8 +90,8 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Ce qu'on a fait** : La page LPP montre l'année et une ligne par employé (0.41.0, D133). Un clic ouvre ses douze mois, à modifier et à verrouiller un par un.
 - **Pourquoi** : La page montrait « Valable dès janvier » et les montants d'un seul mois. Un employé qui cotise depuis février y était à 0.
 - **Dans quel but** : Voir d'un coup d'œil la LPP de l'année, repérer les changements et valider chaque mois dès que sa facture est là.
-- **Preuves** : Essais dans `tests/test_lpp.py` et `tests/test_fenetre_assurances.py`, sur des employés inventés. Aperçu ouvert sur le PC de V, sur une copie ; ses défauts ont été corrigés.
-- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu et son accord pour installer. Ouvrir un employé de la LPP par la télécommande.
+- **Preuves** : Essais dans `tests/test_lpp.py` et `tests/test_fenetre_assurances.py`, sur des employés inventés. Aperçu ouvert sur le PC de V, sur une copie ; ses défauts ont été corrigés. Télécommande : ouvrir un employé et proposer le verrou d'un mois, que V valide d'un clic (`tests/test_fenetre_pilote.py`). Corrigé au passage : « ouvrir le PDF d'une assurance » (LP-0064) échouait toujours.
+- **Non vérifié / reste à faire** : L'avis de V sur l'aperçu et son accord pour installer.
 - **Décisions de V** : En haut, l'année à la place de « Valable dès ». Si tous les mois sont identiques, c'est bon ; s'il y a des différences, « il faut mettre le plus récent », en orange. « Quand je clique sur un nom, j'ai le détail » pour la personne, « et je peux verrouiller chaque mois ».
 
 ## LP-0068 — La version 0.39.0 est en service · 30.12.2026

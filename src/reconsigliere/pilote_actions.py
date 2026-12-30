@@ -209,7 +209,7 @@ class Actions:
             if demande["assurance"] not in assurances.ASSURANCES:
                 raise Refus(f"« {demande['assurance']} » n'existe pas. Possible : {', '.join(assurances.ASSURANCES)}.")
             self.p.aller({"page": "salaires/assurances", "assurance": demande["assurance"], "annee": annee})
-            return self._pdf(assurances.pdf(assurances.contenu(demande["assurance"], annee)))
+            return self._pdf(assurances.pdf(assurances.lire(demande["assurance"], annee)))
         if quoi == "classeur_paie":
             lecture = lectures.derniere(annee)
             return config.DOSSIER_SALAIRES / lecture["classeur"] if lecture else lecture_paie.trouver_classeur(annee)

@@ -6,6 +6,7 @@
 - Un clic sur un nom ouvre ses douze mois. Chaque mois se modifie et se verrouille ; un bouton verrouille tous ses mois remplis.
 - « ↓ recopier » remplit les mois suivants qui sont vides, et demande avant de remplacer un autre montant.
 - Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
+- Par la télécommande, Claude ouvre un employé de la LPP et propose de verrouiller un de ses mois ; c'est toi qui cliques.
 - Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
 
 ## 0.40.0 — la télécommande dans tous les onglets

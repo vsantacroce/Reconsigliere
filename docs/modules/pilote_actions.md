@@ -12,6 +12,8 @@ La suite de la télécommande ([pilote](pilote.md)), pour les onglets autres que
 
 La demande ([telecommande](telecommande.md)), les listes de l'année ([exercices](exercices.md)), les documents importés ([importation.catalogue](importation/catalogue.md)) et les règles affichées par [onglet_apprentissage](onglet_apprentissage.md).
 
+Le PDF d'une assurance est celui noté dans son fichier de l'année ([assurances](assurances.md)).
+
 ## Ce qu'il écrit
 
 Rien directement : chaque demande appelle la fonction du bouton ([salaires](salaires.md), [banques.officiel](banques/officiel.md), [societe](societe.md), [exercices](exercices.md), [corrections](corrections.md)). La trace est écrite par [pilote](pilote.md).

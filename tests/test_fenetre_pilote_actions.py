@@ -12,7 +12,8 @@ import isolement  # noqa: E402
 
 import openpyxl  # noqa: E402
 
-from reconsigliere import apprentissage, config, corrections, exercices, installation, societe, sorties, telecommande, verification  # noqa: E402
+import pdf_fictif  # noqa: E402
+from reconsigliere import apprentissage, assurances, config, corrections, exercices, installation, societe, sorties, telecommande, verification  # noqa: E402
 from reconsigliere.importation import catalogue  # noqa: E402
 from test_exercices import import_normalise  # noqa: E402
 from test_fenetre_pages import REGLE, transaction  # noqa: E402
@@ -133,6 +134,14 @@ class Ouvrir(Cas):
         self.assertEqual((r["etat"], r["fichier"], self.ouvert.call_args.args[0].name), ("faite", "paie_2025.xlsx", "paie_2025.xlsx"))
         self.assertIn("Claude a ouvert paie_2025.xlsx", self.bande())
         self.assertEqual(telecommande.lire_journal(), [])   # rien n'est modifié
+
+    def test_le_pdf_d_une_assurance(self):
+        self.assertIn("PDF", self.demander("ouvrir", quoi="assurance", annee=2025, assurance="lpp")["message"])
+        pdf_fictif.ecrire_pdf(self.d / "fichiers" / "facture.pdf", [["Facture fictive"]])
+        verification.revoquer(assurances.page("lpp", 2025))
+        self.demander("modifier_assurance", assurance="lpp", annee=2025, changements=[{"faire": "pdf", "fichier": "facture.pdf"}], mots="joins")
+        r = self.demander("ouvrir", quoi="assurance", annee=2025, assurance="lpp")
+        self.assertEqual((r["etat"], self.ouvert.call_count), ("faite", 1))
 
     def test_un_classeur_de_paie_pas_encore_lu_s_ouvre(self):
         with mock.patch("reconsigliere.salaires.lectures.derniere", return_value=None):

@@ -150,7 +150,7 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `employe` avec `salaires/assurances` et `assurance` = `lpp` : ses douze mois ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
@@ -164,7 +164,7 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 | `changer_annee_comptable` | `annee`, `changements`, `mots` (gardés comme motif) | `date` (aujourd'hui sinon) |
 | `changer_regle` | `faire` (`annuler`, `retablir`, `reporter`), `partenaire`, `compte`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
-| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
+| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois. `salaires/assurances` avec `assurance` = `lpp`, `employe` et `mois` : un mois d'un employé ; sans `employe`, toute l'année |
 
 Un changement d'employé dit quoi `faire` :
 
@@ -210,7 +210,7 @@ Un changement de l'année comptable a `faire`, `liste` (`PlanComptable`, `Parten
 | `retrait` | |
 | `suggestion` | `champ` (vide pour un ajout ou un retrait) : applique ce que `lire` donne dans `suggestions` sur la page `annee` |
 
-La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
+La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`. Pour la LPP, `mois_verrouilles` donne les mois verrouillés de chaque employé.
 La trace garde en plus la demande entière et de quoi annuler : les données d'un employé ou d'une assurance avant et après, ou le lot du journal de Banques : c'est ce qui permet d'annuler.
 
 ## Partage entre plusieurs PC
