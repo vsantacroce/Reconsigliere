@@ -135,7 +135,11 @@ class TestTailles(Onglet):
             self.tk.update()
             for arbre in (self.o.arbre_employes, self.o.arbre_versements):
                 self.assertTrue(self.entieres(arbre), taille)
-                self.assert_colonnes_entieres(arbre, 4)   # l'étiquette, la date, le montant et le compte se voient sans défiler
+                self.assert_colonnes_entieres(arbre, 3)   # l'étiquette, la date et le montant se voient sans défiler
+            police = font.nametofont(tableaux.NORMAL, root=self.tk)
+            for arbre, texte in ((self.o.arbre_versements, "Salaire septembre + Remboursement"), (self.o.arbre_employes, "Oleandre Exemplaire")):
+                self.assertLess(police.measure(texte), arbre.column("0", "width"), texte)
+            self.assertLess(police.measure("116'965.70 CHF"), self.o.arbre_employes.column("2", "width"))
             gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
             for bouton in self.o.choix_vue.winfo_children()[:2]:
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
