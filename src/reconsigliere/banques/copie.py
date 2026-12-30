@@ -26,7 +26,7 @@ def comptes() -> dict[str, list[int]]:
 
 def _alertes(vue: dict) -> list[str]:
     off, n = vue["officiel"], vue["comptage"]
-    alertes = [] if off["intact"] else ["La liste officielle a été modifiée en dehors de Reconsigliere."]
+    alertes = [] if off["intact"] else ["Le relevé bancaire a été modifié en dehors de Reconsigliere."]
     alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
                 for r in off["ruptures"]]
     if vue["illisibles"]:
@@ -56,7 +56,7 @@ def vue(copie: dict) -> dict:
 
 def valeurs(copie: dict) -> dict:
     """{« N° 12, Catégorie » : valeur}, pour comparer deux versions."""
-    return {f"N° {l['numero']}, {titre}": l[champ] if l[champ] != "" else None for l in copie["lignes"] for champ, titre in _COMPAREES.items()}
+    return {f"N° {l['numero']}, {titre}": l.get(champ) if l.get(champ) != "" else None for l in copie["lignes"] for champ, titre in _COMPAREES.items()}
 
 
 def du_jour(annee: int) -> tuple[dict[str, dict], list[str]]:

@@ -53,7 +53,7 @@ correction est un nouveau fichier.
 ```
 
 - `auteur` : `V` (dicté), `Claude` (trouvé par Claude), `regle`, `reprise`. `etat` : `validé` si V l'a dicté ou accepté, sinon `proposé`.
-- `champ` : `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`.
+- `champ` : `libelle_corrige` (depuis la 0.32.0), `partenaire`, `categorie`, `sous_categorie`, `employe`, `periode` ou `note`.
 - `ancienne` : la valeur actuelle de la liste de travail, vide si aucune correction n'a encore été faite, même si la banque donne un nom.
 - `numero` : entre guillemets, car 12.1 et 12.10 sont deux lignes différentes.
 - Pour accepter une proposition : même valeur dans `ancienne` et `nouvelle`, `etat` à `validé`.
@@ -100,7 +100,7 @@ correction est un nouveau fichier.
 
 ### Forme d'un événement de vérification
 
-`PAGE` : `impot_source/2026`, `banques/ZKB-CHF/2025`, `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
+`PAGE` : `impot_source/2026`, `controle_canton/2026`, `banques/ZKB-CHF/2025` (page Travail), `releve_bancaire/ZKB-CHF_03/2026` (le mois de mars du relevé), `salaires/employes/EMPLOYE/2025` (un employé de « 1. Employés »), `salaires/ETAPE/2025` (`payes`, `odoo`, `calcul`, `reconciliation`, `points`, `historique`,
 `fiduciaire`), `assurances/ASSURANCE/2025`, `employes/EMPLOYE/2025`, `documents/TYPE/2024` (`ensemble`, `plan_comptable`, `bilan`, `compte_resultat`, `grand_livre`, `annexe`, `autre`), `plan/2024`, `partenaires/2024`, `reconciliation`,
 `brevets`, `projets`, `revenus`, `apprentissage`. Nom du fichier : `AAAAMMJJ-HHMMSS_ACTION_xxxxxxxx.json`. `ACTION` : `verification`, `revocation` ou `refus`.
 
@@ -123,7 +123,7 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 | `sorties/a_comptabiliser/` | Pièces « À comptabiliser » et « À confirmer » (vidé à chaque lancement) | [sorties](modules/sorties.md) |
 | `sorties/societe.html` | Tableau de bord de la société (gabarit `modele_societe.html`) | [societe](modules/societe.md) |
 | `sorties/imports/<document>.html` | Relecture d'un document importé | [importation.sorties](modules/importation/sorties.md) |
-| `sorties/banques/Banque_COMPTE_AAAA.xlsx` | Feuilles `Totaux` (formules), `Liste officielle`, `Liste de travail`, `Historique` | [banques.export](modules/banques/export.md) |
+| `sorties/banques/Banque_COMPTE_AAAA.xlsx` | Feuilles `Totaux` (formules), `Relevé bancaire`, `Travail`, `Historique` | [banques.export](modules/banques/export.md) |
 | `sorties/verifications/Banque_COMPTE_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du compte, même forme que l'export | [banques.export](modules/banques/export.md) |
 | `sorties/verifications/impot_source_AAAA_verifie_DATE.xlsx` | Une copie vérifiée du tableau, rouverte depuis « Journal de la page » | [impot_source](modules/impot_source.md) |
 | `sorties/verifications/PAGE_verifie_DATE.xlsx` | Une copie vérifiée d'une autre page, une feuille par tableau | [copies](modules/copies.md) |

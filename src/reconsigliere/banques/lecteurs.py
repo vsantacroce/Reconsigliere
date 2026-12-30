@@ -1,4 +1,4 @@
-"""Lecture des relevés de banque : CSV ZKB, CSV Revolut, Excel simple (Date, Libellé, Montant, Solde)."""
+"""Lecture des relevés de banque : CSV ZKB, CSV Revolut, Excel simple (Date, Libellé, Montant ou Débit et Crédit, Solde)."""
 
 from __future__ import annotations
 
@@ -147,10 +147,13 @@ def lire(chemin: Path) -> list[Releve]:
                 return [_zkb(titres, lignes[i + 1:], i + 2)]
             if "total amount" in titres and "account" in titres and "balance" in titres:
                 return _revolut(titres, lignes[i + 1:], i + 2)
-            if "date" in titres and "montant" in titres and any(t.startswith("solde") for t in titres):
-                return [_simple(titres, lignes[i + 1:], i + 2, _compte_du_nom(Path(chemin).stem, nom))]
+            debit_et_credit = _colonne(titres, "debit") is not None and _colonne(titres, "credit") is not None
+            if "date" in titres and ("montant" in titres or debit_et_credit) and _colonne(titres, "solde") is not None:
+                r = _simple(titres, lignes[i + 1:], i + 2, _compte_du_nom(Path(chemin).stem, nom))
+                _groupes(r, feuilles)
+                return [r]
     raise FormatInconnu("Ce fichier n'est pas un relevé reconnu. Formats lus : le CSV de la ZKB, le CSV de Revolut, "
-                        "et un Excel avec les colonnes Date, Libellé, Partenaire, Montant et Solde.")
+                        "et un Excel avec les colonnes Date, Libellé, Partenaire, Montant (ou Débit et Crédit) et Solde.")
 
 
 # ---------------------------------------------------------------- ordre et contrôle
@@ -302,20 +305,62 @@ def _revolut(titres: list[str], lignes: list[list], premiere: int) -> list[Relev
 
 # ---------------------------------------------------------------- Excel simple
 
+def _colonne(titres: list[str], mot: str) -> int | None:
+    """La première colonne dont le titre commence par ce mot : « Débit CHF », « Solde courant »."""
+    return next((i for i, t in enumerate(titres) if t.startswith(mot)), None)
+
+
 def _simple(titres: list[str], lignes: list[list], premiere: int, compte: str | None) -> Releve:
+    """Le montant est dans une colonne Montant signée, ou dans deux colonnes Débit et Crédit."""
     col = {t: i for i, t in reversed(list(enumerate(titres)))}
-    solde = next(i for i, t in enumerate(titres) if t.startswith("solde"))
-    r = Releve(compte, compte.split("-")[1] if compte else "")
+    solde, debit, credit = (_colonne(titres, m) for m in ("solde", "debit", "credit"))
+    chiffres = [col["montant"]] if "montant" in col else [debit, credit]
+    devise = next((d for d in DEVISES if d.lower() in titres[solde].split()), "")
+    r = Releve(compte, devise or (compte.split("-")[1] if compte else ""))
     for no, brute in enumerate(lignes, premiere):
         brute = list(brute) + [None] * (len(titres) - len(brute))
         lu = lambda nom: str(brute[col[nom]] or "").strip() if nom in col else ""
-        if all(brute[i] in (None, "") for i in (col["date"], col["montant"], solde)):
+        if all(brute[i] in (None, "") for i in (col["date"], *chiffres, solde)):
             continue
-        quand, montant = lire_date(brute[col["date"]]), lire_montant(brute[col["montant"]])
-        if quand is None or montant is None:
+        quand, valeurs = lire_date(brute[col["date"]]), [lire_montant(brute[i]) for i in chiffres]
+        illisible = any(v is None and brute[i] not in (None, "") for i, v in zip(chiffres, valeurs))
+        if quand is None or illisible or not any(v is not None for v in valeurs):
             r.alertes.append(f"Fichier de la banque, ligne {no} illisible : ligne non reprise.")
             continue
-        r.lignes.append(ligne(date=quand, date_valeur=quand, libelle=lu("libelle"), contrepartie=lu("partenaire"),
+        montant = valeurs[0] if len(valeurs) == 1 else round((valeurs[1] or 0) - (valeurs[0] or 0), 2)
+        valeur = lire_date(brute[col["date de valeur"]]) if "date de valeur" in col else None
+        r.lignes.append(ligne(date=quand, date_valeur=valeur or quand, libelle=lu("libelle"), contrepartie=lu("partenaire"),
                               reference=lu("releve"), montant=montant, solde=lire_montant(brute[solde])))
     r.lignes = _anciennes_d_abord(r.lignes)
     return r
+
+
+def _groupes(r: Releve, feuilles: list[tuple[str, list[list]]]) -> None:
+    """Rattache les détails d'une feuille « Date, Groupe, Bénéficiaire, Débit » aux paiements groupés, « Debit salary (2) ».
+    Deux groupes de même nom le même jour se suivent dans le même ordre que les transactions."""
+    attente: dict[tuple[str, str], list[dict]] = {}
+    for _nom, lignes in feuilles:
+        titres = [normaliser(c) for c in lignes[0]] if lignes else []
+        qui, combien = _colonne(titres, "beneficiaire"), _colonne(titres, "debit")
+        if None in (qui, combien) or not {"date", "groupe"} <= set(titres):
+            continue
+        for brute in lignes[1:]:
+            quand, montant = lire_date(brute[titres.index("date")]), lire_montant(brute[combien])
+            if quand is None:
+                continue
+            nom = str(brute[qui] or "").strip()
+            cache = normaliser(nom).startswith("non affiche")
+            detail = ligne(libelle=nom, contrepartie="" if cache else nom, montant=None if montant is None else -montant)
+            attente.setdefault((quand, normaliser(brute[titres.index("groupe")])), []).append(detail)
+    if not attente:
+        return
+    for x in reversed(r.lignes):   # ces feuilles vont de la plus récente à la plus ancienne
+        nombre = re.search(r"\((\d+)\)$", x["libelle"])
+        restants = attente.get((x["date"], normaliser(x["libelle"])), [])
+        if nombre and restants:
+            n = int(nombre[1])
+            x["details"], restants[:n] = restants[:n], []
+            if not groupe_juste(x):
+                r.alertes.append(f"{jour(x['date'])}, {x['libelle']} : la somme des détails n'est pas égale au total {chf(x['montant'])}.")
+    r.alertes += [f"{jour(quand)}, {groupe} : {len(ds)} détail{'s' if len(ds) > 1 else ''} sans paiement groupé correspondant."
+                  for (quand, groupe), ds in attente.items() if ds]

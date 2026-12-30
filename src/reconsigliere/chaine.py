@@ -120,21 +120,37 @@ def _lire_banques(annee: int) -> dict[str, dict | None]:
     return {f"banques/{compte}/{annee}": copie.valeurs(c) if c else None for compte, c in lus.items()}
 
 
+def _lire_releves(annee: int) -> dict[str, dict | None]:
+    from .banques import releve
+    return releve.pages(annee)
+
+
 def _lire_employes(annee: int) -> dict[str, dict | None]:
     from . import employes
     return {employes.page(e, annee): employes.valeurs(c) for e, c in employes.du_jour(annee).items()}
 
 
-def _lire_impot(annee: int) -> tuple[dict | None, list[str]]:
-    """(valeurs, écarts avec les contrats)."""
+def _lire_impot(annee: int) -> dict | None:
     from . import impot_source
     tableau = impot_source.contenu(annee)
-    return (impot_source.valeurs(tableau), impot_source.ecarts(tableau)) if tableau else (None, [])
+    return impot_source.valeurs(tableau) if tableau else None
 
 
-def _impot(annee: int) -> tuple[dict | None, list[str]]:
-    dossiers = [config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_EMPLOYES, config.DOSSIER_VERIFICATIONS / "employes"]
-    return _relire("impot_source", annee, dossiers, lambda: _lire_impot(annee))
+def _controle(annee: int) -> tuple[dict | None, list[str]]:
+    """(valeurs de la page Contrôle canton, écarts entre les contrats et le canton)."""
+    from . import controle_canton
+    dossiers = [config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_EMPLOYES, *(config.DOSSIER_VERIFICATIONS / v for v in ("employes", "impot_source"))]
+    contenu = _relire("controle_canton", annee, dossiers, lambda: controle_canton.contenu(annee))
+    return (_tableaux(contenu), controle_canton.ecarts(contenu)) if contenu else (None, [])
+
+
+def _ecarts_controle(annee: int) -> list[str]:
+    """Un fichier illisible ne donne pas d'écart : sa page le dit déjà."""
+    from . import employes, impot_source
+    try:
+        return _controle(annee)[1]
+    except (impot_source.FormatInconnu, impot_source.FichierOuvert, employes.FormatInconnu, OSError):
+        return []
 
 
 def _lire_societe(cle: str, annee: int | None) -> dict | None:
@@ -160,10 +176,14 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":
         contenu = _relire("documents", annee, [r / "06_societe" / "imports"], lambda: _lire_documents(annee))[cle]
+    elif cle == "releve_bancaire":
+        return _relire(cle, annee, [r / "09_banques", config.DOSSIER_VERIFICATIONS / cle], lambda: _lire_releves(annee))
     elif cle == "banques":
         return _relire(cle, annee, [r / "09_banques", config.DOSSIER_VERIFICATIONS / cle], lambda: _lire_banques(annee))
     elif cle == "impot_source":
-        contenu = _impot(annee)[0]
+        return {c.page.format(annee=annee): _relire(cle, annee, [config.DOSSIER_IMPOT_SOURCE], lambda: _lire_impot(annee))}
+    elif cle == "controle_canton":
+        contenu = _controle(annee)[0]
     elif cle == "employes":
         return _relire(cle, annee, [config.DOSSIER_EMPLOYES], lambda: _lire_employes(annee))
     elif cle == "reconciliation":
@@ -215,20 +235,20 @@ class Chaine:
             manquent = []
             for e in CONTRATS[cle].entrees:
                 source = CONTRATS[e.de]
-                if source.genre == EXTERIEUR:
+                if source.genre == EXTERIEUR or e.comparaison or e.sans_cadenas:
                     continue
                 for a in _annees_utilisees(cle, annee, e.annees) if "{annee}" in source.page else [None]:
                     self.etat(e.de, a)
                     a_lui = _meme_detail(source.page, CONTRATS[cle].page, nom, a)
-                    etat_a_lui = self._pages.get((e.de, a), {}).get(a_lui)
-                    details = {_titre_detail(a_lui): etat_a_lui} if etat_a_lui else self._details[e.de, a if "{annee}" in source.page else None]
+                    siennes = {_titre_detail(n): x for n, x in self._pages.get((e.de, a), {}).items() if a_lui and _est_a_lui(e.de, n, a_lui)}
+                    details = siennes or self._details[e.de, a if "{annee}" in source.page else None]
                     for titre, etat in details.items():
                         if etat.statut == VERIFIEE or etat.statut == VIDE and not (e.obligatoire and a == annee):
                             continue
                         ou = titre + (f" {a}" if a is not None and a != annee else "")
                         manquent.append(f"{ou} ({etat.detail})" if etat.statut == A_REVOIR else ou)
-            if cle == "impot_source":   # les montants doivent aussi être ceux des contrats
-                manquent += _impot(annee)[1]
+            if cle in ("controle_canton", "salaires/calcul"):   # le calcul réunit l'impôt et les contrats : ils doivent dire la même chose
+                manquent += _ecarts_controle(annee)
             self._avant[cle, annee, nom] = list(dict.fromkeys(manquent))
         return self._avant[cle, annee, nom]
 
@@ -323,8 +343,16 @@ def _meme_detail(source: str, page: str, nom: str, annee: int | None) -> str:
     return source.format(detail=nom.split("/")[page.split("/").index("{detail}")], annee=annee)
 
 
+def _est_a_lui(cle: str, nom: str, a_lui: str) -> bool:
+    """La page demandée, ou un des mois du même compte : « releve_bancaire/COMPTE_03/2025 » pour « releve_bancaire/COMPTE/2025 »."""
+    if cle != "releve_bancaire":
+        return nom == a_lui
+    onglet, detail, annee = nom.split("/")
+    return f"{onglet}/{detail.rpartition('_')[0]}/{annee}" == a_lui
+
+
 def _titre_detail(nom: str) -> str:
-    """« assurances/laa/2025 » → « Accidents (LAA) (Assurances) » ; « banques/COMPTE/2025 » → « Banques COMPTE »."""
+    """« assurances/laa/2025 » → « Accidents (LAA) (Assurances) » ; « banques/COMPTE/2025 » → « Banques : Travail COMPTE »."""
     onglet, detail, _annee = nom.rsplit("/", 2)  # valeur fixe : le détail et l'année sont à la fin
     if onglet == "assurances":
         from . import assurances
@@ -333,6 +361,9 @@ def _titre_detail(nom: str) -> str:
         from . import employes
         nom_employe = employes.lire(detail)["nom"] if employes.chemin(detail).exists() else detail
         return f"{nom_employe} ({CONTRATS[onglet].titre})"
+    if onglet == "releve_bancaire":
+        from .banques import releve
+        return f"{CONTRATS[onglet].titre} {releve.nom_mois(nom)}"
     return f"{CONTRATS[onglet].titre} {detail}"
 
 
@@ -343,6 +374,9 @@ def _valeurs_verifiees(cle: str, contenu: dict) -> dict:
     if cle.startswith("salaires/"):
         from .salaires import copie
         return copie.valeurs(contenu)
+    if cle == "releve_bancaire":
+        from .banques import releve
+        return releve.valeurs(contenu)
     if cle == "banques":
         from .banques import copie
         return copie.valeurs(contenu)

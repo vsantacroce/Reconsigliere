@@ -16,8 +16,9 @@ Rien pour l'affichage. « Annuler ce changement » ajoute au journal un lot qui 
 
 ## Ce qui casse si on le change
 
-- **Champs modifiables** (`CHAMPS`) : partenaire, catégorie, sous-catégorie, employé, mois concerné, note. Y ajouter un montant ou une date permettrait de fausser les chiffres de la banque.
+- **Champs modifiables** (`CHAMPS`) : libellé corrigé, partenaire, catégorie, sous-catégorie, employé, mois concerné, note. Y ajouter un montant ou une date permettrait de fausser les chiffres de la banque.
 - **Ancienne valeur** : un changement dont l'ancienne valeur n'est plus la bonne est refusé. Sans ce contrôle, une correction tardive effacerait une correction plus récente.
+- **Libellé corrigé** : il s'ajoute à côté du libellé de la banque, qui reste intact dans « Relevé bancaire ».
 - **Proposé et validé** : une proposition ne remplace jamais une valeur validée.
 - **Paiement groupé** : les corrections portent sur les détails, et les totaux par catégorie comptent les détails à la place du total. Si la somme des détails est fausse, c'est l'inverse.
 - **Page vérifiée** : une correction datée pendant que la page était vérifiée est refusée, et le reste après « Déverrouiller ». Sans cela, déverrouiller appliquerait d'un coup des corrections que tu n'as pas revues.

@@ -1,4 +1,4 @@
-"""Excel d'un compte et d'une année : totaux, liste officielle, liste de travail, historique."""
+"""Excel d'un compte et d'une année : totaux, relevé bancaire, travail, historique."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ def _totaux(ws, vue: dict, mention: str) -> None:
     off = vue["officiel"]
     _titre(ws, f"{off['compte']} {off['annee']}", f"Montants en {off['devise']}. Écrit par Reconsigliere le {datetime.now():%d.%m.%Y à %H:%M}."
            + (f" {mention}" if mention else ""))
-    somme = "SUMIFS('Liste officielle'!I:I,'Liste officielle'!B:B,\"principale\",'Liste officielle'!I:I,\"{}0\")"
+    somme = "SUMIFS('Relevé bancaire'!I:I,'Relevé bancaire'!B:B,\"principale\",'Relevé bancaire'!I:I,\"{}0\")"
     lignes = [("Solde initial", off["solde_initial"]), ("Entrées", "=" + somme.format(">")), ("Sorties", "=" + somme.format("<")),
               ("Solde final calculé", "=B4+B5+B6"), ("Solde final de la banque", off["solde_final"]), ("Écart", "=ROUND(B8-B7,2)")]
     for r, (titre, valeur) in enumerate(lignes, 4):
@@ -64,7 +64,7 @@ def _totaux(ws, vue: dict, mention: str) -> None:
     for categorie in vue["categories"]:
         cellule = ws.cell(r, 1, categorie or SANS_CATEGORIE)
         cellule.data_type = "s"
-        ws.cell(r, 2, f"=SUMIFS('Liste de travail'!E:E,'Liste de travail'!G:G,A{r})").number_format = CHF
+        ws.cell(r, 2, f"=SUMIFS('Travail'!E:E,'Travail'!G:G,A{r})").number_format = CHF
         r += 1
     ws.cell(r, 1, "Total des mouvements").font = Font(bold=True)
     total = ws.cell(r, 2, f"=SUM(B12:B{r - 1})" if r > 12 else 0)
@@ -82,12 +82,12 @@ def ecrire(compte: str, annee: int, vue: dict, cible: Path | None = None, mentio
     wb = openpyxl.Workbook()
     wb.active.title = "Totaux"
     _totaux(wb.active, vue, mention)
-    _feuille(wb, "Liste officielle", "DD.MM.YYYY", OFFICIELLE,
+    _feuille(wb, "Relevé bancaire", "DD.MM.YYYY", OFFICIELLE,
              [[l["numero"], "détail" if l["parent"] else "principale", _date(l["date"]), _date(l["date_valeur"]), l["libelle"],
                l["contrepartie"], l["iban"], l["reference"], l["montant"], l["solde"], l["id_banque"], l["source"]]
               for l in vue["lignes"]], (9, 10))
-    _feuille(wb, "Liste de travail", "DD.MM.YYYY", TRAVAIL,
-             [[l["numero"], _date(l["date"]), l["libelle"], l["montant"], l["montant"] if l["compte"] else None, l["partenaire"],
+    _feuille(wb, "Travail", "DD.MM.YYYY", TRAVAIL,
+             [[l["numero"], _date(l["date"]), l.get("libelle_corrige") or l["libelle"], l["montant"], l["montant"] if l["compte"] else None, l["partenaire"],
                (l["categorie"] or SANS_CATEGORIE) if l["compte"] else "", l["sous_categorie"], l["employe"], l["periode"],
                l["note"], l["etat"]] for l in vue["lignes"]], (4, 5))
     _feuille(wb, "Historique", "DD.MM.YYYY HH:MM", HISTORIQUE,

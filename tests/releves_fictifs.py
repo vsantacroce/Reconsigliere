@@ -73,3 +73,30 @@ def annotee(chemin: Path, lignes) -> Path:
                    "Comptabilisé", None, categorie, sous, par, piece])
     wb.save(chemin)
     return chemin
+
+
+# Le relevé ZKB remis en Excel : débit et crédit séparés, détails des paiements groupés sur une autre feuille, noms coupés.
+DEBIT_CREDIT = [("2025-12-24", "Debit salary (2)", 9000, None, 4473.9),
+                ("2025-12-10", "Credit originator: CLIENT FICTIF SA", None, 5000, 13473.9),
+                ("2025-12-05", "Debit eBanking (2)", 1500.1, None, 8473.9),
+                ("2025-12-02", "Account maintenance", 26, None, 9974)]
+GROUPES = [("2025-12-24", "Debit salary (2)", "Bob Modele, Rue Fict…", 4000),
+           ("2025-12-24", "Debit salary (2)", "Alice Exemple, Rue Fict…", 5000),
+           ("2025-12-05", "Debit eBanking (2)", "Loyer Exemple SA", 1474),
+           ("2025-12-05", "Debit eBanking (2)", "Non affiché par la banque (montant déduit du total)", 26.1)]
+
+
+def debit_credit(chemin: Path, lignes=None, groupes=None, devise="CHF") -> Path:
+    """lignes : (date, libellé, débit, crédit, solde). groupes : (date, libellé du groupe, bénéficiaire, débit)."""
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Transactions"
+    ws.append(["Date", "Libellé", f"Débit {devise}", f"Crédit {devise}", f"Solde {devise}", "Date de valeur"])
+    for date, *reste in DEBIT_CREDIT if lignes is None else lignes:
+        ws.append([datetime.fromisoformat(date), *reste, datetime.fromisoformat(date)])
+    ws = wb.create_sheet("Détail des groupes")
+    ws.append(["Date", "Groupe", "Bénéficiaire (tel qu’affiché)", f"Débit {devise}"])
+    for date, *reste in GROUPES if groupes is None else groupes:
+        ws.append([datetime.fromisoformat(date), *reste])
+    wb.save(chemin)
+    return chemin

@@ -15,6 +15,7 @@ from . import installation
 from .affichage import px
 
 NORMAL, GRAS, TITRE = "ReconsigliereTableau", "ReconsigliereTableauGras", "ReconsigliereTableauTitre"   # polices qui suivent la molette
+SERRE = "Serre.Treeview"   # le style d'un tableau dont toutes les lignes doivent se voir ensemble, comme les douze mois
 REGLAGE = "tableaux"
 PETIT, GRAND, PAS = 0.6, 3.0, 0.1   # valeur fixe : agrandissement le plus petit, le plus grand, et un cran de molette
 MINIMUM, BORD = 24, 4               # valeur fixe : colonne la plus étroite, et zone où l'on attrape le bord d'une colonne
@@ -89,6 +90,7 @@ def _regler_polices(racine) -> None:
         police.configure(size=(1 if taille > 0 else -1) * max(5, round(abs(taille) * _zoom)))  # valeur fixe : texte le plus petit
     ligne = _polices[NORMAL][0].metrics("linespace")
     ttk.Style(racine).configure("Treeview", rowheight=round(ligne * 1.35))  # valeur fixe : hauteur des lignes
+    ttk.Style(racine).configure(SERRE, rowheight=round(ligne * 1.18))       # valeur fixe : hauteur des lignes, quand toutes doivent se voir
 
 
 _reste = 0
@@ -337,9 +339,10 @@ class Reglage:
 class ReglageGrille:
     """Les mêmes gestes pour des cases posées une à une. Les cases demandent peu de place : c'est la colonne qui décide."""
 
-    def __init__(self, cadre: tk.Frame, total_en_bas: bool = False) -> None:
-        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante). `total_en_bas` : la dernière ligne reste visible."""
-        self.cadre, self.toile = cadre, cadre.master.master
+    def __init__(self, cadre: tk.Frame, total_en_bas: bool = False, total_a_droite: bool = True) -> None:
+        """`cadre` : la grille, dans une page qui défile (fenetre._page_defilante). `total_en_bas` : la dernière ligne reste visible.
+        `total_a_droite` : la dernière colonne aussi."""
+        self.cadre, self.toile, self.total_a_droite = cadre, cadre.master.master, total_a_droite
         self.fixe = tk.Frame(cadre.master, background=TRAIT)   # copie de la dernière colonne, gardée visible à droite
         self.bas = tk.Frame(self.toile, background=TRAIT) if total_en_bas else None   # copie de la dernière ligne, gardée visible en bas
         self.titres: list[tk.Label] = []
@@ -429,7 +432,8 @@ class ReglageGrille:
 
     def _fixer(self) -> None:
         self.prevu = ""
-        self._fixer_colonne()
+        if self.total_a_droite:
+            self._fixer_colonne()
         if self.bas is not None:
             self._fixer_ligne()
 
@@ -468,6 +472,9 @@ class ReglageGrille:
             copies = [tk.Label(self.fixe, **{o: w.cget(o) for o in ("text", "background", "font", "anchor", "padx", "pady")}) for w in cases]
             self._ecouter(copies[0], len(self.titres) - 1)
         for c, w in zip(copies, cases):
+            c.configure(cursor=w.cget("cursor"))
+            if w is not cases[0]:   # un clic sur la copie vaut un clic sur la case ; le titre, lui, règle la largeur
+                c.bind("<ButtonRelease-1>", lambda _e, w=w: w.event_generate("<ButtonRelease-1>"))
             c.place(x=1, y=w.winfo_y(), width=w.winfo_width(), height=w.winfo_height())
         large = cases[0].winfo_width() + 2  # valeur fixe : un trait de chaque côté
         self.fixe.place(x=droite - large, y=0, width=large, height=self.cadre.winfo_height())

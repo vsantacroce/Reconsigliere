@@ -20,7 +20,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import releves_fictifs as rf  # noqa: E402
 from reconsigliere import config, installation, presence, verification  # noqa: E402
-from reconsigliere.banques import copie, journal, officiel, travail  # noqa: E402
+from reconsigliere.banques import copie, journal, officiel, releve, travail  # noqa: E402
 
 
 def ch(numero, champ, nouvelle, ancienne=""):
@@ -28,7 +28,9 @@ def ch(numero, champ, nouvelle, ancienne=""):
 
 
 @unittest.skipUnless(ECRAN, "pas d'écran")
-class TestOngletBanques(unittest.TestCase):
+class Onglet(unittest.TestCase):
+    POINTS_PAR_POUCE = None   # l'écran tel quel
+
     def setUp(self):
         from reconsigliere import bandeau_verification, fenetre, onglet_banques
         self._tmp = tempfile.TemporaryDirectory()
@@ -54,6 +56,8 @@ class TestOngletBanques(unittest.TestCase):
         installation.memoriser(racine)
         installation.ecrire_reglage("annee", 2025)   # l'année du haut
         self.tk = tk.Tk()
+        if self.POINTS_PAR_POUCE:
+            self.tk.tk.call("tk", "scaling", self.POINTS_PAR_POUCE / 72)
         self.f = fenetre.Fenetre(self.tk)
         self.addCleanup(self.f._fermer)
         self.o = self.f.banques
@@ -68,9 +72,74 @@ class TestOngletBanques(unittest.TestCase):
         self.o.choix_compte.set("ZKB-CHF")
         self.o._changer()
 
+    def ouvrir_travail(self):
+        """La page de l'année, une fois les douze mois du relevé verrouillés."""
+        self.ouvrir_zkb()
+        releve.verrouiller("ZKB-CHF", 2025, 12, releve.mois("ZKB-CHF", 2025))
+        self.o.montrer_page("travail")
+        self.o._verifier()
+
     def valeurs(self, arbre):
         return [arbre.item(i, "values") for i in arbre.get_children()]
 
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestTailles(Onglet):
+    """L'écran du PC de V : Windows à 200 %, plein écran 2880 × 1800 moins la barre du titre et celle des tâches."""
+    POINTS_PAR_POUCE = 192
+
+    def taille_du_pc(self, largeur, hauteur):
+        """Une taille de fenêtre du PC de V, en points d'écran, avec les tableaux à 130 %."""
+        from reconsigliere import tableaux
+        self.addCleanup(tableaux.agrandir, self.tk, 0)
+        self.f.montrer_onglet("banques")
+        self.o.arbre_mois.selection_set("12")   # un mois qui a des écritures
+        tableaux.agrandir(self.tk, 3)
+        self.tk.geometry(f"{largeur}x{hauteur}")
+        for _ in range(5):
+            self.tk.update()
+        if (self.tk.winfo_width(), self.tk.winfo_height()) != (largeur, hauteur):
+            self.skipTest("la fenêtre ne peut pas prendre cette taille ici")
+
+    def entieres(self, arbre):
+        """Les lignes que l'on voit en entier."""
+        places = {i: arbre.bbox(i) for i in arbre.get_children()}
+        return [i for i, b in places.items() if b and b[1] + b[3] <= arbre.winfo_height()]
+
+    def assert_colonnes_entieres(self, arbre, nombre=None):
+        colonnes = arbre["columns"][:nombre]
+        self.assertLessEqual(sum(arbre.column(c, "width") for c in colonnes), arbre.winfo_width())
+
+    def test_plein_ecran_les_douze_mois_se_voient_ensemble(self):
+        self.ouvrir_zkb()
+        self.taille_du_pc(2880, 1640)
+        self.assertEqual(self.entieres(self.o.arbre_mois), [str(m) for m in range(1, 13)])
+        self.assertTrue(self.entieres(self.o.arbre_ecritures))
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.tk.update()
+        self.assert_colonnes_entieres(self.o.arbre_comptes)
+
+    def test_petite_fenetre_la_liste_commence_a_janvier_et_rien_n_est_coupe(self):
+        from tkinter import font
+        from reconsigliere import tableaux
+        self.ouvrir_zkb()
+        self.taille_du_pc(2106, 1500)
+        self.assertEqual(self.entieres(self.o.arbre_mois)[0], "1")
+        self.assertTrue(self.entieres(self.o.arbre_ecritures))
+        for arbre in (self.o.arbre_mois, self.o.arbre_ecritures):
+            self.assert_colonnes_entieres(arbre)
+        police = font.nametofont(tableaux.NORMAL, root=self.tk)
+        for texte in ("En cours, jusqu'au 30.12", "Le relevé s'arrête au 30.12", "Il manque des écritures", "Verrouillé le 28.12.2026"):
+            self.assertLess(police.measure(texte), self.o.arbre_mois.column("6", "width"), texte)
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.tk.update()
+        self.assert_colonnes_entieres(self.o.arbre_comptes, 2)   # « Verrouillé jusqu'à » se voit sans défiler
+
+
+@unittest.skipUnless(ECRAN, "pas d'écran")
+class TestOngletBanques(Onglet):
     def test_vide(self):
         self.o.actualiser()
         self.assertIn("Ajouter un relevé", self.o.lbl_message.cget("text"))
@@ -79,14 +148,14 @@ class TestOngletBanques(unittest.TestCase):
         self.ajouter()
         lignes = self.valeurs(self.o.arbre_comptes)
         self.assertEqual([l[0] for l in lignes], ["BCV-CHF", "ZKB-CHF"])
-        self.assertEqual(lignes[1][1:6], ("10'000.00", "5'000.00", "-10'526.10", "4'473.90", "juste"))
+        self.assertEqual(lignes[1][2:7], ("10'000.00", "5'000.00", "-10'526.10", "4'473.90", "juste"))
         self.o.arbre_comptes.selection_set("ZKB-CHF")
         self.tk.update()
         self.assertEqual(self.o.choix_compte.get(), "ZKB-CHF")
 
     def test_listes_et_totaux(self):
         self.ouvrir_zkb()
-        self.assertEqual(len(self.o.arbre_officiel.get_children()), 8)
+        self.assertEqual(len(self.o.arbre_mois.get_children()), 12)
         self.assertEqual(len(self.o.arbre_travail.get_children()), 8)
         self.assertIn("4'473.90", self.o.lbl_totaux.cget("text"))
         self.assertIn("juste", self.o.lbl_totaux.cget("text"))
@@ -124,10 +193,78 @@ class TestOngletBanques(unittest.TestCase):
         self.o._refaire()
         self.assertFalse(self.o.btn_refaire.winfo_manager())
 
+    # -------------------------------------------------------- relevé bancaire
+
+    def test_verrouiller_jusqu_au_mois_propose_puis_un_seul_deverrouille(self):
+        self.ouvrir_zkb()
+        self.assertEqual(self.o.v_page.get(), "releve")
+        self.assertFalse(self.o.bandeau.place.winfo_manager())
+        self.assertEqual(self.o.btn_verrouiller.cget("text"), "Verrouiller jusqu'à novembre")   # décembre : rien ne prouve sa fin
+        self.assertEqual(self.valeurs(self.o.arbre_mois)[11][5:], ("4", "Le relevé s'arrête au 24.12"))
+        self.o.btn_verrouiller.invoke()
+        etats = [l[6] for l in self.valeurs(self.o.arbre_mois)]
+        self.assertTrue(all(e.startswith("Verrouillé le") for e in etats[:11]))
+        self.assertFalse(etats[11].startswith("Verrouillé"))
+        self.boite.showwarning.assert_not_called()
+        self.o.arbre_mois.selection_set("3")
+        self.tk.update()
+        self.assertTrue(self.o.btn_verrouiller.instate(["disabled"]))
+        self.o.btn_ouvrir_mois.invoke()
+        self.tk.update()
+        self.assertEqual([i + 1 for i, l in enumerate(self.valeurs(self.o.arbre_mois)) if l[6] == "Complet"], [3])
+        self.assertEqual(self.o.arbre_mois.selection(), ("3",))
+
+    def test_decembre_se_verrouille_si_v_le_choisit(self):
+        self.ouvrir_zkb()
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertEqual(len(self.o.arbre_ecritures.get_children()), 8)
+        self.assertEqual(self.o.arbre_ecritures.item("4", "values")[1:], ("Debit salary (2)", "-9'000.00", "4'473.90"))
+        self.o.btn_verrouiller.invoke()
+        self.assertTrue(verification.etat(releve.page("ZKB-CHF", 2025, 12)).verifiee)
+        self.o.choix_compte.set("Tous les comptes")
+        self.o._changer()
+        self.assertEqual([l[1] for l in self.valeurs(self.o.arbre_comptes)], ["", "décembre"])
+
+    def test_ecriture_manquante_dit_laquelle(self):
+        self.fichiers.askopenfilenames.return_value = (str(rf.zkb(self.dossier / "zkb.csv", [*rf.LIGNES_ZKB[:3], *rf.LIGNES_ZKB[4:]])),)
+        self.o._ajouter()
+        self.o.choix_compte.set("ZKB-CHF")
+        self.o._changer()
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertTrue(self.o.btn_verrouiller.instate(["disabled"]))
+        self.assertIn("il manque des écritures", self.o.lbl_empeche.cget("text"))
+        self.assertIn("le solde attendu", self.o.lbl_alerte.cget("text"))
+
+    def test_mois_ouverts_en_orange_dans_travail(self):
+        self.ouvrir_zkb()
+        self.assertIn("ouvert", self.o.arbre_travail.item("1", "tags"))
+        self.ouvrir_travail()
+        self.assertNotIn("ouvert", self.o.arbre_travail.item("1", "tags"))
+
+    def test_libelle_corrige_dans_travail_seulement(self):
+        self.ouvrir_zkb()
+        journal.ecrire("ZKB-CHF", 2025, [ch("1", "libelle_corrige", "Frais du compte")], "V", "")
+        self.o._verifier()
+        self.assertEqual(self.o.arbre_travail.item("1", "values")[2], "Frais du compte")
+        self.assertEqual(self.o.arbre_ecritures.exists("1") and self.o.arbre_ecritures.item("1", "values")[1] or "", "")
+        self.o.arbre_mois.selection_set("12")
+        self.tk.update()
+        self.assertEqual(self.o.arbre_ecritures.item("1", "values")[1], "Account maintenance")
+
     # -------------------------------------------------------- badge
 
-    def test_page_verifiee_montre_sa_copie_et_les_refus(self):
+    def test_l_annee_attend_les_douze_mois(self):
         self.ouvrir_zkb()
+        self.o.montrer_page("travail")
+        self.assertTrue(self.o.bandeau.place.winfo_manager())
+        self.assertTrue(self.o.bandeau.btn_action.instate(["disabled"]))
+        self.ouvrir_travail()
+        self.assertFalse(self.o.bandeau.btn_action.instate(["disabled"]))
+
+    def test_page_verifiee_montre_sa_copie_et_les_refus(self):
+        self.ouvrir_travail()
         self.o.bandeau._agir()
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
         self.assertIn("verrouillée", self.o.lbl_message.cget("text"))
@@ -141,7 +278,7 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual(self.valeurs(self.o.arbre_historique)[0][7], "refusé")
 
     def test_points_a_verifier_demandent_confirmation(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         self.boite.askyesno.return_value = False
         self.o.bandeau._agir()
         self.assertIn("à compléter", self.boite.askyesno.call_args[0][1])
@@ -149,7 +286,7 @@ class TestOngletBanques(unittest.TestCase):
 
     def test_correction_arrivee_pendant_la_question(self):
         """La liste se recharge derrière la boîte de dialogue : la page n'est pas certifiée avec des chiffres jamais contrôlés."""
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
 
         def repondre(*_a, **_k):
             journal.ecrire("ZKB-CHF", 2025, [ch("3", "categorie", "Ventes")], "V", "")
@@ -161,7 +298,7 @@ class TestOngletBanques(unittest.TestCase):
         self.boite.showwarning.assert_called_once()
 
     def test_verifiee_sur_un_autre_pc(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         verification.verifier("banques/ZKB-CHF/2025", copie.relire("ZKB-CHF", 2025))
         self.o._verifier()
         self.assertIn("VÉRIFIÉ le", self.o.bandeau.badge.cget("text"))
@@ -170,11 +307,11 @@ class TestOngletBanques(unittest.TestCase):
         self.assertEqual([l[-1][:10] for l in self.valeurs(self.o.arbre_comptes)], ["à vérifier", "✔ vérifié "])
 
     def test_liste_disparue_apres_verification(self):
-        self.ouvrir_zkb()
+        self.ouvrir_travail()
         self.o.bandeau._agir()
         (officiel.dossier("ZKB-CHF", 2025) / "officiel.csv").unlink()
         self.o._verifier()
-        self.assertEqual(len(self.o.arbre_officiel.get_children()), 8)
+        self.assertEqual(len(self.o.arbre_travail.get_children()), 8)
         self.assertIn("n'est plus là", self.o.bandeau.lbl_alerte.cget("text"))
 
     def test_exporter(self):

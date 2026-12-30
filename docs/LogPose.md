@@ -11,6 +11,10 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
+| LP-0054 | 28.12.2026 | Le relevé bancaire verrouillé mois par mois |
+| LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
+| LP-0052 | 28.12.2026 | L'onglet Contrôle canton est construit |
 | LP-0051 | 28.12.2026 | Ce journal |
 | LP-0050 | 28.12.2026 | Le contrôle entre les contrats et la fiche du canton |
 | LP-0049 | 28.12.2026 | Le détail en cliquant sur un chiffre |
@@ -62,6 +66,45 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0055 — La page Relevé bancaire est construite · 28.12.2026
+
+- **Type** : décision + commit
+- **Ce qu'on a fait** : V a accepté la conception de LP-0054 et les trois contrats qui changent. Banques a une page « Relevé bancaire » où chaque mois se verrouille par compte, et une page « Travail » pour les libellés, les partenaires et les catégories (0.32.0, D109).
+- **Pourquoi** : Demande de V, LP-0054.
+- **Dans quel but** : Être certain que toutes les transactions d'un mois sont là, puis travailler sur des mois qui ne bougent plus.
+- **Preuves** : Essais dans `tests/test_releve_bancaire.py` et `tests/test_fenetre_banques.py`. Essai sur une copie des relevés déposés : aucun écart de solde, et le mois en cours ne se verrouille pas.
+- **Non vérifié / reste à faire** : L'aperçu sur le PC de V, puis l'accord de V pour installer. Aucun mois n'est verrouillé : seule V le fait.
+- **Décisions de V** : « Oui, construire. »
+
+## LP-0054 — Le relevé bancaire verrouillé mois par mois · 28.12.2026
+
+- **Type** : demande
+- **Ce qu'on a fait** : Conception écrite et montrée à V : [conception](superpowers/specs/2026-12-28-releve-bancaire-design.md). Rien n'est codé.
+- **Pourquoi** : V veut une page « Relevé bancaire » qui sert seulement à être certain que toutes les transactions de chaque mois sont là, avec les libellés de la banque.
+- **Dans quel but** : Verrouiller les mois terminés, avancer au fur et à mesure des relevés, et travailler les libellés et les partenaires dans un autre onglet.
+- **Preuves** : Les mois de tous les comptes déposés ont été calculés : aucun écart de solde.
+- **Non vérifié / reste à faire** : La réponse de V sur la page et sur les trois contrats qui changent.
+- **Décisions de V** : « Je veux juste pouvoir valider chaque mois de chaque relevé, donc sans rien changer à ce qu'il y a dans le document. »
+
+## LP-0053 — Le relevé bancaire 2026 en francs · 28.12.2026
+
+- **Type** : mise en service (données) + demande de fusion
+- **Ce qu'on a fait** : Le relevé 2026 du compte ZKB en francs, envoyé par V en Excel, est dans l'onglet Banques. Le CSV de la banque du premier trimestre a été ajouté d'abord, car il donne les noms et les références. Le programme apprend aussi à lire cet Excel (débit et crédit séparés, détails sur une autre feuille) et à compléter les lignes connues avec un relevé plus détaillé (0.31.0, D108).
+- **Pourquoi** : L'Excel de V n'est pas l'export brut de la banque : une partie des salaires y est sans nom.
+- **Dans quel but** : Voir 2026 dans Banques tout de suite, et recevoir les noms plus tard sans compter une transaction deux fois.
+- **Preuves** : Mêmes écritures et mêmes soldes que le fichier de V, aucune rupture, solde initial égal au solde final de 2025. Fichiers relus depuis le PC, identiques. Copie datée des validations avant, aucune différence après.
+- **Non vérifié / reste à faire** : La 0.28.4 affiche cette liste mais ne sait pas la refaire depuis l'Excel : il faut la 0.31.0. V doit envoyer le CSV de la banque depuis le 01.04.2026.
+
+## LP-0052 — L'onglet Contrôle canton est construit · 28.12.2026
+
+- **Type** : commit
+- **Ce qu'on a fait** : Un onglet entre Données de l'employé et Salaires dit, par employé, si le salaire, le bonus, le mois de début et le mois de fin sont les mêmes dans les contrats et sur la fiche du canton. Un clic montre les mois différents. Un écart bloque 6. Calcul (0.30.0, qui contient la 0.28.5 et la 0.29.0).
+- **Pourquoi** : Demande de V, LP-0050.
+- **Dans quel but** : Trouver un écart avant le calcul des nets, sans qu'un chiffre égal passe pour un chiffre vérifié.
+- **Preuves** : [demande 38](https://github.com/vsantacroce/reconsigliere/pull/38), essais dans `tests/test_controle_canton.py` et `tests/test_fenetre_controle.py`, aperçu sur le PC de V sur une copie des données. Décisions D106 et D107.
+- **Non vérifié / reste à faire** : L'accord de V pour installer. La fiche du canton n'a pas de dates : les jours de début et de fin ne sont pas comparés.
+- **Décisions de V** : Les carrés d'Impôt à la source restent.
 
 ## LP-0051 — Ce journal · 28.12.2026
 
@@ -535,19 +578,18 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
-**En construction**
-
-4. Contrôle entre les contrats et la fiche du canton, accepté par V (LP-0050).
-
 **Construit, pas encore installé**
 
-5. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
-6. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+4. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
+5. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
+6. Contrôle entre les contrats et la fiche du canton, 0.30.0 (LP-0050, LP-0052).
+7. Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
+- Relevé bancaire verrouillé mois par mois, 0.32.0 (LP-0054, LP-0055).
 
 **Il manque un document ou une saisie**
 
-7. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-8. Relevés bancaires de 2026 (LP-0015, LP-0020).
-9. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+8. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.

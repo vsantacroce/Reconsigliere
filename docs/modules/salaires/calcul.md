@@ -36,6 +36,7 @@ Rien : il rend la lecture avec son calcul remplacé. Le calcul, la réconciliati
 - **L'arrondi à 5 centimes** et le maximum compté depuis janvier : les changer déplace les nets de quelques centimes et fait apparaître des écarts partout.
 - **Une assurance avec une case vide** rend le calcul au classeur : une case vide n'est pas un zéro.
 - **Ce que le classeur remplace est écrit** sur la page et par employé. Le cacher ferait passer un chiffre de l'Excel pour un chiffre des contrats.
+- La page ne peut être vérifiée que si les salaires déclarés au canton sont ceux des contrats ([impot_source](../impot_source.md)). Les montants, eux, passent toujours.
 - Sans impôt nulle part pour l'année, les nets sont calculés sans impôt et un point le dit.
 - Une ligne « Cor » remplie dans le tableau de l'impôt n'est pas comptée dans le net ; un point le dit.
 - `SALAIRES_DEPUIS_LES_PAGES = False` dans [config](../config.md) rend les bruts et l'impôt du classeur, et n'accepte que des taux vérifiés.

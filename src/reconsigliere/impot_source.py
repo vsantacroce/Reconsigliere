@@ -1,6 +1,7 @@
 """Impôt à la source : le tableau d'une année, un fichier Excel par année, de la même forme que le tableau du programme de paie.
 
-Les salaires et les primes du tableau sont comparés à ceux des contrats (employes.py) : l'impôt en dépend.
+Le tableau est une source : il se vérifie contre la page du canton, sans attendre une autre page. Ses salaires et ses primes sont comparés à ceux
+des contrats (employes.py) ; un écart se voit sur la page et bloque seulement la vérification du calcul.
 Quatre montants par employé et par mois (PBI, PNR, IS, Cor) et le barème. Une case vide veut dire « rien ce mois-là », pas zéro.
 """
 
@@ -182,9 +183,14 @@ def _controle(tableau: dict, annee: int) -> list[dict]:
 
 
 def contenu(annee: int) -> dict | None:
-    """La page de l'année : le tableau, et sa comparaison avec les données des employés."""
+    """La page de l'année : le tableau, tel que la source le donne. C'est ce que garde une vérification."""
     tableau = lire(annee)
-    return {**tableau, "annee": annee, "controle": _controle(tableau, annee)} if tableau else None
+    return {**tableau, "annee": annee} if tableau else None
+
+
+def comparer(tableau: dict) -> dict:
+    """Le tableau avec sa comparaison aux contrats du jour, même s'il vient d'une copie vérifiée."""
+    return {**tableau, "controle": _controle(tableau, tableau["annee"])}
 
 
 def du_jour(annee: int) -> dict | None:
@@ -227,14 +233,45 @@ def debut_ecart(cases: list[str], jusqu_a: int) -> str:
     return MOIS_ENTIERS[max((m for m in range(jusqu_a) if cases[m] != ECART), default=-1) + 1]
 
 
-def ecarts(tableau: dict, aujourdhui: date | None = None) -> list[str]:
-    """Ce qui empêche de vérifier l'impôt : les employés dont les totaux ne sont pas égaux au dernier mois comparé."""
-    jusqu_a, trouves = dernier_mois(tableau, aujourdhui), []
-    for ligne in tableau["controle"]:
-        depuis = debut_ecart(etats(ligne, jusqu_a), jusqu_a)
-        if depuis:
-            trouves.append(f"l'écart avec le contrat ({ligne['nom']}, depuis {depuis})")
-    return trouves
+# ------------------------------------------------------------ le détail d'un montant
+
+
+def _ligne_detail(*valeurs, gras: bool = False, trait: bool = False) -> dict:
+    return {"valeurs": list(valeurs), "gras": gras, "trait": trait}
+
+
+def detail(tableau: dict, employe: str, mois: int | None) -> dict:
+    """De quoi est fait un montant de la page. `employe` vide : le total de tous ; `mois` : 0 pour janvier, None pour l'année."""
+    voulus = range(12) if mois is None else [mois]
+    quand = f"{'année' if mois is None else MOIS_ENTIERS[mois]} {tableau['annee']}"
+    lignes_de = [e for e in tableau["employes"] if not employe or employes.cle(e["nom"]) == employe]
+
+    def du_tableau(rubrique: str, sources: list[dict]) -> float:
+        return somme([e[rubrique][m] for e in sources for m in voulus])
+
+    if not employe:
+        lignes = []
+        for cle in dict.fromkeys(employes.cle(e["nom"]) for e in lignes_de):
+            siennes = [e for e in lignes_de if employes.cle(e["nom"]) == cle]
+            salaire, impot = somme([du_tableau(r, siennes) for r in ("PBI", "PNR")]), du_tableau("IS", siennes)
+            if salaire or impot:
+                lignes.append(_ligne_detail(siennes[0]["nom"], salaire, impot))
+        total = [somme([x["valeurs"][c] for x in lignes]) for c in (1, 2)]
+        return {"titre": f"Total, {quand}", "colonnes": ["", "Salaire", "Impôt"], "lignes": [*lignes, _ligne_detail("Total", *total, gras=True, trait=True)]}
+
+    x = next(x for x in tableau["controle"] if x["employe"] == employe)
+
+    def du_contrat(*champs: str) -> float | None:
+        return somme([x[c][m] for c in champs for m in voulus]) if x["connu"] else None
+
+    baremes = dict.fromkeys(b for e in lignes_de for m in voulus if (b := e[BAREME][m]))
+    return {"titre": f"{x['nom']}, {quand}", "colonnes": ["", "Tableau", "Contrat"], "lignes": [
+        _ligne_detail("Salaire et allocations", du_tableau("PBI", lignes_de), du_contrat("du")),
+        _ligne_detail("Prestation spéciale (bonus)", du_tableau("PNR", lignes_de), du_contrat("du_primes")),
+        _ligne_detail("Total", somme([du_tableau(r, lignes_de) for r in ("PBI", "PNR")]), du_contrat("du", "du_primes"), gras=True, trait=True),
+        _ligne_detail("Barème", ", ".join(baremes), None, trait=True),
+        _ligne_detail("Impôt", du_tableau("IS", lignes_de), None, gras=True),
+        _ligne_detail("Corrections", du_tableau("Cor", lignes_de), None)]}
 
 
 # ------------------------------------------------------------ affichage et comparaison de deux versions
@@ -255,7 +292,5 @@ def lignes(tableau: dict) -> list[dict]:
 
 def valeurs(tableau: dict) -> dict:
     """{« employé, rubrique, mois » : valeur}, pour comparer deux versions du tableau."""
-    trouvees = {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}
-    # Une copie vérifiée avant la version 0.21.0 n'a pas de comparaison avec les contrats.
-    return trouvees | {f"{x['nom']}, {titre} selon le contrat, {m}": v for x in tableau.get("controle", [])
-                       for titre, champ, _impot in COMPARES for m, v in zip(MOIS, x[champ])}
+    # Une copie vérifiée de la version 0.21.0 à la 0.28.4 garde aussi les contrats : ils ne sont pas les chiffres de la page.
+    return {f"{e['nom']}, {r}, {m}": v for e in tableau["employes"] for r in RUBRIQUES for m, v in zip(MOIS, e[r])}

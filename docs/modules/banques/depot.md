@@ -2,7 +2,7 @@
 
 ## À quoi il sert
 
-Reçoit les fichiers choisis avec « Ajouter un relevé ». Il reconnaît les relevés et les listes annotées, traite les relevés d'abord, puis lance les règles, et prépare un message par fichier.
+Reçoit les fichiers choisis avec « Ajouter un relevé ». Il reconnaît les relevés et les listes annotées, traite les relevés d'abord, puis lance les règles, et prépare un message par fichier : lignes ajoutées, déjà connues, complétées.
 
 ## Ce qu'il lit
 
@@ -23,7 +23,7 @@ Rien lui-même : il appelle [banques.officiel](officiel.md), [banques.reprise](r
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/banques/depot.py` (74 lignes)
+- **Fichier :** `src/reconsigliere/banques/depot.py` (76 lignes)
 - **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [banques.regles](regles.md), [banques.reprise](reprise.md), [verification](../verification.md)
 - **Utilisé par :** [onglet_banques](../onglet_banques.md)
 - **Bibliothèques externes :** aucune

@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from .affichage import px
-from . import annee_choisie, bandeau_verification, chaine, config, impot_source, onglet_etapes, tableaux
+from . import annee_choisie, bandeau_verification, chaine, config, impot_source, onglet_etapes, petit_detail, tableaux
 from .bandeau_verification import ROUGE
 
 AIDE = ("Aucun tableau pour l'instant. Envoie à Claude l'image du tableau de l'année : les chiffres sont déposés dans "
@@ -15,10 +15,10 @@ AIDE_VIDE = AIDE.split(". ", 1)[1]
 LEGENDE = ("PBI : salaire, allocations pour enfants comprises. PNR : prestations spéciales, comme les bonus. IS : impôt à la "
            "source. Cor : corrections.")
 BLEU, VIDE = "#8fb4f0", "#c3c7ce"
-COULEURS = {impot_source.EGAL: BLEU, impot_source.ECART: ROUGE, impot_source.VIDE: VIDE}   # égal devient vert avec la page de l'employé vérifiée
+COULEURS = {impot_source.EGAL: BLEU, impot_source.ECART: ROUGE, impot_source.VIDE: VIDE}   # égal devient vert quand les deux pages comparées sont vérifiées
 BLANC, FOND_TOTAL, SEPARE, LIEN = "#ffffff", "#dbeafe", "#98a2b3", "#1d4ed8"
 FOND_TITRES = "#eef1f5"
-LEGENDE_CARRES = [(BLEU, "égal au contrat, vert quand tu as vérifié la page de l'employé"),
+LEGENDE_CARRES = [(BLEU, "égal au contrat, vert quand tu as vérifié cette page et celle de l'employé"),
                   (ROUGE, "différent du contrat"), (VIDE, "rien ce mois-là")]
 COTE = 13   # côté d'un carré, avant l'agrandissement de l'écran
 CONTROLE, DETAIL, COMPLET = "controle", "detail", "complet"
@@ -48,7 +48,7 @@ class OngletImpotSource:
         self.bandeau = bandeau_verification.Bandeau(parent, fenetre, bandeau_verification.Page(
             relire=lambda: impot_source.contenu(self._annee()), valeurs=impot_source.valeurs, actualiser=self._afficher,
             exporter=lambda evenement: impot_source.exporter_copie(self._annee(), evenement),
-            cause="Le tableau ou les données des employés ont changé"))
+            cause="Le tableau a changé"))
         self.lbl_message = ttk.Label(parent, text=AIDE, wraplength=px(960), justify="left")
         self.lbl_message.pack(anchor="w", pady=(4, 6))
         zone = ttk.Frame(parent)
@@ -64,6 +64,7 @@ class OngletImpotSource:
         self.grille = tk.Frame(fenetre._page_defilante(zone_carres, large=True), background=tableaux.TRAIT)
         self.grille.pack(anchor="nw")
         self.reglage = tableaux.ReglageGrille(self.grille)
+        self.detail_chiffre = petit_detail.PetitDetail(fenetre.tk)
         tableaux.au_changement(self._agrandir)
         self._construire_detail(self.pages[DETAIL])
         self._construire_complet(self.pages[COMPLET])
@@ -94,6 +95,7 @@ class OngletImpotSource:
 
     def _montrer(self, vue: str) -> None:
         self.vue = vue
+        self.detail_chiffre.fermer()
         for cadre in self.pages.values():
             cadre.pack_forget()
         self.pages[vue].pack(fill="both", expand=True)
@@ -130,6 +132,7 @@ class OngletImpotSource:
         self._afficher()
 
     def _afficher(self) -> None:
+        self.detail_chiffre.fermer()
         self.arbre.delete(*self.arbre.get_children())
         for w in self.grille.winfo_children():
             w.destroy()
@@ -151,12 +154,19 @@ class OngletImpotSource:
             self.lbl_message.configure(text=f"Lecture impossible du tableau {annee} : {erreur}" if erreur else AIDE)
             self._montrer(CONTROLE)
             return
+        tableau, sans_contrats = {"annee": annee, **tableau}, ""   # une copie d'avant la version 0.21.0 n'a pas l'année
+        try:
+            tableau = self.tableau = impot_source.comparer(tableau)
+        except (impot_source.employes.FormatInconnu, OSError) as e:   # le tableau reste lisible sans les contrats
+            tableau = self.tableau = {**tableau, "controle": []}
+            sans_contrats = f"Comparaison avec les contrats impossible : {e}"
         for x in impot_source.lignes(tableau):
             self.arbre.insert("", "end", values=[onglet_etapes.lisible(v) for v in x["valeurs"]],
                               tags=(x["rubrique"], *(["pair"] if x["bloc"] % 2 and x["rubrique"] != impot_source.TOTAL else [])))
         impot = onglet_etapes.lisible(impot_source.somme(tableau["total"]["IS"]))
         self.lbl_message.configure(text=" ".join([f"Impôt à la source {annee} : {impot} CHF.",
-                                                  *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else [])]))
+                                                  *(["À vérifier :", *tableau["alertes"]] if tableau["alertes"] else []),
+                                                  *([sans_contrats] if sans_contrats else [])]))
         self.arbre.reglage.ajuster("0")
         self._afficher_controle(tableau)
         if self.vue == DETAIL:
@@ -171,14 +181,11 @@ class OngletImpotSource:
 
     @staticmethod
     def _couleur_egal(employe: str, annee: int, etats: chaine.Chaine) -> str:
-        """Vert si V a vérifié la page de l'employé : des chiffres égaux ne suffisent pas."""
-        return bandeau_verification.couleur(impot_source.employes.page(employe, annee), BLEU, etats)
+        """Vert si V a vérifié les deux pages comparées, celle-ci et celle de l'employé : des chiffres égaux ne suffisent pas."""
+        couleurs = [bandeau_verification.couleur(p, BLEU, etats) for p in (impot_source.page(annee), impot_source.employes.page(employe, annee))]
+        return BLEU if BLEU in couleurs else couleurs[0]
 
     def _afficher_controle(self, tableau: dict) -> None:
-        if "controle" not in tableau:   # copie vérifiée avant que les contrats existent
-            ttk.Label(self.grille, text="Cette page a été vérifiée avant la comparaison avec les contrats. "
-                                        "Déverrouille la page pour comparer.").grid(row=0, column=0)
-            return
         for c, titre in enumerate(("Employé", "", *impot_source.MOIS, "Total")):
             self._cellule(0, c, titre, FOND_TITRES, gras=True, centre=c > 1)  # valeur fixe : les mois commencent à la troisième colonne
         jusqu_a, etats = impot_source.dernier_mois(tableau), chaine.Chaine()
@@ -192,8 +199,8 @@ class OngletImpotSource:
             nom.grid(row=r + 1, column=0, rowspan=3, sticky="nsew", padx=1, pady=(0, 1))
             self.noms[x["employe"]] = nom
             salaires = [a + b for a, b in zip(x["impot"], x["impot_primes"])]
-            self._montants(r + 1, "Salaire", salaires, BLANC)
-            self._montants(r + 2, "Impôt", impots.get(x["employe"], []), BLANC, zeros=salaires)
+            self._montants(r + 1, "Salaire", salaires, BLANC, x["employe"])
+            self._montants(r + 2, "Impôt", impots.get(x["employe"], []), BLANC, x["employe"], zeros=salaires)
             self._cellule(r + 3, 1, "Contrôle", BLANC)
             self._cellule(r + 3, 14, "", BLANC)
             egal = self._couleur_egal(x["employe"], tableau["annee"], etats)
@@ -209,8 +216,8 @@ class OngletImpotSource:
         self._separer(r)
         total = tableau["total"]
         self._cellule(r + 1, 0, "Total", FOND_TOTAL, gras=True, lignes=2)
-        self._montants(r + 1, "Salaire", [impot_source.somme([total[k][m] for k in ("PBI", "PNR")]) for m in range(12)], FOND_TOTAL, gras=True)
-        self._montants(r + 2, "Impôt", total["IS"], FOND_TOTAL, gras=True)
+        self._montants(r + 1, "Salaire", [impot_source.somme([total[k][m] for k in ("PBI", "PNR")]) for m in range(12)], FOND_TOTAL, "", gras=True)
+        self._montants(r + 2, "Impôt", total["IS"], FOND_TOTAL, "", gras=True)
         self._agrandir()
         self.reglage.lire(egales=range(2, 14))
 
@@ -223,23 +230,38 @@ class OngletImpotSource:
             trouves[cle] = [impot_source.somme(x) for x in zip(trouves.get(cle, [0.0] * 12), e["IS"])]
         return trouves
 
-    def _cellule(self, r: int, c: int, texte: str, fond: str, gras: bool = False, centre: bool = False, lignes: int = 1) -> None:
-        tk.Label(self.grille, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(2),
-                 anchor="center" if centre else "w" if c < 2 else "e").grid(
-            row=r, column=c, rowspan=lignes, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if r else 1, 1))
+    def _cellule(self, r: int, c: int, texte: str, fond: str, gras: bool = False, centre: bool = False, lignes: int = 1) -> tk.Label:
+        case = tk.Label(self.grille, text=texte, width=1, background=fond, font=tableaux.GRAS if gras else tableaux.NORMAL, padx=px(8), pady=px(2),
+                 anchor="center" if centre else "w" if c < 2 else "e")
+        case.grid(row=r, column=c, rowspan=lignes, sticky="nsew", padx=(0 if c else 1, 1), pady=(0 if r else 1, 1))
+        return case
 
-    def _montants(self, r: int, rubrique: str, mois: list, fond: str, gras: bool = False, zeros: list | None = None) -> None:
-        """`zeros` : les mois où un montant nul s'écrit « 0.00 » (un salaire sans impôt), au lieu d'une case vide."""
+    def _montants(self, r: int, rubrique: str, mois: list, fond: str, employe: str, gras: bool = False, zeros: list | None = None) -> None:
+        """Un clic sur un montant ouvre son détail. `employe` : vide pour le total de tous.
+        `zeros` : les mois où un montant nul s'écrit « 0.00 » (un salaire sans impôt), au lieu d'une case vide."""
         self._cellule(r, 1, rubrique, fond, gras)
         for m in range(12):
-            self._cellule(r, m + 2, onglet_etapes.lisible(mois[m]) if mois and (mois[m] or zeros and zeros[m]) else "", fond, gras)
-        self._cellule(r, 14, onglet_etapes.lisible(impot_source.somme(mois)), fond, gras=True)
+            if mois and (mois[m] or zeros and zeros[m]):
+                self._montant(r, m + 2, mois[m], fond, gras, employe, m)
+            else:
+                self._cellule(r, m + 2, "", fond)
+        self._montant(r, 14, impot_source.somme(mois), fond, True, employe, None)
+
+    def _montant(self, r: int, c: int, valeur: float, fond: str, gras: bool, employe: str, mois: int | None) -> None:
+        self.detail_chiffre.ouvrable(self._cellule(r, c, onglet_etapes.lisible(valeur), fond, gras), lambda: self._detail_du_montant(employe, mois))
+
+    def _detail_du_montant(self, employe: str, mois: int | None) -> tuple[dict, list]:
+        liens = [("Ouvrir le tableau (Excel)", self._ouvrir_tableau)]
+        if any(x["employe"] == employe and x["connu"] for x in self.tableau["controle"]):
+            liens.append(("Ouvrir ses contrats", lambda: self._ouvrir_employe(employe)))
+        return impot_source.detail(self.tableau, employe, mois), liens
 
     def _separer(self, r: int) -> None:
         """Un trait plus fort entre deux employés."""
         tk.Frame(self.grille, height=px(2), background=SEPARE).grid(row=r, column=0, columnspan=15, sticky="ew")
 
     def _agrandir(self) -> None:
+        self.detail_chiffre.fermer()   # la case a bougé
         for case in self.cases.values():
             case.configure(width=tableaux.cote(COTE), height=tableaux.cote(COTE))
 
@@ -264,8 +286,7 @@ class OngletImpotSource:
         elif not x["dans_tableau"]:
             texte += " Selon ses données, elle est soumise à l'impôt à la source, mais elle n'est pas dans le tableau."
         if x["connu"] and self._couleur_egal(employe, self.tableau["annee"], chaine.Chaine()) == BLEU:
-            texte += (" Rien n'est vert, car sa page n'est pas encore vérifiée : clique sur « Ouvrir ses contrats », contrôle-la, "
-                      "puis vérifie-la.")
+            texte += " Rien n'est vert tant que cette page et celle de l'employé ne sont pas vérifiées toutes les deux."
         self.lbl_difference.configure(text=texte, foreground=ROUGE if impot_source.ECART in etats else "")
         self.arbre_detail.delete(*self.arbre_detail.get_children())
         for titre, du, impot in impot_source.COMPARES:

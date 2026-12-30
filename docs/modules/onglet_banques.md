@@ -2,19 +2,27 @@
 
 ## À quoi il sert
 
-Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : soldes, entrées, sorties, contrôle, lignes à compléter. Un clic ouvre le compte, avec trois pages : Liste de travail, Liste officielle, Historique. On peut filtrer par état et chercher un nom, un montant ou un numéro.
+Affiche l'onglet Banques. « Tous les comptes » montre une ligne par compte : soldes, entrées, sorties, contrôle, jusqu'à quel mois le relevé est verrouillé, lignes à compléter. Un clic ouvre le compte, avec trois pages :
+
+- **Relevé bancaire** : une ligne par mois ([banques.releve](banques/releve.md)) et, dessous, les écritures du mois choisi, avec les libellés de la banque. « Verrouiller jusqu'à novembre » verrouille d'un clic le mois choisi et les mois ouverts d'avant. « Déverrouiller » rouvre le mois choisi.
+- **Travail** : la liste avec libellé corrigé, partenaire, catégorie, employé et note. On peut filtrer par état et chercher un nom, un montant ou un numéro. Les lignes d'un mois pas encore verrouillé ont un fond orange.
+- **Les deux tableaux de « Relevé bancaire »** se partagent la hauteur. Les douze mois passent d'abord : à 200 % avec des tableaux à 130 %, ils se voient tous en plein écran. Dans une fenêtre plus petite, la liste commence à janvier et les écritures du mois gardent quelques lignes. Un essai le vérifie aux tailles du PC de V.
+- **Les colonnes de « Relevé bancaire »** tiennent dans la fenêtre à sa taille d'ouverture. Dans « Tous les comptes », « Verrouillé jusqu'à » est la deuxième colonne, pour se voir sans défiler.
+- **Le mois proposé** par le bouton est le dernier mois complet, ou le mois choisi. Un mois pas terminé grise le bouton.
+- **Le vert d'un mois** vient de son verrou, jamais du calcul : un mois complet mais ouvert est bleu.
+- **Historique** : les corrections.
 
 La fenêtre ne sert pas à saisir : tu dictes tes corrections à Claude. Elle relit le dossier toutes les 3 secondes et surligne en jaune ce qui vient d'arriver. La seule action possible sur une correction est « Annuler ce changement ».
 
-Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus des listes. Une page vérifiée montre sa copie et demande « Déverrouiller » avant toute correction ; « Tous les comptes » dit quelles pages sont vérifiées.
+Le badge « Vérifié » ([bandeau_verification](bandeau_verification.md)) est au-dessus de Travail et d'Historique. Une page vérifiée montre sa copie et demande « Déverrouiller » avant toute correction ; « Tous les comptes » dit quelles pages sont vérifiées.
 
 ## Ce qu'il lit
 
-Les listes via [banques.copie](banques/copie.md), [banques.travail](banques/travail.md) et [banques.officiel](banques/officiel.md).
+Les mois via [banques.releve](banques/releve.md), les listes via [banques.copie](banques/copie.md), [banques.travail](banques/travail.md) et [banques.officiel](banques/officiel.md).
 
 ## Ce qu'il écrit
 
-Rien lui-même : les boutons appellent [banques.depot](banques/depot.md), [banques.copie](banques/copie.md), `officiel.refaire` et `travail.annuler`.
+Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoquer`, [banques.depot](banques/depot.md), [banques.copie](banques/copie.md), `officiel.refaire` et `travail.annuler`.
 
 ## Ce qui casse si on le change
 
@@ -32,8 +40,8 @@ Rien lui-même : les boutons appellent [banques.depot](banques/depot.md), [banqu
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (489 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.travail](banques/travail.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (673 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

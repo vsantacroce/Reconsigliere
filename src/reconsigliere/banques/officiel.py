@@ -8,6 +8,7 @@ import io
 import json
 import re
 import shutil
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -115,19 +116,49 @@ def _decrire(x: dict) -> str:
     return f"{jour(x['date'])}, {x['libelle']}, montant {chf(x['montant'])}, solde {chf(x['solde'])}"
 
 
-def _comparer(anciennes: list[dict], recues: list[dict]) -> tuple[list[dict], list[str]]:
-    """(lignes nouvelles, différences). Une différence interdit l'ajout."""
-    restantes, nouvelles, differences = list(anciennes), [], []
+def _completer(a: dict, x: dict) -> bool:
+    """Ajoute à une ligne connue ce qu'un relevé plus détaillé dit de plus : champ vide, texte coupé (« Dupo… ») ou plus court,
+    détails absents. Date, montant, solde et numéro ne changent jamais. Rend vrai si la ligne a changé."""
+    change = False
+    for c in ("libelle", "contrepartie", "iban", "reference", "id_banque"):
+        debut = lecteurs.normaliser(a[c].removesuffix("…"))
+        nouveau = lecteurs.normaliser(x[c].removesuffix("…"))
+        if len(nouveau) > len(debut) and nouveau.startswith(debut):
+            a[c], change = x[c], True
+    if not a["details"] and groupe_juste(x):
+        a["details"] = [dict(d) for d in x["details"]]
+        _numeroter_details(a)
+        return True
+    libres = list(x["details"])
+    for d in a["details"]:
+        memes = [e for e in libres if e["montant"] == d["montant"]]
+        proche = next((e for e in memes if _debut_commun(d, e)), memes[0] if memes and not d["contrepartie"] else None)
+        if proche is not None:
+            libres.remove(proche)
+            change |= _completer(d, proche)
+    return change
+
+
+def _debut_commun(d: dict, e: dict) -> bool:
+    a, b = (lecteurs.normaliser(x["contrepartie"].removesuffix("…")) for x in (d, e))
+    return bool(a and b) and (a.startswith(b) or b.startswith(a))
+
+
+def _comparer(anciennes: list[dict], recues: list[dict]) -> tuple[list[dict], list[str], int]:
+    """(lignes nouvelles, différences, nombre de lignes connues complétées). Une différence interdit l'ajout."""
+    restantes, nouvelles, differences, completees = list(anciennes), [], [], 0
     for x in recues:
         i = next((i for i, a in enumerate(restantes) if _meme(a, x)), None)
         if i is None:
             nouvelles.append(x)
             continue
         a = restantes.pop(i)
-        details = [d["montant"] for d in a["details"]] == [d["montant"] for d in x["details"]]
+        details = Counter(d["montant"] for d in a["details"]) == Counter(d["montant"] for d in x["details"])
         if a["montant"] != x["montant"] or (a["solde"] != x["solde"] and None not in (a["solde"], x["solde"])) \
                 or (a["details"] and x["details"] and not details):
             differences.append(f"N° {a['numero']} officiel : {_decrire(a)}. Dans le nouveau relevé : {_decrire(x)}.")
+        else:
+            completees += _completer(a, x)
     if recues and anciennes:
         debut, fin = recues[0]["date"], recues[-1]["date"]
         differences += [f"N° {a['numero']} officiel absent du nouveau relevé : {_decrire(a)}."
@@ -136,7 +167,7 @@ def _comparer(anciennes: list[dict], recues: list[dict]) -> tuple[list[dict], li
             debut, fin = anciennes[0]["date"], anciennes[-1]["date"]
             differences += [f"Le nouveau relevé ajoute une ligne au milieu d'une liste déjà juste : {_decrire(x)}."
                             for x in nouvelles if debut < x["date"] < fin]
-    return nouvelles, differences
+    return nouvelles, differences, completees
 
 
 # ---------------------------------------------------------------- ordre
@@ -185,13 +216,17 @@ def ruptures(lignes: list[dict]) -> list[dict]:
 
 # ---------------------------------------------------------------- ajout d'un relevé
 
+def _numeroter_details(x: dict) -> None:
+    for k, d in enumerate(x["details"], 1):
+        d.update(numero=f"{x['numero']}.{k}", parent=x["numero"], source=x["source"], date=x["date"], date_valeur=x["date_valeur"],
+                 id_banque=x["id_banque"])
+
+
 def _ajouter(anciennes: list[dict], nouvelles: list[dict], source: str) -> list[dict]:
     dernier = max((int(x["numero"]) for x in anciennes), default=0)
     for n, x in enumerate(nouvelles, dernier + 1):
         x.update(numero=str(n), parent="", source=source)
-        for k, d in enumerate(x["details"], 1):
-            d.update(numero=f"{n}.{k}", parent=str(n), source=source, date=x["date"], date_valeur=x["date_valeur"],
-                     id_banque=x["id_banque"])
+        _numeroter_details(x)
     return _ordonner(anciennes + nouvelles)
 
 
@@ -214,11 +249,20 @@ def _compte_final(releve: lecteurs.Releve, compte: str | None) -> str:
     final = releve.compte or (compte or "").strip().upper()
     if not COMPTE_VALIDE.fullmatch(final):
         raise CompteInconnu("Le nom du fichier ne dit pas de quel compte il s'agit. Écris-le sous la forme BCV-CHF.")
+    if releve.devise and not final.endswith(f"-{releve.devise}"):
+        raise CompteInconnu(f"Ce relevé est en {releve.devise} : il ne peut pas aller dans {final}.")
     return final
 
 
+def _dans_un_mois_verrouille(compte: str, annee: int, nouvelles: list[dict]) -> list[str]:
+    from . import releve   # relevé bancaire lit cette liste : l'import en tête ferait une boucle
+    verrouilles = {m for m in {int(x["date"][5:7]) for x in nouvelles} if verification.etat(releve.page(compte, annee, m)).verrouillee}
+    return [f"{releve.MOIS[int(x['date'][5:7]) - 1]} {annee} est verrouillé, et cette écriture n'y est pas : {_decrire(x)}."
+            for x in nouvelles if int(x["date"][5:7]) in verrouilles]
+
+
 def importer(chemin: Path, compte: str | None = None) -> list[dict]:
-    """Ajoute un relevé. Rend un bilan par compte et par année : ajoutees, connues, alertes, reparations.
+    """Ajoute un relevé. Rend un bilan par compte et par année : ajoutees, connues, completees, alertes, reparations.
     Si une seule ligne contredit une liste officielle, ou si une page à compléter est vérifiée, rien n'est écrit, pour aucun compte."""
     chemin = Path(chemin)
     contenu = nuage.reessayer(chemin.read_bytes)
@@ -231,22 +275,23 @@ def importer(chemin: Path, compte: str | None = None) -> list[dict]:
         for annee, recues in sorted(_par_annee(releve).items()):
             anciennes, intact = _charger(nom, annee)
             if not intact:
-                raise ListeModifiee(f"{nom} {annee} : la liste officielle a été modifiée en dehors de Reconsigliere. "
-                                    "Refais-la depuis les relevés avant d'en ajouter un.")
-            nouvelles, ecarts = _comparer(anciennes, recues)
+                raise ListeModifiee(f"{nom} {annee} : le relevé bancaire a été modifié en dehors de Reconsigliere. "
+                                    "Refais-le depuis les fichiers gardés avant d'en ajouter un.")
+            nouvelles, ecarts, completees = _comparer(anciennes, recues)
+            ecarts += _dans_un_mois_verrouille(nom, annee, nouvelles)
             differences += [f"{nom} {annee}. {e}" for e in ecarts]
-            prevus.append((nom, annee, releve, anciennes, nouvelles, len(recues) - len(nouvelles)))
+            prevus.append((nom, annee, releve, anciennes, nouvelles, len(recues) - len(nouvelles), completees))
     if differences:
         suite = f"\n… et {len(differences) - 8} autres différences." if len(differences) > 8 else ""
         raise RelevesDifferents("\n".join(differences[:8]) + suite)
 
-    for nom, annee, _releve, _anciennes, nouvelles, _connues in prevus:
-        if nouvelles:
+    for nom, annee, _releve, _anciennes, nouvelles, _connues, completees in prevus:
+        if nouvelles or completees:
             verification.exiger_modifiable(page(nom, annee), f"Ajout du relevé {chemin.name}", f"{nom} {annee}")
 
     bilans = []
-    for nom, annee, releve, anciennes, nouvelles, connues in prevus:
-        if nouvelles:
+    for nom, annee, releve, anciennes, nouvelles, connues, completees in prevus:
+        if nouvelles or completees:
             copie = f"{maintenant:%Y%m%d-%H%M%S}_{marque[:8]}_{chemin.name}"
             cible = dossier(nom, annee) / "releves" / copie
             cible.parent.mkdir(parents=True, exist_ok=True)
@@ -254,6 +299,7 @@ def importer(chemin: Path, compte: str | None = None) -> list[dict]:
             imports = [*_etat(nom, annee).get("imports", []), _import(releve, chemin.name, copie, marque, maintenant)]
             _enregistrer(nom, annee, _ajouter(anciennes, nouvelles, chemin.name), releve.devise or nom[-3:], imports)
         bilans.append({"compte": nom, "annee": annee, "ajoutees": len(nouvelles), "connues": connues,
+                       "completees": completees,
                        "alertes": releve.alertes, "reparations": releve.reparations})
     return bilans
 
@@ -266,16 +312,18 @@ def _import(releve: lecteurs.Releve, nom: str, copie: str, marque: str, le: date
 def refaire(compte: str, annee: int) -> None:
     """Récrit la liste officielle en rejouant les relevés gardés, dans l'ordre où ils ont été ajoutés : mêmes numéros.
     Permis sur une page vérifiée : c'est une réparation, et la page montre sa copie."""
-    copies = sorted(f for f in (dossier(compte, annee) / "releves").glob("*") if not f.name.startswith("~$"))
+    ordre = {x.get("copie"): i for i, x in enumerate(_etat(compte, annee).get("imports", []))}   # deux ajouts dans la même seconde
+    copies = sorted((f for f in (dossier(compte, annee) / "releves").glob("*") if not f.name.startswith("~$")),
+                    key=lambda f: (f.name[:15], ordre.get(f.name, len(ordre)), f.name))
     if not copies:
-        raise ListeModifiee(f"{compte} {annee} : aucun relevé gardé, la liste officielle ne peut pas être refaite.")
+        raise ListeModifiee(f"{compte} {annee} : aucun fichier gardé, le relevé bancaire ne peut pas être refait.")
     lignes, imports, devise = [], [], compte[-3:]
     for f in copies:
         moment, _, nom = f.name.split("_", 2)
         for releve in lecteurs.lire(f):
             if (releve.compte or compte) != compte:
                 continue
-            nouvelles, _ = _comparer(lignes, _par_annee(releve).get(annee, []))
+            nouvelles, _, _ = _comparer(lignes, _par_annee(releve).get(annee, []))
             lignes = _ajouter(lignes, nouvelles, nom)
             le = datetime.strptime(moment, "%Y%m%d-%H%M%S")
             imports.append(_import(releve, nom, f.name, _empreinte(nuage.reessayer(f.read_bytes)), le))

@@ -1,4 +1,4 @@
-"""Onglet « Banques » : par compte et par année, les totaux, la liste officielle, la liste de travail et l'historique.
+"""Onglet « Banques » : par compte et par année, le relevé bancaire verrouillé mois par mois, le travail et l'historique.
 
 La fenêtre montre et annule ; elle ne sert pas à saisir. Les corrections dictées à Claude arrivent dans le dossier du journal,
 relu toutes les 3 secondes tant que l'onglet est affiché.
@@ -9,8 +9,8 @@ from __future__ import annotations
 from tkinter import StringVar, filedialog, messagebox, simpledialog, ttk
 
 from .affichage import px
-from . import annee_choisie, bandeau_verification, config, onglet_etapes, tableaux, verification
-from .banques import copie, depot, journal, officiel, travail
+from . import annee_choisie, bandeau_verification, cadenas, chaine, config, onglet_etapes, tableaux, verification
+from .banques import copie, depot, journal, officiel, releve, travail
 from .banques.lecteurs import chf, jour
 from .salaires.fiche import FichierOuvert
 
@@ -18,17 +18,18 @@ TITRE = "Banques"
 TOUS = "Tous les comptes"
 TOUS_ETATS = "Toutes les lignes"
 SURVEILLER_MS = 3000
-PAGES = [("travail", "Liste de travail"), ("officiel", "Liste officielle"), ("historique", "Historique")]
+PAGES = [("releve", "Relevé bancaire"), ("travail", "Travail"), ("historique", "Historique")]
 MESSAGE_VIDE = ("Clique sur « Ajouter un relevé » et choisis les fichiers de ta banque : le CSV de la ZKB, celui de Revolut, ou un Excel "
-                "avec Date, Libellé, Partenaire, Montant et Solde. Tu peux en choisir plusieurs à la fois.")
+                "avec Date, Libellé, Montant (ou Débit et Crédit) et Solde. Tu peux en choisir plusieurs à la fois.")
 
-COLONNES_COMPTES = [("Compte", 110, "w"), ("Solde initial", 115, "e"), ("Entrées", 115, "e"), ("Sorties", 115, "e"),
-                    ("Solde final", 115, "e"), ("Contrôle", 90, "w"), ("Lignes", 60, "e"), ("À compléter", 105, "e"), ("Proposées", 95, "e"), ("Page", 170, "w")]
+COLONNES_COMPTES = [("Compte", 90, "w"), ("Verrouillé jusqu'à", 125, "w"), ("Solde initial", 100, "e"), ("Entrées", 100, "e"), ("Sorties", 100, "e"),
+                    ("Solde final", 100, "e"), ("Contrôle", 72, "w"), ("Lignes", 54, "e"), ("À compléter", 88, "e"), ("Proposées", 78, "e"), ("Page", 150, "w")]
 COLONNES_TRAVAIL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 190, "w"), ("Montant", 100, "e"), ("État", 98, "w"), ("Partenaire", 170, "w"),
                     ("Catégorie", 130, "w"), ("Sous-catégorie", 130, "w"), ("Employé", 100, "w"), ("Mois concerné", 100, "w"),
                     ("Note", 180, "w")]
-COLONNES_OFFICIEL = [("N°", 58, "w"), ("Date", 94, "w"), ("Libellé", 250, "w"), ("Contrepartie", 200, "w"), ("Montant", 100, "e"),
-                     ("Solde", 100, "e"), ("Référence", 200, "w"), ("Référence banque", 130, "w")]
+COLONNES_MOIS = [("Mois", 82, "w"), ("Solde au début", 112, "e"), ("Entrées", 100, "e"), ("Sorties", 100, "e"), ("Solde à la fin", 104, "e"),
+                 ("Écritures", 72, "e"), ("État", 180, "w")]
+COLONNES_ECRITURES = [("Date", 88, "w"), ("Libellé", 380, "w"), ("Montant", 100, "e"), ("Solde", 100, "e")]
 COLONNES_HISTORIQUE = [("Quand", 140, "w"), ("N°", 58, "w"), ("Champ", 115, "w"), ("Avant", 130, "w"), ("Après", 150, "w"),
                        ("État", 75, "w"), ("Auteur", 130, "w"), ("Résultat", 75, "w"), ("Motif ou raison du refus", 330, "w")]
 
@@ -37,13 +38,29 @@ def _colonnes(t: ttk.Treeview, definition: list) -> None:
     t.configure(columns=[str(i) for i in range(len(definition))])
     for i, (titre, largeur, ancre) in enumerate(definition):
         t.heading(str(i), text=titre)
-        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus"))
+        t.column(str(i), width=px(largeur), anchor=ancre, stretch=titre in ("Libellé", "Motif ou raison du refus") or definition is COLONNES_MOIS and titre == "État")
     tableaux.regler(t)
     t.tag_configure("nouveau", background="#fff3bf")
     t.tag_configure(travail.PROPOSE, foreground="#1d4ed8")
     t.tag_configure(travail.A_COMPLETER, foreground="#b35900")
     t.tag_configure("refusé", foreground="#b42318")
     t.tag_configure("groupe", foreground="#667085")
+    t.tag_configure("ouvert", background="#fff4e5")    # mois pas encore verrouillé dans Relevé bancaire
+    t.tag_configure(releve.COMPLET, foreground=bandeau_verification.BLEU)
+    t.tag_configure("reste", foreground=bandeau_verification.ORANGE)
+
+
+def _defilement_discret(t: ttk.Treeview) -> None:
+    """La barre du bas ne prend de la place que si des colonnes dépassent."""
+    barre = next(w for w in t.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "horizontal")
+
+    def placer(debut: str, fin: str) -> None:
+        barre.set(debut, fin)
+        if float(debut) <= 0 and float(fin) >= 0.99:   # valeur fixe : les deux points du bord du tableau ne comptent pas
+            barre.grid_remove()
+        else:
+            barre.grid()
+    t.configure(xscrollcommand=placer)
 
 
 class OngletBanques:
@@ -52,6 +69,8 @@ class OngletBanques:
         self.vue: dict | None = None         # ce qui est affiché : la copie vérifiée, sinon la liste du jour
         self.lots_connus: set[str] = set()   # lots déjà là quand le compte a été ouvert : les suivants sont surlignés
         self.signature: tuple = ()
+        self.mois: list[dict] = []           # les douze mois du relevé affiché
+        self.mois_choisi: int | None = None
 
         haut = fenetre._section(parent, "Compte et année")
         ligne = ttk.Frame(haut)
@@ -78,7 +97,7 @@ class OngletBanques:
         self.lbl_alerte = ttk.Label(haut, foreground="#c2410c", text="", justify="left")
         for etiquette in (self.lbl_totaux, self.lbl_message, self.lbl_alerte):
             fenetre._texte_souple(etiquette)
-        self.btn_refaire = ttk.Button(haut, text="Refaire la liste officielle depuis les relevés", command=self._refaire)
+        self.btn_refaire = ttk.Button(haut, text="Refaire le relevé bancaire depuis les fichiers gardés", command=self._refaire)
 
         self.cadre_comptes = ttk.Frame(parent)
         self.arbre_comptes = onglet_etapes.tableau(self.cadre_comptes, 12)
@@ -94,13 +113,13 @@ class OngletBanques:
         self.bandeau = bandeau_verification.Bandeau(parent, self.f, bandeau_verification.Page(
             relire=lambda: copie.relire(self._compte(), self._annee()), valeurs=copie.valeurs, actualiser=self._recharger,
             exporter=lambda evenement: copie.exporter_copie(self._compte(), self._annee(), evenement)))
-        barre = ttk.Frame(parent)
+        self.barre = barre = ttk.Frame(parent)
         barre.pack(fill="x", pady=(0, 6))
-        self.v_page = StringVar(value="travail")
+        self.v_page = StringVar(value="releve")
         self.pages: dict[str, ttk.Frame] = {}
         for i, (cle, titre) in enumerate(PAGES):
             ttk.Radiobutton(barre, text=titre, value=cle, variable=self.v_page, style="Onglet.TRadiobutton",
-                            command=self._montrer_page).grid(row=0, column=i, sticky="nsew", padx=(0, 4))
+                            command=self._changer_page).grid(row=0, column=i, sticky="nsew", padx=(0, 4))
             barre.columnconfigure(i, weight=1, uniform="banques")
             self.pages[cle] = ttk.Frame(parent)
 
@@ -120,8 +139,7 @@ class OngletBanques:
 
         self.arbre_travail = onglet_etapes.tableau(self.pages["travail"], 14)
         _colonnes(self.arbre_travail, COLONNES_TRAVAIL)
-        self.arbre_officiel = onglet_etapes.tableau(self.pages["officiel"], 14)
-        _colonnes(self.arbre_officiel, COLONNES_OFFICIEL)
+        self._construire_releve(self.pages["releve"])
         bas = ttk.Frame(self.pages["historique"])
         bas.pack(fill="x", pady=(0, 6))
         self.btn_annuler = ttk.Button(bas, text="Annuler ce changement", command=self._annuler, state="disabled")
@@ -132,12 +150,47 @@ class OngletBanques:
         _colonnes(self.arbre_historique, COLONNES_HISTORIQUE)
 
         self.lbl_detail = ttk.Label(parent, text="", justify="left")
-        self.lbl_detail.pack(side="bottom", fill="x", anchor="w", pady=(6, 0))
         self.f._texte_souple(self.lbl_detail)
         self.arbre_travail.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ligne(self.arbre_travail))
-        self.arbre_officiel.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ligne(self.arbre_officiel))
+        self.arbre_ecritures.bind("<<TreeviewSelect>>", lambda _e: self._decrire_ecriture())
         self.arbre_historique.bind("<<TreeviewSelect>>", lambda _e: self._decrire_changement())
         self._montrer_page()
+
+    def _construire_releve(self, parent) -> None:
+        ligne = ttk.Frame(parent)
+        ligne.grid(row=0, sticky="ew", pady=(0, 6))
+        parent.columnconfigure(0, weight=1)
+        # Les douze mois d'abord : les écritures prennent la place en plus et cèdent la leur en premier, sans disparaître.
+        parent.rowconfigure(1, weight=1, minsize=px(110))
+        parent.rowconfigure(3, weight=1000, minsize=px(90))
+        self.btn_verrouiller = ttk.Button(ligne, text="", style="Verrou.TButton", compound="left", command=self._verrouiller)
+        self.btn_verrouiller.pack(side="left")
+        self.btn_ouvrir_mois = ttk.Button(ligne, text="Déverrouiller", style="Verrou.TButton", compound="left", command=self._deverrouiller)
+        self.btn_ouvrir_mois.pack(side="left", padx=(8, 0))
+        self.lbl_empeche = ttk.Label(ligne, foreground=bandeau_verification.ORANGE, text="")
+        self.lbl_empeche.pack(side="left", padx=(10, 0))
+        haut = ttk.Frame(parent)
+        haut.grid(row=1, sticky="nsew")
+        self.arbre_mois = onglet_etapes.tableau(haut, len(releve.MOIS))
+        _defilement_discret(self.arbre_mois)
+        _colonnes(self.arbre_mois, COLONNES_MOIS)
+        self.arbre_mois.configure(selectmode="browse", style=tableaux.SERRE)
+        self.arbre_mois.bind("<<TreeviewSelect>>", lambda _e: self._choisir_mois())
+        self.lbl_mois = ttk.Label(parent, style="Chemin.TLabel", text="")
+        self.lbl_mois.grid(row=2, sticky="w", pady=(8, 4))
+        bas = ttk.Frame(parent)
+        bas.grid(row=3, sticky="nsew")
+        self.arbre_ecritures = onglet_etapes.tableau(bas, 8)
+        _defilement_discret(self.arbre_ecritures)
+        _colonnes(self.arbre_ecritures, COLONNES_ECRITURES)
+
+    def _detailler(self, texte: str) -> None:
+        """Sous le tableau : la ligne choisie, en entier. Rien de choisi : la place revient au tableau."""
+        self.lbl_detail.configure(text=texte)
+        if texte:
+            self.lbl_detail.pack(side="bottom", fill="x", anchor="w", pady=(6, 0), before=self.barre)
+        else:
+            self.lbl_detail.pack_forget()
 
     # ------------------------------------------------------------ choix du compte
 
@@ -155,7 +208,8 @@ class OngletBanques:
         if annee != self._annee():
             self.choix_annee.set(str(annee))
             self.lots_connus = self._lots_presents()   # une autre année : plus rien n'est « nouveau »
-            self.lbl_detail.configure(text="")
+            self.mois_choisi = None
+            self._detailler("")
 
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (compte, année, page du compte)."""
@@ -180,7 +234,8 @@ class OngletBanques:
     def _changer(self) -> None:
         """Un autre compte ou une autre année : plus rien n'est « nouveau »."""
         self.lots_connus = self._lots_presents()
-        self.lbl_detail.configure(text="")
+        self.mois_choisi = None
+        self._detailler("")
         self._recharger()
 
     def _lots_presents(self) -> set[str]:
@@ -194,14 +249,26 @@ class OngletBanques:
         (self.cadre_compte if un_compte else self.cadre_comptes).pack(fill="both", expand=True)
         self.btn_exporter.configure(state="normal" if un_compte else "disabled")
 
+    def montrer_page(self, cle: str) -> None:
+        self.v_page.set(cle)
+        self._changer_page()
+
+    def _changer_page(self) -> None:
+        self._montrer_page()
+        self.f.rafraichir_chaine()   # le relevé et le travail ont chacun leur case
+
     def _montrer_page(self) -> None:
         for cadre in self.pages.values():
             cadre.pack_forget()
         self.filtres.pack_forget()
-        if self.v_page.get() != "historique":
+        self.bandeau.place.pack_forget()
+        if self.v_page.get() != "releve":   # le relevé se verrouille mois par mois, le reste pour l'année entière
+            self.bandeau.place.pack(fill="x", after=self.barre)
+        if self.v_page.get() == "travail":
             self.filtres.pack(fill="x", pady=(0, 6))
         self.pages[self.v_page.get()].pack(fill="both", expand=True)
-        self.lbl_detail.configure(text="")
+        self._detailler("")
+        self._dire_message()
 
     # ------------------------------------------------------------ lecture
 
@@ -230,6 +297,7 @@ class OngletBanques:
         self.signature = self._signature()
         self._montrer_cadre()
         self.btn_refaire.pack_forget()
+        self.lbl_message.pack(fill="x", anchor="w", pady=(4, 0), after=self.lbl_totaux)
         self.lbl_alerte.pack_forget()
         try:
             if self._compte():
@@ -273,20 +341,46 @@ class OngletBanques:
             off, n = vue["officiel"], vue["comptage"]
             controle = self._controle(off)
             self.arbre_comptes.insert("", "end", iid=compte, tags=() if controle == "juste" else (travail.A_COMPLETER,), values=[
-                compte, chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
+                compte, self._verrouille_jusqu_a(compte), chf(off["solde_initial"]), chf(off["entrees"]), chf(off["sorties"]), chf(off["solde_final"]), controle,
                 sum(not l["parent"] for l in vue["lignes"]), n[travail.A_COMPLETER], n[travail.PROPOSE],
                 self._etat_verifie(compte, le)])
+
+    def _verrouille_jusqu_a(self, compte: str) -> str:
+        """Le dernier mois verrouillé sans trou depuis janvier."""
+        dernier = ""
+        for m, nom in enumerate(releve.MOIS, 1):
+            if not verification.etat(releve.page(compte, self._annee(), m)).verifiee:
+                break
+            dernier = nom.lower()
+        return dernier
 
     def _afficher_vide(self) -> None:
         """Le compte n'a rien pour cette année : la page est vide et le dit."""
         self.vue = None
+        self.mois = []
+        self._remplir_mois()
         self.bandeau.cacher()
-        for arbre in (self.arbre_travail, self.arbre_officiel, self.arbre_historique):
+        for arbre in (self.arbre_travail, self.arbre_historique):
             arbre.delete(*arbre.get_children())
-        for etiquette in (self.lbl_totaux, self.lbl_detail, self.lbl_nombre):
+        self._detailler("")
+        for etiquette in (self.lbl_totaux, self.lbl_nombre):
             etiquette.configure(text="")
         self.lbl_message.configure(text=annee_choisie.rien(self._annee(), self.connues))
         self.btn_exporter.configure(state="disabled")
+
+    def _dire_message(self) -> None:
+        """Sous les totaux : ce qui reste à faire dans Travail. Rien sur le relevé, qui le montre mois par mois."""
+        if self.vue is None:
+            return
+        n = self.vue["comptage"]
+        if self.v_page.get() == "releve":
+            self.lbl_message.pack_forget()
+            return
+        self.lbl_message.pack(fill="x", anchor="w", pady=(4, 0), after=self.lbl_totaux)
+        self.lbl_message.configure(text=(
+            f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
+            + ("Page verrouillée : déverrouille la page avant de corriger." if self.bandeau.etat.verrouillee else
+               "Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici.")))
 
     def _afficher_compte(self, actuel: dict | None) -> None:
         contenu = self.bandeau.montrer(officiel.page(self._compte(), self._annee()), f"Banque {self._compte()} {self._annee()}", actuel)
@@ -301,20 +395,19 @@ class OngletBanques:
         if self.bandeau.etat.verifiee:
             refusees = sum(h["raison"] == travail.PENDANT_VERIFICATION and h["le"] >= self.bandeau.etat.evenement["le"]
                            for h in self.vue["historique"])
-        off, n = self.vue["officiel"], self.vue["comptage"]
+        off = self.vue["officiel"]
         self.lbl_totaux.configure(text=(
             f"Solde initial {chf(off['solde_initial'])}  |  Entrées {chf(off['entrees'])}  |  Sorties {chf(off['sorties'])}  |  "
             f"Solde final {chf(off['solde_final'])} {off['devise']}  |  Contrôle : {self._controle(off)}"))
-        self.lbl_message.configure(text=(
-            f"{n[travail.A_COMPLETER]} à compléter, {n[travail.PROPOSE]} à confirmer, {n[travail.VALIDE]} validées. "
-            + ("Page verrouillée : déverrouille la page avant de corriger." if verrouillee else
-               "Pour corriger, dis à Claude le compte, l'année et le numéro de la ligne : la correction apparaît ici.")))
+        self._dire_message()
+        self.mois = releve.mois(self._compte(), self._annee())
+        self._remplir_mois()
         alertes = []
         if refusees:
             alertes.append(f"{refusees} correction(s) refusée(s) depuis la vérification : voir la page « Historique ».")
         if actuel is not None and not actuel["officiel"]["intact"]:
-            alertes.append("La liste officielle ne correspond plus à celle que Reconsigliere a écrite. Si OneDrive est en train de "
-                           "synchroniser, attends la fin ; sinon, refais-la depuis les relevés gardés.")
+            alertes.append("Le relevé bancaire ne correspond plus à celui que Reconsigliere a écrit. Si OneDrive est en train de "
+                           "synchroniser, attends la fin ; sinon, refais-le depuis les fichiers gardés.")
             self.btn_refaire.pack(anchor="w", pady=(6, 0))
         alertes += [f"Ligne {r['numero']} du {jour(r['date'])} : le solde attendu est {chf(r['attendu'])}, le relevé donne {chf(r['trouve'])}."
                     for r in off["ruptures"]]
@@ -323,6 +416,100 @@ class OngletBanques:
         self._alerter(alertes + off["alertes"])
         self._remplir_listes()
         self._remplir_historique()
+
+    # ------------------------------------------------------------ relevé bancaire
+
+    def _etat_mois(self, m: dict, etats: chaine.Chaine) -> tuple[str, str]:
+        """(texte, couleur de la ligne). Le vert vient de la chaîne : seulement un mois verrouillé par V et inchangé."""
+        if m["verrouille"]:
+            nom = releve.page(m["compte"], m["annee"], m["mois"])
+            juste = etats.etat_page(nom).statut == chaine.VERIFIEE
+            self.arbre_mois.tag_configure("verrouille", foreground=bandeau_verification.couleur(nom, bandeau_verification.ORANGE, etats))
+            return (f"Verrouillé le {m['verrouille']:%d.%m.%Y}", "verrouille") if juste else ("Verrouillé, à revoir", "reste")
+        if m["etat"] == releve.COMPLET:
+            return "Complet", releve.COMPLET
+        fin = f"{jour(m['dernier'])[:5]}"  # valeur fixe : jour et mois
+        return {releve.EN_COURS: f"En cours, jusqu'au {fin}", releve.NON_PROUVE: f"Le relevé s'arrête au {fin}", releve.A_VENIR: "À venir",
+                releve.MANQUE: "Il manque des écritures"}[m["etat"]], "groupe" if m["etat"] == releve.A_VENIR else "reste"
+
+    def _remplir_mois(self) -> None:
+        """Le mois choisi reste choisi. Au départ : le dernier qui peut être verrouillé sans rien demander de plus."""
+        etats = chaine.Chaine()
+        place = self.arbre_mois.yview()[0]
+        self.arbre_mois.delete(*self.arbre_mois.get_children())
+        for m in self.mois:
+            texte, couleur = self._etat_mois(m, etats)
+            self.arbre_mois.insert("", "end", iid=str(m["mois"]), tags=(couleur,), values=[
+                releve.MOIS[m["mois"] - 1], chf(m["solde_debut"]), chf(m["entrees"]), chf(m["sorties"]), chf(m["solde_fin"]),
+                sum(not l["parent"] for l in m["ecritures"]), texte])
+        if self.mois:
+            choix = str(self.mois_choisi or releve.dernier_complet(self.mois) or self.mois[0]["mois"])
+            self.arbre_mois.selection_set(choix)
+        self.arbre_mois.yview_moveto(place if self.mois_choisi else 0)   # au départ, la liste commence à janvier
+        self._montrer_mois()
+
+    def _choisir_mois(self) -> None:
+        choix = self.arbre_mois.selection()
+        if choix:
+            self.mois_choisi = int(choix[0])
+            self._detailler("")
+            self._montrer_mois()
+
+    def _mois(self) -> dict | None:
+        choix = self.arbre_mois.selection()
+        return next((m for m in self.mois if choix and m["mois"] == int(choix[0])), None)
+
+    def _montrer_mois(self) -> None:
+        m = self._mois()
+        verrouille = bool(m and m["verrouille"])
+        nom = releve.MOIS[m["mois"] - 1] if m else ""
+        self.lbl_mois.configure(text=f"{nom} {m['annee']}" if m else "")
+        raison = releve.empechement(self.mois, m["mois"]) if m and not verrouille else ""
+        for bouton, texte, ferme, actif in (
+                (self.btn_verrouiller, f"Verrouiller jusqu'à {nom.lower()}" if m else "Verrouiller", True, bool(m) and not verrouille and not raison),
+                (self.btn_ouvrir_mois, "Déverrouiller", False, verrouille)):
+            bouton.configure(text=texte, image=(cadenas.image(bouton, ferme, bandeau_verification.GRIS), "disabled",
+                                                cadenas.image(bouton, ferme, bandeau_verification.INACTIF)))
+            bouton.state(["!disabled" if actif else "disabled"])
+        self.lbl_empeche.configure(text=raison if raison else " ".join(m["alertes"]) if m else "")
+
+        def remplir() -> None:
+            for l in m["ecritures"] if m else []:
+                self.arbre_ecritures.insert("", "end", iid=l["numero"], tags=("groupe",) if l["parent"] else (), values=[
+                    "" if l["parent"] else jour(l["date"]), f"      {l['libelle']}" if l["parent"] else l["libelle"], chf(l["montant"]),
+                    "" if l["parent"] else chf(l["solde"])])
+        self._garder_choix(self.arbre_ecritures, remplir)
+
+    def _verrouiller(self) -> None:
+        m = self._mois()
+        if m is None:
+            return
+        try:
+            releve.verrouiller(self._compte(), self._annee(), m["mois"], self.mois)
+        except (releve.VerrouImpossible, verification.PageVerrouillee) as e:
+            messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
+        except OSError as e:
+            messagebox.showerror(TITRE, f"Enregistrement impossible : {e}", parent=self.f.tk)
+        self._recharger()
+
+    def _deverrouiller(self) -> None:
+        m = self._mois()
+        try:
+            verification.revoquer(releve.page(m["compte"], m["annee"], m["mois"]))
+        except ValueError:
+            pass   # déjà déverrouillé sur un autre PC : la page se relit
+        except OSError as e:
+            messagebox.showerror(TITRE, f"Enregistrement impossible : {e}", parent=self.f.tk)
+        self._recharger()
+
+    def _decrire_ecriture(self) -> None:
+        choix, m = self.arbre_ecritures.selection(), self._mois()
+        l = next((l for l in m["ecritures"] if choix and l["numero"] == choix[0]), None) if m else None
+        if l:
+            suite = [f"{titre} : {l[c]}" for titre, c in (("Contrepartie", "contrepartie"), ("Référence", "reference")) if l[c] and l[c] != l["libelle"]]
+            self._detailler("\n".join([f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}", *suite]))
+
+    # ------------------------------------------------------------ travail et historique
 
     @staticmethod
     def _garder_choix(arbre: ttk.Treeview, remplir) -> None:
@@ -342,21 +529,17 @@ class OngletBanques:
         lignes = travail.filtrer(self.vue["lignes"], etat, self.v_recherche.get())
         nouvelles = {h["numero"] for h in self.vue["historique"] if h["lot"] not in self.lots_connus and h["resultat"] == "appliqué"}
 
+        ouverts = {m["mois"] for m in self.mois if not m["verrouille"]}
+
         def remplir_travail() -> None:
             for l in lignes:
-                tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "", l["etat"] or "groupe") if t]
+                ouvert = int(l["date"][5:7]) in ouverts  # valeur fixe : le mois dans AAAA-MM-JJ
+                tags = [t for t in ("nouveau" if l["numero"] in nouvelles else "ouvert" if ouvert else "", l["etat"] or "groupe") if t]
                 self.arbre_travail.insert("", "end", iid=l["numero"], tags=tags, values=[
-                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
+                    l["numero"], jour(l["date"]) if not l["parent"] else "", l.get("libelle_corrige") or l["libelle"], chf(l["montant"]), l["etat"], l["partenaire"],
                     l["categorie"], l["sous_categorie"], l["employe"], l["periode"], l["note"]])
 
-        def remplir_officiel() -> None:
-            for l in lignes:
-                self.arbre_officiel.insert("", "end", iid=l["numero"], tags=("groupe",) if l["parent"] else (), values=[
-                    l["numero"], jour(l["date"]) if not l["parent"] else "", l["libelle"], l["contrepartie"], chf(l["montant"]),
-                    "" if l["parent"] else chf(l["solde"]), l["reference"], l["id_banque"]])
-
         self._garder_choix(self.arbre_travail, remplir_travail)
-        self._garder_choix(self.arbre_officiel, remplir_officiel)
         self.lbl_nombre.configure(text=f"{len(lignes)} sur {len(self.vue['lignes'])} lignes")
 
     def _remplir_historique(self) -> None:
@@ -378,10 +561,10 @@ class OngletBanques:
         if l is None:
             return
         morceaux = [f"N° {l['numero']}, {jour(l['date'])}, {chf(l['montant'])} : {l['libelle']}"]
-        for titre, valeur in (("Contrepartie", l["contrepartie"]), ("IBAN", l["iban"]), ("Référence", l["reference"]), ("Note", l["note"])):
+        for titre, valeur in (("Libellé corrigé", l.get("libelle_corrige", "")), ("Contrepartie", l["contrepartie"]), ("IBAN", l["iban"]), ("Référence", l["reference"]), ("Note", l["note"])):
             if valeur and valeur != l["libelle"]:
                 morceaux.append(f"{titre} : {valeur}")
-        self.lbl_detail.configure(text="\n".join(morceaux))
+        self._detailler("\n".join(morceaux))
 
     def _changement(self) -> dict | None:
         choix = self.arbre_historique.selection()
@@ -396,7 +579,7 @@ class OngletBanques:
         if h:
             morceaux = [f"N° {h['numero']}, {travail.CHAMPS.get(h['champ'], h['champ'])} : « {h['ancienne'] or 'vide'} » devient « {h['nouvelle'] or 'vide'} »"]
             morceaux += [f"{t} : {v}" for t, v in (("Demande", h["demande"]), ("Motif", h["motif"]), ("Refusé", h["raison"])) if v]
-            self.lbl_detail.configure(text="\n".join(morceaux))
+            self._detailler("\n".join(morceaux))
 
     # ------------------------------------------------------------ surveillance du journal
 
@@ -409,7 +592,8 @@ class OngletBanques:
             racine = f"{self._compte() or '*'}/{self._annee()}"
             fichiers = [*config.DOSSIER_BANQUES.glob(f"{racine}/journal/*.json"), *config.DOSSIER_BANQUES.glob(f"{racine}/officiel.csv"),
                         *config.DOSSIER_BANQUES.glob(f"{racine}/etat.json"),
-                        *config.DOSSIER_VERIFICATIONS.glob(f"{copie.ONGLET}/{racine}/*.json")]
+                        *config.DOSSIER_VERIFICATIONS.glob(f"{copie.ONGLET}/{racine}/*.json"),
+                        *config.DOSSIER_VERIFICATIONS.glob(f"{releve.ONGLET}/{self._compte() or '*'}_*/{self._annee()}/*.json")]
         vus = []
         for f in fichiers:
             try:

@@ -32,6 +32,8 @@ def page_affichee(fenetre, onglet: str) -> tuple[str, int | None]:
     if onglet == "salaires":
         page = porteur.v_page.get()
         return "impot_source" if page == "impot_source" else f"salaires/{page}", annee   # l'impôt a son contrat à lui
+    if onglet == "banques" and porteur.v_page.get() == "releve":
+        return "releve_bancaire", annee
     return f"documents/{porteur._type()}" if onglet == "documents" else onglet, annee
 
 
@@ -40,6 +42,8 @@ def montrer_page(fenetre, cle: str, annee: int | None) -> None:
     onglet = CONTRATS[cle].onglet
     if onglet == "salaires":
         fenetre.salaires.v_page.set(cle.split("/")[-1])
+    if onglet == "banques":
+        fenetre.banques.montrer_page("releve" if cle == "releve_bancaire" else "travail")
     fenetre.montrer_onglet(onglet, annee)
     if onglet == "documents":
         fenetre.documents.montrer_type(cle.split("/")[1])
@@ -247,7 +251,7 @@ class VueChaine:
                 entre.append((f"{e.quoi} ← la même page, l'année précédente", [], "", ""))
             else:
                 etat = etats.etat(e.de, annee)
-                entre.append((f"{e.quoi} ← ", [e.de], f" ({resume(etat)})", etat.statut))
+                entre.append((f"{e.quoi} ← ", [e.de], f" ({resume(etat)}{', seulement pour comparer' if e.comparaison else ''}{', sans attendre son cadenas' if e.sans_cadenas else ''})", etat.statut))
         self._ecrire("entre", "Ce qui entre", entre or [("Fichiers déposés dans ", [cle], "", "")])
         self._ecrire("sort", "Ce qui sort et où ça va", [
             (f"{s} → " + ("" if vers else "repris par aucune autre page"), vers, "", "" if vers else "reste")

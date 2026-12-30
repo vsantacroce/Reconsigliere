@@ -1,5 +1,46 @@
 # Changements
 
+## 0.32.0 — Relevé bancaire, verrouillé mois par mois
+
+- Banques a trois pages : « Relevé bancaire », « Travail » et « Historique ». Les deux premières remplacent « Liste officielle » et « Liste de travail ».
+- Relevé bancaire : une ligne par mois avec les soldes, les entrées, les sorties et le nombre d'écritures. Un clic sur un mois montre ses écritures, avec les libellés de la banque. Rien n'y est modifiable.
+- « Verrouiller jusqu'à novembre » verrouille d'un clic tous les mois jusque-là. Un mois pas terminé ou incomplet ne se verrouille pas. « Déverrouiller » rouvre un mois, d'un clic.
+- Un nouveau relevé ajoute la suite. S'il apporte une écriture dans un mois verrouillé, il est refusé en entier.
+- Travail : un libellé corrigé s'ajoute à côté de celui de la banque. La page se vérifie quand les douze mois du compte sont verrouillés.
+- « Tous les comptes » montre jusqu'à quel mois chaque relevé est verrouillé.
+
+## 0.31.0 — relevé Excel avec débit et crédit, noms complétés par un relevé plus détaillé
+
+- Banques lit un Excel avec les colonnes Date, Libellé, Débit, Crédit, Solde, et sa feuille « Détail des groupes » : chaque paiement groupé
+  reçoit ses détails. Un détail qui ne correspond à aucun paiement, ou une somme fausse, est signalé.
+- Un relevé plus détaillé ajouté après coup (le CSV de la banque) complète les lignes déjà connues : noms, références, détails des paiements groupés.
+  Aucune transaction n'est comptée deux fois ; dates, montants, soldes et numéros ne changent pas.
+- Un relevé en francs ne peut plus être rangé dans un compte en euros.
+- « Refaire la liste officielle » garde les mêmes numéros aussi quand deux relevés ont été ajoutés dans la même seconde.
+
+## 0.30.0 — Contrôle canton
+
+- Nouvel onglet « Contrôle canton », entre « Données de l'employé » et « Salaires » : par employé, le salaire, le bonus, le début et la fin sont-ils les mêmes dans les contrats et sur la fiche du canton ?
+  Un clic montre les mois différents, avec les deux montants.
+- « égal » est bleu, et vert seulement quand tu as vérifié l'impôt et la page de l'employé. « différent » est rouge.
+- La fiche du canton n'a que des mois : le début et la fin sont comparés par mois, pas par jour.
+- 6. Calcul est bloqué par un écart lu dans cet onglet : aussi un début, une fin, ou une personne qui n'est que d'un côté. Les carrés d'Impôt à la source restent. Aucun montant ne change.
+- Les boutons des onglets sont sept par ligne au lieu de six.
+
+## 0.29.0 — le détail d'un chiffre, au clic
+
+- Salaires 3. Impôt à la source : un clic sur un montant ouvre une petite fenêtre à côté. Elle montre le salaire, le bonus et le total à côté du contrat, puis le barème,
+  l'impôt et les corrections. Sur la ligne « Total », elle montre chaque employé.
+- Un clic ailleurs, ✕ ou Échap la ferme. Elle ne change rien et marche aussi sur une page verrouillée.
+- Un clic sur le nom ou sur un carré fait la même chose qu'avant. Aucun calcul ne change.
+
+## 0.28.5 — Impôt à la source se verrouille sans attendre les employés
+
+- Salaires 3. Impôt à la source est une page source : tu la verrouilles quand ses chiffres sont ceux du canton. Elle n'attend plus les pages des employés,
+  et un écart avec un contrat ne bloque plus son verrou. Un contrat modifié ensuite ne la touche plus.
+- Les écarts restent en rouge sur la page. Ils bloquent maintenant 6. Calcul, qui réunit l'impôt et les contrats ; la raison est écrite à côté du bouton.
+- Un carré est vert si les montants sont égaux et que tu as vérifié les deux pages, l'impôt et l'employé. Aucun montant ne change.
+
 ## 0.28.4 — moins de texte sur les pages
 
 - La phrase sous le titre et la phrase en haut de chaque onglet n'existent plus.
