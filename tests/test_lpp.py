@@ -75,7 +75,7 @@ class TestVerrous(unittest.TestCase):
         avec = lambda m, x: [(1, valeurs((100.0, 110.0))), (m, valeurs((x, 110.0))), (m + 1, valeurs((100.0, 110.0)))]  # noqa: E731
         with self.assertRaises(verification.PageVerrouillee) as e:
             self.enregistrer(avec(3, 120.0))
-        self.assertIn("Durand Alice, mars", str(e.exception))
+        self.assertIn("Durand Alice, mars 2026 : ce mois est verrouillé", str(e.exception))
         self.enregistrer(avec(5, 120.0))
         verification.revoquer(lpp.page(A, 2026, 3))
         self.enregistrer(avec(3, 120.0))

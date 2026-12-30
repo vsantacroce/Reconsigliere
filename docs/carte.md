@@ -612,11 +612,11 @@ flowchart LR
 | [impot_source](modules/impot_source.md) | `src/reconsigliere/impot_source.py` | 296 | chaine, controle_canton, onglet_controle, onglet_impot_source, salaires.calcul |
 | [installation](modules/installation.md) | `src/reconsigliere/installation.py` | 198 | __main__, annee_choisie, bandeau_verification, fenetre, importation.ia, onglet_assurances, onglet_employes, onglet_salaires, societe, tableaux |
 | [ligne_chaine](modules/ligne_chaine.md) | `src/reconsigliere/ligne_chaine.py` | 140 | fenetre, onglet_salaires |
-| [lpp](modules/lpp.md) | `src/reconsigliere/lpp.py` | 168 | assurances, chaine, onglet_assurances, vue_lpp |
+| [lpp](modules/lpp.md) | `src/reconsigliere/lpp.py` | 172 | assurances, chaine, onglet_assurances, vue_lpp |
 | [navigation](modules/navigation.md) | `src/reconsigliere/navigation.py` | 99 | fenetre, pilote |
 | [nuage](modules/nuage.md) | `src/reconsigliere/nuage.py` | 165 | apprentissage, assurances, banques.export, banques.journal, banques.lecteurs, banques.officiel, copies, corrections, employes, exercices, fenetre, importation.pipeline, importation.sorties, installation, resultats, salaires.export_etapes, salaires.fiche, salaires.fiches_odoo, salaires.lectures, salaires.reconciliation, societe, sorties, telecommande, verification |
 | [onglet_apprentissage](modules/onglet_apprentissage.md) | `src/reconsigliere/onglet_apprentissage.py` | 222 | fenetre |
-| [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 505 | onglet_salaires |
+| [onglet_assurances](modules/onglet_assurances.md) | `src/reconsigliere/onglet_assurances.py` | 509 | onglet_salaires |
 | [onglet_banques](modules/onglet_banques.md) | `src/reconsigliere/onglet_banques.py` | 1030 | fenetre, pilote |
 | [onglet_bruts](modules/onglet_bruts.md) | `src/reconsigliere/onglet_bruts.py` | 173 | onglet_salaires |
 | [onglet_controle](modules/onglet_controle.md) | `src/reconsigliere/onglet_controle.py` | 173 | fenetre |
@@ -651,9 +651,9 @@ flowchart LR
 | [salaires.reconciliation](modules/salaires/reconciliation.md) | `src/reconsigliere/salaires/reconciliation.py` | 420 | banques.export, onglet_salaires, salaires.copie, salaires.etapes, salaires.export_etapes |
 | [societe](modules/societe.md) | `src/reconsigliere/societe.py` | 648 | exercices, fenetre, onglets_societe |
 | [sorties](modules/sorties.md) | `src/reconsigliere/sorties.py` | 102 | __main__ |
-| [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 499 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_etapes, onglet_fiches, onglet_impot_source, onglet_salaires, onglets_societe, petit_detail, pilote, vue_lpp |
+| [tableaux](modules/tableaux.md) | `src/reconsigliere/tableaux.py` | 500 | bandeau_verification, fenetre, onglet_apprentissage, onglet_banques, onglet_bruts, onglet_controle, onglet_documents, onglet_employes, onglet_etapes, onglet_fiches, onglet_impot_source, onglet_salaires, onglets_societe, petit_detail, pilote, vue_lpp |
 | [telecommande](modules/telecommande.md) | `src/reconsigliere/telecommande.py` | 187 | onglet_assurances, pilote, saisie_employe |
 | [verification](modules/verification.md) | `src/reconsigliere/verification.py` | 150 | __main__, assurances, bandeau_verification, banques.copie, banques.depot, banques.journal, banques.officiel, banques.regles, banques.releve, banques.reprise, banques.travail, chaine, corrections, employes, exercices, fenetre, importation.catalogue, importation.pipeline, impot_source, lpp, onglet_apprentissage, onglet_assurances, onglet_banques, onglet_bruts, onglet_documents, onglet_employes, onglets_societe, pilote, salaires.bruts, salaires.copie, vue_lpp |
 | [vue_chaine](modules/vue_chaine.md) | `src/reconsigliere/vue_chaine.py` | 321 | fenetre, ligne_chaine, pilote |
-| [vue_lpp](modules/vue_lpp.md) | `src/reconsigliere/vue_lpp.py` | 220 | onglet_assurances |
+| [vue_lpp](modules/vue_lpp.md) | `src/reconsigliere/vue_lpp.py` | 235 | onglet_assurances |
 | [windows.demarrer](modules/windows/demarrer.md) | `windows/demarrer.pyw` | 318 | — |

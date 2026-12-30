@@ -148,13 +148,17 @@ def tenir(contenu_annee: dict) -> dict:
 def exiger_ouverts(annee: int, avant: list[dict], apres: list[dict]) -> None:
     """À appeler avant d'écrire : refuse de changer ou de retirer un mois verrouillé."""
     for nom_page, e in verrous(annee).items():
-        if not e.verifiee:
+        if not e.verifiee:   # l'historique n'est pas encore lisible
             verification.exiger_modifiable(nom_page, "Changement d'un montant LPP", "LPP")
         c = e.evenement["contenu"]
         m, codes = c["mois"], assurances.codes_lpp(c["employe"])
         paires = [[du_mois(s, m, "valeurs").get(code) for code in codes] if s else None for s in (avant, apres)]
         if paires[0] != paires[1]:
-            verification.exiger_modifiable(nom_page, "Changement d'un montant LPP", f"LPP, {c['employe']}, {MOIS[m - 1]}")
+            try:
+                verification.exiger_modifiable(nom_page, "Changement d'un montant LPP")   # note le refus dans le journal du mois
+            except verification.PageVerrouillee:
+                raise verification.PageVerrouillee(f"LPP, {c['employe']}, {MOIS[m - 1]} {annee} : ce mois est verrouillé. Pour le changer, clique d'abord "
+                                                   "sur son cadenas vert, sur la ligne du mois.") from None
 
 
 def verrouiller(annee: int, nom: str, les_mois: list[int]) -> None:

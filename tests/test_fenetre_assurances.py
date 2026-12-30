@@ -180,7 +180,7 @@ class TestOngletAssurances(unittest.TestCase):
         self.assertEqual(lpp.noms(self.o.saisie), [])
 
     def textes(self):
-        return [w.cget("text") for w in self.o.cases.winfo_children() if isinstance(w, tk.Label)]
+        return [w.cget("text") for w in self.o.lpp.parent.winfo_children() if isinstance(w, tk.Label)]
 
     def ouvrir_lpp(self):
         a, b = assurances.codes_lpp("Durand Alice"), assurances.codes_lpp("Blanc Luc")
@@ -192,7 +192,7 @@ class TestOngletAssurances(unittest.TestCase):
     def test_la_liste_lpp_montre_l_annee_et_le_mois_le_plus_recent_en_orange(self):
         self.ouvrir_lpp()
         self.assertEqual((self.o.lpp.lbl_annee.cget("text"), self.o.ligne_serie.winfo_manager()), ("2025", ""))
-        fonds = {w.cget("text"): w.cget("background") for w in self.o.cases.winfo_children() if isinstance(w, tk.Label)}
+        fonds = {w.cget("text"): w.cget("background") for w in self.o.lpp.parent.winfo_children() if isinstance(w, tk.Label)}
         self.assertEqual((fonds["120.00"], fonds["50.00"]), (vue_lpp.FOND_ORANGE, self.o.lpp.fond))
         self.assertIn("janvier à juin", self.textes())
         self.o.ouvrir("ac", 2025)
@@ -233,9 +233,19 @@ class TestOngletAssurances(unittest.TestCase):
             self.f.tk.update()
             if self.f.tk.winfo_width() < px(1440) or self.f.tk.winfo_height() < px(800):
                 self.skipTest("écran trop petit")
-            interieur, toile = self.o.cases.master, self.o.cases.master.master
-            self.assertLessEqual(self.o.cases.winfo_reqheight(), toile.winfo_height(), nom)
-            self.assertLessEqual(self.o.cases.winfo_reqwidth(), interieur.winfo_width(), nom)
+            cases = self.o.lpp.parent
+            self.assertLessEqual(cases.winfo_reqheight(), cases.master.master.winfo_height(), nom)
+            self.assertLessEqual(cases.winfo_reqwidth(), cases.master.winfo_width(), nom)
+        self.f.tk.geometry(f"{px(1100)}x{px(600)}")   # petite fenêtre : le total reste au bord du bas
+        for nom, total in (("", "16'048.50"), (noms[0], "14'814.00")):
+            self.o.lpp.ouvrir(nom)
+            self.f.tk.update()
+            self.f.tk.update()
+            self.assertTrue(self.o.lpp.reglage.bas.winfo_ismapped(), nom)
+            self.assertIn(total, [w.cget("text") for w in self.o.lpp.reglage.bas.winfo_children()])
+        self.o.ouvrir("ac", 2025)
+        self.f.tk.update()
+        self.assertFalse(self.o.lpp.reglage.bas.winfo_ismapped())
 
     def test_un_seul_cadenas_a_la_fois(self):
         """Dans la liste : tous les employés. Chez un employé : ses mois."""

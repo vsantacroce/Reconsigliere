@@ -31,7 +31,7 @@ Le verrou et le déverrouillage d'un mois, dans cet historique, sur un clic de V
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/lpp.py` (168 lignes)
+- **Fichier :** `src/reconsigliere/lpp.py` (172 lignes)
 - **Dépend de :** [assurances](assurances.md), [config](config.md), [employes](employes.md), [verification](verification.md)
 - **Utilisé par :** [assurances](assurances.md), [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune

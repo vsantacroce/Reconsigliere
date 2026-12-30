@@ -42,7 +42,7 @@ Rien lui-même : l'enregistrement passe par [assurances](assurances.md), la vér
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_assurances.py` (505 lignes)
+- **Fichier :** `src/reconsigliere/onglet_assurances.py` (509 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [apercu_pdf](apercu_pdf.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [installation](installation.md), [lpp](lpp.md), [onglet_etapes](onglet_etapes.md), [saisie_assurance](saisie_assurance.md), [salaires.fiche](salaires/fiche.md), [salaires.lectures](salaires/lectures.md), [telecommande](telecommande.md), [verification](verification.md), [vue_lpp](vue_lpp.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

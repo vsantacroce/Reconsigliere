@@ -86,7 +86,7 @@ class OngletAssurances:
         zone.pack(fill="both", expand=True)
         self.cases = ttk.Frame(self.f._page_defilante(zone))
         self.cases.pack(anchor="nw")
-        self.zone_cases, self.lpp = zone, vue_lpp.VueLpp(self, self.cases)
+        self.zone_cases, self.lpp = zone, vue_lpp.VueLpp(self, self.cases.master)
 
     def _construire_pdf(self, parent) -> None:
         ligne = ttk.Frame(parent)
@@ -305,7 +305,11 @@ class OngletAssurances:
         for w in self.cases.winfo_children():
             w.destroy()
         self.vars, self.totaux, self.entrees, self.entourees = {}, [], {}, []
-        if self.cle == "lpp":
+        self.lpp.cacher()
+        self.cases.pack_forget()
+        if self.cle != "lpp":
+            self.cases.pack(anchor="nw")
+        else:
             self.lpp.montrer()
             self.btn_enregistrer.state(["disabled" if self.verrouillee else "!disabled"])
             for b in (self.btn_employe, self.btn_pdf):

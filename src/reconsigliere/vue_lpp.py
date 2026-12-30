@@ -19,7 +19,9 @@ class VueLpp:
     """`o` : la page Assurances, qui garde la saisie (`o.saisie`) et l'enregistre."""
 
     def __init__(self, o, parent) -> None:
-        self.o, self.parent = o, parent
+        """`parent` : une page qui défile. La ligne du total reste visible dans une petite fenêtre."""
+        self.o, self.parent = o, ttk.Frame(parent)
+        self.reglage = tableaux.ReglageGrille(self.parent, total_en_bas=True, total_a_droite=False)
         self.employe = ""                      # vide : la liste
         self.fond = ttk.Style(parent).lookup("TFrame", "background") or parent.winfo_toplevel().cget("background")
         self.vars: dict[str, StringVar] = {}
@@ -53,9 +55,14 @@ class VueLpp:
                 mois[m - 1] = (e.evenement["contenu"]["sal"], e.evenement["contenu"]["emp"])
         return mois
 
-    def montrer(self) -> None:
+    def cacher(self) -> None:
         for w in self.parent.winfo_children():
             w.destroy()
+        self.parent.pack_forget()
+
+    def montrer(self) -> None:
+        self.cacher()
+        self.parent.pack(anchor="nw")
         self.vars, self.entrees = {}, {}
         self.fermes, self.etats = {} if self.o.verrouillee else lpp.verrous(self.o.annee), chaine.Chaine()
         if self.employe not in lpp.noms(self.o.saisie):
@@ -98,6 +105,12 @@ class VueLpp:
         self._texte(r + 1, 0, "Total", gras=True, colle="w")
         for c, v in enumerate((*sommes, sum(sommes)), 1):
             self._texte(r + 1, c, self._chf(v), gras=True)
+        self._finir(r + 1)
+
+    def _finir(self, r: int) -> None:
+        """La ligne du total va jusqu'au bord : dans une petite fenêtre, sa copie cache la ligne qui passe dessous."""
+        for c in (4, 5):   # le cadenas et « recopier »
+            self._texte(r, c, "", gras=True)
 
     # ------------------------------------------------------------ un employé
 
@@ -140,6 +153,7 @@ class VueLpp:
         r = len(MOIS) + 2
         self._texte(r, 0, "Année", gras=True, colle="w")
         self.annuels = [self._texte(r, c, "", gras=True) for c in (1, 2, 3)]
+        self._finir(r)
         if not self.o.verrouillee:
             ouverts = [m for m in recent.connus if lpp.page(nom, annee, m) not in self.fermes]
             tous = ttk.Button(haut, text=f"Verrouiller ses {len(ouverts)} mois" if len(ouverts) > 1 else "Verrouiller son mois", style="Verrou.TButton", compound="left",
@@ -149,7 +163,7 @@ class VueLpp:
             tous.pack(side="right", padx=(12, 0))
             if not any(lpp.page(nom, annee, m) in self.fermes for m, _t in enumerate(MOIS, 1)):
                 ttk.Button(self.parent, text="Retirer cet employé", command=lambda: self.o._retirer_employe(nom)).grid(
-                    row=r, column=4, columnspan=2, sticky="e")
+                    row=1, column=4, columnspan=2, sticky="e")
         self._peindre()
 
     def _cadenas(self, r: int, m: int, ferme: bool) -> None:
@@ -173,6 +187,7 @@ class VueLpp:
                 w.configure(background=fond)
         for etiquette, v in zip(self.annuels, (sum(p[0] or 0 for p in nombres), sum(p[1] or 0 for p in nombres), sum((p[0] or 0) + (p[1] or 0) for p in nombres))):
             etiquette.configure(text=self._chf(v))
+        self.reglage.prevoir()   # la copie du total, en bas d'une petite fenêtre
 
     # ------------------------------------------------------------ gestes
 

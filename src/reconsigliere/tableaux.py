@@ -448,7 +448,8 @@ class ReglageGrille:
 
     def _fixer_ligne(self) -> None:
         """Tant que la ligne du total est plus bas que la fenêtre, sa copie reste au bord du bas."""
-        cases = sorted(self.cadre.grid_slaves(row=self.cadre.grid_size()[1] - 1), key=lambda w: int(w.grid_info()["column"]))
+        derniere = self.cadre.grid_size()[1] - 1   # -1 : la grille est vide
+        cases = sorted(self.cadre.grid_slaves(row=derniere) if derniere >= 0 else [], key=lambda w: int(w.grid_info()["column"]))
         haut = round(self.toile.canvasy(0))
         fin = self.cadre.winfo_y() + cases[0].winfo_y() + cases[0].winfo_height() if cases else 0
         if fin <= haut + self.toile.winfo_height():
