@@ -12,6 +12,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | ID | Date | Étape |
 |---|---|---|
 | LP-0069 | 30.12.2026 | La LPP par année, employé par employé |
+| LP-0068 | 30.12.2026 | La version 0.39.0 est en service |
 | LP-0067 | 30.12.2026 | L'onglet Banques montre des transactions |
 | LP-0066 | 30.12.2026 | Les tests ne peuvent plus écrire dans les vrais dossiers |
 | LP-0065 | 30.12.2026 | Une seule page pour la fiche et ce qui a été payé |
@@ -87,6 +88,16 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Preuves** : Essais dans `tests/test_lpp.py` et `tests/test_fenetre_assurances.py`, sur des employés inventés. Aperçu ouvert sur le PC de V, sur une copie ; ses défauts ont été corrigés.
 - **Non vérifié / reste à faire** : L'avis de V sur l'aperçu et son accord pour installer. Ouvrir un employé de la LPP par la télécommande.
 - **Décisions de V** : En haut, l'année à la place de « Valable dès ». Si tous les mois sont identiques, c'est bon ; s'il y a des différences, « il faut mettre le plus récent », en orange. « Quand je clique sur un nom, j'ai le détail » pour la personne, « et je peux verrouiller chaque mois ».
+
+## LP-0068 — La version 0.39.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation du nouvel onglet Banques (LP-0067), de « Fiches et payé » (LP-0062, LP-0065) et de la protection des tests (LP-0066).
+- **Pourquoi** : V a accepté l'installation après l'aperçu sur son PC.
+- **Dans quel but** : Que V voie ses transactions dès l'ouverture de Banques, et compare ce qui a été payé avec les fiches d'Odoo.
+- **Preuves** : [demande 47](https://github.com/vsantacroce/reconsigliere/pull/47), qui contient la 46, commit 8cb9018, contrôles GitHub verts. Copie datée faite avant ; après l'installation, 153 fichiers de données sur 153 identiques, validations inchangées et aucune erreur au journal du programme.
+- **Non vérifié / reste à faire** : Le LISEZMOI du dossier des fiches d'Odoo, déjà créé sur le PC, ne parle que des PDF : corrigé pour les nouveaux dossiers dans la 0.39.1, à remplacer à la main sur le PC.
+- **Décisions de V** : « Oui. »
 
 ## LP-0067 — L'onglet Banques montre des transactions · 30.12.2026
 
@@ -694,7 +705,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
-4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065). Nouvel aspect de Banques : donner son avis, puis accepter l'installation (LP-0067).
+4. « Fiches et payé » et nouvel aspect de Banques, installés dans la 0.39.0 : dire ce qui est à changer (LP-0065, LP-0067, LP-0068).
 5. LPP par employé et par mois : donner son avis sur l'aperçu, puis accepter l'installation (LP-0069).
 
 **À faire par V dans la fenêtre**

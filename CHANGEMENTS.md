@@ -8,6 +8,10 @@
 - Un mois verrouillé ne peut plus être changé, ni par l'enregistrement, ni par une demande à Claude. Ajouter une facture n'y touche pas.
 - Les mois sans montant sont signalés, jamais comptés comme 0. Tout se voit sans défiler.
 
+## 0.39.1 — le mode d'emploi du dossier des fiches d'Odoo
+
+- Le LISEZMOI du dossier des fiches d'Odoo dit que le relevé Excel est lu aussi, pas seulement les PDF. Un LISEZMOI déjà créé n'est pas remplacé.
+
 ## 0.39.0 — Banques s'ouvre sur une liste de transactions
 
 - En haut, une carte par compte : son nom, son solde, son nombre de transactions. Un clic l'ouvre, la carte choisie est en bleu.
