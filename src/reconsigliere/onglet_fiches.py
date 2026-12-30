@@ -173,7 +173,7 @@ class VueFiches(onglet_etapes.VueEtape):
         onglet_etapes.colonnes(self.arbre_detail, titres, largeurs=largeurs)
         self.arbre_detail.reglage.apres = self._colorer
         self.arbre_detail.delete(*self.arbre_detail.get_children())
-        banque = [x["code"] for x in self.postes if x["code"].startswith((paye.BANQUE, paye.JOUR, paye.ETIQUETTE))]
+        banque = [x["code"] for x in self.postes if x["code"] in (paye.BANQUE, paye.JOUR, paye.ETIQUETTE)]
         for x in self.postes:
             total = round(sum(v or 0 for v in x["mois"]), 2) if not any(isinstance(v, str) for v in x["mois"]) else ""
             montants = [*x["mois"], total]
@@ -203,7 +203,7 @@ class VueFiches(onglet_etapes.VueEtape):
                 taille = tkfont.nametofont(modele, root=t).cget("size")
                 essai.append(tkfont.Font(root=t, **{**voulu, "size": taille - moins if taille > 0 else taille + moins}))
             texte = essai[0].metrics("linespace")
-            mini = {c: max(essai[1].measure(t.heading(c, "text")) + px(12), *(essai[1].measure(t.set(x, c)) + px(8) for x in vides)) for c in t["columns"]}   # valeur fixe : marges
+            mini = {c: max(essai[1].measure(t.heading(c, "text")) + px(8), *(essai["titre" in t.item(x, "tags")].measure(t.set(x, c)) + px(6) for x in vides)) for c in t["columns"]}   # valeur fixe : marges
             entete = essai[1].metrics("linespace") + px(12)   # valeur fixe : marge du titre
             tient = entete + texte * len(vides) <= haut
             if tient and sum(mini.values()) <= place:

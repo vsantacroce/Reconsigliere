@@ -95,6 +95,13 @@ class TestRanger(unittest.TestCase):
         self.assertEqual((c["janv"]["courts"], c["mars"]["courts"], c["mars"]["desaccords"]), (["Bonus", "À comparer"], ["Bonus"], []))
         self.assertIn("Bonus de 500.00 dans la fiche, pas dans l'étiquette", [x["valeurs"][0] for x in paye.detail(c["janv"])])
 
+    def test_peu_de_lignes_et_des_colonnes_etroites(self):
+        case = lambda *t: {"etiquettes": list(t)}  # noqa: E731
+        self.assertEqual([paye.etiquette_courte(case(*t)) for t in ((), ("Salaire ?",), ("Salaire", "Bonus"), ("Salaire ?", "À préciser"), ("Salaire", "Correction février", "Allocations"))],
+                         ["", "Salaire ?", "2 étiquettes", "À préciser", "3 étiquettes"])
+        self.assertEqual(paye.explication_courte({"courts": ["Bonus", "Frais", "À comparer"]}), ["Bonus, frais", "À comparer"])
+        self.assertEqual(paye.explication_courte({"courts": ["Bonus", "Frais", "Arriérés", "À comparer"]}), ["3 raisons", "À comparer"])
+
     def test_un_autre_mois_que_l_etiquette_est_dit(self):
         c = self.cases([verse("2026-01-29", 4000.0, "Salaire mars"), verse("2026-02-26", 5000.0, "Salaire mars")], annee(m2=[une_fiche(2, 5000.0)]))
         self.assertEqual((c["févr"]["etiquettes"], c["févr"]["desaccords"]), (["Salaire mars"], ["étiquette « Salaire mars », fiche de février"]))
