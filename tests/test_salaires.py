@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 from datetime import datetime  # noqa: E402
 from unittest import mock  # noqa: E402
@@ -22,7 +23,6 @@ import subprocess  # noqa: E402
 from reconsigliere import salaires  # noqa: E402
 from reconsigliere.salaires import fiche, lecture_paie, reconciliation  # noqa: E402
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paie_fictive  # noqa: E402
 
 

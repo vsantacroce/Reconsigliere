@@ -3,6 +3,7 @@
 import unittest
 from unittest import mock
 
+import isolement  # noqa: F401
 import test_fenetre_retour
 from test_fenetre_retour import ECRAN, PRECEDENT, SUIVANT
 

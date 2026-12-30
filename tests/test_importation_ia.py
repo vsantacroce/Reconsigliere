@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isolement  # noqa: E402
 
 from reconsigliere import installation  # noqa: E402
 from reconsigliere.importation import banc, ia  # noqa: E402
