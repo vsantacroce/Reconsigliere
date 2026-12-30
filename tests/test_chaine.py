@@ -182,6 +182,13 @@ class TestImage(Base):
         self.assertIn(("salaires/assurances", "salaires/calcul"), v.liens)
         self.assertNotIn(("ext/paie", "salaires/reconciliation"), v.liens)   # il passerait sous la page du milieu
 
+    def test_un_document_de_depart_dit_ce_qu_il_contient(self):
+        cases = {c.cle: c for c in chaine.vue("salaires/paye", 2025).cases}
+        self.assertEqual((cases["ext/fiches_odoo"].etat.statut, cases["ext/fiches_odoo"].note), (chaine.VIDE, ""))
+        with mock.patch("reconsigliere.salaires.fiches_odoo.lire", return_value=({"Employé A": [[{"fichier": "2025/releve.xlsx"}] * 2] + [[]] * 11}, [])):
+            cases = {c.cle: c for c in chaine.vue("salaires/paye", 2025).cases}
+        self.assertEqual((cases["ext/fiches_odoo"].etat.statut, cases["ext/fiches_odoo"].note), (chaine.HORS, "2 fiches, releve.xlsx"))
+
     def test_aucune_case_sur_une_autre(self):
         for cle in (None, *CONTRATS):
             v = chaine.vue(cle, 2025) if cle else chaine.vue_complete(2025)

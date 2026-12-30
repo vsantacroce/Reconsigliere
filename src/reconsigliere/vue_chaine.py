@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tkinter as tk
+from tkinter import font as tkfont
 from tkinter import ttk
 
 from .affichage import px
@@ -20,7 +21,7 @@ COULEURS = {
     chaine.VIDE: ("#f2f4f7", "#d0d5dd", "#667085"), chaine.HORS: ("#ffffff", TRAIT, ENCRE)}
 LEGENDE = ((chaine.VERIFIEE, "Vérifié"), (chaine.A_VERIFIER, "À vérifier"), (chaine.ATTEND, "Attend une page avant elle"),
            (chaine.A_REVOIR, "À revoir"), (chaine.VIDE, "Rien à vérifier"), (chaine.HORS, "Vient de l'extérieur"))
-TITRES_COLONNES = {-2: "Avant", -1: "Ce qui entre", 0: "Tu es ici", 1: "Où ça va", 2: "Et ensuite"}
+TITRES_COLONNES = {-3: "Départ", -2: "Avant", -1: "Ce qui entre", 0: "Tu es ici", 1: "Où ça va", 2: "Et ensuite"}
 
 
 # ---------------------------------------------------------------- la page affichée dans chaque onglet
@@ -100,7 +101,7 @@ class VueChaine:
         ligne.pack(fill="x")
         self.lbl_contrat = ttk.Label(ligne, style="Chemin.TLabel", text="")
         self.lbl_contrat.pack(side="left")
-        self.btn_ouvrir = ttk.Button(ligne, text="Ouvrir cette page", command=lambda: montrer_page(self.f, self.choisie, self._annee()))
+        self.btn_ouvrir = ttk.Button(ligne, text="Ouvrir cette page", command=lambda: self._ouvrir(self.choisie))
         self.lbl_etat = ttk.Label(bas, text="", justify="left")
         self.lbl_etat.pack(fill="x", anchor="w", pady=(2, 4))
         self.f._texte_souple(self.lbl_etat)
@@ -231,8 +232,10 @@ class VueChaine:
         if c.cle == self.centre:
             self.toile.create_rectangle(x0 - 7, y0 - 7, x1 + 7, y1 + 7, outline=BLEU, width=4, tags=("centre",))
         self.toile.create_rectangle(x0, y0, x1, y1, fill=fond, outline=bord, width=2, tags=tags)
-        self.toile.create_text(x0 + 10, (y0 + y1) // 2, anchor="w", width=larg - 16, fill=encre, font=("Segoe UI", police, "bold"),
+        self.toile.create_text(x0 + 10, y0 + (y1 - y0) // (3 if c.note else 2), anchor="w", width=larg - 16, fill=encre, font=("Segoe UI", police, "bold"),
                                text=f"{'✔ ' if c.etat.statut == chaine.VERIFIEE else ''}{c.titre}", tags=tags)
+        if c.note:
+            self.toile.create_text(x0 + 10, y1 - 4, anchor="sw", fill="#667085", font=("Segoe UI", police - 2), text=_tenir(self.toile, c.note, police - 2, larg - 16), tags=tags)
         self.toile.tag_bind(c.cle, "<Button-1>", lambda _e, cle=c.cle: self.montrer(cle))
 
     # ------------------------------------------------------------ le contrat
@@ -241,9 +244,10 @@ class VueChaine:
         self.choisie, c, etats, annee = cle, CONTRATS[cle], chaine.Chaine(), self._annee()
         self.lbl_contrat.configure(text=f"Contrat : {c.titre}")
         if c.genre == EXTERIEUR:
-            self.btn_ouvrir.pack_forget()
+            self.btn_ouvrir.configure(text="Ouvrir le dossier")
         else:
-            self.btn_ouvrir.pack(side="right")
+            self.btn_ouvrir.configure(text="Ouvrir cette page")
+        self.btn_ouvrir.pack(side="right")
         self.lbl_etat.configure(text=phrase(etats.etat(cle, annee), c.genre == EXTERIEUR))
         entre = []
         for e in c.entrees:
@@ -280,6 +284,16 @@ class VueChaine:
             self.f._ouvrir(config.RACINE / CONTRATS[cle].dossiers[0])
         else:
             montrer_page(self.f, cle, self._annee())
+
+
+def _tenir(toile, texte: str, taille: int, large: int) -> str:
+    """Le texte, coupé avec « … » s'il est plus long que la case."""
+    police = tkfont.Font(root=toile, font=("Segoe UI", taille))
+    if police.measure(texte) <= large:
+        return texte
+    while texte and police.measure(texte + "…") > large:
+        texte = texte[:-1]
+    return texte.rstrip() + "…"
 
 
 def resume(etat: chaine.Etat) -> str:

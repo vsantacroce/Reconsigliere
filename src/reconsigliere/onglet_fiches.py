@@ -107,6 +107,9 @@ class VueFiches(onglet_etapes.VueEtape):
 
     def afficher(self, vue: dict, signes: list | None = None) -> None:
         super().afficher(vue, signes)
+        for i, (titre, _g) in enumerate(vue["colonnes"]):
+            if titre in ("Versements", "Fiches", "Noms à confirmer"):
+                self.arbre.column(str(i), anchor="center")
         self.arbre.reglage.apres = self._colorer_liste
         self.arbre.reglage.prevoir()
 

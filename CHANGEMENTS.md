@@ -4,6 +4,7 @@
 
 - Salaires, 4. Fiches et payé remplace Fiches Odoo et Payé par la banque. Calcul devient 5, Réconciliation 6.
 - Par employé et par mois : payé par la banque, date, fiche d'Odoo, écart et explication, puis les postes de la fiche. Ce que la banque a payé est en haut, sur fond violet, séparé du reste par une ligne vide. Un écart de 0 est en vert, un autre en orange.
+- La chaîne de Fiches et payé montre ses deux documents de départ, avec leur contenu : les transactions bancaires et les fiches de paie Odoo. « Ouvrir le dossier » mène aux fichiers.
 - Un versement va au mois de la fiche qu'il règle, même payé en retard ou en deux fois. Sans nom certain, il reste visible sous « Sans nom ».
 - Un clic sur une case montre ses versements et le détail de sa fiche.
 - « Sortir le document » écrit un Excel : un total par employé, une ligne par mois avec l'explication, et tous les versements.

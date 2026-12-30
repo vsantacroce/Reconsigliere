@@ -7,12 +7,12 @@ Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort e
 ```mermaid
 flowchart LR
   c0(["Classeur de paie"])
-  c1(["Fiches de salaire Odoo (relevé Excel ou PDF)"])
+  c1(["Fiches de paie Odoo"])
   c2(["Tes corrections de la fiche de salaires"])
   c3(["Polices et notices des assurances"])
   c4(["Tableau de l'impôt à la source"])
   c5(["Contrats de travail et situation de l'employé"])
-  c6(["Relevés de la banque"])
+  c6(["Transactions bancaires"])
   c7(["Tes corrections dictées"])
   c8(["Transactions à réconcilier"])
   c9(["Factures et reçus"])
@@ -129,7 +129,7 @@ Ce qui sort :
 - Notes de frais → Salaires 6. Réconciliation
 - Contrôles du classeur → Salaires 6. Réconciliation, Salaires À vérifier
 
-## Fiches de salaire Odoo (relevé Excel ou PDF)
+## Fiches de paie Odoo
 
 Vient de l'extérieur : `entrees/14_fiches_odoo`.
 
@@ -171,7 +171,7 @@ Ce qui sort :
 - Contrat, impôt à la source, famille et primes → Données de l'employé
 - Ton choix du contrat en vigueur pour chaque mois → Données de l'employé
 
-## Relevés de la banque
+## Transactions bancaires
 
 Vient de l'extérieur : `entrees/09_banques`.
 
@@ -294,7 +294,7 @@ Ce qui sort :
 Ce qui entre :
 
 - Transactions avec partenaire, catégorie, employé et mois ← Banques : Travail
-- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (relevé Excel ou PDF)
+- Montants de chaque fiche, par employé et par mois ← Fiches de paie Odoo
 - Fiches de paie Odoo ← Classeur de paie
 - Virements aux employés ← Classeur de paie
 - Année et part de salaire d'un virement ← Tes corrections de la fiche de salaires
@@ -377,7 +377,7 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Transactions et soldes ← Relevés de la banque
+- Transactions et soldes ← Transactions bancaires
 
 Ce qui sort :
 

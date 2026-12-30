@@ -34,7 +34,7 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_fiches.py` (348 lignes)
+- **Fichier :** `src/reconsigliere/onglet_fiches.py` (351 lignes)
 - **Dépend de :** [affichage](affichage.md), [apercu_pdf](apercu_pdf.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [petit_detail](petit_detail.md), [salaires.fiches_odoo](salaires/fiches_odoo.md), [salaires.lecture_paie](salaires/lecture_paie.md), [salaires.paye](salaires/paye.md), [tableaux](tableaux.md)
 - **Utilisé par :** [onglet_salaires](onglet_salaires.md)
 - **Bibliothèques externes :** aucune

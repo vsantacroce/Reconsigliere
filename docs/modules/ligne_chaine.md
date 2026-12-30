@@ -26,7 +26,7 @@ Rien.
   geste relirait les dossiers sans raison.
 - Elle est cachée quand la chaîne est ouverte.
 - **Toujours une seule ligne** (décision D99) : dans une fenêtre étroite, le texte rétrécit, puis les noms sont coupés. La version du programme passe en dessous si elle gêne, sur deux lignes si une seule serait coupée.
-- Les documents extérieurs n'y sont pas : ils sont dans la chaîne.
+- Les documents extérieurs n'y sont pas, sauf les transactions bancaires et les fiches de paie Odoo de 4. Fiches et payé (décision D129) : tous les montrer ne tiendrait plus sur une ligne.
 
 ## Dépendances (automatique)
 

@@ -41,7 +41,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/salaires/fiches_odoo.py` (378 lignes)
 - **Dépend de :** [config](../config.md), [employes](../employes.md), [nuage](../nuage.md), [salaires.calcul](calcul.md), [salaires.lecture_paie](lecture_paie.md)
-- **Utilisé par :** [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md), [salaires.paiements](paiements.md), [salaires.paye](paye.md)
+- **Utilisé par :** [chaine](../chaine.md), [onglet_fiches](../onglet_fiches.md), [salaires.etapes](etapes.md), [salaires.paiements](paiements.md), [salaires.paye](paye.md)
 - **Bibliothèques externes :** openpyxl, pypdfium2
 
 Fonctions et classes publiques :
