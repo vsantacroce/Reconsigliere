@@ -28,8 +28,13 @@ LIBELLES = {"1000": "Salaire mensuel", "3000": "Allocations enfants", BRUT: "Sal
 # Les rubriques du relevé Excel qui font le net, sous le numéro des fiches PDF. Les bases, plafonds et parts de l'employeur n'en font pas partie.
 RUBRIQUES = {"GROSS_SALARY": BRUT, "AVS": "5010", "AC": "5020", "AANP": "5040", "LAAC1": "5041", "LPP": "5050", "IS": "5060",
              "IS_MANUAL_CORR": "5061", "CAF": "5070", "EXPENSES": "6000", "EXP6000": "6001", "NET": NET}
+TOTAL_FICHE = "Total de la fiche, frais compris"
 LIBELLES_RELEVE = {"1001": "Correction de salaire", "1130": "Prime d'engagement", "1204": "Bonus", "1210": "Bonus", "1301": "Salaire en cas de maladie",
                    "5041": "LAA complémentaire", "5061": "Correction de l'impôt à la source", "6001": "Arriérés nets"}
+MEME_POSTE = {"1210": "1204"}   # deux codes d'Odoo pour un bonus
+# Les postes toujours montrés, dans cet ordre, pour chaque employé. Un poste nouveau dans Odoo s'y ajoute de lui-même.
+POSTES = ("1000", "1001", "1130", "1204", "1301", "3000", BRUT, "5010", "5020", "5040", "5041", "5050", "5060", "5061", "5070", "ODOO NET",
+          "6000", "6001", "VERSE")
 COLONNES = ("Employé", "Fiche n°", "Ligne", "Code Odoo", "Total (CHF)")
 _MOIS_ECRITS = [("jan",), ("fev", "feb"), ("mar",), ("avr", "apr"), ("mai", "may"), ("juin", "jun"), ("juil", "jul"), ("aou", "aug"), ("sep",),
                 ("oct",), ("nov",), ("dec",)]
@@ -280,7 +285,24 @@ def _libelle(fiche: dict, x: dict) -> str:
     return (LIBELLES_RELEVE if "numero" in fiche else {}).get(x["code"]) or LIBELLES.get(x["code"], x["libelle"])
 
 
-def lignes(douze: list[list[dict]]) -> list[dict]:
+def _rang(code: str) -> tuple:
+    return (0, code) if code < "6000" else (2, code) if code.isdigit() else (1 if code == "ODOO NET" else 3, code)
+
+
+def par_poste(par_nom: dict[str, list[list[dict]]], employe: str) -> tuple[list[str], list[dict]]:
+    """(titres des mois, [{code, libelle, mois}]) : les mêmes postes pour tous les employés de l'année. 0 : la fiche n'a pas ce poste.
+    None : il n'y a pas de fiche ce mois-là."""
+    mois = colonnes(par_nom[employe])
+    lues = {x["code"]: x for x in lignes([fiches for _t, fiches in mois], toujours_le_total=True)}
+    toutes = {x["code"]: x["libelle"] for douze in par_nom.values() for x in lignes(douze)}
+    noms = {**LIBELLES, **LIBELLES_RELEVE, "ODOO NET": "Salaire net", "VERSE": TOTAL_FICHE, **toutes}
+    return [t for t, _f in mois], [
+        {"code": c, "libelle": noms[c], "mois": [(lues[c]["mois"][i] if c in lues else None) or 0.0 if fiches else None
+                                                 for i, (_t, fiches) in enumerate(mois)]}
+        for c in sorted({*POSTES, *toutes}, key=_rang)]
+
+
+def lignes(douze: list[list[dict]], toujours_le_total: bool = False) -> list[dict]:
     """Les fiches d'un employé sous la forme de l'onglet ODOO du classeur : une ligne par rubrique, une colonne par mois."""
     libelles: dict[str, str] = {}
     montants: dict[str, list] = {}
@@ -288,19 +310,19 @@ def lignes(douze: list[list[dict]]) -> list[dict]:
     def ajouter(code: str, m: int, montant: float) -> None:
         serie = montants.setdefault(code, [None] * len(douze))
         serie[m] = _r((serie[m] or 0) + montant)
-    avec_frais = any(frais(x) for fiches in douze for x in fiches)
+    avec_frais = toujours_le_total or any(frais(x) for fiches in douze for x in fiches)
     for m, fiches in enumerate(douze):
         for fiche in fiches:
             for x in fiche["lignes"]:
                 if x["code"] != NET:
-                    libelles[x["code"]] = _libelle(fiche, x)
-                    ajouter(x["code"], m, x["montant"])
+                    code = MEME_POSTE.get(x["code"], x["code"])
+                    libelles[code] = _libelle(fiche, x)
+                    ajouter(code, m, x["montant"])
             ajouter("ODOO NET", m, _valeur(fiche, NET) - frais(fiche))
             if avec_frais:
                 ajouter("VERSE", m, _valeur(fiche, NET))
-    libelles |= {"ODOO NET": "Salaire net", "VERSE": "Total de la fiche, frais compris"}
-    rang = lambda code: (0, code) if code < "6000" else (2, code) if code.isdigit() else (1 if code == "ODOO NET" else 3, code)  # noqa: E731
-    return [{"code": c, "libelle": libelles[c], "ligne": None, "mois": montants[c]} for c in sorted(montants, key=rang)]
+    libelles |= {"ODOO NET": "Salaire net", "VERSE": TOTAL_FICHE}
+    return [{"code": c, "libelle": libelles[c], "ligne": None, "mois": montants[c]} for c in sorted(montants, key=_rang)]
 
 
 def colonnes(douze: list[list[dict]]) -> list[tuple[str, list[dict]]]:
