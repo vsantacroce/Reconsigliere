@@ -19,6 +19,7 @@ Rien. Le chemin est gardé en mémoire et oublié à la fermeture. Un retour ne 
 
 - **Saisie pas enregistrée** : avant de quitter la page d'un employé ou d'une assurance, l'onglet pose la question (`laisser`). « Non » ne bouge rien. Aller dans un autre
   onglet garde les cases, donc sans question.
+- **`revenir`** sert aussi au bouton « ◀ Revenir à ma page » de la bande de Claude ([pilote](pilote.md)).
 - **Numéros des boutons** : sous Windows, Tk 8.6 nomme les boutons latéraux 4 et 5 ; sous Linux, 4 et 5 sont la molette. Les mélanger ferait changer de page en défilant.
 - **Petite fenêtre ouverte** : le retour ne fait rien tant qu'elle n'est pas fermée.
 - **Un nouvel onglet avec une année ou des sous-pages** doit avoir `lieu` et `aller`, sinon le retour ouvre l'onglet sans retrouver la bonne page.
@@ -30,9 +31,9 @@ Rien. Le chemin est gardé en mémoire et oublié à la fermeture. Un retour ne 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/navigation.py` (96 lignes)
+- **Fichier :** `src/reconsigliere/navigation.py` (99 lignes)
 - **Dépend de :** aucun autre module du programme
-- **Utilisé par :** [fenetre](fenetre.md)
+- **Utilisé par :** [fenetre](fenetre.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

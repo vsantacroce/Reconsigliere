@@ -26,6 +26,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 
 ## Ce qui casse si on le change
 
+- **`choisir_mois`** sert à la télécommande ([pilote](pilote.md)) : elle montre le mois avant de poser la question du cadenas à V.
 - Dans « Tous les comptes », la coche suit la chaîne : un compte dont les chiffres ont changé depuis sa vérification est « à revoir ».
 - **Surveillance** : elle ne relit les listes que si un fichier a changé, et seulement quand l'onglet est affiché. Relire à chaque passage ralentirait la fenêtre.
 - **Historique** : sur une page vérifiée, les listes viennent de la copie mais l'historique est celui du jour, pour que tu voies les corrections refusées.
@@ -40,7 +41,7 @@ Rien lui-même : les boutons appellent `releve.verrouiller`, `verification.revoq
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_banques.py` (673 lignes)
+- **Fichier :** `src/reconsigliere/onglet_banques.py` (669 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.journal](banques/journal.md), [banques.lecteurs](banques/lecteurs.md), [banques.officiel](banques/officiel.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [cadenas](cadenas.md), [chaine](chaine.md), [config](config.md), [onglet_etapes](onglet_etapes.md), [salaires.fiche](salaires/fiche.md), [tableaux](tableaux.md), [verification](verification.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune

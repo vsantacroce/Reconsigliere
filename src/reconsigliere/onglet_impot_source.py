@@ -109,6 +109,11 @@ class OngletImpotSource:
         """Ce que montre la page, pour y revenir avec la souris : (année, vue, employé dont le détail est ouvert)."""
         return self._annee(), self.vue, self.employe if self.vue == DETAIL else ""
 
+    def employe_montre(self) -> str:
+        """Le nom de l'employé dont le détail est ouvert, montré en haut de la fenêtre."""
+        lignes = self.tableau.get("controle", []) if self.tableau and self.vue == DETAIL else []
+        return next((x["nom"] for x in lignes if x["employe"] == self.employe), "")
+
     def aller(self, lieu: tuple) -> None:
         annee, vue, employe = lieu
         if annee != self._annee():

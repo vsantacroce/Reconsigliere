@@ -171,6 +171,13 @@ class OngletSalaires:
     def saisie_en_attente(self) -> bool:
         return self.v_page.get() == ASSURANCES and self.assurances._modifie()
 
+    def employe_montre(self) -> str:
+        """Le nom de l'employé ouvert dans l'étape affichée, montré en haut de la fenêtre."""
+        page = self.v_page.get()
+        if page in self.etapes:
+            return self.etapes[page].employe
+        return {"employes": self.bruts, IMPOT: self.impot_source}[page].employe_montre() if page in ("employes", IMPOT) else ""
+
     def lieu(self) -> tuple:
         """Ce que montre l'onglet, pour y revenir avec la souris : (page, année, ce qui est ouvert dans la page)."""
         page = self.v_page.get()

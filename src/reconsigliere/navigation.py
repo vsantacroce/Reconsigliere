@@ -83,6 +83,9 @@ class Navigation:
         # Une petite fenêtre ouverte (question, choix d'une liste) se ferme d'abord. Un widget sans objet Python arrive en texte.
         if isinstance(widget, str) or widget.winfo_toplevel() is not self.f.tk or self.f.tk.tk.call("grab", "current"):
             return
+        self.revenir(pas)
+
+    def revenir(self, pas: int = -1) -> None:
         self.noter()
         pris, rendus = (self.avant, self.apres) if pas < 0 else (self.apres, self.avant)
         while pris:

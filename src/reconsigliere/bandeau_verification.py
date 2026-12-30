@@ -102,6 +102,7 @@ def page_tableaux(nom: Callable[[], str], titre: Callable[[], str], relire: Call
 class Bandeau:
     def __init__(self, parent, fenetre, page: Page) -> None:
         self.f, self.p = fenetre, page
+        fenetre.bandeaux.append(self)   # la télécommande retrouve ainsi le cadenas de la page affichée
         self.nom, self.titre = "", ""
         self.affiche: dict | None = None
         self.etat = verification.Etat()
@@ -200,23 +201,24 @@ class Bandeau:
 
     # ------------------------------------------------------------ boutons
 
-    def _agir(self) -> None:
+    def _agir(self, deja_demande: bool = False) -> None:
+        """`deja_demande` : V vient de répondre à la question dans la bande de la télécommande, elle n'est pas posée une deuxième fois."""
         try:
-            verification.revoquer(self.nom) if self.etat.verifiee else self._verifier()
+            verification.revoquer(self.nom) if self.etat.verifiee else self._verifier(deja_demande)
         except (verification.PageVerrouillee, ValueError) as e:   # l'état a changé sur un autre PC
             messagebox.showwarning(TITRE, str(e), parent=self.f.tk)
         except OSError as e:
             messagebox.showerror(TITRE, f"Enregistrement impossible : {e}", parent=self.f.tk)
         self.p.actualiser()
 
-    def _verifier(self) -> None:
+    def _verifier(self, deja_demande: bool = False) -> None:
         vu = self.affiche   # la page peut se réafficher derrière la question : seul ce qui était à l'écran au clic compte
         alertes = vu.get("alertes") or []
-        if alertes and not messagebox.askyesno(TITRE, f"Cette page a {len(alertes)} point(s) à vérifier :\n\n" + "\n".join(alertes[:5])
+        if alertes and not deja_demande and not messagebox.askyesno(TITRE, f"Cette page a {len(alertes)} point(s) à vérifier :\n\n" + "\n".join(alertes[:5])
                                                + "\n\nLa marquer quand même comme vérifiée ?", parent=self.f.tk):
             return
-        commentaire = simpledialog.askstring(TITRE, f"Vérifier et verrouiller « {self.titre} ».\n"
-                                                    "Commentaire pour le journal (facultatif) :", parent=self.f.tk)
+        commentaire = "" if deja_demande else simpledialog.askstring(TITRE, f"Vérifier et verrouiller « {self.titre} ».\n"
+                                                                                "Commentaire pour le journal (facultatif) :", parent=self.f.tk)
         if commentaire is None:
             return
         try:

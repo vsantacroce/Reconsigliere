@@ -36,7 +36,7 @@ _Partie générée par `python outils/docs.py` à partir du code : ne pas la mod
 
 - **Fichier :** `src/reconsigliere/banques/releve.py` (172 lignes)
 - **Dépend de :** [banques.lecteurs](lecteurs.md), [banques.officiel](officiel.md), [verification](../verification.md)
-- **Utilisé par :** [banques.officiel](officiel.md), [chaine](../chaine.md), [onglet_banques](../onglet_banques.md)
+- **Utilisé par :** [banques.officiel](officiel.md), [chaine](../chaine.md), [onglet_banques](../onglet_banques.md), [pilote](../pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

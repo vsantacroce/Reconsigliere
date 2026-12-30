@@ -72,6 +72,11 @@ CATEGORIE_SALAIRES = "salaire"   # Banques : début de la catégorie des paiemen
 # applique seul ce compte aux transactions suivantes (voir docs/apprentissage.md).
 SEUIL_REGLE = 3
 
+# Télécommande : les demandes de Claude, déposées dans le dossier « telecommande » (voir docs/modules/telecommande.md).
+TELECOMMANDE_LECTURE = 1           # secondes entre deux regards sur les demandes
+TELECOMMANDE_VALABLE = 120         # secondes : une demande plus vieille n'est pas commencée
+TELECOMMANDE_ATTENTE = 600         # secondes : ensuite, une demande qui attend V est abandonnée
+
 # Noms de colonnes reconnus dans les Excel (en minuscules, sans accents).
 # Ajoute ici les noms utilisés par ta banque ou ta comptabilité.
 ALIAS_COLONNES = {

@@ -131,6 +131,42 @@ Une correction de Banques déposée quand même pendant que la page est vérifi�
 | `sorties/salaires/Etapes_salaires_AAAA.xlsx` | Feuilles `7 Réconciliation` (écarts et totaux en formules), `1 Employés`, `4 Fiches Odoo`, `5 Payé par la banque`, `6 Calcul`, `À vérifier`, `Historique` | [salaires.export_etapes](modules/salaires/export_etapes.md) |
 | `sorties/imports/index.json` | Documents déjà importés (empreinte → chemin du classeur relatif au dossier de travail) | [importation.pipeline](modules/importation/pipeline.md) |
 
+## Télécommande
+
+Ce que V demande dans la discussion passe par `telecommande/`, à côté de `entrees` et `sorties`.
+
+| Chemin | Contenu | Écrit par | Lu par |
+|---|---|---|---|
+| `telecommande/demandes/ID.json` | Une demande. Retirée quand elle est finie | Claude | [telecommande](modules/telecommande.md) |
+| `telecommande/reponses/ID.json` | La réponse, gardée un jour | [telecommande](modules/telecommande.md) | Claude |
+| `telecommande/journal/DATE_ID.json` | La trace d'une demande qui modifie, faite ou refusée. Jamais modifiée | [telecommande](modules/telecommande.md) | [pilote](modules/pilote.md) (« Tout ce que Claude a fait ») |
+| `telecommande/fichiers/*.pdf` | Un PDF à joindre à un contrat | Claude | [saisie_employe](modules/saisie_employe.md) |
+
+Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tirets), `pc`, `le` (date, heure et fuseau) et `action`. Toute autre information que celles-ci la fait refuser :
+
+| `action` | Obligatoire | Facultatif |
+|---|---|---|
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte` |
+| `lire` | | |
+| `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
+| `nouvel_employe` | `nom`, `annee`, `mots` | |
+| `retirer_employe` | `employe`, `mots` | |
+| `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
+| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
+
+Un changement d'employé dit quoi `faire` :
+
+| `faire` | Contient |
+|---|---|
+| `changer` | `section`, `ligne`, `champ`, `avant`, `apres` |
+| `ajouter` | `section`, `valeurs` (champ et texte) |
+| `retirer` | `section`, `ligne`, `avant` (première case de la ligne) |
+| `mois` | `mois` (1 à 12), `avant`, `apres` (numéros de contrat) |
+| `pdf` | `ligne` du contrat, `fichier` |
+
+La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
+La trace garde en plus la demande entière et, pour un employé, ses données avant et après : c'est ce qui permet d'annuler.
+
 ## Partage entre plusieurs PC
 
 | Chemin | Contenu | Écrit par |

@@ -16,6 +16,7 @@ Rien.
 
 ## Ce qui casse si on le change
 
+- **`defilement_discret`** cache la barre du bas d'un tableau quand aucune colonne ne dépasse. Banques et Données de l'employé s'en servent pour gagner une ligne.
 - Les couleurs suivent l'état : orange « à payer », bleu « à récupérer », gris « incomplet ».
 - Le nombre et l'ordre des colonnes viennent de la vue, pas de ce module.
 - Les nombres marqués « valeur fixe » dans le code sont des réglages internes avec leur raison ; aucun n'est un taux ni un montant comptable.
@@ -28,9 +29,9 @@ Rien.
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_etapes.py` (119 lignes)
+- **Fichier :** `src/reconsigliere/onglet_etapes.py` (132 lignes)
 - **Dépend de :** [affichage](affichage.md), [tableaux](tableaux.md)
-- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [petit_detail](petit_detail.md)
+- **Utilisé par :** [bandeau_verification](bandeau_verification.md), [onglet_banques](onglet_banques.md), [onglet_bruts](onglet_bruts.md), [onglet_controle](onglet_controle.md), [onglet_employes](onglet_employes.md), [onglet_impot_source](onglet_impot_source.md), [onglet_salaires](onglet_salaires.md), [petit_detail](petit_detail.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -39,4 +40,5 @@ Fonctions et classes publiques :
 - `tableau` : Tableau avec défilement dans les deux sens.
 - `colonnes` : `largeurs` : {rang de la colonne : largeur à 100 %}, à la place de celle de son genre.
 - `VueEtape` : Deux pages au même endroit : la liste des employés, puis le détail de celui sur lequel on clique.
+- `defilement_discret` : La barre du bas ne prend de la place que si des colonnes dépassent.
 <!-- fin-auto -->

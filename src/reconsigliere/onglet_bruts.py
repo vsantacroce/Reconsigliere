@@ -124,6 +124,14 @@ class VueBruts:
         if not self.bandeau.btn_action.instate(["disabled"]):
             self.bandeau._agir()
 
+    def employe_montre(self) -> str:
+        return self.lbl_choisi.cget("text").rsplit(",", 1)[0] if self.lbl_choisi.winfo_manager() else ""
+
+    def montrer_employe(self, employe: str) -> None:
+        """Sa ligne, avec son badge et son bouton, sans rien vérifier."""
+        self.employe = employe
+        self._montrer_choisi()
+
     def _montrer_choisi(self) -> None:
         contenu = bruts.du_jour(self.annee).get(self.employe) if self.employe else None
         tenue = bruts.verifiees(self.annee).get(self.employe) if self.employe else None

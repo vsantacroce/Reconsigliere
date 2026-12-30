@@ -34,15 +34,16 @@ Rien.
   Sa colonne « Contrat » est celle du jour, comme les carrés.
 - **Largeurs** : elles passent par `px` ([affichage](affichage.md)) pour suivre l'agrandissement de Windows. Un nombre seul coupe le texte à 150 ou 200 %.
 - **Retour à la souris** : `lieu` dit ce qui est affiché et `aller` y retourne ([navigation](navigation.md)). Une nouvelle vue de la page doit pouvoir y être rouverte.
+- **`employe_montre`** donne le nom écrit en haut de la fenêtre ([annee_choisie](annee_choisie.md)) : vide quand aucun employé n'est ouvert.
 
 ## Dépendances (automatique)
 
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (315 lignes)
+- **Fichier :** `src/reconsigliere/onglet_impot_source.py` (320 lignes)
 - **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [bandeau_verification](bandeau_verification.md), [chaine](chaine.md), [config](config.md), [impot_source](impot_source.md), [onglet_etapes](onglet_etapes.md), [petit_detail](petit_detail.md), [tableaux](tableaux.md)
-- **Utilisé par :** [onglet_salaires](onglet_salaires.md)
+- **Utilisé par :** [onglet_salaires](onglet_salaires.md), [pilote](pilote.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :

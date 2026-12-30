@@ -1,0 +1,553 @@
+"""La télécommande dans la fenêtre : fait devant V ce que V a demandé à Claude dans la discussion, par les mêmes fonctions que les boutons.
+
+Une demande à la fois. Une saisie de V pas enregistrée fait attendre la demande. Un cadenas ne bouge que si V clique dans la bande.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import sys
+import tkinter as tk
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from tkinter import ttk
+
+from .affichage import px, taille
+from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, saisie_employe, tableaux, telecommande, verification, vue_chaine
+from .banques import releve
+from .contrats import CONTRATS
+from .onglet_impot_source import DETAIL
+from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
+
+BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5"
+# Ce qu'on peut ouvrir dans une page, en plus de son année.
+DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": "employe", "banques": "compte", "releve_bancaire": "compte",
+           "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "odoo", "payes", "calcul", "reconciliation")}}
+SANS_BANDEAU = ("annee",)   # son cadenas ne passe pas encore par la télécommande
+LIGNES_LUES = 400   # valeur fixe : longueur d'une réponse à « lire »
+ERREURS = (Refus, employes.SaisieInvalide, employes.FormatInconnu, verification.PageVerrouillee, OSError)
+
+
+@dataclass
+class Cadenas:
+    """Le bouton du cadenas de ce qui est affiché : celui de la page, ou celui d'un mois du relevé bancaire."""
+    titre: str
+    alertes: list[str]
+    verifiee: Callable[[], bool]
+    empeche: Callable[[], str]   # pourquoi le bouton est gris ; vide : V peut cliquer
+    agir: Callable[[], None]
+
+
+class Pilote:
+    def __init__(self, parent, fenetre, avant) -> None:
+        """`avant` : la bande se place juste au-dessus."""
+        self.f, self.place = fenetre, avant
+        self.pc = presence.nom_pc()
+        self.attente: tuple[dict, datetime] | None = None    # la demande qui attend la saisie de V
+        self.question: dict | None = None                    # le cadenas que V doit valider
+        self.a_ecrire: list[Callable[[], None]] = []         # réponses et traces que OneDrive a refusées, à réécrire
+        self.occupe = False
+        self.lieu_bande: tuple | None = None                 # la bande disparaît quand V va ailleurs
+        self.liste: Liste | None = None
+        self.bande = tk.Frame(parent, highlightthickness=1)
+        self.lbl = tk.Label(self.bande, font=("Segoe UI", 12, "bold"), justify="left", anchor="w")
+        self.cadre_boutons = tk.Frame(self.bande)
+        self.cadre_boutons.pack(side="right", padx=px(6), pady=px(2))
+        self.lbl.pack(side="left", fill="x", expand=True, padx=(px(12), 0), pady=px(3))
+        self.lbl.bind("<Configure>", lambda e: self.lbl.configure(wraplength=max(200, e.width - 10)))   # valeur fixe : le texte va à la ligne
+        self.boutons: list[tk.Button] = []
+
+    # ------------------------------------------------------------ les demandes
+
+    def ouvrir(self) -> None:
+        """Le dossier de travail est choisi : ce qui était en cours à la dernière fermeture n'est pas refait."""
+        self.attente = self.question = None
+        try:
+            telecommande.preparer()
+            telecommande.fermer_les_interrompues(self.pc)
+        except OSError:
+            pass   # OneDrive occupé : la télécommande reprend au prochain regard
+
+    def surveiller(self) -> None:
+        self.f.tk.after(config.TELECOMMANDE_LECTURE * 1000, self.surveiller)  # valeur fixe : secondes en millisecondes
+        try:
+            self.regarder()
+        except OSError:
+            pass
+
+    def regarder(self, maintenant: datetime | None = None) -> None:
+        """Appelé chaque seconde : commence la demande suivante, si V n'est pas en train d'écrire."""
+        if self.f.dossier is None or self.occupe:
+            return
+        self.occupe = True
+        try:
+            self._reecrire()
+            self._suivre(maintenant or datetime.now().astimezone())
+        finally:
+            self.occupe = False
+
+    def _suivre(self, maintenant: datetime) -> None:
+        if self.lieu_bande is not None and navigation.lieu(self.f) != self.lieu_bande and not self.attente:
+            if self.question:
+                self._abandonner_question("V est allé sur une autre page.")
+            self.cacher()
+        if self.question and self._lieu_exact() != self.question["lieu"]:   # un autre mois du même relevé
+            self._abandonner_question("V a choisi autre chose dans la page.")
+        if self.question and (maintenant - self.question["depuis"]).total_seconds() > config.TELECOMMANDE_ATTENTE:
+            self._abandonner_question("V n'a pas répondu à la question.")
+        if self.attente:
+            demande, depuis = self.attente
+            if not (raison := self.empeche()):
+                self.attente = None
+                self.cacher()
+                self.executer(demande)
+            elif (maintenant - depuis).total_seconds() > config.TELECOMMANDE_ATTENTE:
+                self.attente = None
+                self.cacher()
+                self._finir(demande, ABANDONNEE, f"Toujours impossible après l'attente : {raison}.")
+            return
+        demande = next(iter(telecommande.a_faire(self.pc, maintenant)), None)
+        if demande is None:
+            return
+        if self.question:
+            self._abandonner_question("Une autre demande est arrivée avant la réponse de V.")
+        if raison := self.empeche():
+            self.attente = demande, maintenant
+            self._repondre(demande, ATTENTE, f"Claude attend : {raison}.")
+            boutons = [("Enregistrer", self._enregistrer_la_saisie)] if self._en_saisie() else []
+            self.montrer_bande(f"Claude attend : {raison}.", [*boutons, ("Plus tard", self.cacher)], ORANGE, FOND_ORANGE)
+        else:
+            self.executer(demande)
+
+    def _en_saisie(self):
+        """La page qui a des cases pas enregistrées, affichée ou non."""
+        return next((p for p in (self.f.employes, self.f.salaires.assurances) if p._modifie()), None)
+
+    def empeche(self) -> str:
+        """Pourquoi Claude ne doit toucher à rien maintenant. Vide : la place est libre."""
+        if self._en_saisie():
+            return "ta saisie n'est pas enregistrée"
+        if self.f.en_cours:
+            return "un traitement est en cours"
+        liste = self.liste.fenetre if self.liste else None
+        if self.f.tk.tk.call("grab", "current") or self._bloquee_par_windows() or any(
+                isinstance(w, tk.Toplevel) and w is not liste and w.winfo_viewable() for w in self.f.tk.winfo_children()):
+            return "une petite fenêtre est ouverte"
+        return ""
+
+    def _bloquee_par_windows(self) -> bool:
+        """Une question ou un choix de fichier de Windows désactive la fenêtre, sans que Tk le sache."""
+        return sys.platform.startswith("win") and not ctypes.windll.user32.IsWindowEnabled(ctypes.c_void_p(int(self.f.tk.wm_frame(), 16)))
+
+    def _enregistrer_la_saisie(self) -> None:
+        if page := self._en_saisie():
+            page._enregistrer()
+
+    def executer(self, demande: dict) -> None:
+        """Fait une demande, et répond ce qui a vraiment été fait."""
+        action = demande["action"]
+        faire = {telecommande.MONTRER: self._montrer, telecommande.LIRE: self._lire, telecommande.MODIFIER: self._modifier,
+                 telecommande.NOUVEAU: self._nouvel_employe, telecommande.RETIRER: self._retirer_employe, telecommande.ANNULER: self._annuler,
+                 telecommande.VERROUILLER: self._demander_cadenas, telecommande.DEVERROUILLER: self._demander_cadenas}[action]
+        try:
+            if action not in (telecommande.MONTRER, telecommande.LIRE):
+                telecommande.repondre(demande["id"], self.pc, COMMENCEE)   # si cette ligne échoue, rien n'est commencé
+            with verification.refus_ailleurs():
+                suite = faire(demande)
+        except ERREURS as e:
+            self._finir(demande, REFUSEE, str(e))
+        except Exception as e:  # noqa: BLE001 - une demande ne doit jamais arrêter le programme de V
+            self._finir(demande, REFUSEE, f"Erreur inattendue ({type(e).__name__} : {e}). Lis la page avant de recommencer.")
+        else:
+            if suite is not None:   # None : la question est posée à V
+                self._finir(demande, FAITE, **suite)
+
+    # ------------------------------------------------------------ répondre
+
+    def _reecrire(self) -> None:
+        reste, self.a_ecrire = self.a_ecrire, []
+        for ecrire in reste:
+            self._essayer(ecrire)
+
+    def _essayer(self, ecrire: Callable[[], None]) -> None:
+        try:
+            ecrire()
+        except OSError:
+            self.a_ecrire.append(ecrire)
+
+    def _repondre(self, demande: dict, etat: str, message: str = "", **suite) -> None:
+        montre = self.montre()
+        self._essayer(lambda: telecommande.repondre(demande["id"], self.pc, etat, message, montre=montre, **suite))
+
+    def _finir(self, demande: dict, etat: str, message: str = "", changements: list[dict] = (), donnees: dict | None = None, annule: str = "", **suite) -> None:
+        if demande["action"] not in (telecommande.MONTRER, telecommande.LIRE):   # la trace d'abord : la réponse retire la demande
+            self._essayer(lambda: telecommande.noter(demande, self.pc, etat, message, changements, donnees, annule))
+        self._repondre(demande, etat, message, **({"changements": list(changements)} if changements else {}), **suite)
+
+    def montre(self) -> dict:
+        """Ce que la fenêtre affiche, lu sur elle."""
+        onglet = navigation.lieu(self.f)[1]
+        if onglet == navigation.CHAINE:
+            return {"page": onglet}
+        page, annee = vue_chaine.page_affichee(self.f, onglet)
+        _nom, porteur = self.f.page_montree()
+        bandeau = self._bandeau(page)
+        trouve = {"page": page, "titre": CONTRATS[page].titre, "annee": annee, "annee_du_haut": self.f.choix_annee.valeur,
+                  "employe": porteur.employe_montre() if hasattr(porteur, "employe_montre") else "",
+                  "compte": self.f.banques._compte() if onglet == "banques" else "",
+                  "assurance": self.f.salaires.assurances.cle if page == "salaires/assurances" else "",
+                  "verifiee": bandeau.etat.verifiee if bandeau else None, "saisie_en_attente": self._en_saisie() is not None}
+        if page == "releve_bancaire" and self.f.banques.mois:
+            trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
+        return {k: v for k, v in trouve.items() if v not in ("", None)}
+
+    # ------------------------------------------------------------ montrer et lire
+
+    @staticmethod
+    def _employe(nom: str) -> str:
+        cle = employes.cle(nom)
+        if cle not in employes.liste():
+            raise Refus(f"« {nom} » n'est pas dans la liste des employés : {', '.join(employes.liste()) or 'elle est vide'}.")
+        return cle
+
+    def _controler_endroit(self, page: str, annee: int, demande: dict) -> str:
+        """Ce qu'il faut ouvrir dans la page, contrôlé avant que rien ne bouge."""
+        if not annee_choisie.PREMIERE <= annee <= annee_choisie.DERNIERE:
+            raise Refus(f"L'année {annee} n'est pas possible.")
+        genre = DETAILS.get(page, "")
+        if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
+            raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
+        if "mois" in demande and not (page == "releve_bancaire" and "compte" in demande and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte.")
+        voulu = demande.get(genre, "")
+        if not voulu:
+            return ""
+        if genre == "employe":
+            return self._employe(voulu)
+        connus = list(self.f.banques._relire_choix()) if genre == "compte" else list(assurances.ASSURANCES)
+        if voulu not in connus:
+            raise Refus(f"« {voulu} » n'existe pas. Possible : {', '.join(connus)}.")
+        return voulu
+
+    def aller(self, demande: dict) -> None:
+        """La page demandée, son année et ce qu'elle ouvre, par les mêmes chemins qu'un clic. V peut revenir en arrière."""
+        f, page, annee = self.f, demande["page"], demande.get("annee", self.f.choix_annee.valeur)
+        voulu = self._controler_endroit(page, annee, demande)
+        f.navigation.noter()
+        f.choix_annee.remettre(annee)
+        vue_chaine.montrer_page(f, page, annee)
+        ouvert = voulu
+        if page == "employes":
+            f.employes.aller((annee, voulu))
+            ouvert = f.employes.employe
+        elif page == "salaires/assurances":
+            f.salaires.assurances.aller((voulu, annee) if voulu else ())
+        elif voulu and page in ("banques", "releve_bancaire"):
+            f.banques.aller((voulu, annee, f.banques.v_page.get()))
+            if "mois" in demande and not f.banques.choisir_mois(demande["mois"]):
+                raise Refus(f"« {voulu} » n'a pas de relevé en {annee}.")
+        elif voulu:
+            ouvert = self._ouvrir_employe(page, annee, voulu)
+        f.choix_annee.montrer_bande()
+        f.navigation.noter()
+        self._devant()
+        if ouvert != voulu:
+            raise Refus(f"La page est ouverte, mais « {demande[DETAILS[page]]} » n'y est pas en {annee}.")
+
+    def _ouvrir_employe(self, page: str, annee: int, cle: str) -> str:
+        """Le détail d'un employé dans une page qui en montre plusieurs. Rend sa clé s'il est vraiment ouvert."""
+        s = self.f.salaires
+        if page == "controle_canton":
+            self.f.controle_canton.aller((annee, cle))
+            return self.f.controle_canton.employe
+        if page == "impot_source":
+            s.impot_source.aller((annee, DETAIL, cle))
+            return cle if s.impot_source.employe_montre() else ""
+        if page == "salaires/employes":
+            s.bruts.montrer_employe(cle)
+            return cle if s.bruts.employe_montre() else ""
+        etape = s.etapes[page.split("/")[1]]
+        nom = next((n for n in etape.vue["detail"] if employes.cle(n) == cle), None) if etape.vue else None
+        if nom is None:
+            return ""
+        etape.montrer_detail(nom)
+        return cle
+
+    def _devant(self) -> None:
+        """Passe la fenêtre devant les autres, sans prendre le clavier."""
+        t = self.f.tk
+        if t.state() == "iconic":
+            t.deiconify()
+        t.attributes("-topmost", True)
+        t.lift()
+        t.after(300, lambda: t.attributes("-topmost", False))  # valeur fixe : le temps de passer devant
+
+    def _montrer(self, demande: dict) -> dict:
+        depart = navigation.lieu(self.f)
+        self.aller(demande)
+        self.montrer_bande(f"Claude a affiché cette page à {datetime.now():%H:%M}.", self._retour(depart))
+        return {}
+
+    def _retour(self, depart: tuple) -> list:
+        return [("◀ Revenir à ma page", self._revenir)] if navigation.lieu(self.f) != depart else []
+
+    def _revenir(self) -> None:
+        self.f.navigation.revenir()
+        self.cacher()
+        self.f.choix_annee.montrer_bande()
+
+    def _lire(self, _demande: dict) -> dict:
+        self.f.tk.update_idletasks()
+        lignes = [x for x in textes(self.f.tk) if x]
+        suite = {"texte": lignes[:LIGNES_LUES], "coupe": len(lignes) > LIGNES_LUES}
+        return {**suite, **self._cases()} if navigation.lieu(self.f)[1] == "employes" else suite
+
+    # ------------------------------------------------------------ Données de l'employé
+
+    def _cases(self) -> dict:
+        return {"cases": self.f.employes.saisie} if self.f.employes.employe else {}
+
+    def _modifier(self, demande: dict) -> dict:
+        depart, cle, annee = navigation.lieu(self.f), self._employe(demande["employe"]), demande["annee"]
+        self.aller({"page": "employes", "employe": demande["employe"], "annee": annee})
+        page = self.f.employes
+        avant, fiche = employes.lire(cle), employes.brute(cle)
+        verification.exiger_modifiable(employes.page(cle, annee), demande["mots"], employes.titre(avant["nom"], annee))
+        changements = page.modifier(demande["changements"])
+        donnees = {"employe": cle, "annee": annee, "avant": fiche, "apres": employes.lire(cle)}
+        self._dire(demande["id"], changements, depart)
+        return {"changements": changements, "donnees": donnees, **self._cases()}
+
+    def _dire(self, ident: str, changements: list[dict], depart: tuple) -> None:
+        n = len(changements) - 1
+        reste = f" (et {n} autre{'s' if n > 1 else ''})" if n else ""
+        self.montrer_bande(f"Claude, {datetime.now():%H:%M}. {saisie_employe.dire(changements[0])}{reste}.",
+                           [("Annuler", lambda: self._annuler_par_v(ident)), *self._liste_et_retour(depart)])
+        self.f.employes.montrer_entourees()
+
+    def _liste_et_retour(self, depart: tuple) -> list:
+        return [("Tout ce que Claude a fait", self.ouvrir_liste), *self._retour(depart)]
+
+    def _nouvel_employe(self, demande: dict) -> dict:
+        depart, annee = navigation.lieu(self.f), demande["annee"]
+        self._controler_endroit("employes", annee, {})
+        cle = employes.creer(demande["nom"])
+        self.aller({"page": "employes", "employe": cle, "annee": annee})
+        self.montrer_bande(f"Claude a ajouté {self.f.employes.employe_montre()} à la liste.", self._liste_et_retour(depart))
+        return {"changements": [{"quoi": "Employé ajouté", "avant": "", "apres": self.f.employes.employe_montre()}], **self._cases()}
+
+    def _retirer_employe(self, demande: dict) -> dict:
+        depart, cle = navigation.lieu(self.f), self._employe(demande["employe"])
+        nom = employes.lire(cle)["nom"]
+        self.aller({"page": "employes"})
+        employes.retirer(cle)
+        self.f.employes.actualiser()
+        self.montrer_bande(f"Claude a retiré {nom} de la liste. Son fichier est gardé dans « retires ».", self._liste_et_retour(depart))
+        return {"changements": [{"quoi": "Employé retiré", "avant": nom, "apres": ""}]}
+
+    def _annuler(self, demande: dict) -> dict:
+        ident, depart = demande["demande"], navigation.lieu(self.f)
+        donnees = telecommande.annulable(ident)
+        if donnees is None:
+            raise Refus(f"La demande « {ident} » ne peut pas être annulée : elle n'a rien changé qui se remet, ou elle est déjà annulée.")
+        employes.remettre(donnees["employe"], donnees["avant"], donnees["apres"])
+        self.aller({"page": "employes", "employe": donnees["employe"], "annee": donnees["annee"]})
+        faits = next(x["changements"] for x in telecommande.lire_journal() if x["id"] == ident)
+        self.montrer_bande("Annulé : les valeurs d'avant sont remises.", self._liste_et_retour(depart))
+        return {"changements": [{"quoi": x["quoi"], "avant": x["apres"], "apres": x["avant"]} for x in faits], "annule": ident, **self._cases()}
+
+    def _annuler_par_v(self, ident: str) -> None:
+        """Le bouton « Annuler » de la bande ou de la liste."""
+        if raison := self.empeche():
+            self.montrer_bande(f"Pas annulé : {raison}.", [("Tout ce que Claude a fait", self.ouvrir_liste)], ORANGE, FOND_ORANGE)
+            return
+        maintenant = datetime.now().astimezone()
+        demande = {"id": f"v-{maintenant:%Y%m%d-%H%M%S-%f}", "pc": self.pc, "le": maintenant.isoformat(), "action": telecommande.ANNULER,
+                   "demande": ident, "mots": "Bouton « Annuler »"}
+        try:
+            suite = self._annuler(demande)
+        except ERREURS as e:
+            self.montrer_bande(f"Pas annulé : {e}", [("Tout ce que Claude a fait", self.ouvrir_liste)], ORANGE, FOND_ORANGE)
+            return
+        self._essayer(lambda: telecommande.noter(demande, self.pc, FAITE, "", suite["changements"], None, ident))
+
+    def ouvrir_liste(self) -> None:
+        if self.liste:
+            self.liste.fenetre.destroy()
+        self.liste = Liste(self)
+
+    # ------------------------------------------------------------ le cadenas : V valide
+
+    def _bandeau(self, page: str) -> bandeau_verification.Bandeau | None:
+        """Le badge et le bouton de la page affichée, retrouvés par le nom que son contrat donne à la page."""
+        f = self.f
+        detail = {"employes": f.employes.employe, "salaires/employes": f.salaires.bruts.employe,
+                  "salaires/assurances": f.salaires.assurances.cle, "banques": f.banques._compte()}.get(page) or ""
+        nom = CONTRATS[page].page.format(annee=vue_chaine.page_affichee(f, CONTRATS[page].onglet)[1], detail=detail)
+        return next((b for b in f.bandeaux if b.nom == nom and b.cadre.winfo_manager()), None)
+
+    def _demander_cadenas(self, demande: dict) -> None:
+        """Ouvre la page et pose la question à V. Rien n'est verrouillé ici."""
+        fermer = demande["action"] == telecommande.VERROUILLER
+        if demande["page"] in SANS_BANDEAU:
+            raise Refus("Le cadenas de cette page ne passe pas encore par la télécommande : V clique dans la page.")
+        if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
+            raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
+        self.aller(demande)
+        c = self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_la_page(demande["page"])
+        if c is None:
+            raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
+        if c.verifiee() == fermer:
+            raise Refus(f"{c.titre} est déjà {'verrouillée' if fermer else 'déverrouillée'}.")
+        if raison := c.empeche():
+            raise Refus(f"Le bouton du cadenas est gris : {raison}")
+        verbe = "Verrouiller" if fermer else "Déverrouiller"
+        alertes = c.alertes if fermer else []
+        texte = f"{verbe} {c.titre} ?" + (f" {len(alertes)} point(s) à vérifier : {' '.join(alertes[:5])}" if alertes else "")   # valeur fixe : comme la question du bouton
+        self.question = {"demande": demande, "cadenas": c, "fermer": fermer, "lieu": self._lieu_exact(), "depuis": datetime.now().astimezone()}
+        self.montrer_bande(texte, [(verbe, self._valider), ("Non", self._refuser)])
+        self._repondre(demande, ATTENTE, "La question est posée à V dans le programme.")
+
+    def _lieu_exact(self) -> tuple:
+        """La page affichée, avec le mois choisi dans le relevé bancaire."""
+        return navigation.lieu(self.f), self.f.banques.mois_choisi
+
+    def _cadenas_de_la_page(self, page: str) -> Cadenas | None:
+        b = self._bandeau(page)
+        if b is None:
+            return None
+        nom = b.nom
+        return Cadenas(b.titre, (b.affiche or {}).get("alertes") or [], verifiee=lambda: verification.etat(nom).verifiee,
+                       empeche=lambda: "la page a changé." if b.nom != nom else (b.lbl_raison.cget("text") or "la page a changé.") if b.btn_action.instate(["disabled"]) else "",
+                       agir=lambda: b._agir(deja_demande=True))
+
+    def _cadenas_du_mois(self, fermer: bool) -> Cadenas | None:
+        """Le bouton du relevé bancaire : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois."""
+        o = self.f.banques
+        m = o._mois()
+        if m is None:
+            return None
+        compte, annee, n, nom_mois = o._compte(), o._annee(), m["mois"], releve.MOIS[m["mois"] - 1].lower()
+        titre = f"{compte} {'jusqu\'à ' if fermer else ''}{nom_mois} {annee}"
+        bouton = o.btn_verrouiller if fermer else o.btn_ouvrir_mois
+        return Cadenas(titre, [], verifiee=lambda: verification.etat(releve.page(compte, annee, n)).verifiee,
+                       empeche=lambda: (o.lbl_empeche.cget("text") or "la page a changé.") if bouton.instate(["disabled"]) else "",
+                       agir=o._verrouiller if fermer else o._deverrouiller)
+
+    def _valider(self) -> None:
+        """Le clic de V. La page doit être celle de la question, et son bouton doit être permis."""
+        q, c = self.question, self.question["cadenas"]
+        self.question = None
+        self.cacher()
+        if self._lieu_exact() != q["lieu"]:
+            self._finir(q["demande"], ABANDONNEE, "V est allé sur une autre page.")
+            return
+        raison = "la page a changé." if c.verifiee() == q["fermer"] else c.empeche()
+        if raison:
+            self.montrer_bande(f"Rien n'a changé : {raison}", [], ORANGE, FOND_ORANGE)
+            self._finir(q["demande"], REFUSEE, f"Rien n'a changé : {raison}")
+            return
+        c.agir()
+        if c.verifiee() != q["fermer"]:
+            self._finir(q["demande"], REFUSEE, "Le programme a refusé : la raison est affichée à V.")
+            return
+        etats = ("déverrouillée", "verrouillée") if q["fermer"] else ("verrouillée", "déverrouillée")
+        self._finir(q["demande"], FAITE, "V a validé dans le programme.", [{"quoi": c.titre, "avant": etats[0], "apres": etats[1]}])
+
+    def _refuser(self) -> None:
+        q, self.question = self.question, None
+        self.cacher()
+        self._finir(q["demande"], REFUSEE, "V a répondu non.")
+
+    def _abandonner_question(self, raison: str) -> None:
+        q, self.question = self.question, None
+        self.cacher()
+        self._finir(q["demande"], ABANDONNEE, raison)
+
+    # ------------------------------------------------------------ la bande
+
+    def montrer_bande(self, texte: str, boutons: list, encre: str = BLEU, fond: str = FOND_BLEU) -> None:
+        for b in self.boutons:
+            b.destroy()
+        for w in (self.bande, self.lbl, self.cadre_boutons):
+            w.configure(background=fond)
+        self.bande.configure(highlightbackground=encre)
+        self.lbl.configure(text=texte, foreground=encre)
+        self.boutons = [tk.Button(self.cadre_boutons, text=t, command=c, font=("Segoe UI", 10), background="#ffffff", relief="solid", borderwidth=1,
+                                  cursor="hand2") for t, c in boutons]
+        for b in self.boutons:
+            b.pack(side="left", padx=px(4))
+        self.bande.pack(fill="x", pady=(0, 2), before=self.place)
+        self.lieu_bande = navigation.lieu(self.f)
+
+    def cacher(self) -> None:
+        self.bande.pack_forget()
+        self.lieu_bande = None
+
+
+def textes(widget) -> list[str]:
+    """Tout ce qui se lit à l'écran, de haut en bas dans l'ordre de construction. Les petites fenêtres ne sont pas lues."""
+    trouves = []
+    for w in widget.winfo_children():
+        if isinstance(w, tk.Toplevel) or not w.winfo_viewable():
+            continue
+        if isinstance(w, ttk.Treeview):
+            trouves.append(" | ".join(w.heading(c, "text") for c in w["columns"]))
+            trouves += [" | ".join(str(v) for v in (w.item(i, "text"), *w.item(i, "values")) if v != "") for i in w.get_children()]
+        elif isinstance(w, (tk.Entry, ttk.Entry)):   # les menus aussi
+            trouves.append(w.get())
+        elif isinstance(w, tk.Text):
+            trouves += w.get("1.0", "end").splitlines()
+        elif isinstance(w, (tk.Label, ttk.Label, tk.Button, ttk.Button, tk.Menubutton)):
+            trouves.append(str(w.cget("text")))
+        trouves += textes(w)
+    return trouves
+
+
+class Liste:
+    """« Tout ce que Claude a fait », la plus récente en haut."""
+
+    def __init__(self, pilote: Pilote) -> None:
+        self.p = pilote
+        self.fenetre = tk.Toplevel(pilote.f.tk)
+        self.fenetre.title("Tout ce que Claude a fait")
+        self.fenetre.geometry(taille(self.fenetre, 1100, 520))
+        self.fenetre.bind("<Destroy>", lambda e: self._fermee() if e.widget is self.fenetre else None)
+        corps = ttk.Frame(self.fenetre, padding=12)
+        corps.pack(fill="both", expand=True)
+        bas = ttk.Frame(corps)
+        bas.pack(side="bottom", fill="x", pady=(8, 0))
+        self.btn_annuler = ttk.Button(bas, text="Annuler ce changement", command=self._annuler, state="disabled")
+        self.btn_annuler.pack(side="left")
+        ttk.Button(bas, text="Fermer", command=self.fenetre.destroy).pack(side="right")
+        self.lbl = ttk.Label(corps, text="", wraplength=px(1040), justify="left")
+        self.lbl.pack(side="bottom", anchor="w", pady=(8, 0))
+        self.arbre = onglet_etapes.tableau(corps, 14)
+        onglet_etapes.colonnes(self.arbre, [("Quand", "texte"), ("Ta demande", "texte"), ("Ce qui a changé", "texte"), ("Résultat", "texte")],
+                               largeurs={0: 130, 1: 280, 2: 520, 3: 110})
+        self.journal = {str(i): x for i, x in enumerate(telecommande.lire_journal())}
+        for i, x in self.journal.items():
+            self.arbre.insert("", "end", iid=i, values=[f"{datetime.fromisoformat(x['le']):%d.%m.%Y %H:%M}", x["demande"].get("mots", ""),
+                                                        " ; ".join(saisie_employe.dire(c) for c in x["changements"]), x["etat"]])
+        self.arbre.bind("<<TreeviewSelect>>", lambda _e: self._choisir())
+        tableaux.regler(self.arbre)
+
+    def _fermee(self) -> None:
+        if self.p.liste is self:
+            self.p.liste = None
+
+    def _choisi(self) -> dict | None:
+        choix = self.arbre.selection()
+        return self.journal[choix[0]] if choix else None
+
+    def _choisir(self) -> None:
+        x = self._choisi()
+        if x:
+            self.lbl.configure(text="\n".join([*(saisie_employe.dire(c) for c in x["changements"]), *([x["message"]] if x["message"] else [])]))
+            self.btn_annuler.state(["!disabled" if telecommande.annulable(x["id"]) else "disabled"])
+
+    def _annuler(self) -> None:
+        x = self._choisi()
+        self.fenetre.destroy()
+        self.p._annuler_par_v(x["id"])

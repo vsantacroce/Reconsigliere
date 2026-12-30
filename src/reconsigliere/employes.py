@@ -95,27 +95,35 @@ def lire(employe: str) -> dict:
     `choix` : {« 2026-03 » : début du contrat que V a choisi pour ce mois}. Un fichier d'avant la version 0.26.0 n'a ni choix ni vacances."""
     f = chemin(employe)
     try:
-        lu = json.loads(nuage.reessayer(lambda: nuage.lire_texte(f)))
-        donnees = {"nom": str(lu["nom"]), **{s: [dict(x) for x in lu[s]] for s in SECTIONS}, "choix": dict(lu.get("choix") or {})}
-        for x in donnees["contrats"]:
-            x.setdefault("vacances", None)
-        for s, section in SECTIONS.items():
-            for ligne in donnees[s]:
-                for c in section.colonnes:
-                    if ligne[c.champ] is None:
-                        if not c.vide:
-                            raise ValueError(f"{c.titre} manque")
-                    elif c.genre == "date":
-                        date.fromisoformat(ligne[c.champ])
-                    elif c.genre in ("chf", "taux", "semaines"):
-                        ligne[c.champ] = float(ligne[c.champ])
-        for mois in donnees["choix"]:
-            date.fromisoformat(f"{mois}-01")
-        if not set(donnees["choix"].values()) <= {x["debut"] for x in donnees["contrats"]}:
-            raise ValueError("un mois est rattaché à un contrat qui n'existe pas")
-        return donnees
+        return _lue(brute(employe))
     except (OSError, ValueError, KeyError, TypeError) as e:
         raise FormatInconnu(f"{f.name} est illisible : {e}. OneDrive n'a peut-être pas fini de copier.") from e
+
+
+def brute(employe: str) -> dict:
+    """La fiche telle qu'elle est écrite dans le fichier, pour la remettre à l'identique."""
+    return json.loads(nuage.reessayer(lambda: nuage.lire_texte(chemin(employe))))
+
+
+def _lue(lu: dict) -> dict:
+    donnees = {"nom": str(lu["nom"]), **{s: [dict(x) for x in lu[s]] for s in SECTIONS}, "choix": dict(lu.get("choix") or {})}
+    for x in donnees["contrats"]:
+        x.setdefault("vacances", None)
+    for s, section in SECTIONS.items():
+        for ligne in donnees[s]:
+            for c in section.colonnes:
+                if ligne[c.champ] is None:
+                    if not c.vide:
+                        raise ValueError(f"{c.titre} manque")
+                elif c.genre == "date":
+                    date.fromisoformat(ligne[c.champ])
+                elif c.genre in ("chf", "taux", "semaines"):
+                    ligne[c.champ] = float(ligne[c.champ])
+    for mois in donnees["choix"]:
+        date.fromisoformat(f"{mois}-01")
+    if not set(donnees["choix"].values()) <= {x["debut"] for x in donnees["contrats"]}:
+        raise ValueError("un mois est rattaché à un contrat qui n'existe pas")
+    return donnees
 
 
 def _ecrire(employe: str, donnees: dict) -> None:
@@ -435,12 +443,24 @@ def enregistrer(employe: str, annee: int, sections: dict) -> None:
     """Remplace ce que montre la page de l'année ; le reste ne bouge pas. Refusé si une année vérifiée changerait, celle-ci ou une autre.
     `sections` : les lignes de chaque section et, si V en a changé, « choix » (voir `choix_de`)."""
     avant = lire(employe)
-    apres = _fusionner(avant, annee, sections)
+    _remplacer(employe, avant, _fusionner(avant, annee, sections), f"Modification depuis la page {annee}")
+
+
+def remettre(employe: str, avant: dict, apres: dict) -> None:
+    """Annule une modification : remet `avant` (voir `brute`), seulement si l'employé est encore tel que la modification l'a laissé (`apres`)."""
+    actuel = lire(employe)
+    if actuel != apres:
+        raise SaisieInvalide(f"{actuel['nom']} a encore changé depuis : annuler effacerait aussi ce changement.")
+    _remplacer(employe, actuel, _lue(avant), "Annulation d'une modification", avant)
+
+
+def _remplacer(employe: str, avant: dict, apres: dict, demande: str, brut: dict | None = None) -> None:
+    """Écrit `apres`, ou `brut` si la forme d'origine est connue. Refusé si une année vérifiée changerait."""
     for p in verification.pages(f"{ONGLET}/{employe}"):
         a = int(p.rsplit("/", 1)[1])
         if contenu(employe, avant, a) != contenu(employe, apres, a):
-            verification.exiger_modifiable(p, f"Modification depuis la page {annee}", titre(avant["nom"], a))
-    _ecrire(employe, apres)
+            verification.exiger_modifiable(p, demande, titre(avant["nom"], a))
+    _ecrire(employe, brut or apres)
 
 
 # ------------------------------------------------------------ PDF du contrat

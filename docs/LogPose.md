@@ -11,6 +11,8 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 | ID | Date | Étape |
 |---|---|---|
+| LP-0057 | 30.12.2026 | La télécommande et le nom de l'employé en haut |
+| LP-0056 | 30.12.2026 | La version 0.32.0 est en service |
 | LP-0055 | 28.12.2026 | La page Relevé bancaire est construite |
 | LP-0054 | 28.12.2026 | Le relevé bancaire verrouillé mois par mois |
 | LP-0053 | 28.12.2026 | Le relevé bancaire 2026 en francs |
@@ -66,6 +68,26 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 | LP-0003 | 26.11.2026 | Installé une fois, mis à jour tout seul |
 | LP-0002 | 26.11.2026 | Le nom Reconsigliere et le dépôt GitHub |
 | LP-0001 | 26.11.2026 | Le programme s'ouvre dans une fenêtre |
+
+## LP-0057 — La télécommande et le nom de l'employé en haut · 30.12.2026
+
+- **Type** : demande + décision + commit
+- **Ce qu'on a fait** : V écrit dans la discussion et Claude agit dans le programme ouvert, par des fichiers. Première livraison (0.33.0, D110 à D113) : nom de l'employé en haut, afficher et lire toutes les pages, modifier Données de l'employé avec « Annuler » et une trace, cadenas après le clic de V, aussi pour les mois du Relevé bancaire. Aucun contrat d'onglet ne change.
+- **Pourquoi** : Demande de V, LP-0044, élargie aux modifications. V ne veut pas que Claude prenne possession de son PC.
+- **Dans quel but** : Voir tout de suite dans le programme ce qui est demandé dans la discussion, et savoir de quel employé on parle.
+- **Preuves** : Essais dans `tests/test_telecommande.py` et `tests/test_fenetre_pilote.py`. Premier essai sous Windows, sur une copie des données : 1,2 à 2,1 secondes entre la demande et l'écran.
+- **Non vérifié / reste à faire** : Pas encore essayé avec le dossier OneDrive réel. Aperçu sur le PC de V, puis son accord pour installer. Ensuite Banques et Assurances, puis les autres onglets.
+- **Décisions de V** : « Je peux verrouiller, moi. Mais si je te demande explicitement (tu dois me demander et je dois valider), alors tu peux aussi verrouiller. »
+
+## LP-0056 — La version 0.32.0 est en service · 30.12.2026
+
+- **Type** : fusion + mise en service
+- **Ce qu'on a fait** : Installation, en une seule fois, du verrou de l'impôt à la source sans attendre les employés (LP-0048), du détail en cliquant sur un chiffre (LP-0049), de l'onglet Contrôle canton (LP-0050, LP-0052), des relevés Excel avec débit et crédit (LP-0053) et de la page Relevé bancaire (LP-0054, LP-0055).
+- **Pourquoi** : V a accepté l'installation après l'aperçu sur son PC.
+- **Dans quel but** : Verrouiller les mois complets des relevés, puis travailler sur des chiffres qui ne bougent plus.
+- **Preuves** : [demande 39](https://github.com/vsantacroce/reconsigliere/pull/39), commit 2a224e3, qui contient les demandes 35, 36 et 38. Tests et documentation verts sur la branche principale. Copie datée des validations faite avant ; après l'installation, 146 fichiers de données sur 146 identiques à la copie et la page validée toujours verte.
+- **Non vérifié / reste à faire** : La page Relevé bancaire n'a pas été affichée dans le programme installé, seulement dans l'aperçu. Aucun mois n'est verrouillé : V le fait dans la fenêtre.
+- **Décisions de V** : « Oui, installer. »
 
 ## LP-0055 — La page Relevé bancaire est construite · 28.12.2026
 
@@ -570,26 +592,22 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 
 # Demandes de V encore ouvertes
 
-État au 28.12.2026. Cette liste est mise à jour avec chaque entrée.
+État au 30.12.2026. Cette liste est mise à jour avec chaque entrée.
 
 **V doit répondre**
 
 1. Certificat des validations : conception à accepter (LP-0042).
-2. Page affichée en direct et nom de l'employé en haut : conception à accepter (LP-0044).
+2. Télécommande et nom de l'employé en haut : aperçu à regarder sur son PC, puis accord pour installer (LP-0044, LP-0057).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
 
-**Construit, pas encore installé**
+**À faire par V dans la fenêtre**
 
-4. Impôt à la source se verrouille sans attendre les employés, 0.28.5 (LP-0048).
-5. Détail en cliquant sur un chiffre, 0.29.0 (LP-0049).
-6. Contrôle entre les contrats et la fiche du canton, 0.30.0 (LP-0050, LP-0052).
-7. Relevé Excel avec débit et crédit, noms complétés, 0.31.0 (LP-0053).
-- Relevé bancaire verrouillé mois par mois, 0.32.0 (LP-0054, LP-0055).
+4. Verrouiller les mois complets des relevés, dont ZKB en francs de janvier à novembre 2026 (LP-0054, LP-0056).
 
 **Il manque un document ou une saisie**
 
-8. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
-9. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
-10. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
+5. Assurances : perte de gain 2025 et 2026, LPP 2026, PDF de la LPP 2025. Sans elles, 6. Calcul reste vide (LP-0024, LP-0037).
+6. Relevés bancaires de 2026 : le compte ZKB en francs est déposé, il manque son CSV depuis avril pour les noms, et les autres comptes (LP-0015, LP-0020, LP-0053).
+7. Export complet du plan comptable et du grand livre avec les partenaires (LP-0004).
 
 **Points sur des données réelles** : LP-0013, LP-0019, LP-0022, LP-0031, LP-0039, LP-0043 et LP-0045, dans le journal privé.
