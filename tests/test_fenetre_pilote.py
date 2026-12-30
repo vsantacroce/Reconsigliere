@@ -167,11 +167,12 @@ class Modifier(Cas):
         self.assertEqual((x["etat"], x["demande"]["mots"], len(x["changements"])), ("faite", "change-le", 1))
 
     def test_une_case_plus_bas_dans_la_page_devient_visible(self):
-        self.f.tk.geometry("1200x700")
+        self.f.tk.geometry("1440x800")   # plus petite, la liste n'a plus de hauteur avec certaines polices
         self.changer({"faire": "ajouter", "section": "primes", "valeurs": {"mois": "11.2025", "montant": "1000"}})
         self.f.tk.update()
         case, toile = self.e.entrees["primes", 0, "montant"], self.e.grille_mois.master.master
-        self.assertTrue(toile.winfo_rooty() <= case.winfo_rooty() < toile.winfo_rooty() + toile.winfo_height())
+        haut, bas = toile.winfo_rooty(), toile.winfo_rooty() + toile.winfo_height()
+        self.assertTrue(haut <= case.winfo_rooty() < bas, f"case à {case.winfo_rooty()}, page visible de {haut} à {bas}, défilée à {toile.yview()}")
 
     def test_annuler_remet_la_valeur_d_avant(self):
         self.salaire()
