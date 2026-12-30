@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import assurances_fictives  # noqa: E402
 import banques_fictives  # noqa: E402
+import fiches_odoo_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 import releves_fictifs  # noqa: E402
 from employes_fictifs import ajouter, contrat, verifier  # noqa: E402
@@ -108,6 +109,12 @@ class TestSalaires(Preuves):
             f = self.paie(facteur=1.1)
             self.cellule(f, "ANNEE", "Durand Alice", 49, 1234.0)
             salaires.lire_documents(2025)
+
+    @preuve("ext/fiches_odoo", "salaires/odoo")
+    def test_les_fiches_odoo(self):
+        fiches_odoo_fictives.deposer("Durand Alice", 2025, 1)
+        with self.change():
+            fiches_odoo_fictives.deposer("Durand Alice", 2025, 2)
 
     @preuve("ext/paie", "salaires/payes")
     def test_virement_du_classeur_de_paie(self):

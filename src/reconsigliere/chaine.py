@@ -171,7 +171,7 @@ def pages_du_jour(cle: str, annee: int | None) -> dict[str, dict | None]:
         dossiers = [config.DOSSIER_EMPLOYES, *(config.DOSSIER_VERIFICATIONS / v for v in ("employes", "salaires/employes"))]
         return _relire(cle, annee, dossiers, lambda: _lire_bruts(annee))
     if c.groupe == "salaires":   # une vérification d'une page avant elle change aussi les chiffres
-        dossiers = [r / "08_salaires", r / "09_banques", config.DOSSIER_ASSURANCES, config.DOSSIER_EMPLOYES, config.DOSSIER_IMPOT_SOURCE,
+        dossiers = [r / "08_salaires", r / "09_banques", config.DOSSIER_ASSURANCES, config.DOSSIER_EMPLOYES, config.DOSSIER_IMPOT_SOURCE, config.DOSSIER_FICHES_ODOO,
                     *(config.DOSSIER_VERIFICATIONS / v for v in ("assurances", "employes", "banques", "impot_source", "salaires/employes"))]
         contenu = _relire("salaires", annee, dossiers, lambda: _lire_salaires(annee))[cle]
     elif c.groupe == "documents":

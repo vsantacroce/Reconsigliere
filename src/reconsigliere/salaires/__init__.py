@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import config, employes
-from . import calcul, copie, etapes, export_etapes, fiche, lecture_etapes, lecture_paie, lectures, paiements, reconciliation
+from . import calcul, copie, etapes, export_etapes, fiche, fiches_odoo, lecture_etapes, lecture_paie, lectures, paiements, reconciliation
 from .fiche import FichierOuvert  # noqa: F401 - réexporté pour la fenêtre
 from .lecture_paie import FormatInconnu  # noqa: F401 - réexporté pour la fenêtre
 from ..verification import PageVerrouillee  # noqa: F401 - réexporté pour la fenêtre
@@ -22,8 +22,8 @@ class ClasseurAbsent(Exception):
 
 
 def lecture_calculee(annee: int) -> dict | None:
-    """La dernière lecture, avec le calcul refait si les pages dont il a besoin sont remplies."""
-    return calcul.appliquer(annee, lectures.derniere(annee))
+    """La dernière lecture, avec le calcul refait si les pages dont il a besoin sont remplies, et les fiches Odoo déposées en PDF."""
+    return fiches_odoo.appliquer(annee, calcul.appliquer(annee, lectures.derniere(annee)))
 
 
 def lire_classeur(annee: int, lu_etapes: dict | None = None) -> dict:
@@ -68,7 +68,7 @@ def lire_documents(annee: int) -> dict:
 def exporter_etapes(annee: int) -> Path:
     """Écrit l'Excel des cinq étapes : la copie des pages vérifiées, la dernière lecture pour les autres."""
     verifiees = copie.verifiees(annee)
-    if lectures.derniere(annee) is None and not verifiees:
+    if lecture_calculee(annee) is None and not verifiees:
         lire_documents(annee)
     return export_etapes.ecrire(annee, lecture_calculee(annee), fiches(annee), lectures.historique(annee), verifiees)
 
@@ -124,6 +124,7 @@ def exercices_disponibles() -> list[int]:
                     annees.add(a)
     if fiches_lues:
         annees.add(max(fiches_lues) + 1)
+    annees |= fiches_odoo.annees()
     try:   # les salaires viennent des contrats : leurs années se voient sans classeur de paie
         annees |= set(employes.annees() if employes.liste() else [])
     except employes.FormatInconnu:   # la page 1. Employés le dit

@@ -19,6 +19,7 @@ except Exception:  # noqa: BLE001 - tkinter absent ou pas d'écran
 
 import openpyxl  # noqa: E402
 import assurances_fictives  # noqa: E402
+import fiches_odoo_fictives  # noqa: E402
 import paie_fictive  # noqa: E402
 from employes_fictifs import ajouter, contrat  # noqa: E402
 from reconsigliere import chaine, config, installation, presence, salaires, verification  # noqa: E402
@@ -85,6 +86,27 @@ class TestOngletSalaires(unittest.TestCase):
         self.assertFalse(vue.page_liste.winfo_manager())
         net = next(v for v in self.valeurs(vue.arbre_detail) if v[0].startswith("Salaire NET"))
         self.assertEqual((net[1], net[4], net[13]), ("", "4'885.50", "9'771.00"))
+
+    def test_une_fiche_odoo_a_cote_de_ses_montants(self):
+        fiches_odoo_fictives.deposer("Durand Alice", 2025, 1)
+        fiches_odoo_fictives.deposer("Durand Alice", 2025, 1, "_2", brut=1000.0, avs=-53.0)
+        self.lire()
+        self.o.v_page.set("odoo")
+        self.o._montrer()
+        vue = self.o.etapes["odoo"]
+        vue.montrer_detail("Durand Alice")
+        self.assertEqual([b.instate(["!disabled"]) for b in vue.boutons], [True] + [False] * 11)
+        vue.montrer_mois(0)
+        self.tk.update()
+        self.assertEqual(self.valeurs(vue.arbre_fiche)[-1], ("Salaire net", "4'735.00"))
+        self.assertEqual(vue.apercu.chemin.name, "2025-01.pdf")
+        self.assertFalse(vue.arbre_detail.master.winfo_manager())
+        vue._autre()
+        self.assertEqual((vue.apercu.chemin.name, self.valeurs(vue.arbre_fiche)[-1][1]), ("2025-01_2.pdf", "947.00"))
+        vue.montrer_mois()
+        self.assertTrue(vue.arbre_detail.master.winfo_manager())
+        vue.montrer_detail("Meier Bruno")   # sans fiche : ses chiffres viennent de l'Excel de paie
+        self.assertFalse(vue.barre_mois.winfo_manager())
 
     def test_revenir_a_tous_les_employes(self):
         self.lire()

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
@@ -34,8 +35,18 @@ def dessiner(chemin: Path, numero: int, largeur: int) -> tuple[bytes, int]:
         document.close()
 
 
+def _haut_du_texte(ppm: bytes) -> float:
+    """La place de la première ligne écrite, en part de la hauteur : 0 en haut de la page, 0 aussi pour une page blanche."""
+    entete, pixels = ppm.split(b"\n", 1)
+    encre = re.search(rb"[\x00-\xc8]", pixels)
+    largeur, hauteur = (int(x) for x in entete.split()[1:3])
+    return encre.start() // (3 * largeur) / hauteur if encre else 0.0
+
+
 class ApercuPdf:
-    def __init__(self, parent) -> None:
+    def __init__(self, parent, sans_marge: bool = False) -> None:
+        """`sans_marge` : la page s'ouvre sur sa première ligne écrite, pas sur le blanc du haut."""
+        self.sans_marge = sans_marge
         self.chemin: Path | None = None
         self.numero, self.pages, self.zoom = 0, 0, 0
         self.image: tk.PhotoImage | None = None
@@ -109,6 +120,8 @@ class ApercuPdf:
             self.toile.create_image(4, 4, image=self.image, anchor="nw")
             self.toile.configure(scrollregion=(0, 0, self.image.width() + 8, self.image.height() + 8))
             self.lbl_page.configure(text=f"Page {self.numero + 1} sur {self.pages}")
+            if self.sans_marge:
+                self.toile.yview_moveto(max(_haut_du_texte(ppm) - 0.02, 0))   # valeur fixe : un peu de blanc au-dessus de la première ligne
         else:
             largeur = max(self.toile.winfo_width(), 300)
             self.toile.create_text(largeur // 2, 60, text=message, width=largeur - 40, justify="center", fill="#475467")

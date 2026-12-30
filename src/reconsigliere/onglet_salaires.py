@@ -13,7 +13,7 @@ from tkinter import StringVar, filedialog, messagebox, ttk
 
 from .affichage import px
 from . import (annee_choisie, bandeau_verification, chaine, config, contrats, copies, employes, installation, ligne_chaine, onglet_assurances, onglet_bruts,
-               onglet_etapes, onglet_impot_source, salaires, tableaux)
+               onglet_etapes, onglet_fiches, onglet_impot_source, salaires, tableaux)
 from .salaires import bruts, copie, etapes, fiche, lectures, reconciliation
 
 TITRE = "Salaires"
@@ -24,8 +24,7 @@ PAGES = [(cle, {ASSURANCES: "2. Assurances", IMPOT: "3. Impôt à la source"}.ge
     "employes", ASSURANCES, IMPOT, "odoo", "payes", "calcul", "reconciliation", "points", "historique", "fiduciaire")]
 PAGES_PAR_LIGNE = 5
 EXCEL = "Excel de paie"   # la page n'a rien pour cette ligne : le chiffre vient du classeur
-SOURCES = {"payes": "Ouvrir la fiche", "odoo": "Ouvrir le classeur de paie",
-           "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
+SOURCES = {"payes": "Ouvrir la fiche", "calcul": "Ouvrir le classeur de paie", "reconciliation": "Ouvrir l'Excel des étapes"}
 AIDE = ("Dépose ton classeur de paie (forme du classeur 2025) dans entrees › 08_salaires, puis clique sur "
         "« Lire les documents ».")
 COLONNES = [("employe", "Employé", 220), ("du", "Dû", 110), ("paye", "Payé dans l'année", 120),
@@ -94,7 +93,9 @@ class OngletSalaires:
         for cle, parent_etape in parents.items():
             cadre = ttk.Frame(parent_etape)
             cadre.pack(fill="both", expand=True, pady=(0, 10))
-            self.etapes[cle] = onglet_etapes.VueEtape(cadre, lambda c=cle: self._ouvrir_source(c), SOURCES[cle])
+            ouvrir = lambda c=cle: self._ouvrir_source(c)  # noqa: E731
+            self.etapes[cle] = (onglet_fiches.VueFiches(cadre, ouvrir, installation.ouvrir) if cle == "odoo" else
+                                onglet_etapes.VueEtape(cadre, ouvrir, SOURCES[cle]))
         cadre = fenetre._section(parents["reconciliation"], "Frais, années précédentes, bonus et organismes", extensible=True)
         self.arbre_autres = onglet_etapes.tableau(cadre, 14)
         onglet_etapes.colonnes(self.arbre_autres, [("Rubrique", "texte"), ("Dû", "chf"), ("Payé", "chf"), ("Écart", "chf"),
@@ -444,11 +445,14 @@ class OngletSalaires:
         installation.ouvrir(chemin)
 
     def _ouvrir_source(self, cle: str) -> None:
-        """Fiches Odoo et calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
+        """Fiches Odoo : leur dossier ; calcul : le classeur de paie ; payé : la fiche (virements et corrections) ; réconciliation : l'Excel."""
         annee = self._exige()
         if annee is None:
             return
-        if cle == "payes" and fiche.chemin_fiche(annee).exists():
+        if cle == "odoo":
+            dossier = config.DOSSIER_FICHES_ODOO / str(annee)
+            self.f._ouvrir(dossier if dossier.is_dir() else config.DOSSIER_FICHES_ODOO)
+        elif cle == "payes" and fiche.chemin_fiche(annee).exists():
             installation.ouvrir(fiche.chemin_fiche(annee))
         elif cle == "reconciliation":
             self._exporter_etapes()

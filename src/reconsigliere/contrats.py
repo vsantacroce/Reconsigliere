@@ -60,6 +60,7 @@ _LISTE = [
     # ------------------------------------------------------------ ce qui vient de l'extérieur
     _ext("paie", "Classeur de paie", ("entrees/08_salaires",), "Employés, bruts, LPP, impôt, taux", "Virements aux employés",
          "Fiches de paie Odoo", "Net définitif et charges", "Notes de frais", "Contrôles du classeur"),
+    _ext("fiches_odoo", "Fiches de salaire Odoo (PDF)", ("entrees/14_fiches_odoo",), "Montants de chaque fiche, par employé et par mois"),
     _ext("fiche", "Tes corrections de la fiche de salaires", ("entrees/08_salaires",), "Année et part de salaire d'un virement",
          "Net dû corrigé, bonus, points"),
     _ext("polices", "Polices et notices des assurances", ("entrees/12_assurances",), "Taux, plafonds et montants LPP"),
@@ -90,7 +91,8 @@ _LISTE = [
              Entree("employes", "Salaire brut, allocations et primes dus par mois", comparaison=True),
              Entree("employes", "Mois soumis à l'impôt à la source", comparaison=True)), groupe="impot_source", onglet="salaires",
             page="impot_source/{annee}", dossiers=("entrees/10_impot_source",)),
-    _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/paie", "Fiches de paie Odoo")),
+    _salaires("odoo", "4. Fiches Odoo", ("Net Odoo",), Entree("ext/fiches_odoo", "Montants de chaque fiche, par employé et par mois"),
+              Entree("ext/paie", "Fiches de paie Odoo")),   # l'Excel compare, et ne sert que pour un employé sans aucune fiche
     _salaires("payes", "5. Payé par la banque", ("Payé par employé",), Entree("banques", "Transactions avec partenaire, catégorie, employé et mois"),
               Entree("ext/paie", "Virements aux employés"),
               Entree("ext/fiche", "Année et part de salaire d'un virement")),
@@ -180,7 +182,7 @@ MODULES = {
     **dict.fromkeys(("employes", "onglet_employes", "saisie_employe"), "employes"),
     **dict.fromkeys(("controle_canton", "onglet_controle"), "controle_canton"),
     **dict.fromkeys(("impot_source", "onglet_impot_source"), "impot_source"),
-    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_salaires", "salaires"), "salaires"),
+    **dict.fromkeys(("assurances", "onglet_assurances", "onglet_bruts", "onglet_fiches", "onglet_salaires", "salaires"), "salaires"),
     **dict.fromkeys(("exercices", "onglets_societe", "societe"), "societe"),
 }
 # Un module utilisé par une autre partie sans qu'aucun chiffre ne passe : (qui utilise, ce qui est utilisé) → pourquoi.

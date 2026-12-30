@@ -7,115 +7,117 @@ Pour chaque onglet et sous-onglet : ce qui entre, d'où ça vient, ce qui sort e
 ```mermaid
 flowchart LR
   c0(["Classeur de paie"])
-  c1(["Tes corrections de la fiche de salaires"])
-  c2(["Polices et notices des assurances"])
-  c3(["Tableau de l'impôt à la source"])
-  c4(["Contrats de travail et situation de l'employé"])
-  c5(["Relevés de la banque"])
-  c6(["Tes corrections dictées"])
-  c7(["Transactions à réconcilier"])
-  c8(["Factures et reçus"])
-  c9(["Pièces déjà comptabilisées"])
-  c10(["Mes corrections"])
-  c11(["Documents comptables"])
-  c12(["Classeur des brevets"])
-  c13(["Classeur de la société"])
-  c14(["Tes demandes de modification"])
-  c15["Salaires 1. Employés"]
-  c16["Salaires 2. Assurances"]
-  c17["Salaires 3. Impôt à la source"]
-  c18["Salaires 4. Fiches Odoo"]
-  c19["Salaires 5. Payé par la banque"]
-  c20["Salaires 6. Calcul"]
-  c21["Salaires 7. Réconciliation"]
-  c22["Salaires À vérifier"]
-  c23["Salaires Historique"]
-  c24["Salaires Excel fiduciaire"]
-  c25["Banques : Relevé bancaire"]
-  c26["Banques : Travail"]
-  c27["Données de l'employé"]
-  c28["Contrôle canton"]
-  c29["Documents : vue d'ensemble"]
-  c30["Documents : plan comptable"]
-  c31["Documents : bilan"]
-  c32["Documents : compte de résultat"]
-  c33["Documents : grand livre"]
-  c34["Documents : annexe"]
-  c35["Documents : autres pages"]
-  c36["Brevets"]
-  c37["Projets"]
-  c38["Revenus"]
-  c39["Plan comptable"]
-  c40["Partenaires"]
-  c41["Année comptable"]
-  c42["Réconciliation"]
-  c43["Apprentissage"]
-  c27 --> c15
-  c2 --> c16
-  c0 --> c16
+  c1(["Fiches de salaire Odoo (PDF)"])
+  c2(["Tes corrections de la fiche de salaires"])
+  c3(["Polices et notices des assurances"])
+  c4(["Tableau de l'impôt à la source"])
+  c5(["Contrats de travail et situation de l'employé"])
+  c6(["Relevés de la banque"])
+  c7(["Tes corrections dictées"])
+  c8(["Transactions à réconcilier"])
+  c9(["Factures et reçus"])
+  c10(["Pièces déjà comptabilisées"])
+  c11(["Mes corrections"])
+  c12(["Documents comptables"])
+  c13(["Classeur des brevets"])
+  c14(["Classeur de la société"])
+  c15(["Tes demandes de modification"])
+  c16["Salaires 1. Employés"]
+  c17["Salaires 2. Assurances"]
+  c18["Salaires 3. Impôt à la source"]
+  c19["Salaires 4. Fiches Odoo"]
+  c20["Salaires 5. Payé par la banque"]
+  c21["Salaires 6. Calcul"]
+  c22["Salaires 7. Réconciliation"]
+  c23["Salaires À vérifier"]
+  c24["Salaires Historique"]
+  c25["Salaires Excel fiduciaire"]
+  c26["Banques : Relevé bancaire"]
+  c27["Banques : Travail"]
+  c28["Données de l'employé"]
+  c29["Contrôle canton"]
+  c30["Documents : vue d'ensemble"]
+  c31["Documents : plan comptable"]
+  c32["Documents : bilan"]
+  c33["Documents : compte de résultat"]
+  c34["Documents : grand livre"]
+  c35["Documents : annexe"]
+  c36["Documents : autres pages"]
+  c37["Brevets"]
+  c38["Projets"]
+  c39["Revenus"]
+  c40["Plan comptable"]
+  c41["Partenaires"]
+  c42["Année comptable"]
+  c43["Réconciliation"]
+  c44["Apprentissage"]
+  c28 --> c16
   c3 --> c17
-  c27 --> c17
-  c0 --> c18
-  c26 --> c19
-  c0 --> c19
+  c0 --> c17
+  c4 --> c18
+  c28 --> c18
   c1 --> c19
-  c16 --> c20
-  c15 --> c20
-  c17 --> c20
-  c28 --> c20
+  c0 --> c19
+  c27 --> c20
   c0 --> c20
+  c2 --> c20
+  c17 --> c21
+  c16 --> c21
   c18 --> c21
-  c19 --> c21
-  c20 --> c21
+  c29 --> c21
   c0 --> c21
-  c1 --> c21
   c19 --> c22
-  c18 --> c22
   c20 --> c22
+  c21 --> c22
   c0 --> c22
-  c1 --> c22
+  c2 --> c22
+  c20 --> c23
+  c19 --> c23
+  c21 --> c23
   c0 --> c23
-  c19 --> c24
-  c20 --> c24
-  c1 --> c24
+  c2 --> c23
   c0 --> c24
-  c5 --> c25
-  c25 --> c26
+  c20 --> c25
+  c21 --> c25
+  c2 --> c25
+  c0 --> c25
   c6 --> c26
-  c4 --> c27
-  c27 --> c28
-  c17 --> c28
-  c11 --> c29
-  c11 --> c30
-  c11 --> c31
-  c11 --> c32
-  c11 --> c33
-  c11 --> c34
-  c11 --> c35
+  c26 --> c27
+  c7 --> c27
+  c5 --> c28
+  c28 --> c29
+  c18 --> c29
+  c12 --> c30
+  c12 --> c31
+  c12 --> c32
+  c12 --> c33
+  c12 --> c34
+  c12 --> c35
   c12 --> c36
   c13 --> c37
-  c13 --> c38
-  c30 --> c39
-  c33 --> c39
+  c14 --> c38
   c14 --> c39
-  c33 --> c40
-  c30 --> c40
-  c14 --> c40
-  c39 --> c41
-  c40 --> c41
-  c36 --> c41
-  c37 --> c41
-  c38 --> c41
-  c7 --> c42
-  c8 --> c42
-  c9 --> c42
-  c10 --> c42
-  c39 --> c42
+  c31 --> c40
+  c34 --> c40
+  c15 --> c40
+  c34 --> c41
+  c31 --> c41
+  c15 --> c41
   c40 --> c42
-  c42 --> c43
+  c41 --> c42
+  c37 --> c42
+  c38 --> c42
+  c39 --> c42
+  c8 --> c43
+  c9 --> c43
   c10 --> c43
-  c39 --> c43
+  c11 --> c43
   c40 --> c43
+  c41 --> c43
+  c43 --> c44
+  c11 --> c44
+  c40 --> c44
+  c41 --> c44
 ```
 
 ## Classeur de paie
@@ -130,6 +132,14 @@ Ce qui sort :
 - Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
 - Notes de frais → Salaires 7. Réconciliation
 - Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
+
+## Fiches de salaire Odoo (PDF)
+
+Vient de l'extérieur : `entrees/14_fiches_odoo`.
+
+Ce qui sort :
+
+- Montants de chaque fiche, par employé et par mois → Salaires 4. Fiches Odoo
 
 ## Tes corrections de la fiche de salaires
 
@@ -287,6 +297,7 @@ Ce qui sort :
 
 Ce qui entre :
 
+- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (PDF)
 - Fiches de paie Odoo ← Classeur de paie
 
 Ce qui sort :

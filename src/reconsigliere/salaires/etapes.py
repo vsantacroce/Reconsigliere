@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from .. import config
-from . import calcul, paiements, reconciliation
+from . import calcul, fiches_odoo, paiements, reconciliation
 from .lecture_etapes import somme
 from .lecture_paie import MOIS, trouver_classeur
 
@@ -128,8 +128,10 @@ def _points(annee: int, lecture: dict | None, fiches: dict, lignes: list[dict], 
     if lecture:
         v = lecture["valeurs"]
         points += _calcul(lecture).get("points", [])
+        points += lecture.get("points_fiches", [])
         if lecture.get("sans_classeur"):
-            points.append({"employe": "", "point": f"Aucun classeur de paie {annee} lu : les fiches Odoo et les notes de frais manquent."})
+            manquent = "les notes de frais manquent" if lecture.get("fiches") else "les fiches Odoo et les notes de frais manquent"
+            points.append({"employe": "", "point": f"Aucun classeur de paie {annee} lu : {manquent}."})
         for o in v["manquants"] if not lecture.get("sans_classeur") else []:
             points.append({"employe": "", "point": f"Onglet {o} absent du classeur de paie : l'étape correspondante est incomplète."})
         points += [dict(a) for a in v["alertes"]]
@@ -294,6 +296,21 @@ def _vue_nets(lecture: dict | None, cle: str, onglet: str, code_brut: str, code_
     return v
 
 
+def _vue_odoo(annee: int, lecture: dict | None, pas_lu: str) -> dict:
+    """Les fiches PDF. `fiches` : {employé : douze mois de fiches}, pour montrer chaque PDF à côté de ses montants."""
+    v = _vue_nets(lecture, "odoo", "ODOO", "5000", "ODOO NET", False, pas_lu)
+    par_employe = (lecture or {}).get("fiches")
+    if not par_employe:
+        return v
+    v["source"], v["fiches"] = fiches_odoo.source(annee), par_employe
+    v["colonnes"].append(("Fiches PDF", "texte"))
+    for x in v["lignes"]:
+        nombre = sum(len(mois) for mois in par_employe.get(x["valeurs"][0], []))
+        x["valeurs"].append(str(nombre) if nombre else "Excel de paie" if x["valeurs"][3] is not None else "")
+    v["lignes"] = [x for x in v["lignes"] if x["valeurs"][3] is not None]   # sans fiche, il n'y a rien à montrer ici
+    return v
+
+
 def _vue_reconciliation(lecture: dict | None, r: dict, pas_lu: str) -> dict:
     v = _vue("reconciliation", "Calcul, fiches Odoo et banque",
              [("Employé", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé", "chf"), ("Écart de calcul", "chf"),
@@ -321,7 +338,7 @@ def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) 
     sans_lecture = lecture is None or bool(lecture.get("sans_classeur"))
     present = sans_lecture and trouver_classeur(annee) is not None
     pas_lu = _pas_lu(annee, present) if sans_lecture else ""
-    nets = _vue_nets(lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True, _calcul_vide(annee, present) if lecture is None else "")
+    nets = _vue_nets(lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True, _calcul_vide(annee, present) if sans_lecture else "")
     nets["source"] = _source_du_calcul(annee, lecture) if lecture else ""
-    return [_vue_nets(lecture, "odoo", "ODOO", "5000", "ODOO NET", False, pas_lu),
+    return [_vue_odoo(annee, lecture, pas_lu),
             _vue_payes(annee, fiches, pas_lu if present else ""), nets, _vue_reconciliation(lecture, r, pas_lu)]
