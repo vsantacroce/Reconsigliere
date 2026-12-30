@@ -111,6 +111,7 @@ class Fenetre:
         style.configure("Titre.TLabel", font=("Segoe UI", 18, "bold"))
         style.configure("Doux.TLabel", foreground="#667085")
         style.configure("Chemin.TLabel", font=("Segoe UI", 10, "bold"))
+        style.configure("ListeBanque.TLabel", font=("Segoe UI", 13, "bold"))
         style.configure("Verrou.TButton", font=("Segoe UI", 11, "bold"), padding=(14, 5))
         style.configure("Grand.TButton", font=("Segoe UI", 12, "bold"), padding=(16, 10))
         style.configure("Section.TLabelframe.Label", font=("Segoe UI", 10, "bold"))
