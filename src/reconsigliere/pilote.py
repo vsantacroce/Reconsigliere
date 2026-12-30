@@ -15,7 +15,7 @@ from tkinter import ttk
 
 from .affichage import px, taille
 from . import annee_choisie, assurances, bandeau_verification, config, employes, navigation, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine
-from .banques import copie, depot, officiel, par_employe, releve, travail
+from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
 from .onglet_banques import EMPLOYES
@@ -24,6 +24,7 @@ from .telecommande import ABANDONNEE, ATTENTE, COMMENCEE, FAITE, REFUSEE, Refus
 
 BLEU, FOND_BLEU, ORANGE, FOND_ORANGE = "#1d4ed8", "#eaf1ff", "#b35900", "#fff4e5"
 # Ce qu'on peut ouvrir dans une page, en plus de son année.
+ETIQUETTES = "etiquettes"   # se corrige comme un champ de Banques, et s'écrit dans la note de la ligne
 DETAILS = {"employes": "employe", "controle_canton": "employe", "impot_source": "employe", "banques": "compte", "releve_bancaire": "compte",
            "salaires/assurances": "assurance", **{f"salaires/{p}": "employe" for p in ("employes", "odoo", "payes", "calcul", "reconciliation")}}
 SANS_BANDEAU = ("annee",)   # son cadenas ne passe pas encore par la télécommande
@@ -207,7 +208,8 @@ class Pilote:
             trouve |= {"mois": self.f.banques.mois_choisi, "mois_verrouilles": [m["mois"] for m in self.f.banques.mois if m["verrouille"]]}
         if onglet == "banques" and trouve["compte"]:
             trouve["lignes"] = self.f.banques.lignes_choisies() or ""
-            trouve["vue"] = EMPLOYES if self.f.banques.lieu()[2] == EMPLOYES else ""
+            if self.f.banques.lieu()[2] == EMPLOYES:
+                trouve |= {"vue": EMPLOYES, "versements": self.f.banques.versements_montres()}
         return {k: v for k, v in trouve.items() if v not in ("", None)}
 
     # ------------------------------------------------------------ montrer et lire
@@ -408,15 +410,51 @@ class Pilote:
             if not isinstance(x, dict) or set(x) != {"numero", "champ", "avant", "apres"} or any(type(v) is not str for v in x.values()):
                 raise Refus("Un changement de Banques doit contenir seulement : numero, champ, avant, apres, en texte.")
         self.aller({"page": "banques", "compte": compte, "annee": annee})
-        lot, faits = travail.corriger(compte, annee, changements, demande["mots"], self.f.banques.noms)
-        self.f.banques.montrer_lignes([faits[0]["numero"]])
-        notes = [self._note_banque(x) for x in faits]
+        en_notes, etiquetes = self._etiquettes_en_notes(compte, changements)
+        lot, faits = travail.corriger(compte, annee, en_notes, demande["mots"], self.f.banques.noms)
+        numero = faits[0]["numero"]
+        personne = etiquetes.get(numero, {}).get("personne", "")
+        self._montrer_correction(compte, annee, numero, personne)
+        notes = [self._note_banque(x, etiquetes.get(x["numero"]) if x["champ"] == "note" else None) for x in faits]
         self._dire(demande["id"], notes, depart)
         self.f.banques.voir_lignes_choisies()
-        return {"changements": notes, "donnees": {"genre": "banque", "compte": compte, "annee": annee, "lot": lot, "numero": faits[0]["numero"]}}
+        return {"changements": notes, "donnees": {"genre": "banque", "compte": compte, "annee": annee, "lot": lot, "numero": numero,
+                                                     "personne": personne}}
 
-    @staticmethod
-    def _note_banque(x: dict) -> dict:
+    def _etiquettes_en_notes(self, compte: str, changements: list[dict]) -> tuple[list[dict], dict[str, dict]]:
+        """Une étiquette de « Par employé » s'écrit dans la note de la ligne. Rend (les changements à déposer, {numéro : le versement et ses étiquettes})."""
+        en_notes, etiquetes = [], {}
+        for x in changements:
+            if x["champ"] != ETIQUETTES:
+                en_notes.append(x)
+                continue
+            numero = x["numero"].strip()
+            v = self.f.banques.versement(compte, numero)
+            if v is None:
+                raise Refus(f"La ligne n° {numero} n'est pas un versement à un employé : elle n'a pas d'étiquettes.")
+            if x["avant"].strip() != v["texte"]:
+                raise Refus(f"N° {numero}, étiquettes : la valeur affichée est « {v['texte']} » et non « {x['avant']} ». Rien n'a été changé.")
+            try:
+                note = etiquettes.dans_la_note(v["note"], x["apres"])
+            except ValueError as e:
+                raise Refus(f"{e} Rien n'a été changé.") from None
+            en_notes.append({"numero": numero, "champ": "note", "avant": v["note"], "apres": note})
+            etiquetes[numero] = v
+        return en_notes, etiquetes
+
+    def _montrer_correction(self, compte: str, annee: int, numero: str, personne: str) -> None:
+        """La ligne corrigée, dans Travail ou, pour une étiquette, chez la personne dans « Par employé »."""
+        if not personne:
+            self.f.banques.montrer_lignes([numero])
+            return
+        self.aller({"page": "banques", "compte": compte, "annee": annee, "employe": personne})
+        self.f.banques.actualiser()
+        self.f.banques.choisir_versement(compte, numero)
+
+    def _note_banque(self, x: dict, etiquete: dict | None) -> dict:
+        if etiquete:
+            apres = self.f.banques.versement(etiquete["banque"], x["numero"])
+            return {"quoi": f"N° {x['numero']}, étiquettes", "avant": etiquete["texte"], "apres": apres["texte"] if apres else x["apres"]}
         quoi = f"N° {x['numero']}, {travail.CHAMPS[x['champ']].lower()}"
         if x["avant"] == x["apres"]:   # V accepte une proposition, ou le nom donné par la banque
             return {"quoi": quoi, "avant": f"{x['avant']} ({x['etat_avant'] or 'nom de la banque'})", "apres": f"{x['apres']} ({travail.VALIDE})"}
@@ -478,7 +516,7 @@ class Pilote:
         if genre == "banque":
             travail.annuler_lot(donnees["compte"], annee, donnees["lot"], demande["mots"])
             self.aller({"page": "banques", "compte": donnees["compte"], "annee": annee})
-            self.f.banques.montrer_lignes([donnees["numero"]])
+            self._montrer_correction(donnees["compte"], annee, donnees["numero"], donnees.get("personne", ""))
         elif genre == "assurance":
             assurances.remettre(annee, donnees["avant"], donnees["apres"])
             self.aller({"page": "salaires/assurances", "assurance": donnees["assurance"], "annee": annee})

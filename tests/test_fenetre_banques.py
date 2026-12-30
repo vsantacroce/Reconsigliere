@@ -135,7 +135,11 @@ class TestTailles(Onglet):
             self.tk.update()
             for arbre in (self.o.arbre_employes, self.o.arbre_versements):
                 self.assertTrue(self.entieres(arbre), taille)
-                self.assert_colonnes_entieres(arbre, 5)   # le libellé, en dernier, peut dépasser
+                self.assert_colonnes_entieres(arbre, 3)   # l'étiquette, la date et le montant se voient sans défiler
+            police = font.nametofont(tableaux.NORMAL, root=self.tk)
+            for arbre, texte in ((self.o.arbre_versements, "Salaire septembre + Remboursement"), (self.o.arbre_employes, "Oleandre Exemplaire")):
+                self.assertLess(police.measure(texte), arbre.column("0", "width"), texte)
+            self.assertLess(police.measure("116'965.70 CHF"), self.o.arbre_employes.column("2", "width"))
             gras = font.Font(root=self.tk, font=ttk.Style(self.tk).lookup("Onglet.TRadiobutton", "font", ["selected"]))
             for bouton in self.o.choix_vue.winfo_children()[:2]:
                 self.assertLess(gras.measure(bouton.cget("text")) + 10, bouton.winfo_width(), bouton.cget("text"))   # écrit en entier
@@ -335,6 +339,17 @@ class TestOngletBanques(Onglet):
         self.assertEqual(self.o.lieu()[2], "travail")
         self.o.aller(lieu)
         self.assertEqual(self.o.lieu(), lieu)
+
+    def test_etiquette_a_gauche_puis_celle_que_v_dicte(self):
+        self.ouvrir_zkb()
+        self.par_employe()
+        arbre = self.o.arbre_versements
+        self.assertEqual(arbre.heading(arbre["columns"][0], "text"), "Étiquettes")
+        numero = arbre.get_children()[0].split(" ", 1)[1]
+        self.assertTrue(arbre.item(arbre.get_children()[0], "values")[0].startswith("Salaire"))
+        journal.ecrire("ZKB-CHF", 2025, [ch(numero, "note", "Étiquettes : Bonus, Prêt")], "V", "dictée")
+        self.o._recharger()
+        self.assertEqual(arbre.item(f"ZKB-CHF {numero}", "values")[0], "Bonus + Prêt")
 
     def test_nom_de_l_employe_affiche_sans_etre_enregistre(self):
         self.ouvrir_zkb()

@@ -23,6 +23,7 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 - **Un refus** est noté dans la trace de la télécommande, jamais dans l'historique des vérifications.
 - **`empeche`** protège la saisie de V : une nouvelle page avec des cases doit y être ajoutée, sinon Claude peut changer de page pendant que V écrit.
 - **Annuler** : la trace garde le genre de la demande (employé, banque, assurance). Une trace de la 0.33 n'en a pas : c'est un employé. Un relevé ajouté ne s'annule pas.
+- **Une étiquette** s'écrit dans la note de la ligne ([banques.etiquettes](banques/etiquettes.md)), jamais dans un fichier à part. Elle est comparée au texte affiché, et le reste de la note est gardé.
 - **La réponse dit ce qui est affiché**, lu sur la fenêtre après coup. Répéter la demande ferait dire à Claude que c'est fait sans le savoir.
 - **La trace est écrite avant la réponse**. Si OneDrive refuse, les deux sont réécrites à la seconde suivante.
 - La fenêtre passe devant les autres sans prendre le clavier : V peut continuer d'écrire ailleurs.
@@ -34,8 +35,8 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/pilote.py` (692 lignes)
-- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
+- **Fichier :** `src/reconsigliere/pilote.py` (730 lignes)
+- **Dépend de :** [affichage](affichage.md), [annee_choisie](annee_choisie.md), [assurances](assurances.md), [bandeau_verification](bandeau_verification.md), [banques.copie](banques/copie.md), [banques.depot](banques/depot.md), [banques.etiquettes](banques/etiquettes.md), [banques.officiel](banques/officiel.md), [banques.par_employe](banques/par_employe.md), [banques.releve](banques/releve.md), [banques.travail](banques/travail.md), [changements](changements.md), [config](config.md), [contrats](contrats.md), [employes](employes.md), [navigation](navigation.md), [onglet_banques](onglet_banques.md), [onglet_etapes](onglet_etapes.md), [onglet_impot_source](onglet_impot_source.md), [presence](presence.md), [tableaux](tableaux.md), [telecommande](telecommande.md), [verification](verification.md), [vue_chaine](vue_chaine.md)
 - **Utilisé par :** [fenetre](fenetre.md)
 - **Bibliothèques externes :** aucune
 

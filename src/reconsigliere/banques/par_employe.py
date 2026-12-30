@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from . import travail
+from . import etiquettes, travail
 
 SANS_NOM = "Sans nom"
 DONNE, PROPOSE, RAPPROCHE, BANQUE = "donné", "proposé", "rapproché", "banque"   # d'où vient le nom
@@ -79,5 +79,7 @@ def grouper(contenus: dict[str, dict]) -> list[dict]:
         g["totaux"][l["devise"]] = round(g["totaux"].get(l["devise"], 0) - l["montant"], 2)
     for g in groupes.values():
         g["lignes"].sort(key=lambda l: (l["date"], l["banque"]))
+        for l, (siennes, pourquoi) in zip(g["lignes"], etiquettes.de(g["lignes"], g["nom"] != SANS_NOM)):
+            l |= {"etiquettes": siennes, "pourquoi": pourquoi}
         g["totaux"] = dict(sorted(g["totaux"].items()))
     return sorted(groupes.values(), key=lambda g: (g["nom"] == SANS_NOM, _mots(g["nom"])[-1:]))

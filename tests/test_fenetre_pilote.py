@@ -392,6 +392,40 @@ class Banques(Cas):
                 r = self.demander("montrer", page="banques", **{"annee": 2025, **suite})
                 self.assertEqual((r["etat"], self.n.ici), ("refusée", avant))
 
+    def test_changer_une_etiquette_garde_le_reste_de_la_note(self):
+        self.corriger(("4.1", "note", "", "Vu avec V"))
+        r = self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        v, = r["montre"]["versements"]
+        self.assertEqual((v["compte"], v["numero"]), (self.COMPTE, "4.1"))
+        r = self.corriger(("4.1", "etiquettes", v["etiquettes"], "Salaire novembre, Bonus"))
+        self.assertEqual((r["etat"], r["message"], r["montre"]["employe"]), ("faite", "", "Alice Exemple"))
+        self.assertEqual(r["montre"]["versements"][0]["etiquettes"], "Salaire novembre + Bonus")
+        self.assertEqual(self.ligne("4.1")["note"], "Étiquettes : Salaire novembre, Bonus; Vu avec V")
+        self.assertEqual(self.f.banques.arbre_versements.selection(), ("ZKB-CHF 4.1",))
+        self.assertIn(f"étiquettes : {v['etiquettes']} → Salaire novembre + Bonus", self.bande())
+        self.boutons()["Annuler"].invoke()
+        self.assertEqual((self.ligne("4.1")["note"], self.f.banques.versements_montres()), ("Vu avec V", [v]))
+
+    def test_une_etiquette_impossible_est_refusee(self):
+        self.demander("montrer", page="banques", annee=2025, employe="Alice Exemple")
+        bonne = self.f.banques.versements_montres()[0]["etiquettes"]
+        for x in (("3", "etiquettes", "", "Bonus"), ("4.1", "etiquettes", "autre", "Bonus"), ("4.1", "etiquettes", bonne, "a.b"), ("4.1", "etiquettes", bonne, "")):
+            with self.subTest(x):
+                self.assertEqual((self.corriger(x)["etat"], self.lots()), ("refusée", []))
+
+    def test_un_mois_s_ouvre_a_son_premier_jour(self):
+        b = self.f.banques
+        self.f.tk.geometry(f"{px(1440)}x{px(800)}")
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        b.arbre_ecritures.yview_moveto(1)
+        self.assertGreater(b.arbre_ecritures.yview()[0], 0)
+        b.choisir_mois(11)
+        self.attendre()
+        self.demander("montrer", page="releve_bancaire", compte=self.COMPTE, annee=2025, mois=12)
+        self.attendre()
+        self.assertEqual(b.arbre_ecritures.yview()[0], 0)
+
     def test_corriger_un_employe_lu_dans_le_libelle(self):
         self.demander("montrer", page="banques", annee=2025, compte=self.COMPTE)
         lu = self.f.banques.arbre_travail.set("4.1", 8)

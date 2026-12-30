@@ -11,7 +11,7 @@ from reconsigliere.banques import par_employe  # noqa: E402
 
 def l(numero, montant, contrepartie="", sous="", employe="", categorie="Salaires & RH", libelle="Debit salary", parent="", compte=True, date="2025-03-25"):
     return {"numero": numero, "parent": parent, "montant": montant, "libelle": libelle, "contrepartie": contrepartie, "categorie": categorie,
-            "sous_categorie": sous, "employe": employe, "etats": {"employe": "validé" if employe else ""}, "compte": compte, "date": date, "libelle_corrige": ""}
+            "sous_categorie": sous, "employe": employe, "etats": {"employe": "validé" if employe else "", "note": "", "periode": ""}, "compte": compte, "date": date, "libelle_corrige": "", "note": "", "reference": "", "periode": ""}
 
 
 def contenu(devise, *lignes):
@@ -47,7 +47,7 @@ class TestParEmploye(unittest.TestCase):
         self.assertEqual({n: x["totaux"]["CHF"] for n, x in g.items()}, {"Modele, Carla Fictive": 1, "Modele": 2})
 
     def test_chaque_versement_dit_d_ou_vient_son_nom(self):
-        propose = {**l("4", -4, employe="Exemplaire", categorie=""), "etats": {"employe": "proposé"}}
+        propose = {**l("4", -4, employe="Exemplaire", categorie=""), "etats": {"employe": "proposé", "note": "", "periode": ""}}
         c = contenu("CHF", l("1", -1, sous="Salaire - Exemplaire"), l("2", -2, "Alice Exemplaire, Rue A 1", categorie=""),
                     l("3", -3, "Alice Exemplairexx, Rue A 1", categorie=""), propose, l("5", -5, "Bob Fictif, Rue B", categorie=""),
                     l("6", -6, categorie=""))
