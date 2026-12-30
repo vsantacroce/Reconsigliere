@@ -8,6 +8,8 @@ import unicodedata
 from . import travail
 
 SANS_NOM = "Sans nom"
+DONNE, PROPOSE, RAPPROCHE, BANQUE = "donné", "proposé", "rapproché", "banque"   # d'où vient le nom
+_ADRESSE = {"rue", "chemin", "chem", "ch", "avenue", "av", "route", "rte", "place", "pl", "quai", "boulevard", "bd", "epfl"}
 _DEBUT_COMMUN = 7   # lettres identiques au début : la banque coupe ou abîme parfois un nom ; en dessous, deux noms proches restent séparés
 
 
@@ -26,20 +28,40 @@ def _pareils(a: str, b: str) -> bool:
     return a == b or min(len(a), len(b)) >= _DEBUT_COMMUN and (a.startswith(b) or b.startswith(a))
 
 
-def noms(lignes: list[dict]) -> list[str]:
-    """Le nom de l'employé de chaque ligne, vide s'il n'est écrit nulle part. Un nom de la banque rejoint un nom déjà donné dans Travail
-    s'il est le seul possible ; sinon il reste comme la banque l'écrit, jusqu'à la virgule."""
+def _de_la_banque(contrepartie: str) -> str:
+    """Le nom entier écrit par la banque, sans l'adresse qui le suit : « Nom, Prénoms, Rue … »."""
+    parties = [" ".join(p.split()) for p in contrepartie.split(",")]
+    fin = next((i for i, p in enumerate(parties) if i and (re.search(r"\d", p) or set(_mots(p)[:1]) & _ADRESSE)), len(parties))
+    return ", ".join(p for p in parties[:fin] if p)
+
+
+def noms(lignes: list[dict]) -> list[tuple[str, str]]:
+    """(nom de l'employé, origine) de chaque ligne, vides s'il n'est écrit nulle part. Un nom de la banque rejoint un nom déjà donné dans
+    Travail s'il est le seul possible (RAPPROCHE) ; sinon il reste comme la banque l'écrit."""
     donnes = {" ".join(_mots(n)): n for l in lignes if (n := _donne(l))}
+    ecrits: dict[str, str] = {}   # majuscules et espaces ne font pas deux personnes
 
-    def nom(l: dict) -> str:
+    def nom(l: dict) -> tuple[str, str]:
         if n := _donne(l):
-            return donnes[" ".join(_mots(n))]
-        mots = _mots(l["contrepartie"])
+            return donnes[" ".join(_mots(n))], PROPOSE if l["employe"] and l["etats"]["employe"] == travail.PROPOSE else DONNE
+        mots, banque = _mots(l["contrepartie"]), _de_la_banque(l["contrepartie"])
         possibles = {n for cle, n in donnes.items() if cle and all(any(_pareils(m, x) for x in mots) for m in cle.split())}
-        return possibles.pop() if len(possibles) == 1 else " ".join(l["contrepartie"].split(",")[0].split())
+        if len(possibles) == 1:
+            trouve = possibles.pop()
+            return trouve, BANQUE if _mots(trouve) == _mots(banque) else RAPPROCHE
+        return ecrits.setdefault(" ".join(_mots(banque)), banque), BANQUE if banque else ""
 
-    trouves, ecrits = [nom(l) for l in lignes], {}
-    return [ecrits.setdefault(" ".join(_mots(n)), n) for n in trouves]   # majuscules et espaces ne font pas deux personnes
+    return [nom(l) for l in lignes]
+
+
+def nature(l: dict) -> str:
+    """Salaire, prêt, remboursement… : la sous-catégorie sans le nom de la personne, sinon la catégorie."""
+    return re.split(r"\s+-\s+", l["sous_categorie"])[0] or l["categorie"] or "à classer"
+
+
+def _raisons(c: dict) -> dict[str, str]:
+    """{numéro : pourquoi cet employé}, de la dernière correction acceptée."""
+    return {h["numero"]: h["motif"] for h in c.get("historique", []) if h["champ"] == "employe" and h["resultat"] == "appliqué"}
 
 
 def grouper(contenus: dict[str, dict]) -> list[dict]:
@@ -47,12 +69,13 @@ def grouper(contenus: dict[str, dict]) -> list[dict]:
     Les montants sont ceux envoyés, en positif, et chaque monnaie a son total."""
     versements = []
     for compte, c in contenus.items():
-        verts = travail.versements_employes(c["lignes"])
-        versements += [{**l, "banque": compte, "devise": c["officiel"]["devise"]} for l in c["lignes"] if l["numero"] in verts and l["compte"]]
+        verts, raisons = travail.versements_employes(c["lignes"]), _raisons(c)
+        versements += [{**l, "banque": compte, "devise": c["officiel"]["devise"], "raison": raisons.get(l["numero"], "")}
+                       for l in c["lignes"] if l["numero"] in verts and l["compte"]]
     groupes: dict[str, dict] = {}
-    for l, nom in zip(versements, noms(versements)):
+    for l, (nom, origine) in zip(versements, noms(versements)):
         g = groupes.setdefault(nom or SANS_NOM, {"nom": nom or SANS_NOM, "lignes": [], "totaux": {}})
-        g["lignes"].append(l)
+        g["lignes"].append({**l, "origine": origine})
         g["totaux"][l["devise"]] = round(g["totaux"].get(l["devise"], 0) - l["montant"], 2)
     for g in groupes.values():
         g["lignes"].sort(key=lambda l: (l["date"], l["banque"]))
