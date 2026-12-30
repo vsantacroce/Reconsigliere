@@ -111,6 +111,15 @@ def verrous(annee: int) -> dict[str, verification.Etat]:
     return {nom: e for nom in sorted(trouves) if (e := verification.etat(nom)).verrouillee}
 
 
+def mois_verrouilles(annee: int) -> dict[str, list[int]]:
+    """{employé : ses mois verrouillés}, pour la télécommande."""
+    trouves: dict[str, list[int]] = {}
+    for e in verrous(annee).values():
+        if e.verifiee:
+            trouves.setdefault(e.evenement["contenu"]["employe"], []).append(e.evenement["contenu"]["mois"])
+    return {nom: sorted(mois) for nom, mois in trouves.items()}
+
+
 def du_fichier(annee: int, nom_page: str) -> dict | None:
     """Les valeurs du jour d'un mois verrouillé, lues dans le fichier de la LPP. None si l'employé ou un montant n'y est plus."""
     e, lu = verification.etat(nom_page), assurances.lire("lpp", annee)

@@ -24,6 +24,7 @@ Demandes possibles : `montrer` une page, `lire` ce qui est affiché, `modifier_e
 - **Une demande de plus de deux minutes est refusée** : sinon une demande oubliée changerait une page des heures plus tard. L'heure doit porter son fuseau.
 - **Une information non prévue fait refuser toute la demande** : l'ignorer ferait croire qu'elle a été suivie.
 - **Le numéro est le nom du fichier**, et un PDF ou un relevé ne peut venir que de `fichiers` : sans cela, une demande pourrait viser un autre fichier du PC.
+- **Les notes** ont trois demandes : `noter`, `modifier_note`, `effacer_note`. Leur texte reste dans la trace, même quand la note est effacée.
 - Les durées viennent de [config](config.md). Qui peut écrire dans ce dossier OneDrive peut envoyer une demande, comme il peut déjà modifier les fichiers eux-mêmes.
 
 ## Dépendances (automatique)

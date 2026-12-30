@@ -46,6 +46,7 @@ Rien lui-même. `python outils/contrats.py` en tire [contrats.md](../contrats.md
 - **[changements](changements.md)** (phrases de la télécommande) y est aussi ; [saisie_assurance](saisie_assurance.md) est rangé avec Salaires, comme la page Assurances. [lpp](lpp.md) et [vue_lpp](vue_lpp.md) aussi.
 - **[annee_choisie](annee_choisie.md)** (année choisie en haut) y est aussi : elle dit quelle année montrer, aucun chiffre n'y passe.
 - **[petit_detail](petit_detail.md)** (détail au clic) y est aussi : il montre les lignes que la page lui donne, sans en lire aucune.
+- **[notes](notes.md)** et **[vue_notes](vue_notes.md)** y sont aussi, et `entrees/15_notes` est un dossier commun : une note est un texte, aucune page n'en tire un chiffre (décision D134).
 
 ## Dépendances (automatique)
 

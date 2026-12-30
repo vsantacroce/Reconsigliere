@@ -84,9 +84,11 @@ DOSSIERS = [
      "Ne modifie rien ici à la main : utilise le bouton Notes de la fenêtre.\n"
      "Un fichier par note, avec ses textes d'avant. Une note effacée garde son fichier.\n"),
     ("entrees/14_fiches_odoo", None,
-     "Les fiches de salaire sorties d'Odoo, en PDF : un dossier par année, puis un dossier par employé, et une fiche par fichier.\n"
-     "Le nom du fichier est le mois de la fiche (2026-03.pdf ; une deuxième fiche du même mois : 2026-03_2.pdf).\n"
-     "Salaires, 4. Fiches et payé lit les montants dans ces PDF.\n"),
+     "Les fiches de salaire sorties d'Odoo : un dossier par année. Salaires, 4. Fiches et payé lit les montants ici.\n"
+     "- Le relevé Excel de toutes les fiches, avec un onglet par mois, directement dans le dossier de l'année.\n"
+     "- Ou les PDF : un dossier par employé, et une fiche par fichier. Le nom du fichier est le mois de la fiche\n"
+     "  (2026-03.pdf ; une deuxième fiche du même mois : 2026-03_2.pdf).\n"
+     "Pour un mois présent dans les deux, le relevé Excel compte.\n"),
     ("sorties", "Résultats",
      "Recréé à chaque lancement : reconciliation.xlsx, reconciliation.html, pdf_renommes et a_comptabiliser.\n"
      "societe.html est recréé par le bouton « Tableau de bord » de l'onglet Société.\n"),

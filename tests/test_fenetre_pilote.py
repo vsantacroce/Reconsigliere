@@ -15,7 +15,7 @@ import banques_fictives  # noqa: E402
 import pdf_fictif  # noqa: E402
 import releves_fictifs as rf  # noqa: E402
 from employes_fictifs import contrat, verifier  # noqa: E402
-from reconsigliere import assurances, config, employes, telecommande, verification  # noqa: E402
+from reconsigliere import assurances, config, employes, lpp, telecommande, verification  # noqa: E402
 from reconsigliere.affichage import px  # noqa: E402
 from reconsigliere.banques import journal, officiel, releve, travail  # noqa: E402
 from reconsigliere.contrats import CONTRATS, PAGE  # noqa: E402
@@ -616,6 +616,103 @@ class Assurances(Cas):
         self.assertEqual((r["etat"], r["changements"][-1]["quoi"]), ("faite", "Repris du classeur de paie"))
         self.boutons()["Annuler"].invoke()
         self.assertFalse(assurances.chemin("ac", 2025).exists())
+
+
+
+class LppParMois(Cas):
+    """Un employé de la LPP, ses douze mois et leurs cadenas."""
+    modifier, taux, deverrouiller, valeurs = Assurances.modifier, Assurances.taux, Assurances.deverrouiller, Assurances.valeurs
+    LPP = {"page": "salaires/assurances", "assurance": "lpp", "annee": 2025}
+
+    def setUp(self):
+        super().setUp()
+        self.a = self.s.assurances
+        self.deverrouiller("lpp")
+        self.nom = lpp.noms(assurances.lire("lpp", 2025)["periodes"], "valeurs")[0]
+        self.montant = f"{self.valeurs('lpp')[0][1][f'{self.nom}|SAL']:g}"
+
+    def montrer(self, **suite):
+        return self.demander("montrer", **{**self.LPP, "employe": self.nom, **suite})
+
+    def cadenas(self, action="verrouiller", mois=3, **suite):
+        return self.demander(action, **{**self.LPP, "employe": self.nom, "mots": "verrouille mars", **suite}, **({"mois": mois} if mois else {}))
+
+    def verifie(self, mois=3):
+        return verification.etat(lpp.page(self.nom, 2025, mois)).verifiee
+
+    def historique(self):
+        return sorted(config.DOSSIER_VERIFICATIONS.rglob("*"))
+
+    def test_ouvre_un_employe_puis_la_liste(self):
+        r = self.montrer(employe=" ".join(reversed(self.nom.split())))
+        self.assertEqual((r["etat"], r["message"], r["montre"]["employe"], self.a.lieu()), ("faite", "", self.nom, ("lpp", 2025, self.nom)))
+        self.assertEqual(self.demander("montrer", **self.LPP)["montre"].get("employe", ""), "")
+
+    def test_ce_qui_ne_s_ouvre_pas(self):
+        self.assertIn("n'y est pas en 2025", self.montrer(employe="Inconnu Luc")["message"])
+        for faux in ({"assurance": "ac"}, {"mois": 13}):
+            with self.subTest(faux):
+                self.assertEqual(self.montrer(**faux)["etat"], "refusée")
+        self.assertEqual(self.demander("montrer", page="salaires/assurances", annee=2025, employe=self.nom)["etat"], "refusée")
+
+    def test_v_verrouille_puis_deverrouille_un_mois(self):
+        avant = self.historique()
+        self.assertEqual((self.cadenas()["etat"], self.historique()), ("en attente", avant))
+        self.assertIn(f"{self.nom}, mars 2025", self.bande())
+        self.boutons()["Verrouiller"].invoke()
+        self.assertEqual((self.reponse(f"d-{self.n_demande:04}")["etat"], self.verifie(), self.verifie(4)), ("faite", True, False))
+        self.assertEqual(self.demander("lire")["mois_verrouilles"], {self.nom: [3]})
+        self.assertIn("déjà", self.cadenas()["message"])
+        self.assertEqual((self.cadenas("deverrouiller")["etat"], self.verifie()), ("en attente", True))
+        self.boutons()["Déverrouiller"].invoke()
+        self.assertFalse(self.verifie())
+
+    def test_non_ne_verrouille_rien(self):
+        avant = self.historique()
+        self.cadenas()
+        self.boutons()["Non"].invoke()
+        self.assertEqual(self.historique(), avant)
+
+    def test_un_employe_sans_mois_ne_verrouille_jamais_toute_l_annee(self):
+        avant = self.historique()
+        self.assertEqual(self.cadenas(mois=None)["etat"], "refusée")
+        self.assertEqual(self.demander("verrouiller", **self.LPP, mois=3, mots="verrouille")["etat"], "refusée")
+        self.assertEqual(self.historique(), avant)
+
+    def test_un_mois_vide_ou_une_annee_verrouillee(self):
+        self.modifier({"faire": "employe", "nom": "Nouveau Luc"}, assurance="lpp")
+        self.assertIn("montant manque", self.cadenas(employe="Nouveau Luc")["message"])
+        self.modifier({"faire": "retirer_employe", "nom": "Nouveau Luc"}, assurance="lpp")
+        verification.verifier(assurances.page("lpp", 2025), assurances.lire("lpp", 2025))
+        self.assertIn("année", self.cadenas()["message"])
+
+    def test_une_demande_ne_change_pas_un_mois_verrouille(self):
+        lpp.verrouiller(2025, self.nom, [3])
+        avant = self.valeurs("lpp")
+        for faux in ([self.taux(self.montant, "999", code=f"{self.nom}|SAL")], [{"faire": "retirer_employe", "nom": self.nom}]):
+            with self.subTest(faux):
+                r = self.modifier(*faux, assurance="lpp")
+                self.assertEqual((r["etat"], self.valeurs("lpp"), self.verifie()), ("refusée", avant, True))
+                self.assertIn("ce mois est verrouillé", r["message"])
+        r = self.modifier({"faire": "serie", "des": 4}, self.taux(self.montant, "999", code=f"{self.nom}|SAL", des=4), assurance="lpp")
+        self.assertEqual((r["etat"], self.verifie(), len(self.valeurs("lpp"))), ("faite", True, 2))
+
+    def test_annuler_ne_change_pas_un_mois_verrouille_depuis(self):
+        self.modifier(self.taux(self.montant, "999", code=f"{self.nom}|SAL"), assurance="lpp")
+        fait, avant = f"d-{self.n_demande:04}", self.valeurs("lpp")
+        lpp.verrouiller(2025, self.nom, [3])
+        self.assertEqual((self.demander("annuler", demande=fait, mots="annule")["etat"], self.valeurs("lpp")), ("refusée", avant))
+
+    def test_recopier_saute_un_mois_verrouille(self):
+        lpp.verrouiller(2025, self.nom, [3])
+        self.modifier({"faire": "serie", "des": 5}, self.taux(self.montant, "999", code=f"{self.nom}|SAL", des=5), assurance="lpp")
+        self.montrer()
+        with mock.patch("reconsigliere.vue_lpp.messagebox.askyesnocancel", return_value=True):
+            self.a.lpp._recopier(5)
+            self.a.lpp._recopier(1)
+        self.a._enregistrer()
+        self.assertTrue(self.verifie())
+        self.assertEqual(lpp.avancement(2025)[2], False)
 
 
 class Cadenas(Cas):

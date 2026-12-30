@@ -35,6 +35,7 @@ Aucun de ces fichiers n'est dans le dépôt GitHub : `.gitignore` exclut `entree
 | `entrees/13_employes/retires/*.json` | Les employés retirés de la liste | [employes](modules/employes.md) | — |
 | `entrees/14_fiches_odoo/AAAA/*.xlsx` | Le relevé Excel des fiches d'Odoo : un onglet par mois, colonnes Employé, Fiche n°, Ligne, Code Odoo, Total (CHF). Il passe avant les PDF | Claude, avec l'accord de V, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
 | `entrees/14_fiches_odoo/AAAA/NOM/AAAA-MM.pdf` | Les fiches de salaire d'Odoo, une par fichier ; `AAAA-MM_2.pdf` pour une deuxième fiche du même mois. `NOM` : le nom de Données de l'employé | Claude, avec `outils/ranger_fiches_odoo.py`, si la page n'est pas vérifiée | [salaires.fiches_odoo](modules/salaires/fiches_odoo.md), [onglet_fiches](modules/onglet_fiches.md) |
+| `entrees/15_notes/DATE-HEURE.json` | Une note : `texte`, `etat` (`note`, `a_faire`, `fait`), `employe` (clé ou vide), `page` (nom du contrat ou vide), `annee` (vide pour toutes), `le`, `par` (V ou Claude), `effacee`, `versions` (les textes d'avant) | [notes](modules/notes.md) | [vue_notes](modules/vue_notes.md), [pilote](modules/pilote.md) |
 
 `COMPTE` s'écrit banque, tiret, devise : `ZKB-CHF`, `REV-EUR`.
 
@@ -150,11 +151,14 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 
 | `action` | Obligatoire | Facultatif |
 |---|---|---|
-| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
+| `montrer` | `page` (nom du contrat, par exemple `salaires/calcul`) | `annee`, et `employe`, `compte` ou `assurance` selon la page ; `mois` (1 à 12) avec `releve_bancaire` et `compte`, ou avec `impot_source` et `employe` pour ouvrir le détail du chiffre ; `employe` avec `salaires/assurances` et `assurance` = `lpp` : ses douze mois ; `ligne` (numéro) ou `date` (`15.03.2026`, sinon le jour le plus proche) avec `banques` ou `releve_bancaire` et `compte` ; `vue` = `employes` ou `employe` avec `banques` : les versements par employé, tous comptes réunis |
 | `lire` | | |
 | `modifier_employe` | `employe`, `annee`, `changements`, `mots` (les mots de V) | |
 | `nouvel_employe` | `nom`, `annee`, `mots` | |
 | `retirer_employe` | `employe`, `mots` | |
+| `noter` | `texte`, `mots` | `etat` (`note` sinon, `a_faire`, `fait`), `employe`, `page`, `annee` (toutes les années sinon). La réponse donne `note`, son numéro |
+| `modifier_note` | `note` (numéro), `mots` | ce qui change : `texte`, `etat`, `employe`, `page`, `annee` |
+| `effacer_note` | `note` (numéro), `mots` | |
 | `corriger_banque` | `compte`, `annee`, `changements`, `mots` | |
 | `ajouter_releve` | `fichier`, `mots` | `compte` (`BCV-CHF`), si le fichier ne le dit pas |
 | `modifier_assurance` | `assurance`, `annee`, `changements`, `mots` | |
@@ -164,7 +168,9 @@ Une demande a toujours `id` (le nom du fichier : 4 à 60 lettres, chiffres, tire
 | `changer_annee_comptable` | `annee`, `changements`, `mots` (gardés comme motif) | `date` (aujourd'hui sinon) |
 | `changer_regle` | `faire` (`annuler`, `retablir`, `reporter`), `partenaire`, `compte`, `mots` | |
 | `annuler` | `demande` (numéro de la demande à annuler), `mots` | |
-| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois |
+| `verrouiller`, `deverrouiller` | `page`, `mots` | comme `montrer`. `releve_bancaire` exige `compte` et `mois` : verrouiller prend aussi les mois ouverts d'avant, déverrouiller un seul mois. `salaires/assurances` avec `assurance` = `lpp`, `employe` et `mois` : un mois d'un employé ; sans `employe`, toute l'année |
+
+La réponse à `lire` contient aussi `notes` : toutes les notes avec leur numéro.
 
 Un changement d'employé dit quoi `faire` :
 
@@ -210,7 +216,7 @@ Un changement de l'année comptable a `faire`, `liste` (`PlanComptable`, `Parten
 | `retrait` | |
 | `suggestion` | `champ` (vide pour un ajout ou un retrait) : applique ce que `lire` donne dans `suggestions` sur la page `annee` |
 
-La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`.
+La réponse a `etat` (`commencée`, `en attente`, `faite`, `refusée`, `abandonnée`, `interrompue`), `message`, `montre` (page, année, employé, verrouillée ou non), et selon la demande `changements`, `cases` ou `texte`. Pour la LPP, `mois_verrouilles` donne les mois verrouillés de chaque employé.
 La trace garde en plus la demande entière et de quoi annuler : les données d'un employé ou d'une assurance avant et après, ou le lot du journal de Banques : c'est ce qui permet d'annuler.
 
 ## Partage entre plusieurs PC

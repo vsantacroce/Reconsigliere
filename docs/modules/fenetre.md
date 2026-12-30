@@ -77,6 +77,7 @@ Rien lui-même : chaque bouton appelle un autre module (réconciliation via [__m
 - **`rafraichir_chaine`** recalcule la ligne du bas ; le badge de chaque page l'appelle quand il change.
 - **Télécommande** : [pilote](pilote.md) regarde les demandes chaque seconde et place sa bande au-dessus de la page. Il est prévenu quand le dossier de travail est choisi (`_utiliser`).
 - **Année du haut** : `_onglet_change` la donne à l'onglet qui s'ouvre ([annee_choisie](annee_choisie.md)). `montrer_onglet(onglet, année)` ouvre sur une autre année, pour un lien.
+- **Notes** : [vue_notes](vue_notes.md) met son bouton dans la première place libre après les onglets, et sa bande au-dessus de la page. Avec quatorze onglets, il passe à la ligne suivante.
 - **« Voir les listes de l'année »** ouvre l'année de l'onglet où est le bouton.
 
 ## Dépendances (automatique)

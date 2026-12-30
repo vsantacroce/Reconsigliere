@@ -24,6 +24,7 @@ Le verrou et le déverrouillage d'un mois, dans cet historique, sur un clic de V
 - **`tenir`** : si le fichier est modifié hors du programme, la copie du mois verrouillé passe quand même au calcul, et la page est à revoir.
 - **Le nom de la page** (`page`) contient le nom de l'employé sans accent : renommer un employé fait perdre ses verrous.
 - **Le PDF n'entre pas dans la comparaison** : ajouter la facture du trimestre suivant ne remet pas en cause les mois déjà vérifiés.
+- **`mois_verrouilles`** dit à la télécommande quels mois sont verrouillés, d'après l'historique des vérifications.
 - **Les séries** du fichier gardent leur forme « valable dès » : le calcul et la télécommande les lisent toujours ainsi.
 
 ## Dépendances (automatique)
@@ -31,9 +32,9 @@ Le verrou et le déverrouillage d'un mois, dans cet historique, sur un clic de V
 <!-- debut-auto -->
 _Partie générée par `python outils/docs.py` à partir du code : ne pas la modifier à la main._
 
-- **Fichier :** `src/reconsigliere/lpp.py` (172 lignes)
+- **Fichier :** `src/reconsigliere/lpp.py` (181 lignes)
 - **Dépend de :** [assurances](assurances.md), [config](config.md), [employes](employes.md), [verification](verification.md)
-- **Utilisé par :** [assurances](assurances.md), [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [vue_lpp](vue_lpp.md)
+- **Utilisé par :** [assurances](assurances.md), [chaine](chaine.md), [onglet_assurances](onglet_assurances.md), [pilote](pilote.md), [vue_lpp](vue_lpp.md)
 - **Bibliothèques externes :** aucune
 
 Fonctions et classes publiques :
@@ -51,6 +52,7 @@ Fonctions et classes publiques :
 - `contenu` : Ce que garde la copie d'un mois. Le PDF y est noté, mais une facture ajoutée plus tard ne change pas les montants.
 - `valeurs`
 - `verrous` : {nom de la page : état} des mois verrouillés de l'année.
+- `mois_verrouilles` : {employé : ses mois verrouillés}, pour la télécommande.
 - `du_fichier` : Les valeurs du jour d'un mois verrouillé, lues dans le fichier de la LPP. None si l'employé ou un montant n'y est plus.
 - `avancement` : (mois verrouillés, mois à verrouiller, un mois verrouillé n'est plus comme sa copie).
 - `tenir` : La page de l'année, avec les montants de la copie pour chaque mois verrouillé.

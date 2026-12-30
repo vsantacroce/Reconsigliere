@@ -33,6 +33,7 @@ Rien sur le disque. Il fournit aux autres modules :
 - le chemin des assurances : `DOSSIER_ASSURANCES` (`entrees/12_assurances`) ;
 - le chemin des données des employés : `DOSSIER_EMPLOYES` (`entrees/13_employes`) ;
 - le chemin des fiches de salaire d'Odoo : `DOSSIER_FICHES_ODOO` (`entrees/14_fiches_odoo`) ;
+- le chemin des notes : `DOSSIER_NOTES` (`entrees/15_notes`) ;
 - les chemins des vérifications : `DOSSIER_VERIFICATIONS` (`entrees/11_verifications`), `DOSSIER_SORTIES_VERIFICATIONS` (`sorties/verifications`) ;
 - `CHEMIN_TESSERACT` et `LANGUES_OCR` pour la lecture des images.
 

@@ -26,6 +26,7 @@ Le réglage `annee`, à chaque changement : l'année est la même à la prochain
   `laisser_annee` et `saisie_en_attente`.
 - **Une saisie pas enregistrée** garde sa page et son année, et la bande orange le dit. Changer l'année du haut pose la question seulement pour la page affichée.
 - **Le nom de l'employé** vient de `employe_montre`, que chaque page peut avoir. Une nouvelle page qui ouvre un employé doit l'avoir, sinon le haut n'affiche rien.
+- **Les notes** ([vue_notes](vue_notes.md)) suivent la page par `montrer_bande` : un changement de page qui ne l'appelle pas laisserait les notes de la page d'avant.
 - `montrer_bande` passe après chaque geste et chaque changement d'onglet : elle doit rester rapide.
 - Les onglets ne doivent plus remplacer une année vide par une autre : c'était la cause des onglets affichés sur des années différentes.
 

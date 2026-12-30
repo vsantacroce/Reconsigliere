@@ -14,7 +14,7 @@ from datetime import date, datetime
 from tkinter import ttk
 
 from .affichage import px, taille
-from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, navigation, notes, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine, vue_notes
+from . import annee_choisie, assurances, bandeau_verification, config, employes, exercices, lpp, navigation, notes, onglet_etapes, presence, tableaux, telecommande, verification, vue_chaine, vue_notes
 from .banques import copie, depot, etiquettes, officiel, par_employe, releve, travail
 from .changements import dire
 from .contrats import CONTRATS
@@ -233,10 +233,11 @@ class Pilote:
         genre = DETAILS.get(page, "")
         if "vue" in demande or (page == "banques" and "employe" in demande):
             return self._controler_par_employe(page, annee, demande)
-        if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre), None):
+        lpp_employe = page == "salaires/assurances" and demande.get("assurance") == "lpp" and "employe" in demande
+        if autre := next((c for c in ("employe", "compte", "assurance") if c in demande and c != genre and not (lpp_employe and c == "employe")), None):
             raise Refus(f"La page « {CONTRATS[page].titre} » n'ouvre pas de « {autre} ».")
-        if "mois" in demande and not ((page, genre in demande) in (("releve_bancaire", True), ("impot_source", True)) and 1 <= demande["mois"] <= len(releve.MOIS)):
-            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte et à l'impôt à la source d'un employé.")
+        if "mois" in demande and not ((lpp_employe or (page in ("releve_bancaire", "impot_source") and genre in demande)) and 1 <= demande["mois"] <= len(releve.MOIS)):
+            raise Refus("« mois » (1 à 12) sert seulement au relevé bancaire d'un compte, à l'impôt à la source d'un employé et à un employé de la LPP.")
         voulu = demande.get(genre, "")
         if not voulu:
             return ""
@@ -286,6 +287,8 @@ class Pilote:
             ouvert = f.employes.employe
         elif page == "salaires/assurances":
             f.salaires.assurances.aller((voulu, annee) if voulu else ())
+            if "employe" in demande:
+                self._ouvrir_lpp(demande["employe"], annee)
         elif page == "banques" and ("vue" in demande or "employe" in demande):
             f.banques.aller((voulu, annee, EMPLOYES))
             if nom := self._versements(annee, demande):
@@ -309,6 +312,15 @@ class Pilote:
         self._devant()
         if ouvert != voulu:
             raise Refus(f"La page est ouverte, mais « {demande[DETAILS[page]]} » n'y est pas en {annee}.")
+
+    def _ouvrir_lpp(self, voulu: str, annee: int) -> None:
+        """Les douze mois d'un employé de la LPP, prénom et nom dans n'importe quel ordre."""
+        a, mots = self.f.salaires.assurances, sorted(employes.cle(voulu).split("-"))
+        noms = lpp.noms(a.saisie)
+        nom = next((n for n in noms if sorted(employes.cle(n).split("-")) == mots), None)
+        if nom is None:
+            raise Refus(f"La page est ouverte, mais « {voulu} » n'y est pas en {annee}. Dans la LPP : {', '.join(noms) or 'personne'}.")
+        a.lpp.ouvrir(nom)
 
     @staticmethod
     def _lignes_voulues(page: str, annee: int, demande: dict) -> list[dict]:
@@ -555,7 +567,8 @@ class Pilote:
         a = self.f.salaires.assurances
         if not a.cle:
             return {}
-        return {"cases": a.saisie, "libelles": assurances.libelles(a.cle, [{"valeurs": p["textes"]} for p in a.saisie]), "enregistre": not a._modifie()}
+        return {"cases": a.saisie, "libelles": assurances.libelles(a.cle, [{"valeurs": p["textes"]} for p in a.saisie]), "enregistre": not a._modifie(),
+                **({"mois_verrouilles": lpp.mois_verrouilles(a.annee)} if a.cle == "lpp" else {})}
 
     def _modifier_assurance(self, demande: dict) -> dict:
         depart, cle, annee = navigation.lieu(self.f), demande["assurance"], demande["annee"]
@@ -649,9 +662,12 @@ class Pilote:
         fermer = demande["action"] == telecommande.VERROUILLER
         if demande["page"] == "releve_bancaire" and not ("compte" in demande and "mois" in demande):
             raise Refus("Le relevé bancaire se verrouille par compte et par mois : il faut « compte » et « mois ».")
+        mois_lpp = demande["page"] == "salaires/assurances" and "employe" in demande
+        if mois_lpp and "mois" not in demande:   # sinon le cadenas serait celui de tous les employés
+            raise Refus("Un employé de la LPP se verrouille par mois : il faut aussi « mois ». Sans « employe », la question porte sur toute l'année.")
         self.aller(demande)
-        c = (self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire" else self._cadenas_de_l_annee() if demande["page"] == "annee"
-             else self._cadenas_de_la_page(demande["page"]))
+        c = (self._cadenas_lpp(demande["mois"]) if mois_lpp else self._cadenas_du_mois(fermer) if demande["page"] == "releve_bancaire"
+             else self._cadenas_de_l_annee() if demande["page"] == "annee" else self._cadenas_de_la_page(demande["page"]))
         if c is None:
             raise Refus("Il n'y a rien à verrouiller sur cette page : il manque un employé, un compte, une assurance ou des données.")
         if c.verifiee() == fermer:
@@ -701,6 +717,23 @@ class Pilote:
         return Cadenas(titre, [], verifiee=lambda: verification.etat(releve.page(compte, annee, n)).verifiee,
                        empeche=lambda: (o.lbl_empeche.cget("text") or "la page a changé.") if bouton.instate(["disabled"]) else "",
                        agir=o._verrouiller if fermer else o._deverrouiller)
+
+    def _cadenas_lpp(self, mois: int) -> Cadenas:
+        """Le cadenas d'un mois sur la page d'un employé de la LPP."""
+        a = self.f.salaires.assurances
+        nom, annee = a.lpp.employe, a.annee
+        nom_page = lpp.page(nom, annee, mois)
+
+        def verifiee() -> bool:
+            return verification.etat(nom_page).verifiee
+
+        def empeche() -> str:
+            if a.verrouillee:
+                return "toute l'année est verrouillée."
+            return "" if verifiee() or mois in a.lpp.connus() else "un montant manque ce mois-là."
+
+        return Cadenas(f"LPP, {nom}, {releve.MOIS[mois - 1].lower()} {annee}", [], verifiee=verifiee, empeche=empeche,
+                       agir=lambda: a.lpp._deverrouiller(mois) if verifiee() else a.lpp._verrouiller([mois]))
 
     def _valider(self) -> None:
         """Le clic de V. La page doit être celle de la question, et son bouton doit être permis."""
