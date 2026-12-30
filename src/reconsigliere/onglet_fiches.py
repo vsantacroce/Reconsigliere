@@ -1,4 +1,4 @@
-"""4. Fiches Odoo : la liste des employés et, pour celui choisi, son année par mois et par poste."""
+"""4. Fiches et payé : la liste des employés et, pour celui choisi, son année : la banque, la fiche, l'écart et son explication, puis les postes."""
 
 from __future__ import annotations
 
@@ -6,19 +6,21 @@ import tkinter as tk
 from tkinter import font as tkfont
 from tkinter import ttk
 
-from . import config, onglet_etapes, tableaux
+from . import config, onglet_etapes, petit_detail, tableaux
 from .affichage import px
 from .apercu_pdf import ApercuPdf
-from .salaires import fiches_odoo
+from .salaires import fiches_odoo, paye
 from .salaires.lecture_paie import MOIS
 
-BLEU, CLAIR, NOIR = "#1d4ed8", "#dbeafe", "#111827"
+BLEU, CLAIR, NOIR, ORANGE = "#1d4ed8", "#dbeafe", "#111827", "#b35900"
 TAILLES = 4   # valeur fixe : du texte des autres tableaux à trois tailles de moins
 STYLE, STYLE_NOMS = "Fiches.Treeview", "Noms.Treeview"
 
 
-def _montant(v: float | None) -> str:
+def _montant(v: float | str | None) -> str:
     """0 : la fiche n'a pas ce poste. Un trait : pas de fiche ce mois-là."""
+    if isinstance(v, str):
+        return v
     return "–" if v is None else onglet_etapes.lisible(v) if v else "0"
 
 
@@ -30,15 +32,19 @@ def _pdf(fiche: dict) -> str:
 class VueFiches(onglet_etapes.VueEtape):
     """Les noms à gauche, l'année de l'employé à droite. Un mois qui a un PDF s'ouvre à côté de ses montants ; « Tous les mois » revient au tableau."""
 
-    def __init__(self, parent, ouvrir_source, ouvrir_pdf) -> None:
+    def __init__(self, parent, ouvrir_source, ouvrir_pdf, ouvrir_fiche, sortir) -> None:
         super().__init__(parent, ouvrir_source, "Ouvrir le dossier des fiches")
         # Le nom choisi est déjà en évidence dans la liste : sa ligne de titre laisse la place à la dernière ligne du tableau.
         self.lbl_detail.master.pack_forget()
         self.btn_liste = ttk.Button(self.lbl_message.master, text="←  Tous les employés", command=self.montrer_liste)
+        ttk.Button(self.lbl_message.master, text="Ouvrir la fiche", command=ouvrir_fiche).pack(side="right", padx=(0, 8), before=self.lbl_message)
+        ttk.Button(self.lbl_message.master, text="Sortir le document", command=sortir).pack(side="right", padx=(0, 8), before=self.lbl_message)
+        self.detail_case = petit_detail.PetitDetail(parent.winfo_toplevel(), BLEU)
         self.mois: int | None = None   # le mois dont la fiche est montrée
         self.postes: list[dict] = []   # les lignes du tableau, quand il vient des fiches
         self.choisie: tuple[str, str] | None = None   # (poste, titre du mois) : gardée d'un employé à l'autre
         self.etiquettes: list[tk.Label] = []
+        self.etiquette: tk.Label | None = None   # la case choisie
         self.rang = 0                  # laquelle, quand il y en a plusieurs ce mois-là
         self.barre_mois = ttk.Frame(self.page_detail)
         self.btn_tous = ttk.Button(self.barre_mois, text="Tous les mois", command=self.montrer_mois)
@@ -74,6 +80,7 @@ class VueFiches(onglet_etapes.VueEtape):
         onglet_etapes.defilement_discret(self.arbre, "vertical")
         self.defilement = next(w for w in self.arbre_detail.master.winfo_children() if w.winfo_class() == "TScrollbar" and str(w.cget("orient")) == "vertical")
         self.arbre_detail.bind("<ButtonPress-1>", self._cliquer)
+        self.arbre_detail.bind("<ButtonRelease-1>", self._relacher)
         self.arbre_detail.bind("<<TreeviewSelect>>", lambda _e: self._cliquer_total(), add="+")
         self.arbre_detail.bind("<Configure>", lambda _e: self._serrer() if self.postes else None, add="+")
         tableaux.au_changement(lambda: self._serrer() if self.postes else None)
@@ -100,6 +107,7 @@ class VueFiches(onglet_etapes.VueEtape):
 
     def montrer_detail(self, employe: str) -> None:
         """La liste des noms reste à gauche ; à droite, l'année de l'employé : un poste par ligne, un mois par colonne."""
+        self.detail_case.fermer()
         super().montrer_detail(employe)
         self.arbre.configure(displaycolumns=("0",))
         self.arbre.reglage.ajuster("0")
@@ -108,13 +116,8 @@ class VueFiches(onglet_etapes.VueEtape):
         self.page_detail.pack_forget()
         self.page_liste.pack(side="left", fill="y", padx=(0, 10))
         self.page_detail.pack(side="left", fill="both", expand=True)
-        douze = self.vue.get("fiches", {}).get(employe)
-        self.postes = []
         self.defilement.grid()
-        if douze:
-            self._tableau_de_l_annee()
-        else:   # une année de l'Excel de paie
-            onglet_etapes.colonnes(self.arbre_detail, self.vue["colonnes_detail"], etroites=True)
+        self._tableau_de_l_annee()
         self.montrer_mois()   # le tableau revient avant de replacer les boutons au-dessus
         if any(self._fiches(m) for m in range(12)):
             self.barre_mois.pack(fill="x", pady=(0, 6), before=self.arbre_detail.master)
@@ -124,7 +127,7 @@ class VueFiches(onglet_etapes.VueEtape):
             b.state(["!disabled" if self._fiches(m) else "disabled"])
 
     def _tableau_de_l_annee(self) -> None:
-        mois, self.postes = fiches_odoo.par_poste(self.vue["fiches"], self.employe)
+        mois, self.postes = paye.tableau(self.vue, self.employe)
         titres = [("Poste", "texte"), *((titre, "chf") for titre in mois), ("Total", "chf")]
         largeurs = {0: 215, **{i: 76 if " " not in x else 90 for i, x in enumerate(mois, 1)}, len(mois) + 1: 88}
         self.larges = {str(i): x for i, x in largeurs.items()}
@@ -132,9 +135,10 @@ class VueFiches(onglet_etapes.VueEtape):
         self.arbre_detail.reglage.apres = self._colorer
         self.arbre_detail.delete(*self.arbre_detail.get_children())
         for x in self.postes:
-            montants = [*x["mois"], round(sum(v or 0 for v in x["mois"]), 2)]
+            total = round(sum(v or 0 for v in x["mois"]), 2) if not any(isinstance(v, str) for v in x["mois"]) else ""
+            montants = [*x["mois"], total]
             self.arbre_detail.insert("", "end", iid=x["code"], values=[x["libelle"], *map(_montant, montants)],
-                                     tags=("titre",) if x["code"] in (fiches_odoo.BRUT, "ODOO NET", "VERSE") else ())
+                                     tags=("titre",) if x["code"].split()[0] in (paye.BANQUE, paye.FICHE, paye.ECART, fiches_odoo.BRUT, "ODOO NET", "VERSE") else ())
         if self.choisie and self.choisie[1] not in [t for t, _g in titres]:
             self.choisie = None
         self._serrer()
@@ -155,7 +159,7 @@ class VueFiches(onglet_etapes.VueEtape):
                 taille = tkfont.nametofont(modele, root=t).cget("size")
                 essai.append(tkfont.Font(root=t, **{**voulu, "size": taille - moins if taille > 0 else taille + moins}))
             texte = essai[0].metrics("linespace")
-            mini = {c: max(map(essai[1].measure, [t.heading(c, "text"), *(t.set(x, c) for x in vides)])) + px(8) for c in t["columns"]}   # valeur fixe : marge
+            mini = {c: max(essai[1].measure(t.heading(c, "text")) + px(12), *(essai[1].measure(t.set(x, c)) + px(8) for x in vides)) for c in t["columns"]}   # valeur fixe : marges
             entete = essai[1].metrics("linespace") + px(12)   # valeur fixe : marge du titre
             tient = entete + texte * len(vides) <= haut
             if tient and sum(mini.values()) <= place:
@@ -187,6 +191,24 @@ class VueFiches(onglet_etapes.VueEtape):
             self.arbre_detail.selection_set(())
             self.choisir_case(choix[0], "Total")
 
+    def _relacher(self, e) -> None:
+        """Au relâchement : l'appui vient de fermer la petite fenêtre qui était ouverte."""
+        if self.choisie and self.arbre_detail.identify_region(e.x, e.y) == "cell" and self.arbre_detail.identify_column(e.x) != "#1":
+            self.ouvrir_case()
+
+    def ouvrir_case(self) -> None:
+        """Les versements et la fiche du mois choisi, à côté de la case."""
+        case = next((c for c in (self.vue or {}).get("cases", {}).get(self.employe, []) if self.choisie and c["titre"] == self.choisie[1]), None)
+        if case is None or not case["long"] or self.etiquette is None:
+            return
+        liens = []
+        if case["mois"] and case["fiche"] and _pdf(case["fiche"]):
+            m = case["mois"] - 1
+            rang = next(i for i, x in enumerate(self._fiches(m)) if _pdf(x) == _pdf(case["fiche"]))
+            liens = [("Ouvrir la fiche", lambda: self.montrer_mois(m, rang))]
+        self.detail_case.montrer(self.etiquette, {"titre": f"{case['titre']} : {case['long']}", "colonnes": ["", "Date", "Montant"],
+                                                  "lignes": paye.detail(case)}, liens)
+
     def choisir_case(self, poste: str, mois: str) -> None:
         self.choisie = poste, mois
         self._colorer()
@@ -194,7 +216,9 @@ class VueFiches(onglet_etapes.VueEtape):
     def _colorer(self) -> None:
         """Le mois choisi en bleu clair, son titre et la case en bleu. Un tableau de Windows ne sait colorer que des lignes entières : des
         étiquettes sont posées sur les cases."""
-        t, poses = self.arbre_detail, []
+        t, poses, self.etiquette = self.arbre_detail, [], None
+        if self.postes and t.winfo_viewable():
+            poses += self._signaler()
         if self.choisie and self.postes and t.exists(self.choisie[0]) and t.winfo_viewable():
             poste, mois = self.choisie
             colonne = next(c for c in t["columns"] if t.heading(c, "text") == mois)
@@ -205,18 +229,35 @@ class VueFiches(onglet_etapes.VueEtape):
             poses += [(t.set(p, colonne), BLEU if p == poste else CLAIR, "white" if p == poste else NOIR, "e", b, p) for p, b in boites.items()]
             if boite := t.bbox(poste, "0"):
                 poses.append((t.set(poste, "0"), CLAIR, NOIR, "w", boite, None))
+        def mois_de(x: int) -> str:
+            colonne = t.identify_column(x + 1)[1:]
+            return t.heading(str(int(colonne) - 1), "text") if colonne.isdigit() and int(colonne) > 1 else ""
         while len(self.etiquettes) < len(poses):
             self.etiquettes.append(tk.Label(t, padx=px(3), pady=0, borderwidth=0))
         for w, (texte, fond, encre, cote, (x, y, large, haut), p) in zip(self.etiquettes, poses):
-            gras = p is None and cote == "center" or p == self.choisie[0] or bool(p and t.item(p, "tags"))
+            if p == (self.choisie or ("",))[0] and fond == BLEU:
+                self.etiquette = w
+            gras = p is None and cote == "center" or p == (self.choisie or ("",))[0] or bool(p and t.item(p, "tags"))
             w.configure(text=texte, background=fond, foreground=encre, anchor=cote, font=self.polices[1] if gras else self.polices[0])
-            w.bind("<Button-1>", lambda _e, p=p, mois=self.choisie[1]: self.choisir_case(p, mois) if p else None)
+            w.bind("<Button-1>", lambda _e, p=p, mois=mois_de(x): self.choisir_case(p, mois) if p and mois else None)
+            w.bind("<ButtonRelease-1>", lambda _e, p=p: self.ouvrir_case() if p else None)
             w.place(x=x, y=y, width=large - 1, height=haut - 1)   # le quadrillage reste visible
             w.lift()
         for w in self.etiquettes[len(poses):]:
             w.place_forget()
         if t.reglage.fixe and self.choisie and self.choisie[1] != "Total":
             t.reglage.fixe.lift()
+
+    def _signaler(self) -> list[tuple]:
+        """Un écart en orange, un nom seulement proposé en bleu. La colonne choisie garde ses couleurs."""
+        t, poses = self.arbre_detail, []
+        for i, c in enumerate(self.vue["cases"].get(self.employe, []), 1):
+            if self.choisie and self.choisie[1] == c["titre"]:
+                continue
+            for poste, encre in ((paye.ECART, ORANGE if abs(c["ecart"] or 0) >= config.SEUIL_EN_ORDRE else ""), (paye.JOUR, BLEU if any(v["propose"] for v in c["versements"]) else "")):
+                if encre and (boite := t.bbox(poste, str(i))):
+                    poses.append((t.set(poste, str(i)), "white", encre, "e", boite, poste))
+        return poses
 
     def montrer_mois(self, m: int | None = None, rang: int = 0) -> None:
         fiches = self._fiches(m)

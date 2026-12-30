@@ -65,7 +65,7 @@ def ranger(sources: list[Path], mois: dict[tuple[str, int], tuple[int, int]], ec
                 x["etat"] = "pas rangée : employé inconnu dans Données de l'employé"
             elif periode is None:
                 x["etat"] = "pas rangée : mois illisible, regarde la page puis donne-le avec --mois"
-            elif verification.etat(copie.page("odoo", periode[0])).verifiee:
+            elif verification.etat(copie.page("paye", periode[0])).verifiee:
                 x["etat"] = f"pas rangée : la page Fiches Odoo {periode[0]} est vérifiée"
             else:
                 f = _place(config.DOSSIER_FICHES_ODOO / str(periode[0]) / employe, periode, fiche)

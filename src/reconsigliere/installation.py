@@ -83,7 +83,7 @@ DOSSIERS = [
     ("entrees/14_fiches_odoo", None,
      "Les fiches de salaire sorties d'Odoo, en PDF : un dossier par année, puis un dossier par employé, et une fiche par fichier.\n"
      "Le nom du fichier est le mois de la fiche (2026-03.pdf ; une deuxième fiche du même mois : 2026-03_2.pdf).\n"
-     "Salaires, 4. Fiches Odoo lit les montants dans ces PDF.\n"),
+     "Salaires, 4. Fiches et payé lit les montants dans ces PDF.\n"),
     ("sorties", "Résultats",
      "Recréé à chaque lancement : reconciliation.xlsx, reconciliation.html, pdf_renommes et a_comptabiliser.\n"
      "societe.html est recréé par le bouton « Tableau de bord » de l'onglet Société.\n"),

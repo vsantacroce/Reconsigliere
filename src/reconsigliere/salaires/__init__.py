@@ -73,6 +73,12 @@ def exporter_etapes(annee: int) -> Path:
     return export_etapes.ecrire(annee, lecture_calculee(annee), fiches(annee), lectures.historique(annee), verifiees)
 
 
+def exporter_paye(annee: int) -> Path:
+    """Le document de « Fiches et payé », d'après la copie de la page si elle est vérifiée."""
+    tenue = copie.verifiees(annee).get("paye")
+    return export_etapes.ecrire_paye(annee, tenue["contenu"] if tenue else contenus(annee)["paye"], tenue)
+
+
 def contenus(annee: int) -> dict[str, dict]:
     """Ce que montre chaque page de l'année, d'après la dernière lecture et la fiche."""
     return copie.contenus(annee, lecture_calculee(annee), fiches(annee), lectures.historique(annee))

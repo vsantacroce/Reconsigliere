@@ -159,6 +159,11 @@ def _valeur(fiche: dict, code: str) -> float:
     return next(x["montant"] for x in fiche["lignes"] if x["code"] == code)
 
 
+def total(fiche: dict) -> float:
+    """Ce que la fiche dit de verser, notes de frais comprises."""
+    return _r(_valeur(fiche, NET))
+
+
 def _meme_personne(a: str, b: str) -> bool:
     x, y = (set(employes.cle(n).split("-")) for n in (a, b))
     return bool(x) and (x <= y or y <= x)
@@ -281,7 +286,7 @@ def lire(annee: int) -> tuple[dict[str, list[list[dict]]], list[dict]]:
     return trouves, points
 
 
-def _libelle(fiche: dict, x: dict) -> str:
+def libelle(fiche: dict, x: dict) -> str:
     return (LIBELLES_RELEVE if "numero" in fiche else {}).get(x["code"]) or LIBELLES.get(x["code"], x["libelle"])
 
 
@@ -316,7 +321,7 @@ def lignes(douze: list[list[dict]], toujours_le_total: bool = False) -> list[dic
             for x in fiche["lignes"]:
                 if x["code"] != NET:
                     code = MEME_POSTE.get(x["code"], x["code"])
-                    libelles[code] = _libelle(fiche, x)
+                    libelles[code] = libelle(fiche, x)
                     ajouter(code, m, x["montant"])
             ajouter("ODOO NET", m, _valeur(fiche, NET) - frais(fiche))
             if avec_frais:
@@ -331,7 +336,7 @@ def colonnes(douze: list[list[dict]]) -> list[tuple[str, list[dict]]]:
             for nom, fiches in zip(MOIS, douze) for i, x in enumerate(fiches or [None], 1)]
 
 
-def _noms_des_pages() -> dict[str, str]:
+def noms_des_pages() -> dict[str, str]:
     """{clé : nom} de Données de l'employé. Une page illisible est signalée là-bas : ici, le nom reste celui d'Odoo."""
     noms = {}
     for c in employes.liste():
@@ -356,7 +361,7 @@ def appliquer(annee: int, lecture: dict | None) -> dict | None:
     lecture = lecture or calcul.sans_classeur(annee)
     valeurs = lecture["valeurs"]
     presents = {employes.cle(e["nom"]): e["nom"] for e in valeurs["employes"]}
-    connus = {**_noms_des_pages(), **presents}   # Odoo n'écrit pas les noms comme Données de l'employé
+    connus = {**noms_des_pages(), **presents}   # Odoo n'écrit pas les noms comme Données de l'employé
     noms = {nom: connus.get(employes.cle(nom)) or next((n for n in connus.values() if _meme_personne(n, nom)), nom) for nom in par_nom}
     fiches = {noms[nom]: douze for nom, douze in par_nom.items()}
     points = [{**p, "employe": noms.get(p["employe"], p["employe"])} for p in points]

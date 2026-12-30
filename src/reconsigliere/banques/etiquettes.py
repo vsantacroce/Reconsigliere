@@ -36,6 +36,11 @@ def _mois(texte: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def mois_ecrit(texte: str) -> int | None:
+    """Le mois nommé dans une étiquette : « Salaire février » → 2."""
+    return _mois(_simple(texte))
+
+
 def _piece(note: str) -> str:
     """Dans la note, le nom de la fiche de paie jointe : « [Salary-02FEB.2025… »."""
     m = re.search(r"\[(salary[^\]]*)", note)
@@ -47,7 +52,7 @@ def _du_mois(mot: str, mois: int, le: date) -> str:
     return f"{mot} {MOIS[mois - 1].lower()}" + (f" {le.year - 1}" if mois > le.month else "")
 
 
-def _depuis_la_date(le: date) -> int | None:
+def mois_de_la_date(le: date) -> int | None:
     """Un salaire part en fin de mois, ou au début du mois suivant. Entre les deux, rien n'est deviné."""
     if le.day <= config.SALAIRE_DU_MOIS_PRECEDENT_JUSQU_AU:
         return le.month - 1 or 12
@@ -82,7 +87,7 @@ def _une(l: dict, mois_impose: int | None = None) -> dict:
         return {"etiquettes": [(_du_mois(SALAIRE, mois, le), sure), *((g, True) for g in genres)], "raison": raison, "mois": mois}
     if not parle_de_salaire and abs(round(l["montant"] / config.ARRONDI_SALAIRES) * config.ARRONDI_SALAIRES - l["montant"]) > config.CENTIME:
         return {"etiquettes": [(A_PRECISER, True)], "raison": "un salaire est arrondi aux 5 centimes, pas ce montant"}
-    mois = _depuis_la_date(le)
+    mois = mois_de_la_date(le)
     if mois is None:
         return {"etiquettes": [(SALAIRE, False), *((g, True) for g in genres), (A_PRECISER, True)], "raison": "mois écrit nulle part"}
     return {"etiquettes": [(_du_mois(SALAIRE, mois, le), False), *((g, True) for g in genres)], "deduit": not genres,

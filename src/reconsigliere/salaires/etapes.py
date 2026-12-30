@@ -1,4 +1,4 @@
-"""Les étapes calculées de l'onglet Salaires : fiches Odoo, payé par la banque, calcul, réconciliation.
+"""Les étapes calculées de l'onglet Salaires : fiches et payé, calcul, réconciliation.
 
 À partir de la dernière lecture du classeur de paie et des fiches : écarts et résultat par employé, puis les vues que la fenêtre
 et l'Excel affichent telles quelles.
@@ -6,17 +6,15 @@ et l'Excel affichent telles quelles.
 
 from __future__ import annotations
 
-from datetime import datetime
-
 from .. import config
-from . import calcul, fiches_odoo, paiements, reconciliation
+from . import calcul, fiches_odoo, paiements, paye, reconciliation
 from .lecture_etapes import somme
 from .lecture_paie import MOIS, trouver_classeur
 
 SEUIL = config.SEUIL_EN_ORDRE
 # Clé (nom dans l'historique des vérifications, ne jamais la changer) → titre. 2 et 3 sont Assurances et Impôt à la source : onglet_salaires.
-TITRES = {"employes": "1. Employés", "odoo": "4. Fiches Odoo", "payes": "5. Payé par la banque", "calcul": "6. Calcul",
-          "reconciliation": "7. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
+TITRES = {"employes": "1. Employés", "paye": "4. Fiches et payé", "calcul": "5. Calcul",
+          "reconciliation": "6. Réconciliation", "points": "À vérifier", "historique": "Historique", "fiduciaire": "Excel fiduciaire"}
 A_PAYER, A_RECUPERER, EN_ORDRE, INCOMPLET = "à payer", "à récupérer", "en ordre", "incomplet"
 PAIEMENTS_NON_LUS = "paiements pas encore lus"
 
@@ -237,29 +235,34 @@ def bruts_du_classeur(lecture: dict | None) -> dict[str, list]:
     return {nom: mois for nom, mois in lus.items() if mois}
 
 
-def _vue_payes(annee: int, fiches: dict, pas_lu: str = "") -> dict:
-    v = _vue("payes", paiements.source(annee, fiches["n"]),
-             [("Employé", "texte"), (f"Salaire {annee}", "chf"), ("Autres années, bonus", "chf"), ("Frais", "chf"),
-              ("Prêts", "chf"), ("Total viré", "chf")],
-             [("Date", "date"), ("Compte", "texte"), ("Montant", "chf"), ("Part salaire", "chf"), ("Année", "texte"),
-              ("Type", "texte"), ("Imputation", "texte")])
-    virements = _virements(fiches)
-    if not virements:
-        v["message"] = pas_lu or (f"Aucun virement {annee} : dépose le classeur de paie avec son onglet Bank Transactions dans "
-                                  f"entrees › 08_salaires, puis clique sur « Lire les documents ».")
-    noms = [d["employe"] for d in fiches["n"]["du"]] if fiches["n"] else []
-    for nom in noms + sorted({x["employe"] for x in virements} - set(noms)):
-        miens = sorted((x for x in virements if x["employe"] == nom), key=lambda x: x["date"] or datetime.max)
-        if not miens:
+def _vue_paye(annee: int, lecture: dict | None, fiches: dict, pas_lu: str = "") -> dict:
+    """La banque face aux fiches. `cases` : {employé : ses mois} ; `fiches` : ses fiches d'Odoo, avec leur PDF s'il existe ; `postes` : les lignes de
+    l'onglet ODOO de l'Excel de paie, pour un employé sans aucune fiche."""
+    lues, virements = (lecture or {}).get("fiches") or {}, _virements(fiches)
+    sans_nom = ((fiches["n"] or {}).get("paiements") or {}).get("sans_nom", [])
+    lus, banque = bool(virements or sans_nom), paiements.source(annee, fiches["n"])
+    odoo = fiches_odoo.source(annee, lues) if lues else "fiches de l'Excel de paie"
+    v = _vue("paye", f"{banque} ; {odoo}" if lus else odoo, [], paye.COLONNES)
+    v |= {"cases": {}, "fiches": {}, "postes": {}}
+    for nom in dict.fromkeys([*_employes(lecture, fiches), *lues]):
+        siens, siennes = [x for x in virements if x["employe"] == nom], lues.get(nom)
+        nets = None if siennes else _mois(lecture, "ODOO", nom, ("ODOO NET",))
+        if not (siens or siennes or nets):
             continue
-        annee_seule = [x for x in miens if x["exercice"] == annee and not reconciliation._est_bonus(x)]
-        salaire = _r(sum(x["part_salaire"] or 0 for x in annee_seule))
-        autres = _r(sum(x["part_salaire"] or 0 for x in miens) - salaire)
-        prets = _r(sum(x["montant"] - (x["part_salaire"] or 0) for x in miens if _est_pret(x)))
-        v["lignes"].append({"valeurs": [nom, salaire, autres, _frais_payes(fiches, nom), prets,
-                                        _r(sum(x["montant"] for x in miens))], "etat": ""})
-        v["detail"][nom] = [[x["date"], x["banque"], x["montant"], x["part_salaire"], str(x["exercice"] or ""), x["type"],
-                             x["imputation"]] for x in miens]
+        v["cases"][nom] = paye.cases(annee, siens, siennes, nets, lus=lus)
+        if siennes:
+            v["fiches"][nom] = siennes
+        elif nets:
+            v["postes"][nom] = [{"code": f"{x['code']} {i}", "libelle": x["libelle"], "mois": x["mois"]} for i, x in enumerate(_lignes(lecture, "ODOO", nom))]
+    if sans_nom:
+        v["cases"][paye.SANS_NOM] = paye.cases(annee, sans_nom, None, seule=True)
+    v["colonnes"], lignes = paye.liste(v["cases"])
+    v["lignes"] = [{"valeurs": x, "etat": ""} for x in lignes]
+    v["detail"] = {nom: paye.lignes_detail(siennes) for nom, siennes in v["cases"].items()}
+    if not lues and not any(c["net"] is not None for siennes in v["cases"].values() for c in siennes):
+        v["message"] = _message(lecture, ("ODOO",), pas_lu)
+    if not lus and not v["message"]:
+        v["message"] = pas_lu or f"Aucun virement {annee} : dépose le relevé de la banque dans Banques."
     return v
 
 
@@ -296,21 +299,6 @@ def _vue_nets(lecture: dict | None, cle: str, onglet: str, code_brut: str, code_
     return v
 
 
-def _vue_odoo(annee: int, lecture: dict | None, pas_lu: str) -> dict:
-    """Les fiches d'Odoo. `fiches` : {employé : douze mois de fiches}, pour montrer chacune, avec son PDF s'il existe."""
-    v = _vue_nets(lecture, "odoo", "ODOO", "5000", "ODOO NET", False, pas_lu)
-    par_employe = (lecture or {}).get("fiches")
-    if not par_employe:
-        return v
-    v["source"], v["fiches"] = fiches_odoo.source(annee, par_employe), par_employe
-    v["colonnes"].append(("Fiches", "texte"))
-    for x in v["lignes"]:
-        nombre = sum(len(mois) for mois in par_employe.get(x["valeurs"][0], []))
-        x["valeurs"].append(str(nombre) if nombre else "Excel de paie" if x["valeurs"][3] is not None else "")
-    v["lignes"] = [x for x in v["lignes"] if x["valeurs"][3] is not None]   # sans fiche, il n'y a rien à montrer ici
-    return v
-
-
 def _vue_reconciliation(lecture: dict | None, r: dict, pas_lu: str) -> dict:
     v = _vue("reconciliation", "Calcul, fiches Odoo et banque",
              [("Employé", "texte"), ("Net calculé", "chf"), ("Net Odoo", "chf"), ("Payé", "chf"), ("Écart de calcul", "chf"),
@@ -340,5 +328,4 @@ def vues(annee: int, lecture: dict | None, fiches: dict, r: dict | None = None) 
     pas_lu = _pas_lu(annee, present) if sans_lecture else ""
     nets = _vue_nets(lecture, "calcul", "DEFINITIVE", "BRUT", "NET", True, _calcul_vide(annee, present) if sans_lecture else "")
     nets["source"] = _source_du_calcul(annee, lecture) if lecture else ""
-    return [_vue_odoo(annee, lecture, pas_lu),
-            _vue_payes(annee, fiches, pas_lu if present else ""), nets, _vue_reconciliation(lecture, r, pas_lu)]
+    return [_vue_paye(annee, lecture, fiches, pas_lu), nets, _vue_reconciliation(lecture, r, pas_lu)]

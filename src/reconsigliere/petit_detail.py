@@ -15,8 +15,8 @@ CHOISI = "#fff3c4"   # la case dont le détail est ouvert
 class PetitDetail:
     """Une seule ouverte à la fois par page. `detail` : {titre, colonnes, lignes : [{valeurs, gras, trait}]}."""
 
-    def __init__(self, racine: tk.Misc) -> None:
-        self.racine = racine
+    def __init__(self, racine: tk.Misc, choisi: str = CHOISI) -> None:
+        self.racine, self.choisi = racine, choisi
         self.cadre: tk.Frame | None = None
         self.case, self.fond_case = None, ""
         for geste in ("<ButtonPress>", "<MouseWheel>"):
@@ -33,7 +33,7 @@ class PetitDetail:
     def montrer(self, case: tk.Label, detail: dict, liens: list) -> None:
         self.fermer()
         self.case, self.fond_case = case, str(case.cget("background"))
-        case.configure(background=CHOISI)
+        case.configure(background=self.choisi)
         self.cadre = tk.Frame(self.racine, background=TRAIT)
         dedans = tk.Frame(self.cadre, background=FOND, padx=px(6), pady=px(6))
         dedans.pack(padx=1, pady=1)
