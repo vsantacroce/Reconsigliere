@@ -25,99 +25,95 @@ flowchart LR
   c16["Salaires 1. Employés"]
   c17["Salaires 2. Assurances"]
   c18["Salaires 3. Impôt à la source"]
-  c19["Salaires 4. Fiches Odoo"]
-  c20["Salaires 5. Payé par la banque"]
-  c21["Salaires 6. Calcul"]
-  c22["Salaires 7. Réconciliation"]
-  c23["Salaires À vérifier"]
-  c24["Salaires Historique"]
-  c25["Salaires Excel fiduciaire"]
-  c26["Banques : Relevé bancaire"]
-  c27["Banques : Travail"]
-  c28["Données de l'employé"]
-  c29["Contrôle canton"]
-  c30["Documents : vue d'ensemble"]
-  c31["Documents : plan comptable"]
-  c32["Documents : bilan"]
-  c33["Documents : compte de résultat"]
-  c34["Documents : grand livre"]
-  c35["Documents : annexe"]
-  c36["Documents : autres pages"]
-  c37["Brevets"]
-  c38["Projets"]
-  c39["Revenus"]
-  c40["Plan comptable"]
-  c41["Partenaires"]
-  c42["Année comptable"]
-  c43["Réconciliation"]
-  c44["Apprentissage"]
-  c28 --> c16
+  c19["Salaires 4. Fiches et payé"]
+  c20["Salaires 5. Calcul"]
+  c21["Salaires 6. Réconciliation"]
+  c22["Salaires À vérifier"]
+  c23["Salaires Historique"]
+  c24["Salaires Excel fiduciaire"]
+  c25["Banques : Relevé bancaire"]
+  c26["Banques : Travail"]
+  c27["Données de l'employé"]
+  c28["Contrôle canton"]
+  c29["Documents : vue d'ensemble"]
+  c30["Documents : plan comptable"]
+  c31["Documents : bilan"]
+  c32["Documents : compte de résultat"]
+  c33["Documents : grand livre"]
+  c34["Documents : annexe"]
+  c35["Documents : autres pages"]
+  c36["Brevets"]
+  c37["Projets"]
+  c38["Revenus"]
+  c39["Plan comptable"]
+  c40["Partenaires"]
+  c41["Année comptable"]
+  c42["Réconciliation"]
+  c43["Apprentissage"]
+  c27 --> c16
   c3 --> c17
   c0 --> c17
   c4 --> c18
-  c28 --> c18
+  c27 --> c18
+  c26 --> c19
   c1 --> c19
   c0 --> c19
-  c27 --> c20
+  c2 --> c19
+  c17 --> c20
+  c16 --> c20
+  c18 --> c20
+  c28 --> c20
   c0 --> c20
-  c2 --> c20
-  c17 --> c21
-  c16 --> c21
-  c18 --> c21
-  c29 --> c21
+  c19 --> c21
+  c20 --> c21
   c0 --> c21
+  c2 --> c21
   c19 --> c22
   c20 --> c22
-  c21 --> c22
   c0 --> c22
   c2 --> c22
-  c20 --> c23
-  c19 --> c23
-  c21 --> c23
   c0 --> c23
-  c2 --> c23
+  c19 --> c24
+  c20 --> c24
+  c2 --> c24
   c0 --> c24
-  c20 --> c25
-  c21 --> c25
-  c2 --> c25
-  c0 --> c25
-  c6 --> c26
-  c26 --> c27
-  c7 --> c27
-  c5 --> c28
-  c28 --> c29
-  c18 --> c29
+  c6 --> c25
+  c25 --> c26
+  c7 --> c26
+  c5 --> c27
+  c27 --> c28
+  c18 --> c28
+  c12 --> c29
   c12 --> c30
   c12 --> c31
   c12 --> c32
   c12 --> c33
   c12 --> c34
   c12 --> c35
-  c12 --> c36
-  c13 --> c37
+  c13 --> c36
+  c14 --> c37
   c14 --> c38
-  c14 --> c39
-  c31 --> c40
-  c34 --> c40
+  c30 --> c39
+  c33 --> c39
+  c15 --> c39
+  c33 --> c40
+  c30 --> c40
   c15 --> c40
-  c34 --> c41
-  c31 --> c41
-  c15 --> c41
-  c40 --> c42
-  c41 --> c42
-  c37 --> c42
-  c38 --> c42
+  c39 --> c41
+  c40 --> c41
+  c36 --> c41
+  c37 --> c41
+  c38 --> c41
+  c8 --> c42
+  c9 --> c42
+  c10 --> c42
+  c11 --> c42
   c39 --> c42
-  c8 --> c43
-  c9 --> c43
-  c10 --> c43
+  c40 --> c42
+  c42 --> c43
   c11 --> c43
+  c39 --> c43
   c40 --> c43
-  c41 --> c43
-  c43 --> c44
-  c11 --> c44
-  c40 --> c44
-  c41 --> c44
 ```
 
 ## Classeur de paie
@@ -126,12 +122,12 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Employés, bruts, LPP, impôt, taux → Salaires 2. Assurances, Salaires 6. Calcul, Salaires Historique
-- Virements aux employés → Salaires 5. Payé par la banque
-- Fiches de paie Odoo → Salaires 4. Fiches Odoo
-- Net définitif et charges → Salaires 6. Calcul, Salaires Excel fiduciaire
-- Notes de frais → Salaires 7. Réconciliation
-- Contrôles du classeur → Salaires 7. Réconciliation, Salaires À vérifier
+- Employés, bruts, LPP, impôt, taux → Salaires 2. Assurances, Salaires 5. Calcul, Salaires Historique
+- Virements aux employés → Salaires 4. Fiches et payé
+- Fiches de paie Odoo → Salaires 4. Fiches et payé
+- Net définitif et charges → Salaires 5. Calcul, Salaires Excel fiduciaire
+- Notes de frais → Salaires 6. Réconciliation
+- Contrôles du classeur → Salaires 6. Réconciliation, Salaires À vérifier
 
 ## Fiches de salaire Odoo (relevé Excel ou PDF)
 
@@ -139,7 +135,7 @@ Vient de l'extérieur : `entrees/14_fiches_odoo`.
 
 Ce qui sort :
 
-- Montants de chaque fiche, par employé et par mois → Salaires 4. Fiches Odoo
+- Montants de chaque fiche, par employé et par mois → Salaires 4. Fiches et payé
 
 ## Tes corrections de la fiche de salaires
 
@@ -147,8 +143,8 @@ Vient de l'extérieur : `entrees/08_salaires`.
 
 Ce qui sort :
 
-- Année et part de salaire d'un virement → Salaires 5. Payé par la banque
-- Net dû corrigé, bonus, points → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Année et part de salaire d'un virement → Salaires 4. Fiches et payé
+- Net dû corrigé, bonus, points → Salaires 6. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
 ## Polices et notices des assurances
 
@@ -267,7 +263,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Salaires bruts, allocations et primes par mois → Salaires 6. Calcul
+- Salaires bruts, allocations et primes par mois → Salaires 5. Calcul
 
 ## Salaires 2. Assurances
 
@@ -278,7 +274,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Taux, plafonds et montants LPP → Salaires 6. Calcul
+- Taux, plafonds et montants LPP → Salaires 5. Calcul
 
 ## Salaires 3. Impôt à la source
 
@@ -290,33 +286,25 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Impôt par employé et par mois → Salaires 6. Calcul
+- Impôt par employé et par mois → Salaires 5. Calcul
 - Salaire et bonus déclarés au canton par mois → Contrôle canton
 
-## Salaires 4. Fiches Odoo
-
-Ce qui entre :
-
-- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (relevé Excel ou PDF)
-- Fiches de paie Odoo ← Classeur de paie
-
-Ce qui sort :
-
-- Net Odoo → Salaires 7. Réconciliation, Salaires À vérifier
-
-## Salaires 5. Payé par la banque
+## Salaires 4. Fiches et payé
 
 Ce qui entre :
 
 - Transactions avec partenaire, catégorie, employé et mois ← Banques : Travail
+- Montants de chaque fiche, par employé et par mois ← Fiches de salaire Odoo (relevé Excel ou PDF)
+- Fiches de paie Odoo ← Classeur de paie
 - Virements aux employés ← Classeur de paie
 - Année et part de salaire d'un virement ← Tes corrections de la fiche de salaires
 
 Ce qui sort :
 
-- Payé par employé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Net Odoo → Salaires 6. Réconciliation, Salaires À vérifier
+- Payé par employé → Salaires 6. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
 
-## Salaires 6. Calcul
+## Salaires 5. Calcul
 
 Ce qui entre :
 
@@ -329,17 +317,17 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Net calculé → Salaires 7. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
-- Dû aux assurances et aux impôts → Salaires 7. Réconciliation
+- Net calculé → Salaires 6. Réconciliation, Salaires À vérifier, Salaires Excel fiduciaire
+- Dû aux assurances et aux impôts → Salaires 6. Réconciliation
 
-## Salaires 7. Réconciliation
+## Salaires 6. Réconciliation
 
 Ce qui entre :
 
-- Net Odoo ← Salaires 4. Fiches Odoo
-- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net calculé ← Salaires 6. Calcul
-- Dû aux assurances et aux impôts ← Salaires 6. Calcul
+- Net Odoo ← Salaires 4. Fiches et payé
+- Payé par employé ← Salaires 4. Fiches et payé (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 5. Calcul
+- Dû aux assurances et aux impôts ← Salaires 5. Calcul
 - Notes de frais ← Classeur de paie
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
@@ -352,9 +340,9 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 5. Payé par la banque
-- Net Odoo ← Salaires 4. Fiches Odoo
-- Net calculé ← Salaires 6. Calcul
+- Payé par employé ← Salaires 4. Fiches et payé
+- Net Odoo ← Salaires 4. Fiches et payé
+- Net calculé ← Salaires 5. Calcul
 - Contrôles du classeur ← Classeur de paie
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 
@@ -376,8 +364,8 @@ Ce qui sort :
 
 Ce qui entre :
 
-- Payé par employé ← Salaires 5. Payé par la banque (deux ans avant, l'année précédente, la même année, l'année suivante)
-- Net calculé ← Salaires 6. Calcul
+- Payé par employé ← Salaires 4. Fiches et payé (deux ans avant, l'année précédente, la même année, l'année suivante)
+- Net calculé ← Salaires 5. Calcul
 - Net dû corrigé, bonus, points ← Tes corrections de la fiche de salaires (deux ans avant, l'année précédente, la même année)
 - Net définitif et charges ← Classeur de paie
 
@@ -405,7 +393,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Transactions avec partenaire, catégorie, employé et mois → Salaires 5. Payé par la banque
+- Transactions avec partenaire, catégorie, employé et mois → Salaires 4. Fiches et payé
 - Libellé corrigé → repris par aucune autre page
 
 ## Données de l'employé
@@ -431,7 +419,7 @@ Ce qui entre :
 
 Ce qui sort :
 
-- Écarts entre les contrats et le canton → Salaires 6. Calcul
+- Écarts entre les contrats et le canton → Salaires 5. Calcul
 
 ## Documents : vue d'ensemble
 

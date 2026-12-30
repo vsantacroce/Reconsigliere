@@ -20,6 +20,7 @@ Rien directement. Les données passent par [onglet_employes](onglet_employes.md)
 
 - **Le cadenas** : `_valider` n'est appelé que par le bouton de la bande. L'appeler depuis une demande verrouillerait sans V, et le vert ne voudrait plus dire « vérifié par V ».
 - **Relevé bancaire** : la question vaut pour un compte et un mois. Verrouiller prend aussi les mois ouverts d'avant, comme le bouton ; déverrouiller n'ouvre qu'un mois. Choisir un autre mois annule la question.
+- **Les pages de Salaires** qu'une demande peut ouvrir sur un employé sont dans `DETAILS`, avec le nom de leur contrat : « salaires/paye » pour 4. Fiches et payé.
 - **Un refus** est noté dans la trace de la télécommande, jamais dans l'historique des vérifications.
 - **`empeche`** protège la saisie de V : une nouvelle page avec des cases doit y être ajoutée, sinon Claude peut changer de page pendant que V écrit.
 - **Annuler** : la trace garde le genre de la demande (employé, banque, assurance). Une trace de la 0.33 n'en a pas : c'est un employé. Un relevé ajouté ne s'annule pas.

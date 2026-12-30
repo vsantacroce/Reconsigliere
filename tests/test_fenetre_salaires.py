@@ -137,6 +137,30 @@ class TestOngletSalaires(unittest.TestCase):
         vue.montrer_liste()
         self.assertFalse(vue.page_detail.winfo_manager())
 
+    def test_la_banque_en_haut_separee_de_la_fiche_et_le_detail_au_clic(self):
+        self.lire()
+        self.o.v_page.set("paye")
+        self.o._montrer()
+        vue = self.o.etapes["paye"]
+        vue.montrer_detail("Durand Alice")
+        self.assertEqual([v[0] for v in self.valeurs(vue.arbre_detail)][:4], ["Payé par la banque", "Date de la banque", "", "Fiche Odoo"])
+        self.assertIn("banque", vue.arbre_detail.item(onglet_fiches.paye.BANQUE, "tags"))
+        self.o.pages["paye"].winfo_toplevel().deiconify()
+        self.tk.update()
+        if not vue.arbre_detail.winfo_viewable():
+            return
+        x, y, large, haut = vue.arbre_detail.bbox(onglet_fiches.VIDE, "1")
+        vue.arbre_detail.event_generate("<ButtonPress-1>", x=x + large // 2, y=y + haut // 2)
+        vue.arbre_detail.event_generate("<ButtonRelease-1>", x=x + large // 2, y=y + haut // 2)
+        self.assertEqual((vue.choisie, vue.detail_case.cadre), (None, None))   # la ligne vide ne se clique pas
+        x, y, large, haut = vue.arbre_detail.bbox(onglet_fiches.paye.BANQUE, "1")
+        vue.arbre_detail.event_generate("<ButtonPress-1>", x=x + large // 2, y=y + haut // 2)
+        vue.arbre_detail.event_generate("<ButtonRelease-1>", x=x + large // 2, y=y + haut // 2)
+        self.assertEqual(vue.choisie, ("BANQUE", "janv"))
+        self.assertIsNotNone(vue.detail_case.cadre)
+        vue.montrer_detail("Meier Bruno")
+        self.assertIsNone(vue.detail_case.cadre)   # elle montrerait les chiffres d'un autre
+
     def test_revenir_a_tous_les_employes(self):
         self.lire()
         vue = self.o.etapes["paye"]
