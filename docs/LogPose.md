@@ -82,8 +82,8 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 - **Pourquoi** : Demande de V : l'important est ce qui a été payé face à ce qui devait l'être. Odoo donne seulement les raisons.
 - **Dans quel but** : Sortir un document de ce qui a été payé, avec les explications, à comparer ensuite avec le calcul.
 - **Preuves** : Essais dans `tests/test_salaires_paye.py`, sur des données inventées. Aperçu préparé sur une copie.
-- **Non vérifié / reste à faire** : L'accord de V sur les contrats et pour installer. Les noms proposés pour les versements sans nom ne sont pas dans ses données. Dans Réconciliation, les frais versés avec le salaire de 2026 comptent encore comme payé en trop.
-- **Décisions de V** : « Oui, un seul onglet Payé », puis « Payslip et payé ? Le nom du nouvel onglet ? » : le nom « Fiches et payé » est montré en aperçu, V peut encore le changer. Devant l'aperçu : « pour payé par la banque, j'ai besoin d'une autre couleur, voir séparé et mis en haut, laisser une ligne vide pour bien voir la différence ».
+- **Non vérifié / reste à faire** : L'accord de V pour installer. Les noms proposés pour les versements sans nom ne sont pas dans ses données. Dans Réconciliation, les frais versés avec le salaire de 2026 comptent encore comme payé en trop.
+- **Décisions de V** : Contrats acceptés et écarts de 0 en vert (D128) : « OK, c'est bien. Maintenant je veux que tu mettes les écarts de 0 en vert. Et oui, j'accepte les changements. » Avant : « Oui, un seul onglet Payé », puis « Payslip et payé ? Le nom du nouvel onglet ? » : le nom « Fiches et payé » est montré en aperçu, V peut encore le changer. Devant l'aperçu : « pour payé par la banque, j'ai besoin d'une autre couleur, voir séparé et mis en haut, laisser une ligne vide pour bien voir la différence ».
 
 ## LP-0062 — Les fiches de salaire d'Odoo, par employé et par mois · 30.12.2026
 
@@ -663,7 +663,7 @@ Journal de bord du projet : une entrée par étape validée. Les entrées les pl
 1. Certificat des validations : conception à accepter (LP-0042).
 2. Correction de la mise à jour et versements aux employés sur fond vert, 0.34.0 : accord pour installer (LP-0059, LP-0060).
 3. Revenus attendus : dire d'où ils viennent (LP-0010).
-4. Page « Fiches et payé » : accepter les contrats qui changent, le nom et l'installation (LP-0062, LP-0065).
+4. Page « Fiches et payé » : accepter l'installation (LP-0062, LP-0065).
 
 **À faire par V dans la fenêtre**
 
